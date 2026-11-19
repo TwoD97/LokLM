@@ -22,6 +22,13 @@ rustfmt/source review and any later authorized checks are reported separately.
 No lockfile is supplied because creating one resolves optional dependencies and
 was excluded from the initial resource grant.
 
+The subsequently approved `cargo test --offline --no-default-features -j 2`
+attempt exited **101 before compilation**: Cargo cannot check out the pinned
+optional mistralrs revision because its git checkout is not cached. No tests ran,
+no source was fetched, and no lockfile was created. The CPU2 slot was released.
+Installed Rust/Cargo are both 1.95.0, matching the SDK's declared minimum; see
+FETCH_PLAN.md for the separately gated source/lock preparation.
+
 ## Next acceptance commands (require coordinator resource slot)
 
 From this directory, with network/fetch approval and reviewed Rust toolchain:
