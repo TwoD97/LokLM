@@ -1,0 +1,25 @@
+{
+  "scope": "selected-document retrieval before ranking/index readiness limits",
+  "base_head": "9efcdf7f55a39b6b802fcbd6d9271354078b99f6",
+  "source_sha256": {
+    "native/crates/core/src/store.rs": "54dec5217cdcf186e02a1bcbf8b46235af00268f03ef22ea44b64c67660655a9",
+    "native/crates/core/tests/scoped_retrieval.rs": "6b75431211e69ed928667814790c045f1e46f879e693dd4ec69b973fa0c479ac",
+    "native/desktop/src/main.rs": "2216cf748547e469e0430427b84c2b526dc1dfa14cb02b1da598890a7668a65e"
+  },
+  "validation": {
+    "scoped_release_tests": 3,
+    "all_core_release_tests": 47,
+    "all_core_release_test_failures": 0,
+    "strict_core_all_targets_clippy": "passed",
+    "strict_core_native_all_targets_clippy": "passed",
+    "bundled_sqlite_json_table": "exercised by encrypted-store tests"
+  },
+  "limits": [
+    "no rebuilt desktop executable",
+    "no native UI acceptance for this source",
+    "no model/GPU execution",
+    "not complete routing parity"
+  ],
+  "build_environment": "CPU2, offline locked release build; existing process-local LIBCLANG_PATH required for native bindgen",
+  "manual_testing": "../SCOPED_RETRIEVAL.txt"
+}

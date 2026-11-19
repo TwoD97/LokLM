@@ -729,15 +729,15 @@ impl Runtime {
                                     .store
                                     .as_ref()
                                     .ok_or(Error::Invalid("Select a workspace".into()))?;
-                                let mut lexical = store.search(&query, 16, &ticket)?;
-                                lexical
-                                    .retain(|h| scope.is_empty() || scope.contains(&h.document_id));
+                                let lexical = store.search_scoped(&query, 16, &scope, &ticket)?;
                                 let mut hits = lexical.clone();
                                 let mut mode = "lexical";
                                 if let Some(model) = &live.embedder {
                                     let fingerprint = model.embedding_fingerprint(false)?;
                                     store.initialize_native_index(&ticket)?;
-                                    if !store.pending_vectors(&fingerprint, 1, &ticket)?.is_empty()
+                                    if !store
+                                        .pending_vectors_scoped(&fingerprint, 1, &scope, &ticket)?
+                                        .is_empty()
                                     {
                                         return Err(Error::Invalid(
                                             "Index this workspace with the selected embedder first"
@@ -745,7 +745,13 @@ impl Runtime {
                                         ));
                                     }
                                     let vector = model.embed(&query, true, false, &ticket)?;
-                                    let dense = store.dense(&vector, &fingerprint, 16, &ticket)?;
+                                    let dense = store.dense_scoped(
+                                        &vector,
+                                        &fingerprint,
+                                        16,
+                                        &scope,
+                                        &ticket,
+                                    )?;
                                     // A dense-only score is not a calibrated relevance gate.
                                     // Without a reranker require lexical overlap. Dense-only
                                     // candidates can enter the real reranker when loaded.

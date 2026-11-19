@@ -1,0 +1,56 @@
+Selected-document retrieval correction
+======================================
+
+Before: desktop Ask filtered lexical results after the global top 16; dense
+results were ranked globally before the selection filter. A selected document
+could disappear behind unrelated stronger matches. An unrelated document with
+missing vectors also blocked an otherwise indexed selected document.
+
+After: search_scoped, dense_scoped and pending_vectors_scoped apply the document
+selection in the encrypted database before ranking, candidate caps and index
+readiness checks. Existing unscoped methods delegate with an empty scope. Empty
+means the entire current workspace; a nonempty missing/deleted scope returns no
+matches, never falls back to other documents. Positive IDs are bound as JSON
+parameters; duplicate IDs do not duplicate results. Desktop Ask uses all three
+scoped methods and retains the final defensive scope filter.
+
+No schema migration, index rewrite, provider, model or UI change. This correction
+does not establish full original routing parity or GPU inference acceptance.
+
+Validation status: all 47 core release tests passed, including three new
+encrypted-store regressions. Source is formatted and diff checked. They reproduce
+top-k starvation with 24 stronger unrelated documents, check lexical/dense
+selection, scoped index readiness, removed/missing IDs, empty/duplicate scopes,
+and cancelled/locked tickets. JSON table support passed against the actual
+bundled sqlite3mc build. Native/core all-target strict Clippy passed. No rebuilt
+desktop executable or native UI acceptance is claimed yet.
+
+Commands (Windows, two build/test workers, no model or GPU):
+cargo test --manifest-path native/Cargo.toml -p loklm-core --test scoped_retrieval --locked --offline --release -j 2
+cargo test --manifest-path native/Cargo.toml -p loklm-core --locked --offline --release -j 2
+The focused command passed 3 tests in 0.57s after 34.17s compilation; the full
+command passed 47 tests after 2m58s compilation. Existing vector tests use saved
+fixtures rather than executing a model.
+cargo clippy --manifest-path native/Cargo.toml -p loklm-core -p loklm-native --all-targets --locked --offline --release -j 2 -- -D warnings
+This passed in 13.76s with the already installed libclang directory supplied
+through process-local LIBCLANG_PATH. An earlier invocation stopped in bindgen
+because that variable was absent; no dependency installation or source change
+was needed. Core-only strict Clippy also passed in 19.99s. All commands exited;
+CPU resources were released for the next coordinated worker.
+
+Manual testing (after a new tested native build)
+1. Use a disposable vault. Import 24 short documents containing the same search
+   word and one longer document containing it once. Select only the longer
+   document in a conversation. Ask about that word: its source must remain a
+   retrieval candidate despite the stronger unrelated matches.
+2. Repeat with all documents selected; normal whole-workspace retrieval remains
+   available. Remove the selected document and repeat the scoped request: no
+   unrelated source may be substituted.
+3. Once separately authorized GPU embedding support is available, index only the
+   selected document and leave another unindexed. A selected-document request
+   must not demand indexing of the unrelated document. Repeat with an unindexed
+   selected document: the existing explicit indexing requirement must remain.
+4. Cancel or lock during retrieval: no stale result may be published.
+
+These manual model-dependent steps remain pending. Synthetic vector tests use
+fixed numeric vectors and do not initialize a model or GPU.

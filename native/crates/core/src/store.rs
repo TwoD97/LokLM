@@ -43,6 +43,22 @@ pub struct SourceHit {
 pub struct Store {
     pub(crate) db: Connection,
 }
+
+fn document_scope(ids: &[i64]) -> Result<Option<String>> {
+    if ids.iter().any(|id| *id <= 0) {
+        return Err(Error::Invalid(
+            "Document scope contains an invalid ID".into(),
+        ));
+    }
+    // Empty preserves the original conversation contract: the entire workspace.
+    // Nonempty, missing IDs must remain an empty result, never widen the scope.
+    Ok(if ids.is_empty() {
+        None
+    } else {
+        Some(serde_json::to_string(ids)?)
+    })
+}
+
 impl Store {
     /// Versioned derived data in the encrypted database. Existing Lance files
     /// and legacy embedder identities are never rewritten or discarded.
@@ -57,10 +73,23 @@ impl Store {
         limit: usize,
         ticket: &Ticket,
     ) -> Result<Vec<SourceHit>> {
+        self.pending_vectors_scoped(fingerprint, limit, &[], ticket)
+    }
+    pub fn pending_vectors_scoped(
+        &self,
+        fingerprint: &str,
+        limit: usize,
+        document_ids: &[i64],
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
         ticket.check()?;
-        let mut st=self.db.prepare("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,0.0 FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN native_vectors_v1 v ON v.chunk_id=c.id AND v.fingerprint=?1 WHERE v.chunk_id IS NULL ORDER BY c.id LIMIT ?2")?;
+        let scope = document_scope(document_ids)?;
+        let mut st=self.db.prepare("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,0.0 FROM chunks c JOIN documents d ON d.id=c.document_id LEFT JOIN native_vectors_v1 v ON v.chunk_id=c.id AND v.fingerprint=?1 WHERE v.chunk_id IS NULL AND (?3 IS NULL OR c.document_id IN (SELECT value FROM json_each(?3))) ORDER BY c.id LIMIT ?2")?;
         let rows = st
-            .query_map(params![fingerprint, limit.clamp(1, 1000) as i64], hit)?
+            .query_map(
+                params![fingerprint, limit.clamp(1, 1000) as i64, scope],
+                hit,
+            )?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         ticket.check()?;
         Ok(rows)
@@ -97,12 +126,24 @@ impl Store {
         limit: usize,
         ticket: &Ticket,
     ) -> Result<Vec<crate::retrieval::RankedHit>> {
+        self.dense_scoped(query, fingerprint, limit, &[], ticket)
+    }
+    /// Restrict candidates before the bounded scan and ranking, not after top-k.
+    pub fn dense_scoped(
+        &self,
+        query: &[f32],
+        fingerprint: &str,
+        limit: usize,
+        document_ids: &[i64],
+        ticket: &Ticket,
+    ) -> Result<Vec<crate::retrieval::RankedHit>> {
         ticket.check()?;
+        let scope = document_scope(document_ids)?;
         let mut query = query.to_vec();
         crate::models::normalize(&mut query, crate::models::EMBEDDING_DIM)?;
         let count: i64 = self.db.query_row(
-            "SELECT count(*) FROM native_vectors_v1 WHERE fingerprint=?1",
-            [fingerprint],
+            "SELECT count(*) FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))",
+            params![fingerprint, scope],
             |r| r.get(0),
         )?;
         if count > 50000 {
@@ -110,8 +151,8 @@ impl Store {
                 "Native preview exact scan is limited to 50000 chunks".into(),
             ));
         }
-        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id WHERE v.fingerprint=?1")?;
-        let mut rows = st.query([fingerprint])?;
+        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))")?;
+        let mut rows = st.query(params![fingerprint, scope])?;
         let mut hits = Vec::new();
         while let Some(r) = rows.next()? {
             ticket.check()?;
@@ -289,7 +330,18 @@ impl Store {
         Ok(id)
     }
     pub fn search(&self, query: &str, limit: usize, ticket: &Ticket) -> Result<Vec<SourceHit>> {
+        self.search_scoped(query, limit, &[], ticket)
+    }
+    /// Apply the conversation's document selection before BM25's result limit.
+    pub fn search_scoped(
+        &self,
+        query: &str,
+        limit: usize,
+        document_ids: &[i64],
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
         ticket.check()?;
+        let scope = document_scope(document_ids)?;
         if query.len() > 4096 {
             return Err(Error::Invalid("Query too long".into()));
         }
@@ -303,9 +355,9 @@ impl Store {
         if terms.is_empty() {
             return Ok(vec![]);
         }
-        let mut st = self.db.prepare("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,-bm25(chunks_fts) FROM chunks_fts JOIN chunks c ON c.id=chunks_fts.rowid JOIN documents d ON d.id=c.document_id WHERE chunks_fts MATCH ?1 ORDER BY bm25(chunks_fts),c.id LIMIT ?2")?;
+        let mut st = self.db.prepare("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,-bm25(chunks_fts) FROM chunks_fts JOIN chunks c ON c.id=chunks_fts.rowid JOIN documents d ON d.id=c.document_id WHERE chunks_fts MATCH ?1 AND (?3 IS NULL OR c.document_id IN (SELECT value FROM json_each(?3))) ORDER BY bm25(chunks_fts),c.id LIMIT ?2")?;
         let rows = st
-            .query_map(params![terms, limit.clamp(1, 50) as i64], hit)?
+            .query_map(params![terms, limit.clamp(1, 50) as i64, scope], hit)?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         ticket.check()?;
         Ok(rows)
