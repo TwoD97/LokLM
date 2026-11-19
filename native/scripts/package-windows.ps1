@@ -39,8 +39,26 @@ foreach ($property in $overlay.PSObject.Properties.Name) {
 }
 if ($overlay.bundle.windows.nsis.installMode -ne 'currentUser') { throw 'Candidate must install per user.' }
 foreach ($resource in $overlay.bundle.resources.PSObject.Properties.Name) {
-    if (-not (Test-Path -LiteralPath (Join-Path $desktopRoot $resource) -PathType Leaf)) {
+    if (-not (Test-Path -LiteralPath (Join-Path $desktopRoot $resource))) {
         throw "Missing distribution notice: $resource"
+    }
+}
+$inventoryPath = Join-Path $nativeRoot 'artifacts/license-inventory/manifest.json'
+$inventory = Get-Content -Raw -LiteralPath $inventoryPath | ConvertFrom-Json
+$lockInput = @($manifest.trackedInputs | Where-Object { $_.path -eq 'native/Cargo.lock' })
+if ($lockInput.Count -ne 1 -or $inventory.cargoLockSha256 -ne $lockInput[0].sha256) {
+    throw 'Dependency inventory does not match the admitted build lockfile.'
+}
+$inventoryRoot = Split-Path -Parent $inventoryPath
+foreach ($package in $inventory.packages) {
+    foreach ($entry in $package.texts) {
+        $textPath = [IO.Path]::GetFullPath((Join-Path $inventoryRoot $entry.path))
+        if (-not $textPath.StartsWith($inventoryRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'Inventory contains a path outside the license directory.'
+        }
+        if ((Get-FileHash -LiteralPath $textPath -Algorithm SHA256).Hash -ne $entry.sha256) {
+            throw 'Collected dependency notice changed after inventory.'
+        }
     }
 }
 $report = [ordered]@{
@@ -56,6 +74,9 @@ $report = [ordered]@{
     signing = 'unsigned local candidate'
     installTested = $false
     fullDependencyLicenseInventoryReviewed = $false
+    licensePackageCount = $inventory.packageCount
+    missingLicenseTextCount = @($inventory.missingText).Count
+    licenseInventorySha256 = (Get-FileHash -LiteralPath $inventoryPath -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 if (-not $Bundle) { $report | ConvertTo-Json -Depth 6; return }
 

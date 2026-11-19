@@ -8,7 +8,8 @@
       "../../LICENSE": "licenses/LOKLM-LICENSE.txt",
       "../../THIRD_PARTY_NOTICES.md": "licenses/ORIGINAL-THIRD-PARTY-NOTICES.md",
       "../THIRD_PARTY_NOTICES.md": "licenses/NATIVE-THIRD-PARTY-NOTICES.md",
-      "../crates/core/vendor/sqlite3mc/LICENSE": "licenses/SQLITE3MC-LICENSE.txt"
+      "../crates/core/vendor/sqlite3mc/LICENSE": "licenses/SQLITE3MC-LICENSE.txt",
+      "../artifacts/license-inventory/": "licenses/dependencies/"
     },
     "windows": {
       "allowDowngrades": false,

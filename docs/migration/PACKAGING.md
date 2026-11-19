@@ -21,6 +21,25 @@ hash/size, source commit and `trackedInputs` including `tauri.conf.json`. The
 manifest must refer to `native/target/release/loklm-native.exe`. Do not bundle
 while another build can replace that executable. Unset `CARGO_TARGET_DIR`.
 
+First collect the cached normal/build dependency license texts for Windows
+desktop and WASM UI. This command is offline and never loads models or builds:
+
+```powershell
+python native/scripts/collect-licenses.py
+```
+
+The destination `native/artifacts/license-inventory` must be new. Preserve an
+earlier inventory before generating a replacement. The first actual inventory
+contains 435 packages and 3,512,064 bytes of cached notices; 41 packages have no
+separate license text in their published cache. The nonzero exit and
+`missingText` list deliberately retain those unresolved entries. Do not treat a
+package's SPDX declaration or another package's license as its missing notice.
+Upstream license retrieval/review and embedded vendor notices remain pending.
+This conservative graph includes build-only dependencies; it is not a binary
+composition or legal review. The installer carries the inventory, and its
+packaging report retains the missing count. Local packaging is permitted for
+testing; public distribution is not yet ready.
+
 From the repository root, validate without compilation or packaging:
 
 ```powershell
@@ -30,7 +49,9 @@ pwsh -File native/scripts/package-windows.ps1 `
 
 The historical history manifest is an example, not an instruction to accept an
 outdated hash. Select the manifest of the actual accepted candidate. A changed
-executable or base configuration is rejected. The manifest is supplied build
+executable or base configuration is rejected. The inventory must match the
+admitted lockfile and every copied notice must still match its recorded hash.
+The manifest is supplied build
 evidence, not a cryptographic attestation of how the executable was compiled.
 
 Once the packaging resource slot is available:
@@ -81,7 +102,9 @@ The merged configuration passed the official `tauri-cli-v2.11.2`
 `629adb16db48fff1b71d76195340f00bd8059c091d19eb1c27cd7aea54335af6`).
 PowerShell parsing passed. Three executed negative checks rejected a test-feature
 manifest, an alternate executable path and an invalid hash before packaging.
-The positive admitted-binary check awaits the desktop owner's next frozen build.
+The positive admitted-binary check passed for the integrated normal executable
+SHA256 `12eb3251673013cf2b41472c79e9a69391841c330019d35cff71262c03da6811`;
+that executable's UI acceptance remains separately owned by the desktop worker.
 
 Configuration and packaging orchestration are prepared. Actual installer
 generation, installed-executable validation, uninstall/reinstall and clean-host
