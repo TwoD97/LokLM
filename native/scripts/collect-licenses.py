@@ -41,7 +41,36 @@ def graph(target, root_name):
         seen.add(identifier)
         pending.extend(dep['pkg'] for dep in nodes[identifier]['deps']
                        if any(kind['kind'] != 'dev' for kind in dep['dep_kinds']))
-    return {identifier: packages[identifier] for identifier in seen}
+    workspace_members = set(metadata['workspace_members'])
+    return {identifier: {**packages[identifier],
+                         '_workspaceMember': identifier in workspace_members}
+            for identifier in seen}
+
+
+def notice_files(package):
+    """Use the project notice only for members of this actual workspace.
+
+    Cargo's source=None also describes patched/vendored third-party packages.
+    Their license texts must come from their own package, never from LokLM.
+    """
+    root = Path(package['manifest_path']).parent.resolve()
+    first_party = package.get('_workspaceMember', False) and not package['source']
+    if first_party:
+        if not root.is_relative_to(NATIVE.resolve()):
+            raise ValueError('Workspace notice requested for a package outside native')
+        return 'workspace-member', [(REPO / 'LICENSE', Path('LICENSE'))]
+
+    paths = {path for path in root.rglob('*') if path.is_file()
+             and path.name.upper().startswith(PREFIXES)}
+    if package['license_file']:
+        paths.add(root / package['license_file'])
+    result = []
+    for path in sorted(paths):
+        resolved = path.resolve()
+        if path.is_symlink() or not resolved.is_relative_to(root):
+            raise ValueError(f"External license path in {package['name']}-{package['version']}")
+        result.append((path, path.relative_to(root)))
+    return ('registry' if package['source'] else 'third-party-path'), result
 
 
 def collect(output):
@@ -68,19 +97,9 @@ def collect(output):
         folder_name = f"{package['name']}-{package['version']}"
         if not re.fullmatch(r'[A-Za-z0-9_.+\-]+', folder_name):
             raise ValueError('Unsafe package path')
-        root = Path(package['manifest_path']).parent.resolve()
-        paths = {path for path in root.rglob('*') if path.is_file()
-                 and path.name.upper().startswith(PREFIXES)} if package['source'] else set()
-        if package['license_file']:
-            paths.add(root / package['license_file'])
+        provenance, paths = notice_files(package)
         texts = []
-        if package['source'] is None:
-            paths = {REPO / 'LICENSE'}
-        for path in sorted(paths):
-            resolved = path.resolve()
-            if path.is_symlink() or (package['source'] and not resolved.is_relative_to(root)):
-                raise ValueError(f'External license path in {folder_name}')
-            relative = path.relative_to(root) if package['source'] else Path('LICENSE')
+        for path, relative in paths:
             size = path.stat().st_size
             if size > MAX_FILE or total + size > MAX_TOTAL:
                 raise ValueError('License inventory exceeds bounded copy budget')
@@ -92,7 +111,8 @@ def collect(output):
             texts.append({'path': destination.relative_to(output).as_posix(),
                           'bytes': len(data), 'sha256': digest(data)})
         row = {'name': package['name'], 'version': package['version'],
-               'declaredLicense': package['license'], 'source': package['source'] or 'workspace',
+               'declaredLicense': package['license'],
+               'source': package['source'] or provenance, 'noticeProvenance': provenance,
                'scopes': scopes[identifier], 'texts': texts}
         report['packages'].append(row)
         if not texts:

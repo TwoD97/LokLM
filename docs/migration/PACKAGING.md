@@ -49,6 +49,21 @@ composition or legal review. The installer carries the inventory, and its
 packaging report retains the missing count. Local packaging is permitted for
 testing; public distribution is not yet ready.
 
+The collector distinguishes actual Cargo workspace members from third-party
+path dependencies. A registry override or vendored dependency also has no Cargo
+registry source; that alone must never assign it the LokLM project license.
+Each path dependency is scanned for its own notices, records
+`noticeProvenance: third-party-path`, and remains in `missingText` if none is
+present. Previously frozen inventories are retained unchanged; regenerate the
+inventory for each newly admitted dependency graph. Supplemental upstream
+notices still require their explicit provenance review.
+
+The offline regression command is `python native/scripts/test_collect_licenses.py`.
+Its seven checks include a complete synthetic inventory with a first-party
+member, a vendored notice and a missing vendored notice; the last must remain
+missing and return a nonzero result. No Cargo process, build or download runs in
+these checks.
+
 From the repository root, validate without compilation or packaging:
 
 ```powershell
