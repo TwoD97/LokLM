@@ -44,6 +44,15 @@ async function close(){
 }
 const chat=async()=>page.getByRole('button',{name:'Chat',exact:true}).click()
 const library=async()=>page.getByRole('button',{name:'Library',exact:true}).click()
+async function settingsScreenshots(theme){
+  const save=page.getByRole('button',{name:'Save settings',exact:true})
+  await expect(save).toBeEnabled()
+  await save.hover()
+  await page.screenshot({path:join(out,`settings-${theme}-hover.png`),fullPage:true,animations:'disabled'})
+  await page.getByRole('button',{name:'Close settings',exact:true}).hover()
+  await page.screenshot({path:join(out,`settings-${theme}-rest.png`),fullPage:true,animations:'disabled'})
+  phases.push(`settings-${theme}-hover-and-rest-screenshots-for-visual-review`)
+}
 async function selectChat(name){await page.getByRole('button',{name:'History',exact:true}).click();await page.getByLabel('Conversation history').getByRole('button',{name:new RegExp(name)}).click();await expect(page.locator('.chat__header-title')).toHaveText(name)}
 async function renameChat(name){await page.getByRole('button',{name:'Rename',exact:true}).click();await page.getByLabel('Conversation title').fill(name);await page.getByRole('button',{name:'Save title',exact:true}).click();await expect(page.locator('.chat__header-title')).toHaveText(name)}
 try{
@@ -53,6 +62,7 @@ try{
   await page.getByLabel('Theme',{exact:true}).selectOption('dark')
   await page.getByRole('button',{name:'Save settings',exact:true}).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+  await settingsScreenshots('dark')
   await page.keyboard.press('Escape')
   await page.setViewportSize({width:900,height:620})
   if(!await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))throw new Error('Horizontal overflow at minimum viewport')
@@ -91,6 +101,7 @@ try{
   await page.getByRole('button',{name:'Save settings',exact:true}).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme','light')
   await expect(page.getByRole('dialog',{name:'Settings',exact:true})).toContainText('Settings saved')
+  await settingsScreenshots('light')
   await page.screenshot({path:join(out,'history-settings-light.png'),fullPage:true,animations:'disabled'})
   await page.keyboard.press('Escape')
   await page.screenshot({path:join(out,'history-chat-light.png'),fullPage:true,animations:'disabled'})
