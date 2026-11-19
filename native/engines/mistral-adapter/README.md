@@ -16,51 +16,46 @@ claimed by that transport. Model ownership/loading/telemetry remain an integrati
 gap. The SDK owns additional request/token/buffer copies whose zeroization has
 not been established.
 
-The optional SDK pin requires Rust >=1.95. No Cargo fetch/build, tests, GPU
-initialization or model access was performed during the initial code-only slice;
-rustfmt/source review and any later authorized checks are reported separately.
-No lockfile is supplied because creating one resolves optional dependencies and
-was excluded from the initial resource grant.
+Installed Rust/Cargo 1.95.0 meet the optional SDK's declared minimum. Approved
+source preparation is complete: Cargo.lock records the exact git revisions and
+reviewed grammar/template versions; the Windows-target source fetch passed.
+The complete checksum-verified serde-saphyr 0.0.16 archive is vendored, with only
+its runtime regex bound changed to core's existing =1.13.2 in two manifests.
+Original/patched file hashes and lock differences are under provenance/.
 
-The subsequently approved `cargo test --offline --no-default-features -j 2`
-attempt exited **101 before compilation**: Cargo cannot check out the pinned
-optional mistralrs revision because its git checkout is not cached. No tests ran,
-no source was fetched, and no lockfile was created. The CPU2 slot was released.
-Installed Rust/Cargo are both 1.95.0, matching the SDK's declared minimum; see
-FETCH_PLAN.md for the separately gated source/lock preparation.
-
-The later authorized lock-resolution attempt populated the two exact git source
-checkouts but exited **101 after 20.4 seconds**: serde-saphyr 0.0.16 requires
-`regex <1.13`, conflicting with core's `=1.13.2` pin. No lockfile, compilation or
-test execution resulted; conditional archive fetch was not run. See
-REGEX_COMPATIBILITY.md for the proposed minimal fix, still awaiting review.
+No adapter compilation, Rust test execution, GPU initialization or model access
+has occurred. The initial offline test attempt failed before compilation because
+the SDK checkout was absent; the subsequent regex resolution conflict was fixed
+only under root's explicit manifest-patch approval. SOURCE_STATUS.md records the
+exact source-preparation results and remaining compatibility gates.
 
 ## Next acceptance commands (require coordinator resource slot)
 
-From this directory, with network/fetch approval and reviewed Rust toolchain:
+From this directory, in separately approved compiler slots:
 
 ```powershell
 $env:CARGO_BUILD_JOBS = '2'
-cargo test --no-default-features -j 2
-cargo check --no-default-features --features cuda -j 2
-cargo tree --no-default-features --features cuda -e normal,build
+$env:RUST_TEST_THREADS = '2'
+cargo test --offline --locked --no-default-features -j 2
+cargo test --offline --locked --no-default-features --features serde_json/preserve_order -j 2
+cargo check --offline --locked --no-default-features --features cuda -j 2
+cargo tree --offline --locked --no-default-features --features cuda -e normal,build
 ```
 
 Inspect the tree for absence of `llama-cpp-2`, `llama-cpp-sys-2` and llama vendor
-build edges; a policy-only tree must omit mistral/Candle. Cargo can resolve/fetch
-optional git dependencies even for policy tests, so `--offline` is appropriate
-only after the exact dependencies are already cached. Once a reviewed lockfile
-exists, repeat commands with `--locked`. On an Apple GPU host, use `metal` instead
+build edges; a policy-only tree must omit mistral/Candle. A lock package inventory
+alone is not compiled-dependency or binary evidence. On an Apple GPU host, use `metal` instead
 of `cuda`. `sdk` alone and `cuda,metal` are deliberately rejected combinations;
 the Cargo dependency build can fail earlier if that host lacks both toolchains.
 
-The SDK wait-cancellation test is `cargo test --no-default-features --features
+The SDK wait-cancellation test is `cargo test --offline --locked --no-default-features --features
 cuda --lib transport::tests::cancellation_drops_a_pending_wait_without_gpu_or_model
 -j 2`; it builds the GPU library but never initializes a device/model. Runtime
 model commands are deliberately deferred: there is no safe runnable loader or
 telemetry harness in this slice, and inventing a CLI command would imply one.
 L01 must first wire verified local artifact ownership, template fixtures and GPU
 execution observation, then request the serialized baseline evaluation slot.
+See compat/README.md for the unrun differential quoting/topology/JSON gates.
 
 ## Manual testing
 

@@ -1,5 +1,12 @@
 # Bounded source and lock preparation proposal
 
+**Current result:** the approved manifest-only compatibility patch subsequently
+resolved the conflict. Lock generation exited 0 in 5.56s; initial source fetch
+exited 0 in 15.03s. Root-approved cached lock alignment restored critical upstream
+versions, and finalized-lock source fetch exited 0 in 1.14s. No compiler/test
+was run. See SOURCE_STATUS.md and provenance/ for current lock hashes and exact
+differences; the earlier failure evidence below is retained for audit.
+
 Phase 1 was subsequently authorized and attempted; it failed as recorded below.
 Phase 2 was conditional on successful reviewed lock resolution and was not run.
 No CUDA compilation or model work is authorized. The earlier offline CPU2

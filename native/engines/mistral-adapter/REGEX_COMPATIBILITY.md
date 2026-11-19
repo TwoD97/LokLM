@@ -1,8 +1,9 @@
 # serde-saphyr / regex compatibility proposal
 
-Read-only audit; no dependency patch, manifest change, further Cargo fetch,
-build or test was performed. Core remains on regex **=1.13.2** and mistral.rs
-remains at **fb4cdc3730dc64b366724e7637a205a8b7747499**.
+Root approved and the manifest-only patch described below is now applied to the
+complete verified archive under this adapter. Core remains on regex **=1.13.2**
+and mistral.rs remains at **fb4cdc3730dc64b366724e7637a205a8b7747499**. Source
+resolution/fetch succeeded; compilation and behavior tests are still unrun.
 
 ## Cause and primary evidence
 
@@ -43,10 +44,11 @@ and package APIs; it is not the smallest compatibility patch.
 Keep the complete published serde-saphyr **0.0.16** implementation and licenses.
 Its archive checksum, recorded by the pinned upstream Cargo.lock, is:
 `4db5a4a562bcc0017c34cd0efbabf447be783f00576a2a516947f884e6a7ed57`.
-Acquiring that archive and verifying its checksum need a new source grant; the
-archive has not been fetched by this audit. Do not substitute a partial shim.
+The approved download was 296,121 bytes and matched that checksum. All 434 archive
+files are retained; per-file original/patched hashes and exact two-manifest diff
+are recorded under provenance/. LICENSE-MIT and LICENSE-APACHE remain unchanged.
 
-Proposed new owned directory:
+Owned directory:
 `native/engines/mistral-adapter/vendor/serde-saphyr-0.0.16/`.
 Record archive URL/checksum, git-tag cross-reference, original files and licenses,
 and the exact diff. Change only the published normalized manifest's runtime

@@ -1,0 +1,22 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -483,7 +483,7 @@
+ version = ">=0.2.0, <=0.2.19"
+ 
+ [dependencies.regex]
+-version = ">= 1.0, < 1.13"
++version = "=1.13.2"
+ 
+ [dependencies.saphyr-parser]
+ version = "0.0.605"
+--- a/Cargo.toml.orig
++++ b/Cargo.toml.orig
+@@ -20,7 +20,7 @@
+ num-traits = { version = ">=0.2.0, <=0.2.19" }
+ base64 = { version = ">=0.21.0, <=0.22.1" }
+ zmij = "1.0"
+-regex = { version = ">= 1.0, < 1.13"} # range tested
++regex = { version = "=1.13.2"} # range tested
+ nohash-hasher = "0.2"
+ encoding_rs_io = "0.1"
+ ahash = "0.8"

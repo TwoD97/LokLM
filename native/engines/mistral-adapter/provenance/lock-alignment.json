@@ -1,0 +1,122 @@
+{
+  "initial_lock_sha256": "037f9a16438161146962c1faf1f7b0952af2183a3c35fcd535c8aab20fdac4ad",
+  "final_lock_sha256": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+  "git_sources": [
+    "git+https://github.com/EricLBuehler/mistral.rs?rev=fb4cdc3730dc64b366724e7637a205a8b7747499#fb4cdc3730dc64b366724e7637a205a8b7747499",
+    "git+https://github.com/huggingface/hf-hub.git?rev=473de9430b0fbc544fb1d91102180eb713f8dc87#473de9430b0fbc544fb1d91102180eb713f8dc87"
+  ],
+  "packages": 731,
+  "changes": {
+    "derivre": {
+      "before": [
+        "0.3.13"
+      ],
+      "after": [
+        "0.3.8"
+      ]
+    },
+    "hashbrown": {
+      "before": [
+        "0.12.3",
+        "0.15.5",
+        "0.16.1",
+        "0.17.1"
+      ],
+      "after": [
+        "0.12.3",
+        "0.15.5",
+        "0.16.1"
+      ]
+    },
+    "indexmap": {
+      "before": [
+        "1.9.3",
+        "2.14.2"
+      ],
+      "after": [
+        "1.9.3",
+        "2.13.0"
+      ]
+    },
+    "llguidance": {
+      "before": [
+        "1.9.1"
+      ],
+      "after": [
+        "1.4.0"
+      ]
+    },
+    "memo-map": {
+      "before": [
+        "0.3.4"
+      ],
+      "after": []
+    },
+    "minijinja": {
+      "before": [
+        "2.24.0"
+      ],
+      "after": [
+        "2.14.0"
+      ]
+    },
+    "minijinja-contrib": {
+      "before": [
+        "2.24.0"
+      ],
+      "after": [
+        "2.14.0"
+      ]
+    },
+    "smallvec": {
+      "before": [
+        "1.16.6",
+        "2.0.0-beta.4"
+      ],
+      "after": [
+        "1.16.6",
+        "2.0.0-alpha.12"
+      ]
+    },
+    "smallvec-macro": {
+      "before": [
+        "0.0.0"
+      ],
+      "after": []
+    },
+    "strum": {
+      "before": [
+        "0.27.2",
+        "0.28.0"
+      ],
+      "after": [
+        "0.27.2"
+      ]
+    },
+    "strum_macros": {
+      "before": [
+        "0.27.2",
+        "0.28.0"
+      ],
+      "after": [
+        "0.27.2"
+      ]
+    },
+    "toktrie": {
+      "before": [
+        "1.9.1"
+      ],
+      "after": [
+        "1.4.0"
+      ]
+    },
+    "toktrie_hf_tokenizers": {
+      "before": [
+        "1.9.1"
+      ],
+      "after": [
+        "1.4.0"
+      ]
+    }
+  }
+}

@@ -1,1 +1,3 @@
 /target/
+/compat/baseline/target/
+/compat/patched/target/
