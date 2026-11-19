@@ -1,0 +1,2 @@
+audit-upstream-notices.py text eol=lf
+test_audit_upstream_notices.py text eol=lf

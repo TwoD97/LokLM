@@ -1,0 +1,1217 @@
+{
+  "schema": 1,
+  "candidateReportSha256": "878bf85eba37c7d698c8d50da9c57fa12031d60fa6292db4a5aa302d09c37b1b",
+  "cargoLockSha256": "bcde6b33ee0e9d82ee1d92e61e1b30854d0fa6cdeb5012be05e263eef72159d8",
+  "reviewedForDistribution": false,
+  "inventoryModified": false,
+  "packages": [
+    {
+      "name": "adobe-cmap-parser",
+      "version": "0.4.1",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "alloc-stdlib",
+      "version": "0.3.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "0a81fd6928ea3b33c8cd484aa4575d50ffb98012"
+        },
+        "path_in_vcs": "alloc-stdlib"
+      },
+      "vcsSha256": "2bfc044805e0e75273a7e4d06c9d72f4e029a6cb926e4645c382bde160ecfd95",
+      "originalManifestSha256": "13c6e8d5ec2e75ae6b66542498e049e1100e71ef25e29ccb9cb083b40d6279ea",
+      "normalizedManifestSha256": "bd73bb44d77b96ac83b93eed2e47d8c8cac86dc2df39602b67e783675ba01229",
+      "noticeCandidates": [
+        {
+          "path": "dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE",
+          "url": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE",
+          "sha256": "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae",
+          "bytes": 1483
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/alloc-stdlib/Cargo.toml",
+        "path": "alloc-stdlib-0.3.0/Cargo.upstream.toml",
+        "sha256": "13c6e8d5ec2e75ae6b66542498e049e1100e71ef25e29ccb9cb083b40d6279ea",
+        "bytes": 697
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "any_spawner",
+      "version": "0.3.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "9b2e313d20c89603ddc0deb7b1133e60c877faed"
+        },
+        "path_in_vcs": "any_spawner"
+      },
+      "vcsSha256": "ef7a78710ee17d00ce8170174019f979075663beab6b3d5dde3978c7fe4a80db",
+      "originalManifestSha256": "c275641a74fb7e85e7eca10e551068686dcdf923d42e834f097904157b21cc10",
+      "normalizedManifestSha256": "123c57224c527f7bceff92e341c69f72931d9e572e878f0d4616bf202702c063",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/9b2e313d20c89603ddc0deb7b1133e60c877faed/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/9b2e313d20c89603ddc0deb7b1133e60c877faed/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/9b2e313d20c89603ddc0deb7b1133e60c877faed/any_spawner/Cargo.toml",
+        "path": "any_spawner-0.3.0/Cargo.upstream.toml",
+        "sha256": "c275641a74fb7e85e7eca10e551068686dcdf923d42e834f097904157b21cc10",
+        "bytes": 1294
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "const_str_slice_concat",
+      "version": "0.1.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "4e23d2b6f1cb74ef7eb08b40ef7f14baa85a7285"
+        },
+        "path_in_vcs": "const_str_slice_concat"
+      },
+      "vcsSha256": "ecb7e4b780aa36bb6c2587149e1650478057ef0bf7c8e1b77188c835c51f1346",
+      "originalManifestSha256": "912c57bb7ea002fa6b213c86d6823cf7b68d7d5cc0c549164df8e16ad280813a",
+      "normalizedManifestSha256": "d2a9ad74c90fdc9e6eb86a0940ef9f26a0233c94db2ac99bde01d54bff14a8cc",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/4e23d2b6f1cb74ef7eb08b40ef7f14baa85a7285/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/4e23d2b6f1cb74ef7eb08b40ef7f14baa85a7285/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/4e23d2b6f1cb74ef7eb08b40ef7f14baa85a7285/const_str_slice_concat/Cargo.toml",
+        "path": "const_str_slice_concat-0.1.0/Cargo.upstream.toml",
+        "sha256": "912c57bb7ea002fa6b213c86d6823cf7b68d7d5cc0c549164df8e16ad280813a",
+        "bytes": 310
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "convert_case_extras",
+      "version": "0.2.0",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "drain_filter_polyfill",
+      "version": "0.1.3",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "either_of",
+      "version": "0.1.9",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "fbc9ed631ff8c19c5eed02a1d4459e202cff7043"
+        },
+        "path_in_vcs": "either_of"
+      },
+      "vcsSha256": "71a4dba70643047ff7ed970abc7704465aff46234dd0b21e9a5456c1f79b7444",
+      "originalManifestSha256": "1c90c9da41ac2cb350a7d29a1b2ae6a814726f1bcb0632b1d9428466915bb757",
+      "normalizedManifestSha256": "e0278f0a44fe8734a403c59c299abf6f382792b0798e88f5803bd07a3ec219aa",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/either_of/Cargo.toml",
+        "path": "either_of-0.1.9/Cargo.upstream.toml",
+        "sha256": "1c90c9da41ac2cb350a7d29a1b2ae6a814726f1bcb0632b1d9428466915bb757",
+        "bytes": 499
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "erased",
+      "version": "0.1.2",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "find_cuda_helper",
+      "version": "0.2.0",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "gloo-net",
+      "version": "0.6.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "40c6daa612a90a138ba3e3d70804fcbc5ad4911e"
+        },
+        "path_in_vcs": "crates/net"
+      },
+      "vcsSha256": "ccc23d09369e5ae3170c427978dc69d001fe194cfeb6589dea7f247cd91cfbd6",
+      "originalManifestSha256": "f4b9c0c159ee9b888f6dea0b841fb1f44a9f790df1ac1d4993f74de929724b9a",
+      "normalizedManifestSha256": "4a52c1ea6b816cb54fb15fd7ac93f90e254bdb0835a0f3c7ff77ede7d8821c27",
+      "noticeCandidates": [
+        {
+          "path": "rustwasm/gloo/40c6daa612a90a138ba3e3d70804fcbc5ad4911e/LICENSE-MIT",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/40c6daa612a90a138ba3e3d70804fcbc5ad4911e/LICENSE-MIT",
+          "sha256": "5a6f5443ea473f130adbdcf84254761d1292bc79759b5253915d4b5e7afbef66",
+          "bytes": 1078
+        },
+        {
+          "path": "rustwasm/gloo/40c6daa612a90a138ba3e3d70804fcbc5ad4911e/LICENSE-APACHE",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/40c6daa612a90a138ba3e3d70804fcbc5ad4911e/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/rustwasm/gloo/40c6daa612a90a138ba3e3d70804fcbc5ad4911e/crates/net/Cargo.toml",
+        "path": "gloo-net-0.6.0/Cargo.upstream.toml",
+        "sha256": "f4b9c0c159ee9b888f6dea0b841fb1f44a9f790df1ac1d4993f74de929724b9a",
+        "bytes": 2616
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "gloo-timers",
+      "version": "0.3.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574"
+        },
+        "path_in_vcs": "crates/timers"
+      },
+      "vcsSha256": "b9cd64f2c7f504731396fb99e28c49626e9ad56cfd35097beac8af6b6c2b8ecd",
+      "originalManifestSha256": "435d5b96b17e6c2536484fea1402f20d03984cd58f0f632f50808d548b5c7b1c",
+      "normalizedManifestSha256": "d66cc7c12121afe21475fb061064b88be5c48d543b9c9e469aeae55ef2833b3f",
+      "noticeCandidates": [
+        {
+          "path": "rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-MIT",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-MIT",
+          "sha256": "5a6f5443ea473f130adbdcf84254761d1292bc79759b5253915d4b5e7afbef66",
+          "bytes": 1078
+        },
+        {
+          "path": "rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-APACHE",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/crates/timers/Cargo.toml",
+        "path": "gloo-timers-0.3.0/Cargo.upstream.toml",
+        "sha256": "435d5b96b17e6c2536484fea1402f20d03984cd58f0f632f50808d548b5c7b1c",
+        "bytes": 816
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "gloo-utils",
+      "version": "0.2.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574"
+        },
+        "path_in_vcs": "crates/utils"
+      },
+      "vcsSha256": "bd39f77664f66b01a24de51feabee8255f7d7cb1fca6c4b38a55a34e9316bbe9",
+      "originalManifestSha256": "849d664b605e66d250f5852c1abe7492dc5440faf98de0b4c818b352d1db858e",
+      "normalizedManifestSha256": "3b61e571cf3bc31e69fe9ec94982c3b930ada81fb245b7a30292bda15997c3fa",
+      "noticeCandidates": [
+        {
+          "path": "rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-MIT",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-MIT",
+          "sha256": "5a6f5443ea473f130adbdcf84254761d1292bc79759b5253915d4b5e7afbef66",
+          "bytes": 1078
+        },
+        {
+          "path": "rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-APACHE",
+          "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/rustwasm/gloo/f3bb1d1a1c33dbcccaf26446aca7d0cea8e9d574/crates/utils/Cargo.toml",
+        "path": "gloo-utils-0.2.0/Cargo.upstream.toml",
+        "sha256": "849d664b605e66d250f5852c1abe7492dc5440faf98de0b4c818b352d1db858e",
+        "bytes": 951
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "hydration_context",
+      "version": "0.3.2",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "leptos",
+      "version": "0.8.23",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "8298e2bce93183cb698adfd42fba06848817b80e"
+        },
+        "path_in_vcs": "leptos"
+      },
+      "vcsSha256": "0c3e63bfbaecdf8f19272d129b55ef6f34307bf7859a60f9d0ed8b1eb233e78c",
+      "originalManifestSha256": "c6ebfe4e67ee19ad5b1863159b08ea419417928af810dade721bc9224ea907c6",
+      "normalizedManifestSha256": "ce95bca22be3078d804a6d34e7976e78e2c168b854a942ca63504296ddc21c8c",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/leptos/Cargo.toml",
+        "path": "leptos-0.8.23/Cargo.upstream.toml",
+        "sha256": "c6ebfe4e67ee19ad5b1863159b08ea419417928af810dade721bc9224ea907c6",
+        "bytes": 6495
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "leptos_config",
+      "version": "0.8.10",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "fbc9ed631ff8c19c5eed02a1d4459e202cff7043"
+        },
+        "path_in_vcs": "leptos_config"
+      },
+      "vcsSha256": "7a7e1fb0e36e0db6e12cee418fe762d413d75981872cabd88a3d790ca3575d1e",
+      "originalManifestSha256": "dba600c6b5caf797baa5845c1c81b5d969a5e2d826782856083e0f0973d19151",
+      "normalizedManifestSha256": "45218f2b392d57fbfb6d5876181a7575482531881e6c442656d0fd9ed2f27e68",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fbc9ed631ff8c19c5eed02a1d4459e202cff7043/leptos_config/Cargo.toml",
+        "path": "leptos_config-0.8.10/Cargo.upstream.toml",
+        "sha256": "dba600c6b5caf797baa5845c1c81b5d969a5e2d826782856083e0f0973d19151",
+        "bytes": 1112
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "leptos_dom",
+      "version": "0.8.8",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "da62c0cb9a1d814cf480c2f1dae5f67f4ea4773f"
+        },
+        "path_in_vcs": "leptos_dom"
+      },
+      "vcsSha256": "40ef1987b3cc875e684b92b48a4e0aad4e8af0d0eb3c957dd850a71800785a35",
+      "originalManifestSha256": "79b6662bfad265ef2e9ec1e25632e3cdc685ee4ef62fd8823e0b26295d7c94c6",
+      "normalizedManifestSha256": "7608b7f3d5f6837dda5a0e37956fbdefeae94bce289660baab0fa4ff6460b19d",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/da62c0cb9a1d814cf480c2f1dae5f67f4ea4773f/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/da62c0cb9a1d814cf480c2f1dae5f67f4ea4773f/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/da62c0cb9a1d814cf480c2f1dae5f67f4ea4773f/leptos_dom/Cargo.toml",
+        "path": "leptos_dom-0.8.8/Cargo.upstream.toml",
+        "sha256": "79b6662bfad265ef2e9ec1e25632e3cdc685ee4ef62fd8823e0b26295d7c94c6",
+        "bytes": 1338
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "leptos_hot_reload",
+      "version": "0.8.7",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "leptos_macro",
+      "version": "0.8.20",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "8298e2bce93183cb698adfd42fba06848817b80e"
+        },
+        "path_in_vcs": "leptos_macro"
+      },
+      "vcsSha256": "79b895e3ba766d82117a7212586069ec83c5b494400ff35427e6d279b3082201",
+      "originalManifestSha256": "6f0722fea84d8603768a2030f366cafe2bfe938e5a4bd3bc1dcdce2be2dae12e",
+      "normalizedManifestSha256": "bc98de229089e2b37125fb1ee9f1105c082450f720923642d0b192f594d057f3",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/8298e2bce93183cb698adfd42fba06848817b80e/leptos_macro/Cargo.toml",
+        "path": "leptos_macro-0.8.20/Cargo.upstream.toml",
+        "sha256": "6f0722fea84d8603768a2030f366cafe2bfe938e5a4bd3bc1dcdce2be2dae12e",
+        "bytes": 3239
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "leptos_server",
+      "version": "0.8.8",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "584c3a2d884b0e4dba9e3f822a9b6982cff072c7"
+        },
+        "path_in_vcs": "leptos_server"
+      },
+      "vcsSha256": "4b5d7f5f57c28fcaed322ada567a34af2cc85952f36437031c8d86df2935d000",
+      "originalManifestSha256": "fb58c4bc9ee6ef7ef488c3d2cf20b3ba460f8bcb4c9ec5d4fcbf0e701b67a0fe",
+      "normalizedManifestSha256": "4f6d599bf31639b906ae826cbac3b7a558a5d32c744542b1343a52d34d9ff994",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/leptos_server/Cargo.toml",
+        "path": "leptos_server-0.8.8/Cargo.upstream.toml",
+        "sha256": "fb58c4bc9ee6ef7ef488c3d2cf20b3ba460f8bcb4c9ec5d4fcbf0e701b67a0fe",
+        "bytes": 1706
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "llama-cpp-2",
+      "version": "0.1.161",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "e7af607ebd5ec2932709ef918c17cca2f9b0fce4"
+        },
+        "path_in_vcs": "llama-cpp-2"
+      },
+      "vcsSha256": "77b0f17ae5e45f25c5803f8370dcf446e19c155de0111cea1fa195076691be60",
+      "originalManifestSha256": "ecd4acd47c3fd3c404e54bbf28feceb2ac3d4161b8e03717d59a5f29b5e52c2c",
+      "normalizedManifestSha256": "46e546245644312a0cd2dcdd4717981a51ceac97ef52be7270796f636f3f3b7e",
+      "noticeCandidates": [
+        {
+          "path": "utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-MIT",
+          "url": "https://raw.githubusercontent.com/utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-MIT",
+          "sha256": "763912bd05f42956dbfa900bd1a2f8037c704f5c64d778c623ec5952454e24aa",
+          "bytes": 1046
+        },
+        {
+          "path": "utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-APACHE",
+          "url": "https://raw.githubusercontent.com/utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+          "bytes": 9723
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/llama-cpp-2/Cargo.toml",
+        "path": "llama-cpp-2-0.1.161/Cargo.upstream.toml",
+        "sha256": "ecd4acd47c3fd3c404e54bbf28feceb2ac3d4161b8e03717d59a5f29b5e52c2c",
+        "bytes": 2647
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "next_tuple",
+      "version": "0.1.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "d665dd4b89151e5d797df3db5cd2260cbe1e8fae"
+        },
+        "path_in_vcs": "next_tuple"
+      },
+      "vcsSha256": "eff5f4ef39bbdebf1c3271ae4c22e22ed98066d1428fb1870c0d0a329a6b1d34",
+      "originalManifestSha256": "e5eafb8bee6ffdd734f736ba11ebd7b10b7ca215cfd1e3c3dc9bde5a9a4a9a9a",
+      "normalizedManifestSha256": "3f5bda1d3a7b46af4c32d596ef682a05be2a16acc15c80868cf550c67eb32fe1",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/d665dd4b89151e5d797df3db5cd2260cbe1e8fae/next_tuple/Cargo.toml",
+        "path": "next_tuple-0.1.0/Cargo.upstream.toml",
+        "sha256": "e5eafb8bee6ffdd734f736ba11ebd7b10b7ca215cfd1e3c3dc9bde5a9a4a9a9a",
+        "bytes": 290
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "oco_ref",
+      "version": "0.2.1",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "5f2d5115537d08043bba0293c406c4f9b97a4dae"
+        },
+        "path_in_vcs": "oco"
+      },
+      "vcsSha256": "6ab76efd9963776d3a7e9b3296d1975b93064e197e91dc712e43fdd51b30dcb6",
+      "originalManifestSha256": "6aef5c106296a30a634b23114a6422dde6cb5e6fbc6452151250889329afb3d9",
+      "normalizedManifestSha256": "6917d0b2d2364a14ccc4d4b223448c25c8d7b3af5afd3dd05d6ac4af991e629d",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/5f2d5115537d08043bba0293c406c4f9b97a4dae/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/5f2d5115537d08043bba0293c406c4f9b97a4dae/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/5f2d5115537d08043bba0293c406c4f9b97a4dae/oco/Cargo.toml",
+        "path": "oco_ref-0.2.1/Cargo.upstream.toml",
+        "sha256": "6aef5c106296a30a634b23114a6422dde6cb5e6fbc6452151250889329afb3d9",
+        "bytes": 539
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "or_poisoned",
+      "version": "0.1.0",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "6865c1f951bfa0bc5b107aa69286a110cd6f45ca"
+        },
+        "path_in_vcs": "or_poisoned"
+      },
+      "vcsSha256": "5c55c4eaee797524ccd51deeaf0f5d647302288a921cd5e369965127824d141b",
+      "originalManifestSha256": "e92e1bb783f4a4ee8075c0f91cedb47ad51acd1ae4e7350e3be5a4b86798eff6",
+      "normalizedManifestSha256": "f008d8186b9b4e77f5d9b9ab698de9c52ea8965a08065be5b1c03215735abc22",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/6865c1f951bfa0bc5b107aa69286a110cd6f45ca/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/6865c1f951bfa0bc5b107aa69286a110cd6f45ca/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/6865c1f951bfa0bc5b107aa69286a110cd6f45ca/or_poisoned/Cargo.toml",
+        "path": "or_poisoned-0.1.0/Cargo.upstream.toml",
+        "sha256": "e92e1bb783f4a4ee8075c0f91cedb47ad51acd1ae4e7350e3be5a4b86798eff6",
+        "bytes": 289
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "pdf-extract",
+      "version": "0.12.1",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "reactive_graph",
+      "version": "0.2.16",
+      "cleanManifestEvidence": false,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "fa7f7bd30bf3b835c00bf4878339d8672a94490a",
+          "dirty": true
+        },
+        "path_in_vcs": "reactive_graph"
+      },
+      "vcsSha256": "29fb8d47a6c52175179e05734306af359d3b83e43fb7223ec9face48234488c9",
+      "originalManifestSha256": "0d5b1495797dcb86a2ebfedc32691e052edce6999d21a3a2adec762da2eafc77",
+      "normalizedManifestSha256": "5cb89915eee5fae6fca89e9af07eec2b262d4d8f03fc7d34abfe9ab2c8099a65",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/fa7f7bd30bf3b835c00bf4878339d8672a94490a/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fa7f7bd30bf3b835c00bf4878339d8672a94490a/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/fa7f7bd30bf3b835c00bf4878339d8672a94490a/reactive_graph/Cargo.toml",
+        "path": "reactive_graph-0.2.16/Cargo.upstream.toml",
+        "sha256": "8320a0f41bda536c5782b72f27843f876368e7a70a65d5edc1fcc0449875e692",
+        "bytes": 2362
+      },
+      "originalManifestByteIdentical": false,
+      "nameMatches": true,
+      "versionMatches": false,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": true,
+      "manifestAndDeclarationMatch": false,
+      "status": "requires-source-review"
+    },
+    {
+      "name": "reactive_stores",
+      "version": "0.4.4",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "584c3a2d884b0e4dba9e3f822a9b6982cff072c7"
+        },
+        "path_in_vcs": "reactive_stores"
+      },
+      "vcsSha256": "6944f330bee844a49513bd38840db5f162f743b12f87cb54c61f3ff8db73cacf",
+      "originalManifestSha256": "4b0ccee7d21cbffbb39f156533d6bd4eccf03a3202e0846b75ddbe5327745be2",
+      "normalizedManifestSha256": "d26ba95088ddc530940ccf1b2ba5b6eb94e793a47cd93ae471d4455bd543f1b8",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/reactive_stores/Cargo.toml",
+        "path": "reactive_stores-0.4.4/Cargo.upstream.toml",
+        "sha256": "4b0ccee7d21cbffbb39f156533d6bd4eccf03a3202e0846b75ddbe5327745be2",
+        "bytes": 1449
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "reactive_stores_macro",
+      "version": "0.4.4",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "584c3a2d884b0e4dba9e3f822a9b6982cff072c7"
+        },
+        "path_in_vcs": "reactive_stores_macro"
+      },
+      "vcsSha256": "7b3da16cad1caf6a2cd35ce4763671af500c39f42d081c2b41327e60c8f512d2",
+      "originalManifestSha256": "4f121673cf48b7e88d1cf9b6497526900b801eb4777cd84a4105ccbded941577",
+      "normalizedManifestSha256": "d634ea6af138f10a4bba0c56aaffe982fbcfa762d3cb8ea155cab19c4433b207",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/reactive_stores_macro/Cargo.toml",
+        "path": "reactive_stores_macro-0.4.4/Cargo.upstream.toml",
+        "sha256": "4f121673cf48b7e88d1cf9b6497526900b801eb4777cd84a4105ccbded941577",
+        "bytes": 636
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "rstml",
+      "version": "0.13.1",
+      "cleanManifestEvidence": false,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "9fe0f4616a8224d37d64a53fa91722a08d736952"
+        },
+        "path_in_vcs": "rstml"
+      },
+      "vcsSha256": "09b23f379fe38dc425255671b957922962d3d47193430a6785cbc45218d2725a",
+      "originalManifestSha256": "69c2925f93f6424b78aa7e7da995a3a2753bef2b8f1ee4fcb305b059c8b05d99",
+      "normalizedManifestSha256": "6911df53ea437b1aecf91ea6551123f71e65e48b5189b5f924526bf8b17515b1",
+      "noticeCandidates": [
+        {
+          "path": "rs-tml/rstml/9fe0f4616a8224d37d64a53fa91722a08d736952/LICENSE",
+          "url": "https://raw.githubusercontent.com/rs-tml/rstml/9fe0f4616a8224d37d64a53fa91722a08d736952/LICENSE",
+          "sha256": "f99321bd5b3678fae12d43f1ae77064b2a0f6db3646c36d5171a38ecd01e744c",
+          "bytes": 1097
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/rs-tml/rstml/9fe0f4616a8224d37d64a53fa91722a08d736952/rstml/Cargo.toml",
+        "path": "rstml-0.13.1/Cargo.upstream.toml",
+        "sha256": "69c2925f93f6424b78aa7e7da995a3a2753bef2b8f1ee4fcb305b059c8b05d99",
+        "bytes": 1386
+      },
+      "status": "upstream-manifest-not-parseable-by-python-tomllib",
+      "error": "Invalid initial character for a key part (at line 29, column 8)"
+    },
+    {
+      "name": "selectors",
+      "version": "0.38.0",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "server_fn",
+      "version": "0.8.13",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "30fa4e039455bea69c9467e8ec45cad7fce0722f"
+        },
+        "path_in_vcs": "server_fn"
+      },
+      "vcsSha256": "6c80d83ef8382647e2b7025d9bec7e57176a64e0d28aa08976bd35ad41d8d101",
+      "originalManifestSha256": "c632bc9d00d12fa9a1fee27380e210b41a48bc7bb4e991b4946605da1b246e68",
+      "normalizedManifestSha256": "882d4333659ee9bcc235ed674410169b8fe28ad7e8ecdc50cebc084f99fe8b04",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/30fa4e039455bea69c9467e8ec45cad7fce0722f/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/30fa4e039455bea69c9467e8ec45cad7fce0722f/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/30fa4e039455bea69c9467e8ec45cad7fce0722f/server_fn/Cargo.toml",
+        "path": "server_fn-0.8.13/Cargo.upstream.toml",
+        "sha256": "c632bc9d00d12fa9a1fee27380e210b41a48bc7bb4e991b4946605da1b246e68",
+        "bytes": 6265
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "server_fn_macro",
+      "version": "0.8.12",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "server_fn_macro_default",
+      "version": "0.8.6",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "tachys",
+      "version": "0.2.19",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "584c3a2d884b0e4dba9e3f822a9b6982cff072c7"
+        },
+        "path_in_vcs": "tachys"
+      },
+      "vcsSha256": "6721ecc1af0859fef4476055505264fda4d3762e8d5c08ce05bc34ce8b12d419",
+      "originalManifestSha256": "454c5631e605d822f72bff5616b67093c86daaa7864e2f30c05f0c05af57d80e",
+      "normalizedManifestSha256": "b0739095df9b6601831410d52bcc53c812dde883cb83e57f8e95941e4c53919f",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/584c3a2d884b0e4dba9e3f822a9b6982cff072c7/tachys/Cargo.toml",
+        "path": "tachys-0.2.19/Cargo.upstream.toml",
+        "sha256": "454c5631e605d822f72bff5616b67093c86daaa7864e2f30c05f0c05af57d80e",
+        "bytes": 5772
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "tauri-plugin",
+      "version": "2.7.4",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "9319e539f34237035cb4693bed9246660bc0a926"
+        },
+        "path_in_vcs": "crates/tauri-plugin"
+      },
+      "vcsSha256": "3d7a3cbb4bc7f9873aa60a295c447cde0606fcb197608a1bbbf44853ce306cb5",
+      "originalManifestSha256": "73e5ba12f140a90ea7394bcd28f304d2c345770b4a808d315d871c95a518cb11",
+      "normalizedManifestSha256": "41b29f7f15817fa4fc3fc5dc6e4bb1f83b3a6b885f7a0ba9c7d0c475ba23b51b",
+      "noticeCandidates": [
+        {
+          "path": "tauri-apps/tauri/9319e539f34237035cb4693bed9246660bc0a926/LICENSE-MIT",
+          "url": "https://raw.githubusercontent.com/tauri-apps/tauri/9319e539f34237035cb4693bed9246660bc0a926/LICENSE-MIT",
+          "sha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
+          "bytes": 1090
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/tauri-apps/tauri/9319e539f34237035cb4693bed9246660bc0a926/crates/tauri-plugin/Cargo.toml",
+        "path": "tauri-plugin-2.7.4/Cargo.upstream.toml",
+        "sha256": "73e5ba12f140a90ea7394bcd28f304d2c345770b4a808d315d871c95a518cb11",
+        "bytes": 1048
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/tauri-apps/tauri/9319e539f34237035cb4693bed9246660bc0a926/Cargo.toml",
+        "path": "tauri-plugin-2.7.4/Cargo.workspace.toml",
+        "sha256": "f44195a3320f26d4629dd3a53046e87a80786759ab8340bf56a36b730c1f7b47",
+        "bytes": 3007
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "throw_error",
+      "version": "0.3.1",
+      "cleanManifestEvidence": false,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "43359694b6596f88d911b9c8d8d92a121c27d0ce",
+          "dirty": true
+        },
+        "path_in_vcs": "any_error"
+      },
+      "vcsSha256": "8501c0c75c58b6e97be29311e8f7004ec35cec1c486ba3e0f258831a2a6e7b0e",
+      "originalManifestSha256": "67f66c33460a727aa58ba6cc9a0afe41adcf252b9ee0a68edafde7fd4bf2322b",
+      "normalizedManifestSha256": "a370144bdfb24f674ab738cc1a6a36038c83b6a0bcaf89c88d68dc680f743bd0",
+      "noticeCandidates": [
+        {
+          "path": "leptos-rs/leptos/43359694b6596f88d911b9c8d8d92a121c27d0ce/LICENSE",
+          "url": "https://raw.githubusercontent.com/leptos-rs/leptos/43359694b6596f88d911b9c8d8d92a121c27d0ce/LICENSE",
+          "sha256": "76356e713a0d1ea0bde549f4236b01c750100ab31790019843faa5aec449310f",
+          "bytes": 1070
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/leptos-rs/leptos/43359694b6596f88d911b9c8d8d92a121c27d0ce/any_error/Cargo.toml",
+        "path": "throw_error-0.3.1/Cargo.upstream.toml",
+        "sha256": "57da32f54333caec9d409611696ee03b86ff9f1ebf2ec66ddf6e4a4e3ef9242b",
+        "bytes": 419
+      },
+      "originalManifestByteIdentical": false,
+      "nameMatches": true,
+      "versionMatches": false,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": true,
+      "manifestAndDeclarationMatch": false,
+      "status": "requires-source-review"
+    },
+    {
+      "name": "type1-encoding-parser",
+      "version": "0.1.1",
+      "cleanManifestEvidence": false,
+      "status": "no-notice-candidate"
+    },
+    {
+      "name": "wasm_split_helpers",
+      "version": "0.2.3",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "d8263b20578e8c49b02851009ae3bc7d43c567bd"
+        },
+        "path_in_vcs": "crates/wasm_split"
+      },
+      "vcsSha256": "a183d40d572f02b8ddde905b3654cc69950f631522947bf08ddcf7ba0c59364f",
+      "originalManifestSha256": "6606f24778c60f82e8c4f9676e61a18f7175191c1fa7bd5a0bd1ff930b3a76ee",
+      "normalizedManifestSha256": "5d11b97cfaea04d711e36b78de92c02284adae07feff79dcea8e70cecc86f08f",
+      "noticeCandidates": [
+        {
+          "path": "WorldSEnder/wasm-split-prototype/d8263b20578e8c49b02851009ae3bc7d43c567bd/LICENSE",
+          "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/d8263b20578e8c49b02851009ae3bc7d43c567bd/LICENSE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/d8263b20578e8c49b02851009ae3bc7d43c567bd/crates/wasm_split/Cargo.toml",
+        "path": "wasm_split_helpers-0.2.3/Cargo.upstream.toml",
+        "sha256": "6606f24778c60f82e8c4f9676e61a18f7175191c1fa7bd5a0bd1ff930b3a76ee",
+        "bytes": 314
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/d8263b20578e8c49b02851009ae3bc7d43c567bd/Cargo.toml",
+        "path": "wasm_split_helpers-0.2.3/Cargo.workspace.toml",
+        "sha256": "4ca4b158bc088ae04788954caf4dcef241ef60545d4f1eaddc9e147bc194fb59",
+        "bytes": 1253
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "wasm_split_macros",
+      "version": "0.2.2",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "a3266fe9d998b3f8b0d2111500b7c4b8ec892506"
+        },
+        "path_in_vcs": "crates/wasm_split_macros"
+      },
+      "vcsSha256": "7471f7687dbe075386166d7c261ce0effd06849b9dbbd8f65212d0ffe05a73ec",
+      "originalManifestSha256": "1ba02e54beca24481dde523bb55a818c317a96b538a8d1a8f42f10e053abffb3",
+      "normalizedManifestSha256": "93b8405b09e271026663e06688ca4c5eaadf5733de8419fc9453bdec24a76505",
+      "noticeCandidates": [
+        {
+          "path": "WorldSEnder/wasm-split-prototype/a3266fe9d998b3f8b0d2111500b7c4b8ec892506/LICENSE",
+          "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/a3266fe9d998b3f8b0d2111500b7c4b8ec892506/LICENSE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/a3266fe9d998b3f8b0d2111500b7c4b8ec892506/crates/wasm_split_macros/Cargo.toml",
+        "path": "wasm_split_macros-0.2.2/Cargo.upstream.toml",
+        "sha256": "1ba02e54beca24481dde523bb55a818c317a96b538a8d1a8f42f10e053abffb3",
+        "bytes": 482
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/WorldSEnder/wasm-split-prototype/a3266fe9d998b3f8b0d2111500b7c4b8ec892506/Cargo.toml",
+        "path": "wasm_split_macros-0.2.2/Cargo.workspace.toml",
+        "sha256": "4ca4b158bc088ae04788954caf4dcef241ef60545d4f1eaddc9e147bc194fb59",
+        "bytes": 1253
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "webview2-com",
+      "version": "0.39.1",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "edc2caf886175ccaebe86078c9cfe1ae2a187328"
+        },
+        "path_in_vcs": "crates/webview2-com"
+      },
+      "vcsSha256": "88413f4e9de3a9360fafb0d8c9a0fdf5a01a45d73f9ded314fa7b9ffa2108ace",
+      "originalManifestSha256": "bee8a11a0f7c152ff835ea5ca64bcb5558e8a6079be56eccc4086dddb383288c",
+      "normalizedManifestSha256": "4ba1c8935a5f535d18115242abbef3c73e9b2dd329a52b87f6f37b7adeae2421",
+      "noticeCandidates": [
+        {
+          "path": "wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+          "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/crates/webview2-com/Cargo.toml",
+        "path": "webview2-com-0.39.1/Cargo.upstream.toml",
+        "sha256": "bee8a11a0f7c152ff835ea5ca64bcb5558e8a6079be56eccc4086dddb383288c",
+        "bytes": 923
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/Cargo.toml",
+        "path": "webview2-com-0.39.1/Cargo.workspace.toml",
+        "sha256": "86df68bbb014e816ac356a462838914d813ce6aaa1d11b2aa284941701c6c7c2",
+        "bytes": 923
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "webview2-com-macros",
+      "version": "0.8.1",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "dffa41a8a46d3f5565eefbff2de57d38d399f158"
+        },
+        "path_in_vcs": "crates/callback-macros"
+      },
+      "vcsSha256": "c24c2646f52e6cb4c1f382afc69fa99c0dc78d6d8e4316ade7e51707b4f9af8e",
+      "originalManifestSha256": "a615e325d5acebc64f6553724028cd5e3639397e534cef107f172540cb78d0fd",
+      "normalizedManifestSha256": "b006cef88171ef3675df724a900cb31eb1f74158f77a20680915f1dbe95d457e",
+      "noticeCandidates": [
+        {
+          "path": "wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE",
+          "url": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/crates/callback-macros/Cargo.toml",
+        "path": "webview2-com-macros-0.8.1/Cargo.upstream.toml",
+        "sha256": "a615e325d5acebc64f6553724028cd5e3639397e534cef107f172540cb78d0fd",
+        "bytes": 419
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/Cargo.toml",
+        "path": "webview2-com-macros-0.8.1/Cargo.workspace.toml",
+        "sha256": "5d0444d55131aa8a4290fc3cd54bd8598e9528577ddf5c3368ee48a02e297f6d",
+        "bytes": 977
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    },
+    {
+      "name": "webview2-com-sys",
+      "version": "0.39.1",
+      "cleanManifestEvidence": true,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "vcs": {
+        "git": {
+          "sha1": "edc2caf886175ccaebe86078c9cfe1ae2a187328"
+        },
+        "path_in_vcs": "crates/bindings"
+      },
+      "vcsSha256": "d4137410068017c3f66fe98578f2fd40f0e76d3fd628fa361c758f3b262351c7",
+      "originalManifestSha256": "00229c125c597e4f0ddb9e598738ee5b38a9086fd59eea6d2577cdda5f8e5875",
+      "normalizedManifestSha256": "1a3e5684710cb1d2e7e7afdd32af011a4a8038c259f6592ade3f871ca31cad7d",
+      "noticeCandidates": [
+        {
+          "path": "wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+          "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE",
+          "sha256": "0dcf41516e608bbcb6cdc5229feb7b86fe4a643b85e7df251133c93408fdac73",
+          "bytes": 1067
+        }
+      ],
+      "upstreamManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/crates/bindings/Cargo.toml",
+        "path": "webview2-com-sys-0.39.1/Cargo.upstream.toml",
+        "sha256": "00229c125c597e4f0ddb9e598738ee5b38a9086fd59eea6d2577cdda5f8e5875",
+        "bytes": 627
+      },
+      "workspaceManifest": {
+        "url": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/Cargo.toml",
+        "path": "webview2-com-sys-0.39.1/Cargo.workspace.toml",
+        "sha256": "86df68bbb014e816ac356a462838914d813ce6aaa1d11b2aa284941701c6c7c2",
+        "bytes": 923
+      },
+      "originalManifestByteIdentical": true,
+      "nameMatches": true,
+      "versionMatches": true,
+      "licenseDeclarationMatches": true,
+      "dirtyPublication": false,
+      "manifestAndDeclarationMatch": true,
+      "status": "manifest-evidence-matched"
+    }
+  ],
+  "limits": [
+    "Manifest equality does not prove equality of all published source files.",
+    "Root notice scope and embedded notices still require review.",
+    "Dirty publications are never marked clean even when manifests match.",
+    "No package is admitted to the installer by this audit."
+  ],
+  "counts": {
+    "manifest-evidence-matched": 26,
+    "no-notice-candidate": 12,
+    "requires-source-review": 2,
+    "upstream-manifest-not-parseable-by-python-tomllib": 1
+  },
+  "networkManifestCount": 35,
+  "artifactReportSha256": "17fab854aac987055fd67034f6eab958a7e920c9a55da6e5a256c2de5ffec39d",
+  "command": "python -B native/scripts/audit-upstream-notices.py --output native/artifacts/upstream-manifest-audit-20261119-r3",
+  "exitCode": 0,
+  "offlineTests": {
+    "command": "python -B native/scripts/test_audit_upstream_notices.py",
+    "passed": 6,
+    "exitCode": 0
+  },
+  "sourceHashes": {
+    "native/scripts/audit-upstream-notices.py": "6b3eb0099269ba9cdbccaafbee9de2f77c590847158bcfa4e84363a1c792981c",
+    "native/scripts/test_audit_upstream_notices.py": "3c19a2b62395a362eb5683e962078d0866c58a48a8667fdb3317f5fc225ea474"
+  },
+  "retainedAttempts": [
+    {
+      "path": "native/artifacts/upstream-manifest-audit-20261119",
+      "result": "Stopped at a package repository URL containing a tree path; fixed exact subdirectory normalization."
+    },
+    {
+      "path": "native/artifacts/upstream-manifest-audit-20261119-r2",
+      "result": "Stopped on upstream TOML syntax unsupported by Python 3.11 tomllib; subsequent audit records this as an unresolved package, without repairing or relaxing source."
+    }
+  ]
+}

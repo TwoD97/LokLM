@@ -44,6 +44,39 @@ such candidates: some upstream roots contain no license file, two recorded
 Leptos revisions return HTTP 404, and `find_cuda_helper` has no recorded VCS
 revision. Dirty publication markers and monorepo package scope also require
 review. Retrieval alone does not resolve those distribution gates.
+
+The subsequent exact-manifest audit is recorded in
+[evidence/upstream-notice-manifest-audit.json](evidence/upstream-notice-manifest-audit.json).
+For 26 candidates, the cached `Cargo.toml.orig` is byte-identical to the package
+manifest at its recorded upstream revision; name, version and license declaration
+also match, with no dirty-publication marker. The audit checks every candidate
+notice hash and repository/revision URL. This binds the candidate to the package's
+manifest; it does not prove equality of every source file or complete notice scope.
+No candidate has been substituted into the installer inventory.
+
+Two dirty publications, `reactive_graph 0.2.16` and `throw_error 0.3.1`, have
+different published manifests and version values from their recorded revisions.
+They remain unresolved. `rstml 0.13.1` has a byte-identical package manifest, but
+its upstream workspace manifest contains syntax unsupported by Python 3.11
+`tomllib`, so inherited fields remain unverified. Twelve packages still have no
+notice candidate. Those outcomes are retained rather than treated as matches.
+
+Reproduce the source audit with a **new** output directory:
+
+```powershell
+python -B native/scripts/test_audit_upstream_notices.py
+python -B native/scripts/audit-upstream-notices.py `
+  --output native/artifacts/upstream-manifest-audit-NEW
+```
+
+The six offline tests cover changed manifests, wrong name/version/license,
+missing inherited fields, dirty publication, and exact repository/revision/path
+validation. The audit runs locked offline Cargo metadata, then downloads only
+bounded manifest files from the exact recorded GitHub revisions. It executes no
+build scripts, models or application. An exit zero means the audit completed,
+not that all licenses were resolved. The first two incomplete attempts are
+preserved alongside the final report and described in the evidence record.
+
 This conservative graph includes build-only dependencies; it is not a binary
 composition or legal review. The installer carries the inventory, and its
 packaging report retains the missing count. Local packaging is permitted for
@@ -95,6 +128,12 @@ ignored `native/artifacts`. A second packager cannot share its lock. Inspect the
 owner before removing a leftover lock; the script never removes an existing one.
 
 ## Manual testing
+
+For the notice audit, choose one matched package in the evidence report and
+compare the cached original manifest with the captured upstream bytes and exact
+URL. Verify its notice hash. Check the two dirty publications and the unsupported
+workspace syntax remain unresolved, and that the previously admitted inventory
+has not changed. The six offline tests check the rejection rules automatically.
 
 1. On an isolated Windows account/VM, record the installer and admitted binary
    SHA256. Leave the original Electron installation and vault untouched. Use a
