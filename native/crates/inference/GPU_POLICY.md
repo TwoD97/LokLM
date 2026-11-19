@@ -166,14 +166,31 @@ vendor copy, new native ABI, or runtime adapter was added in this pure slice.
 
 ## Validation and manual testing
 
-Code-only status: rustfmt and `git diff --check` ran; compilation, tests, Clippy,
-dependency-graph execution, GPU builds and runtime checks remain UNRUN pending
-the coordinator slot. Five pure test groups cover both backend plans, exact
+Validated source `7a2593fb15b43ebf65e33de8a5adb9b0a4a1b041` on Windows in the
+coordinator-granted CPU2 window, 2026-11-19. All Cargo commands used `--locked
+--offline`, `-p loklm-inference` and `--manifest-path native/Cargo.toml`:
+
+- Default `cargo test`: **15 passed**, including the 10 existing runtime/reference
+  tests; incremental compile 7.18 s, test execution 0.30 s.
+- `cargo test --no-default-features`: **5 passed**, incremental compile 1.31 s.
+- `cargo clippy --all-targets -- -D warnings`: passed, 1.97 s.
+- The same strict Clippy with `--no-default-features`: passed, 0.72 s.
+- Offline `cargo tree` confirmed no `llama-cpp-2`/`llama-cpp-sys-2` in the
+  no-default graph; the default graph contains exactly version 0.1.161 of both.
+- Lockfile unchanged; no source correction needed. The moved runtime was also
+  compared textually to its prior committed source: only two explicit module-path
+  attributes changed. Parent paths in its two child modules were adjusted.
+
+Times describe this incremental check, not a performance benchmark. No GPU
+backend compilation, device initialization, model load, native UI, download or
+`--all-features` build ran. CPU slot was explicitly released after all commands
+exited. GPU execution, telemetry and real negative acceptance remain UNRUN.
+Five pure test groups cover both backend plans, exact
 fit, wrong/missing/duplicate devices, CPU rejection, unsupported/zero offload,
 memory unknown/inconsistency/shortage, arithmetic overflow, inventory limits,
 complete budget components and clean retry after rejection.
 
-1. After a CPU-only build grant, run locked inference tests and strict all-target
+1. In a coordinated CPU-only build window, run locked inference tests and strict all-target
    Clippy both with default features and `--no-default-features`. Expect existing
    reference tests plus policy tests with defaults, and policy-only tests without
    them. No test may initialize a GPU or load a model.
