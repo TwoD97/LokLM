@@ -7,8 +7,9 @@ loader or a validated GPU runtime. CPU-native partial validation of source
 initialization, model, CUDA/Vulkan compilation or benchmark ran. Historical
 application executable artifacts remain unchanged. The separate cached-graph
 harness validation of `205f2fa5` is recorded below; it is not GPU validation.
-The later **uncompiled** loader/device/memory extension is described in
-`GPU_LOADER.md`. Its updated manifest must not inherit these earlier test claims.
+The later loader/device/memory extension and its separate CPU-only validation
+are described in `GPU_LOADER.md`. Its updated manifest must not inherit these
+earlier test claims or imply GPU runtime acceptance.
 
 ## Source and dependency scope
 

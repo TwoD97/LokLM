@@ -1,11 +1,11 @@
-# Explicit GPU loader — uncompiled implementation snapshot
+# Explicit GPU loader — CPU-validated implementation snapshot
 
 This inference-only slice implements the coordinator/L01-approved additive API.
-It has **not been compiled, executed, benchmarked or integrated into desktop**.
-Rustfmt parsing and source review are not type checking or native validation.
-Earlier observation evidence in `GPU_OBSERVATION.md` applies only to its named
-commits, not these new device/memory wrappers or runtime call sites. In particular,
-the excluded-wrapper warning-free strict-Clippy gate remains open.
+Source `53b2216835600475fd478620d7e73edd8ae97714` passed the bounded CPU validation
+recorded below. **No GPU backend build, initialization, model execution, benchmark
+or desktop integration has occurred.** Earlier observation evidence in
+`GPU_OBSERVATION.md` still applies only to its named commits. The excluded-wrapper
+warning-free strict-Clippy gate remains open.
 
 ## Caller contract and integration
 
@@ -139,7 +139,7 @@ must be recorded in future GPU evidence; cross-driver bit identity is not claime
 
 ## Validation and remaining gates
 
-Added but **unrun** negative coverage: exact layer conversion, missing/overflowing
+CPU-tested negative coverage: exact layer conversion, missing/overflowing
 estimates, zero encoder KV, stale/skipped execution generation, implicit-load
 rejection before filesystem/backend access, exact numeric context profiles,
 cancellable model acquisition, revoked native result precedence/cleanup, null or
@@ -154,12 +154,53 @@ estimate because it includes explicit lifecycle docs, safe string/memory guards,
 fresh identity checks and negative tests. Review generated `VENDOR_PATCH.json` and
 `vendor-observation.patch` for exact scope. No upstream engine sources are edited.
 
-Pending: CPU2 locked/offline Rust tests/Clippy/native mock build; source/caller
-review; separately scheduled CUDA compile; exact GPU/model evidence for every
+Pending: source/caller review; separately scheduled CUDA compile; exact GPU/model evidence for every
 operation and failure path; cancellation duration and leaks; callback/device
 query/synchronization overhead; concurrent external-pressure behavior; Windows
 packaging/license footprint; actual desktop UI integration. There is **no GPU
-acceptance or performance claim** in this code-only snapshot.
+acceptance or performance claim** in this snapshot.
+
+### CPU validation evidence, 2026-11-19
+
+The approved window began 21:43:47 UTC and was explicitly released 21:45:07 UTC.
+All commands exited, with no Cargo/rustc/cl/cmake remaining at release. Exact
+source `53b22168` required **no compiler or lint repairs**. Existing cached
+application dependencies, process-local LIBCLANG_PATH to the existing 18.1.1
+library, and at most two Cargo/CMake jobs and test threads were used throughout.
+All Cargo commands used `--locked --offline --manifest-path native/Cargo.toml`.
+
+| Check | Result |
+| --- | --- |
+| `run-native-mocks.ps1`, MSVC C++17 `/W4 /WX /Od`, assertions | state, observer and memory suites passed |
+| `cargo test -p loklm-inference` | 22 passed; Cargo 13.13 s, tests 0.33 s |
+| `cargo test -p loklm-inference --no-default-features` | 5 passed |
+| `cargo test -p loklm-observation-tests --lib` | 5 passed |
+| `cargo rustdoc -p llama-cpp-2 --lib -- --test --test-args RegisteredGpu` | 1 compile-fail lifetime test passed, 87 filtered |
+| Same Rustdoc command, filter `new_context_observed` | 1 exclusive-loan compile-fail test passed, 87 filtered |
+| `cargo clippy -p loklm-inference --all-targets -- -D warnings` | passed |
+| Same Clippy with `--no-default-features` | passed |
+| `cargo clippy -p loklm-observation-tests --all-targets -- -D warnings` | passed |
+| Offline trees | no-default excludes llama; wrapper `common`, sys `common,default` only |
+
+The two previously recorded dependency warnings (`cc::Tool::env`, disabled MTMD
+variant) remain. Strict checks apply to the selected inference/harness targets,
+not warning-free upstream dependency validation. No CUDA/Vulkan/Metal/OpenMP/MTMD
+features were enabled. No real GGUF or personal data was accessed. Durations
+describe cached validation builds, not application startup or GPU performance.
+
+Application lock SHA256 remains
+`236f7b8bb93a08abe407de189db77e049088ca054fc06cdfdde82016961adc21`.
+Current ignored test artifacts reuse build paths; historical artifact hashes in
+earlier reports remain historical and must not be attributed to these new files.
+
+| Artifact basename | SHA256 |
+| --- | --- |
+| `gpu_observer_state.exe` | `4a90356d8cb2c89fda7dadee28c2c04bed381254fefaa3a092511663d28627ac` |
+| `gpu_observer_native.exe` | `d20e755450ed54b4169e57c38abba15ee0a7d9a40db6aa703d88052bf1074be4` |
+| `gpu_memory_native.exe` | `a3812254d49e61f03293689cd771c556975252e8a0dd6773cbdf7c51dfa2f164` |
+| `loklm_inference-c81c1d2b084497fa.exe` | `5995bdd16410defb8abbbbcd1297a2b19b437b1dd7131d87497b14aef1ceba93` |
+| `loklm_inference-13fa13689c4989de.exe` | `6336cd2ebda43665b2f92e981d12cb7f7ac39653210341d25921e049f5dd424b` |
+| `loklm_observation_tests-a66e54440f20418a.exe` | `518dcb35fc5ab63d7867febbfd4f0113ac1a9bf5dfe1a393812867768cf282fc` |
 
 ## Manual testing
 
