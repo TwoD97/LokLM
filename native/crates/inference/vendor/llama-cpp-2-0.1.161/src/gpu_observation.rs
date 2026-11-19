@@ -33,6 +33,255 @@ pub enum GpuObservationError {
     /// Binding context and observer failed.
     #[error("GPU observer attachment failed")]
     ObserverAttachment,
+    /// Native per-buffer memory accounting is unavailable or inconsistent.
+    #[error("GPU memory accounting is unavailable")]
+    MemoryUnavailable,
+}
+
+/// Whether counts describe a no-allocation simulation or owned native buffers.
+/// Neither variant represents driver peak memory or successful computation.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum GpuMemoryKind {
+    /// Model loaded with no_alloc; context graph reserve supplies estimates.
+    Estimate,
+    /// Model/context/scheduler owned-buffer accounting.
+    OwnedBuffers,
+}
+
+/// Model, persistent context and temporary computation bytes, kept separate.
+#[derive(Debug, Clone, Copy)]
+pub struct GpuMemoryCounts {
+    /// Model allocation bytes.
+    pub model: u64,
+    /// Persistent context allocation bytes.
+    pub context: u64,
+    /// Temporary graph computation allocation bytes.
+    pub compute: u64,
+}
+
+/// Counts from the native context, not an admission decision or execution proof.
+#[derive(Debug)]
+pub struct GpuMemory {
+    /// Simulation versus owned-buffer accounting, from native model state.
+    pub kind: GpuMemoryKind,
+    /// Explicitly selected device's nonhost buffers.
+    pub selected: GpuMemoryCounts,
+    /// CPU and pinned-host buffers, never counted as GPU placement.
+    pub host: GpuMemoryCounts,
+}
+
+/// Fresh memory observation for the captured, validated native device.
+#[derive(Debug)]
+pub struct GpuDeviceMemory {
+    /// Currently available bytes; not reserved.
+    pub free: u64,
+    /// Total device memory bytes.
+    pub total: u64,
+}
+
+/// Opaque registry binding, borrowing the initialized backend for its lifetime.
+/// A public device snapshot cannot construct this value. No raw handle escapes.
+///
+/// ```compile_fail
+/// use llama_cpp_2::{llama_backend::LlamaBackend, gpu_observation::RegisteredGpu};
+/// fn backend_must_outlive_binding() {
+///     let backend = LlamaBackend::init().unwrap();
+///     let gpu = RegisteredGpu::bind(&backend, 0, "CUDA").unwrap();
+///     drop(backend);
+///     let _ = gpu.current();
+/// }
+/// ```
+pub struct RegisteredGpu<'backend> {
+    device: NonNull<sys::ggml_backend_device>,
+    registry: NonNull<sys::ggml_backend_reg>,
+    index: usize,
+    backend_name: String,
+    name: String,
+    description: String,
+    hardware_id: String,
+    integrated: bool,
+    total: u64,
+    _backend: PhantomData<&'backend crate::llama_backend::LlamaBackend>,
+}
+
+impl std::fmt::Debug for RegisteredGpu<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RegisteredGpu")
+            .field("index", &self.index)
+            .field("backend", &self.backend_name)
+            .finish_non_exhaustive()
+    }
+}
+
+// SAFETY: these immutable registry handles have the borrowed backend lifetime.
+// Only thread-safe public ggml device-property queries are called; no model,
+// context, callback or mutable native allocation is owned/shared by this token.
+unsafe impl Send for RegisteredGpu<'_> {}
+unsafe impl Sync for RegisteredGpu<'_> {}
+
+fn native_string(ptr: *const std::ffi::c_char) -> Result<String, GpuObservationError> {
+    if ptr.is_null() {
+        return Err(GpuObservationError::DeviceUnavailable);
+    }
+    // SAFETY: strings returned by ggml device/registry APIs live with the backend.
+    unsafe { std::ffi::CStr::from_ptr(ptr) }
+        .to_str()
+        .map(str::to_owned)
+        .map_err(|_| GpuObservationError::DeviceUnavailable)
+}
+
+fn same_registration<T, U>(
+    expected_device: *mut T,
+    current_device: *mut T,
+    expected_registry: *mut U,
+    current_registry: *mut U,
+) -> bool {
+    !expected_device.is_null()
+        && !expected_registry.is_null()
+        && expected_device == current_device
+        && expected_registry == current_registry
+}
+
+impl<'backend> RegisteredGpu<'backend> {
+    /// Bind the actual registered GPU and exact backend name (CUDA or Vulkan).
+    /// This queries the backend, and must not be used in a no-initialization test.
+    ///
+    /// # Errors
+    /// Rejects absent/non-GPU devices, unknown backends and invalid memory data.
+    pub fn bind(
+        _backend: &'backend crate::llama_backend::LlamaBackend,
+        index: usize,
+        backend_name: &str,
+    ) -> Result<Self, GpuObservationError> {
+        if !matches!(backend_name, "CUDA" | "Vulkan")
+            || unsafe { sys::ggml_backend_dev_count() } > 64
+        {
+            return Err(GpuObservationError::DeviceUnavailable);
+        }
+        let dev = NonNull::new(device(index)?).ok_or(GpuObservationError::DeviceUnavailable)?;
+        let registry = NonNull::new(unsafe { sys::ggml_backend_dev_backend_reg(dev.as_ptr()) })
+            .ok_or(GpuObservationError::DeviceUnavailable)?;
+        let actual = native_string(unsafe { sys::ggml_backend_reg_name(registry.as_ptr()) })?;
+        if actual != backend_name {
+            return Err(GpuObservationError::DeviceUnavailable);
+        }
+        let mut props = unsafe { std::mem::zeroed::<sys::ggml_backend_dev_props>() };
+        unsafe { sys::ggml_backend_dev_get_props(dev.as_ptr(), &raw mut props) };
+        let value = Self {
+            device: dev,
+            registry,
+            index,
+            backend_name: actual,
+            name: native_string(props.name)?,
+            description: native_string(props.description)?,
+            hardware_id: if props.device_id.is_null() {
+                String::new()
+            } else {
+                native_string(props.device_id)?
+            },
+            integrated: props.type_ == sys::GGML_BACKEND_DEVICE_TYPE_IGPU,
+            total: props.memory_total as u64,
+            _backend: PhantomData,
+        };
+        value.current()?;
+        Ok(value)
+    }
+
+    /// Registry-local index used by explicit model device selection.
+    #[must_use]
+    pub fn index(&self) -> usize {
+        self.index
+    }
+    /// Exact registered backend name.
+    #[must_use]
+    pub fn backend_name(&self) -> &str {
+        &self.backend_name
+    }
+    /// Exact registered device name; not a requested or inferred device.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    /// Backend-provided hardware description, retained for identity checks.
+    #[must_use]
+    pub fn description(&self) -> &str {
+        &self.description
+    }
+    /// Native hardware ID if the backend provides one; may be empty.
+    #[must_use]
+    pub fn hardware_id(&self) -> &str {
+        &self.hardware_id
+    }
+    /// Whether the registered device reports integrated GPU memory semantics.
+    #[must_use]
+    pub fn is_integrated(&self) -> bool {
+        self.integrated
+    }
+
+    /// Revalidate the captured native device and registry, then read free memory.
+    ///
+    /// # Errors
+    /// Rejects changed/foreign handles, identity or invalid memory observations.
+    pub fn current(&self) -> Result<GpuDeviceMemory, GpuObservationError> {
+        if !same_registration(
+            self.device.as_ptr(),
+            device(self.index)?,
+            self.registry.as_ptr(),
+            unsafe { sys::ggml_backend_dev_backend_reg(self.device.as_ptr()) },
+        ) || native_string(unsafe { sys::ggml_backend_reg_name(self.registry.as_ptr()) })?
+            != self.backend_name
+        {
+            return Err(GpuObservationError::DeviceUnavailable);
+        }
+        let mut props = unsafe { std::mem::zeroed::<sys::ggml_backend_dev_props>() };
+        unsafe { sys::ggml_backend_dev_get_props(self.device.as_ptr(), &raw mut props) };
+        let id = if props.device_id.is_null() {
+            String::new()
+        } else {
+            native_string(props.device_id)?
+        };
+        if native_string(props.name)? != self.name
+            || native_string(props.description)? != self.description
+            || id != self.hardware_id
+            || (props.type_ == sys::GGML_BACKEND_DEVICE_TYPE_IGPU) != self.integrated
+            || props.memory_total as u64 != self.total
+            || self.total == 0
+            || props.memory_free > props.memory_total
+        {
+            return Err(GpuObservationError::DeviceUnavailable);
+        }
+        Ok(GpuDeviceMemory {
+            free: props.memory_free as u64,
+            total: self.total,
+        })
+    }
+}
+
+pub(crate) unsafe fn memory(
+    ctx: *const sys::llama_context,
+    index: usize,
+) -> Result<GpuMemory, GpuObservationError> {
+    let mut raw = unsafe { std::mem::zeroed::<sys::llama_rs_gpu_memory_v1>() };
+    if !unsafe { sys::llama_rs_gpu_memory(ctx, device(index)?, &raw mut raw) }
+        || raw.abi_version != 1
+    {
+        return Err(GpuObservationError::MemoryUnavailable);
+    }
+    let kind = match raw.kind {
+        1 => GpuMemoryKind::Estimate,
+        2 => GpuMemoryKind::OwnedBuffers,
+        _ => return Err(GpuObservationError::MemoryUnavailable),
+    };
+    let counts = |n: sys::llama_rs_memory_counts_v1| GpuMemoryCounts {
+        model: n.model,
+        context: n.context,
+        compute: n.compute,
+    };
+    Ok(GpuMemory {
+        kind,
+        selected: counts(raw.selected),
+        host: counts(raw.host),
+    })
 }
 
 /// Counts of actual selected-device nonhost weight buffers, not a layer claim.
@@ -248,6 +497,45 @@ mod tests {
         fn require_send<T: Send>() {}
         require_send::<Observer>();
         require_send::<crate::context::LlamaContext<'static>>();
+        require_send::<RegisteredGpu<'static>>();
+    }
+
+    #[test]
+    fn null_and_foreign_registration_cannot_match() {
+        let mut dev = 1u8;
+        let mut other = 2u8;
+        let mut reg = 3u8;
+        let mut foreign = 4u8;
+        assert!(same_registration(
+            &raw mut dev,
+            &raw mut dev,
+            &raw mut reg,
+            &raw mut reg
+        ));
+        assert!(!same_registration(
+            &raw mut dev,
+            &raw mut other,
+            &raw mut reg,
+            &raw mut reg
+        ));
+        assert!(!same_registration(
+            &raw mut dev,
+            &raw mut dev,
+            &raw mut reg,
+            &raw mut foreign
+        ));
+        assert!(!same_registration::<u8, u8>(
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &raw mut reg,
+            &raw mut reg
+        ));
+        assert!(!same_registration::<u8, u8>(
+            &raw mut dev,
+            &raw mut dev,
+            std::ptr::null_mut(),
+            std::ptr::null_mut()
+        ));
     }
 
     type Trace = Rc<RefCell<Vec<&'static str>>>;
@@ -360,6 +648,15 @@ mod tests {
             assert_eq!(placement.abi_version, 0);
             assert_eq!(placement.allocated_buffer_bytes, 0);
             sys::llama_rs_gpu_observer_free(std::ptr::null_mut());
+            let mut memory = std::mem::zeroed::<sys::llama_rs_gpu_memory_v1>();
+            memory.abi_version = 9;
+            assert!(!sys::llama_rs_gpu_memory(
+                std::ptr::null(),
+                std::ptr::null_mut(),
+                &raw mut memory
+            ));
+            assert_eq!(memory.abi_version, 0);
+            assert_eq!(memory.kind, 0);
         }
     }
 }

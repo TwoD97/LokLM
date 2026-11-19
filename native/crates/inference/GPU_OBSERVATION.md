@@ -7,6 +7,8 @@ loader or a validated GPU runtime. CPU-native partial validation of source
 initialization, model, CUDA/Vulkan compilation or benchmark ran. Historical
 application executable artifacts remain unchanged. The separate cached-graph
 harness validation of `205f2fa5` is recorded below; it is not GPU validation.
+The later **uncompiled** loader/device/memory extension is described in
+`GPU_LOADER.md`. Its updated manifest must not inherit these earlier test claims.
 
 ## Source and dependency scope
 
@@ -25,7 +27,7 @@ file differences/additions/removals without mutating source. No source was
 downloaded; original cached archives were used. Only the two missing license
 texts were fetched from the exact pinned upstream revision, separately recorded.
 
-Current patch changes nine existing files and adds five code/test files plus
+Current patch changes nine existing files and adds seven code/test files plus
 four root license copies. It includes Rust API documentation, compile-fail examples, state
 tests and modification notices, with no removed upstream lines. This exceeds
 the early 250–450-line implementation estimate; use the generated exact diff,
@@ -252,7 +254,7 @@ runtime negatives and callback overhead remain acceptance gates.
 ## Manual testing
 
 1. Review `VENDOR_PATCH.json`, `vendor-observation.patch` and the source manifest.
-   Run the Python audit: expect only the nine changes/nine additions listed
+   Run the Python audit: expect only the nine changes/eleven additions recorded
    above and no removed originals. Verify both license hashes independently.
 2. After a separately granted CPU2 native build slot, run locked/offline wrapper
    tests, including the null-handle FFI test, Send/!Sync assertions and exclusive

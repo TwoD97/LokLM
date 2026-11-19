@@ -62,6 +62,18 @@ int llama_rs_fit_params(
 
 void llama_rs_memory_breakdown_print(const struct llama_context * ctx);
 
+// Counts-only memory accounting. kind: 1 = no_alloc estimate, 2 = owned
+// buffers. Neither includes total driver peak nor proves execution.
+struct llama_rs_memory_counts_v1 {
+    uint64_t model, context, compute;
+};
+struct llama_rs_gpu_memory_v1 {
+    uint32_t abi_version, kind;
+    struct llama_rs_memory_counts_v1 selected, host;
+};
+bool llama_rs_gpu_memory(const struct llama_context *, ggml_backend_dev_t,
+                         struct llama_rs_gpu_memory_v1 *);
+
 // LokLM counts-only observation ABI v1. These are not requested layer counts.
 struct llama_rs_gpu_placement_v1 {
     uint32_t abi_version;

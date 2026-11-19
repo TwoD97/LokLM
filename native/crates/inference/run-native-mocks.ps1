@@ -9,7 +9,7 @@ if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'MSVC BuildTools unavail
 $devcmd = Join-Path $installation 'Common7/Tools/VsDevCmd.bat'
 if (-not (Test-Path -LiteralPath $devcmd)) { throw 'VsDevCmd not found' }
 New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
-foreach ($name in @('gpu_observer_state', 'gpu_observer_native')) {
+foreach ($name in @('gpu_observer_state', 'gpu_observer_native', 'gpu_memory_native')) {
     $source = Join-Path $testRoot "tests/$name.cpp"
     $exe = Join-Path $outputRoot "$name.exe"
     $obj = Join-Path $outputRoot "$name.obj"

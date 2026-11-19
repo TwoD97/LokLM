@@ -1,5 +1,6 @@
-//! Explicit synthetic vocabulary/CPU validation. No discovery or network.
-//! cargo run --release -p loklm-inference --example checked -- grammar|generate GGUF
+//! Explicit synthetic vocabulary/GPU validation. No discovery or network.
+//! Vocabulary-only: checked grammar GGUF. GPU: checked generate GGUF registry-index layers.
+//! Generation requires an explicitly built GPU backend and separately scheduled runtime slot.
 use llama_cpp_2::{
     llama_backend::LlamaBackend,
     model::{LlamaModel, params::LlamaModelParams},
@@ -12,7 +13,7 @@ use loklm_core::{
     qa::Language,
     session::{Sessions, Ticket},
 };
-use loklm_inference::{Model, ModelKind};
+use loklm_inference::{GpuLoadRequest, Model, ModelKind, gpu_policy};
 use serde_json::json;
 use std::{path::Path, time::Instant};
 
@@ -132,7 +133,7 @@ fn input(language: Language) -> ContextInput {
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 2 {
+    if args.len() != 4 && !(args.len() == 2 && args[0] == "grammar") {
         return Err("Expected grammar|generate and explicit canonical Qwen4B GGUF".into());
     }
     let sessions = Sessions::default();
@@ -144,7 +145,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args[0] != "generate" {
         return Err("Unknown mode".into());
     }
-    let model = Model::load(Path::new(&args[1]), ModelKind::Qwen4B, &ticket)?;
+    let request = GpuLoadRequest {
+        device: gpu_policy::DeviceId {
+            backend: gpu_policy::compiled_backend().ok_or("No explicit GPU backend compiled")?,
+            ordinal: args[2].parse()?,
+        },
+        requested_layers: args[3].parse()?,
+    };
+    let model = Model::load_on_gpu(Path::new(&args[1]), ModelKind::Qwen4B, request, &ticket)?;
     let mut results = Vec::new();
     for language in [Language::En, Language::De] {
         let context =

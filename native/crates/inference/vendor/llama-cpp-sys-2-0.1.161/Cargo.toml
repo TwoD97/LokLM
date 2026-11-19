@@ -25,6 +25,8 @@ include = [
     "wrapper_common.cpp",
     "gpu_observer_state.h",
     "gpu_observer_impl.h",
+    "gpu_memory_impl.h",
+    "tests/gpu_memory_native.cpp",
     "tests/gpu_observer_state.cpp",
     "tests/gpu_observer_native.cpp",
     "wrapper_utils.h",

@@ -496,6 +496,20 @@ impl<'model> LlamaContext<'model> {
     pub fn print_memory_breakdown(&self) {
         unsafe { llama_cpp_sys_2::llama_rs_memory_breakdown_print(self.context.as_ptr()) }
     }
+
+    /// Selected-device and host accounting, tagged as simulation or owned buffers.
+    /// This is not execution evidence or a measurement of total driver peak.
+    ///
+    /// # Errors
+    /// Rejects unknown/foreign nonhost buffers and invalid/overflowing accounting.
+    #[cfg(feature = "common")]
+    pub fn gpu_memory(
+        &self,
+        device_index: usize,
+    ) -> Result<crate::gpu_observation::GpuMemory, crate::gpu_observation::GpuObservationError>
+    {
+        unsafe { crate::gpu_observation::memory(self.context.as_ptr(), device_index) }
+    }
 }
 
 impl Drop for LlamaContext<'_> {

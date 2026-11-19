@@ -1,10 +1,6 @@
-//! Private in-process CPU llama.cpp runtime. No server, downloads or discovery.
+//! Explicit in-process observed GPU runtime. No server, downloads or implicit device.
 //! Only explicit files with a pinned LokLM manifest digest are admitted.
 use llama_cpp_2::{
-    context::{
-        LlamaContext,
-        params::{LlamaContextParams, LlamaPoolingType},
-    },
     llama_backend::LlamaBackend,
     llama_batch::LlamaBatch,
     model::{LlamaChatMessage, LlamaModel, params::LlamaModelParams},
@@ -21,13 +17,21 @@ use loklm_core::{
     session::Ticket,
 };
 use sha2::{Digest, Sha256};
-use std::{fs::File, io::Read, num::NonZeroU32, path::Path, sync::OnceLock};
+use std::{
+    fs::File,
+    io::Read,
+    path::Path,
+    sync::{Mutex, OnceLock},
+};
 use zeroize::Zeroizing;
 #[path = "bounded.rs"]
 mod bounded;
 #[path = "stream.rs"]
 mod stream;
 pub use bounded::ThoughtCounts;
+#[path = "llama_gpu.rs"]
+mod gpu;
+pub use gpu::{GpuLoadReport, GpuLoadRequest};
 
 fn chat_tokens(
     model: &LlamaModel,
@@ -114,18 +118,21 @@ fn bounded_plan(model: &LlamaModel, max_output: usize) -> Result<bounded::Plan> 
     bounded::Plan::new(close, suffix, max_output)
 }
 
-struct NativeThoughts<'a, 'model, 'batch> {
-    model: &'a LlamaModel,
-    context: &'a mut LlamaContext<'model>,
+struct NativeThoughts<'a, 'model, 'runtime, 'batch> {
+    context: &'a mut gpu::ObservedContext<'model, 'runtime>,
+    ticket: &'a Ticket,
     batch: &'a mut LlamaBatch<'batch>,
     position: &'a mut i32,
     sampler: LlamaSampler,
 }
-impl bounded::Runtime for NativeThoughts<'_, '_, '_> {
+impl bounded::Runtime for NativeThoughts<'_, '_, '_, '_> {
     fn sample(&mut self) -> Result<LlamaToken> {
         memory_guard(768 * 1024 * 1024)?;
         // The binding accepts into this greedy sampler exactly once.
-        Ok(self.sampler.sample(self.context, self.batch.n_tokens() - 1))
+        self.context.publication(self.ticket)?;
+        Ok(self
+            .sampler
+            .sample(self.context.raw(), self.batch.n_tokens() - 1))
     }
     fn commit(&mut self, token: LlamaToken) -> Result<()> {
         memory_guard(768 * 1024 * 1024)?;
@@ -134,12 +141,10 @@ impl bounded::Runtime for NativeThoughts<'_, '_, '_> {
             .add(token, *self.position, &[0], true)
             .map_err(|_| fail("Private token batch failed"))?;
         *self.position += 1;
-        self.context
-            .decode(self.batch)
-            .map_err(|_| fail("Private token evaluation failed"))
+        self.context.decode(self.batch, self.ticket)
     }
     fn is_eog(&self, token: LlamaToken) -> bool {
-        self.model.vocab().is_eog(token)
+        self.context.raw().vocab().is_eog(token)
     }
 }
 
@@ -172,7 +177,7 @@ pub fn verify_qwen_template(path: &Path, ticket: &Ticket) -> Result<()> {
     ticket.check()
 }
 
-pub const RUNTIME_ID: &str = "llama-cpp-2-0.1.161-cpu-v1";
+pub const RUNTIME_ID: &str = "llama-cpp-2-0.1.161-explicit-gpu-observed-v2";
 /// Generation provenance is separate from embedding/index identity. Enabling
 /// common exposes the pinned C++ schema compiler; it does not select another model.
 pub const CHECKED_GENERATION_VERSION: &str = "qwen-chatml-bounded128-gbnf-typed-comparison-v32-2";
@@ -289,15 +294,15 @@ fn available_memory() -> Option<u64> {
             .nth(1)?
             .parse::<u64>()
             .ok()
-            .map(|n| n * 1024);
+            .and_then(|n| n.checked_mul(1024));
     }
     #[cfg(not(any(windows, target_os = "linux")))]
     None
 }
 fn memory_guard(required: u64) -> Result<()> {
-    if available_memory().is_some_and(|free| free < required) {
+    if available_memory().is_none_or(|free| free < required) {
         return Err(fail(
-            "Insufficient free RAM for this CPU model/context; unload preview models or retry when more memory is available",
+            "Insufficient or unknown host RAM for this model/context",
         ));
     }
     Ok(())
@@ -335,8 +340,26 @@ pub fn verify_file(path: &Path, expected: &str, ticket: &Ticket) -> Result<()> {
     }
     ticket.check()
 }
+fn guarded_model_file(path: &Path) -> Result<File> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        Ok(std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(1)
+            .open(path)?)
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        Err(fail(
+            "This GPU adapter requires a validated immutable model-file guard for this platform",
+        ))
+    }
+}
 pub struct Model {
-    model: LlamaModel,
+    model: Mutex<LlamaModel>,
+    gpu: gpu::Runtime,
     kind: ModelKind,
     // On Windows deny model replacement/writes while its mapped pages are live.
     // Drop order releases llama.cpp before this guard.
@@ -354,8 +377,9 @@ impl Model {
         if query.len() > 4096 || documents.len() > 50 {
             return Err(fail("Rerank request exceeds bounded candidate limits"));
         }
-        let vocab = self.model.vocab();
-        let query = vocab.tokenize(query.as_bytes(), false, false);
+        let mut model = gpu::acquire(&self.model, ticket)?;
+        let _gate = self.gpu.gate(ticket)?;
+        let query = model.vocab().tokenize(query.as_bytes(), false, false);
         let mut scores = Vec::new();
         for document in documents {
             ticket.check()?;
@@ -364,6 +388,7 @@ impl Model {
             // units. Preserve the full stored source separately for citations.
             let bounded = models::prepare_rerank_passage(document);
             let mut tokens = Vec::new();
+            let vocab = model.vocab();
             if vocab.bos().0 >= 0 {
                 tokens.push(vocab.bos());
             }
@@ -381,34 +406,26 @@ impl Model {
             if tokens.len() >= 1024 {
                 return Err(fail("Reranker input exceeds original 1024-token context"));
             }
-            let params = LlamaContextParams::default()
-                .with_n_ctx(NonZeroU32::new(1024))
-                .with_n_batch(1024)
-                .with_n_ubatch(1024)
-                .with_n_threads(2)
-                .with_n_threads_batch(2)
-                .with_embeddings(true)
-                .with_pooling_type(LlamaPoolingType::Rank);
-            let mut ctx = self
-                .model
-                .new_context(backend()?, params)
-                .map_err(|_| fail("Rerank context failed"))?;
+            let mut ctx = self.gpu.context(&mut model, self.kind, 1024, ticket)?;
             let mut batch = LlamaBatch::new(1024, 1);
             batch
                 .add_sequence(&tokens, 0, false)
                 .map_err(|_| fail("Rerank batch failed"))?;
-            ctx.decode(&mut batch)
-                .map_err(|_| fail("Rerank evaluation failed"))?;
+            ctx.decode(&mut batch, ticket)?;
+            ctx.publication(ticket)?;
             ticket.check()?;
             let rank = ctx
+                .raw()
                 .embeddings_seq_ith(0)
                 .map_err(|_| fail("Missing rerank output"))?;
             if rank.len() != 1 || !rank[0].is_finite() {
                 return Err(fail("Invalid rerank output"));
             }
             let score = 1.0 / (1.0 + (-f64::from(rank[0])).exp());
+            ctx.publication(ticket)?;
             scores.push(score);
         }
+        ticket.check()?;
         Ok(scores)
     }
     pub fn embedding_fingerprint(&self, codebase: bool) -> Result<String> {
@@ -419,31 +436,46 @@ impl Model {
         };
         let base = models::fingerprint(self.kind.sha(), models::EMBEDDING_DIM, kind, codebase)?;
         Ok(hex::encode(Sha256::digest(
-            format!("{base}:{RUNTIME_ID}").as_bytes(),
+            format!("{base}:{}", self.gpu.report.numeric_identity()).as_bytes(),
         )))
     }
-    pub fn load(path: &Path, kind: ModelKind, ticket: &Ticket) -> Result<Self> {
-        let mut options = std::fs::OpenOptions::new();
-        options.read(true);
-        #[cfg(windows)]
+    /// Deprecated implicit load path fails before touching a file or backend.
+    /// Call load_on_gpu with an explicit supported device and layer request.
+    pub fn load(_path: &Path, _kind: ModelKind, ticket: &Ticket) -> Result<Self> {
+        ticket.check()?;
+        Err(fail(
+            "Explicit GPU selection is required; implicit CPU loading is disabled",
+        ))
+    }
+
+    pub fn gpu_load_report(&self) -> &GpuLoadReport {
+        &self.gpu.report
+    }
+
+    pub fn load_on_gpu(
+        path: &Path,
+        kind: ModelKind,
+        request: GpuLoadRequest,
+        ticket: &Ticket,
+    ) -> Result<Self> {
+        ticket.check()?;
+        if !crate::gpu_runtime_policy::valid_layers(request.requested_layers)
+            || crate::gpu_policy::compiled_backend() != Some(request.device.backend)
         {
-            use std::os::windows::fs::OpenOptionsExt;
-            options.share_mode(1);
+            return Err(fail(
+                "Explicit supported GPU backend and exact positive layer count required",
+            ));
         }
-        let verified_file = options.open(path)?;
-        let reserve = if matches!(kind, ModelKind::Qwen4B | ModelKind::LegacyLite) {
-            2 * 1024 * 1024 * 1024
-        } else {
-            1024 * 1024 * 1024
-        };
-        memory_guard(verified_file.metadata()?.len().saturating_add(reserve))?;
-        verify_file(path, kind.sha(), ticket)?;
-        let params = LlamaModelParams::default().with_n_gpu_layers(0);
-        let model = LlamaModel::load_from_file(backend()?, path, &params)
-            .map_err(|_| fail("Could not load verified GGUF"))?;
+        let path = std::fs::canonicalize(path)?;
+        let verified_file = guarded_model_file(&path)?;
+        // The held handle denies write/delete sharing throughout simulation,
+        // load, mapping and every request. Hash validation is still mandatory.
+        verify_file(&path, kind.sha(), ticket)?;
+        let (model, gpu) = gpu::Runtime::load(&path, kind, request, ticket)?;
         ticket.check()?;
         Ok(Self {
-            model,
+            model: Mutex::new(model),
+            gpu,
             kind,
             _verified_file: verified_file,
         })
@@ -456,9 +488,9 @@ impl Model {
         ticket: &Ticket,
     ) -> Result<Vec<f32>> {
         ticket.check()?;
-        let (kind, pooling) = match self.kind {
-            ModelKind::BgeM3 => (Embedder::BgeM3, LlamaPoolingType::Mean),
-            ModelKind::Qwen3Embedding => (Embedder::Qwen3Embedding, LlamaPoolingType::Last),
+        let kind = match self.kind {
+            ModelKind::BgeM3 => Embedder::BgeM3,
+            ModelKind::Qwen3Embedding => Embedder::Qwen3Embedding,
             _ => return Err(fail("Selected model is not an embedder")),
         };
         let input = Zeroizing::new(if is_query {
@@ -469,37 +501,30 @@ impl Model {
         if input.is_empty() {
             return Err(fail("Empty embedding input"));
         }
-        let tokens = self.model.vocab().tokenize(input.as_bytes(), true, false);
+        let mut model = gpu::acquire(&self.model, ticket)?;
+        let _gate = self.gpu.gate(ticket)?;
+        let tokens = model.vocab().tokenize(input.as_bytes(), true, false);
         if tokens.len() > 4096 {
             return Err(fail(
                 "Embedding exceeds 4096 tokens; original text was not truncated further",
             ));
         }
-        let params = LlamaContextParams::default()
-            .with_n_ctx(NonZeroU32::new(4096))
-            .with_n_batch(4096)
-            .with_n_ubatch(4096)
-            .with_n_threads(2)
-            .with_n_threads_batch(2)
-            .with_embeddings(true)
-            .with_pooling_type(pooling);
-        let mut ctx = self
-            .model
-            .new_context(backend()?, params)
-            .map_err(|_| fail("Embedding context failed"))?;
+        let mut ctx = self.gpu.context(&mut model, self.kind, 4096, ticket)?;
         let mut batch = LlamaBatch::new(4096, 1);
         batch
             .add_sequence(&tokens, 0, false)
             .map_err(|_| fail("Embedding token batch failed"))?;
         ticket.check()?;
-        ctx.decode(&mut batch)
-            .map_err(|_| fail("Embedding evaluation failed"))?;
+        ctx.decode(&mut batch, ticket)?;
+        ctx.publication(ticket)?;
         ticket.check()?;
         let mut vector = ctx
+            .raw()
             .embeddings_seq_ith(0)
             .map_err(|_| fail("Missing model embedding"))?
             .to_vec();
         models::normalize(&mut vector, models::EMBEDDING_DIM)?;
+        ctx.publication(ticket)?;
         Ok(vector)
     }
     /// Exact tokenizer admission: never rely on prompt estimates to truncate.
@@ -526,7 +551,9 @@ impl Model {
             ticket,
             emit,
         )?;
-        Ok(result.raw.to_string())
+        let answer = result.raw.to_string();
+        ticket.check()?;
+        Ok(answer)
     }
 
     /// Buffered structured generation. Syntax constraints do not establish
@@ -603,37 +630,32 @@ impl Model {
         if !matches!(self.kind, ModelKind::Qwen4B | ModelKind::LegacyLite) {
             return Err(fail("Selected model is not a generator"));
         }
+        let mut model = gpu::acquire(&self.model, ticket)?;
+        let _gate = self.gpu.gate(ticket)?;
         let thought_plan = if input.bounded_thoughts {
             if !matches!(self.kind, ModelKind::Qwen4B) || input.grammar.is_none() {
                 return Err(fail("Bounded thoughts require the checked Qwen4B profile"));
             }
-            Some(bounded_plan(&self.model, input.max_output)?)
+            Some(bounded_plan(&model, input.max_output)?)
         } else {
             None
         };
         let tokens = if input.bounded_thoughts {
-            framed_chat_tokens(&self.model, input.system, input.prompt, true)?
+            framed_chat_tokens(&model, input.system, input.prompt, true)?
         } else {
-            chat_tokens(&self.model, input.system, input.prompt)?
+            chat_tokens(&model, input.system, input.prompt)?
         };
         admit_tokens(tokens.len(), input.max_output, input.window, input.margin)?;
         let mut sampler = if let Some(grammar) = input.grammar {
-            let constraint = LlamaSampler::grammar(&self.model, grammar, "root")
+            let constraint = LlamaSampler::grammar(&model, grammar, "root")
                 .map_err(|_| fail("Checked grammar initialization failed"))?;
             LlamaSampler::chain([constraint, LlamaSampler::greedy()], true)
         } else {
             LlamaSampler::greedy()
         };
-        let params = LlamaContextParams::default()
-            .with_n_ctx(NonZeroU32::new(input.window as u32))
-            .with_n_batch(32)
-            .with_n_ubatch(32)
-            .with_n_threads(2)
-            .with_n_threads_batch(2);
         let mut ctx = self
-            .model
-            .new_context(backend()?, params)
-            .map_err(|_| fail("Generation context failed"))?;
+            .gpu
+            .context(&mut model, self.kind, input.window, ticket)?;
         let mut batch = LlamaBatch::new(32, 1);
         let mut pos = 0i32;
         for part in tokens.chunks(32) {
@@ -646,8 +668,7 @@ impl Model {
                     .map_err(|_| fail("Prompt token batch failed"))?;
                 pos += 1;
             }
-            ctx.decode(&mut batch)
-                .map_err(|_| fail("Prompt evaluation failed"))?;
+            ctx.decode(&mut batch, ticket)?;
         }
         // Each request owns a fresh context. All return/error paths drop it
         // (llama_free); there is no reused sequence or private KV state carried
@@ -655,8 +676,8 @@ impl Model {
         let thoughts = if let Some(plan) = thought_plan {
             bounded::run(
                 &mut NativeThoughts {
-                    model: &self.model,
                     context: &mut ctx,
+                    ticket,
                     batch: &mut batch,
                     position: &mut pos,
                     sampler: LlamaSampler::greedy(),
@@ -677,16 +698,17 @@ impl Model {
         for _ in private_tokens..input.max_output {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
-            let token = sampler.sample(&ctx, batch.n_tokens() - 1);
+            ctx.publication(ticket)?;
+            let token = sampler.sample(ctx.raw(), batch.n_tokens() - 1);
             // sample() already accepts once. Double acceptance corrupts the
             // state of a grammar sampler (greedy alone previously hid this).
             output_tokens += 1;
-            if self.model.vocab().is_eog(token) {
+            if ctx.raw().vocab().is_eog(token) {
                 decoder.decode(&[], true)?;
                 ended = true;
                 break;
             }
-            let bytes = self.model.vocab().token_to_piece(token, true, None);
+            let bytes = ctx.raw().vocab().token_to_piece(token, true, None);
             let mut part = decoder.decode(&bytes, false)?;
             ticket.check()?;
             if input.grammar.is_none() {
@@ -694,7 +716,9 @@ impl Model {
                 if loops.feed(&part) {
                     return Err(fail("Generation stopped because of a repetition loop"));
                 }
+                ctx.publication(ticket)?;
                 emit(&part)?;
+                ticket.check()?;
             }
             if answer.len().saturating_add(part.len()) > 1_048_576 {
                 return Err(fail("Generated answer exceeds byte bounds"));
@@ -705,8 +729,7 @@ impl Model {
                 .add(token, pos, &[0], true)
                 .map_err(|_| fail("Generation token batch failed"))?;
             pos += 1;
-            ctx.decode(&mut batch)
-                .map_err(|_| fail("Generation evaluation failed"))?;
+            ctx.decode(&mut batch, ticket)?;
         }
         ticket.check()?;
         filter.finish();
@@ -715,6 +738,7 @@ impl Model {
                 "Answer reached the token limit; incomplete answer was not published",
             ));
         }
+        ctx.publication(ticket)?;
         Ok(Generated {
             raw: answer,
             prompt_tokens: tokens.len(),
@@ -728,6 +752,35 @@ impl Model {
 mod tests {
     use super::*;
     use loklm_core::session::Sessions;
+    #[test]
+    fn implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend() {
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let missing = Path::new("synthetic-file-that-must-not-be-opened.gguf");
+        let error = Model::load(missing, ModelKind::Qwen4B, &ticket)
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("Explicit GPU selection"));
+        for layers in [0, u32::MAX] {
+            let request = GpuLoadRequest {
+                device: crate::gpu_policy::DeviceId {
+                    backend: crate::gpu_policy::GpuBackend::Cuda,
+                    ordinal: 0,
+                },
+                requested_layers: layers,
+            };
+            let error = Model::load_on_gpu(missing, ModelKind::Qwen4B, request, &ticket)
+                .err()
+                .unwrap();
+            assert!(error.to_string().contains("exact positive layer count"));
+        }
+        ticket.cancel();
+        assert!(matches!(
+            Model::load(missing, ModelKind::Qwen4B, &ticket),
+            Err(Error::Revoked)
+        ));
+    }
     #[test]
     fn exact_admission_keeps_output_and_margin_without_overflow() {
         assert!(admit_tokens(5196, 2176, 8192, 820).is_ok());

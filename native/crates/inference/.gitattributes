@@ -1,4 +1,6 @@
 # Keep authenticated vendor source bytes identical across checkout platforms.
 vendor/** -text
 vendor-licenses/** -text
-vendor-observation.patch -text
+# A unified diff represents an empty context line with a single space.
+# Keep that required syntax; actual source files retain normal whitespace checks.
+vendor-observation.patch -text whitespace=-blank-at-eol

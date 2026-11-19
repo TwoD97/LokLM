@@ -5,7 +5,8 @@ edition = "2024"
 license = "MIT"
 
 [features]
-# Transitional callers retain the historical adapter. This is not GPU acceptance.
+# Default preserves API availability, but loading requires an explicit GPU build
+# and request. The legacy Model::load path fails without initializing a backend.
 default = ["engine-llama"]
 engine-llama = ["dep:llama-cpp-2"]
 gpu-cuda = ["engine-llama", "llama-cpp-2/cuda"]

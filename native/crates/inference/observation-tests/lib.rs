@@ -4,6 +4,7 @@
 
 // The included module's trait tests refer to the real wrapper context type.
 pub use llama_cpp_2::context;
+pub use llama_cpp_2::llama_backend;
 
 // Production-only entry points in the shared file are intentionally not called
 // by these null/lifecycle tests; unused functions here do not imply unused code

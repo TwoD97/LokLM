@@ -1,11 +1,15 @@
-//! Explicit CPU-only smoke test. Args: embedding|generation path/to/model.gguf
+//! Explicit GPU smoke test: mode path/to/model.gguf registry-index layers.
+//! Metadata-only template mode still takes only mode/path and does no inference.
 //! Never discovers personal vaults or contacts an existing model server.
 use loklm_core::{qa, session::Sessions};
-use loklm_inference::{Model, ModelKind};
+use loklm_inference::{GpuLoadRequest, Model, ModelKind, gpu_policy};
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
-    if args.len() != 2 {
-        return Err("Expected embedding|generation and an explicit GGUF path".into());
+    if args.len() != 4 && !(args.len() == 2 && args[0] == "template") {
+        return Err(
+            "Expected mode, explicit GGUF path, registry device index and positive GPU layers"
+                .into(),
+        );
     }
     let sessions = Sessions::default();
     sessions.publish(sessions.epoch())?;
@@ -23,7 +27,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "generation" => ModelKind::Qwen4B,
         _ => return Err("Unknown mode".into()),
     };
-    let model = Model::load(std::path::Path::new(&args[1]), kind, &ticket)?;
+    let request = GpuLoadRequest {
+        device: gpu_policy::DeviceId {
+            backend: gpu_policy::compiled_backend().ok_or("No explicit GPU backend compiled")?,
+            ordinal: args[2].parse()?,
+        },
+        requested_layers: args[3].parse()?,
+    };
+    let model = Model::load_on_gpu(std::path::Path::new(&args[1]), kind, request, &ticket)?;
     if args[0] == "rerank" {
         let documents = vec![
             "Berlin is the capital of Germany.".to_string(),
