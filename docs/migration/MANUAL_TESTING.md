@@ -241,3 +241,31 @@ installing over the old app or migrating real data needs final user approval.
 3. Save a theme/security change, close and reopen the app, and verify persistence.
    The source-only class fix reuses the original Settings button styles; native
    rebuild and visual verification are pending the next coordinated slot.
+
+### Coordinated actual checked-model acceptance (prepared, not run)
+
+1. Obtain the exclusive CPU/model/native slot from the coordinator and an explicit
+   existing canonical model directory. Keep other model services idle; no GPU,
+   microphone or training is part of this run. At least 8 GiB free physical RAM
+   is the acceptance preflight; the runtime also performs RAM admission checks.
+2. Verify the frozen checked example hash in `windows-integrated-executable.json`.
+   Run `native/target/release/examples/checked.exe grammar <explicit GGUF>` and
+   then `generate <explicit GGUF>` sequentially, retaining exit status and output.
+   Expected: pinned vocabulary grammar checks; synthetic DE/EN ALPHA-47 cited
+   results, private counts at most 128, combined budget bound, ordinary streaming,
+   timed cancel/lock. Do not infer all decode-phase races from a timer smoke.
+3. Set `LOKLM_TEST_GENERATION=1`, `LOKLM_TEST_MODELS_DIR` to that provided directory,
+   and `LOKLM_NATIVE_BUILD_MANIFEST` to the exact admitted manifest. Run
+   `node native/scripts/checked-ui.mjs`. It checks the picker-adapter SHA before
+   launching, creates an isolated `native-ui-checked-model-*` vault and original
+   synthetic Markdown, loads only Qwen4B, and uses lexical retrieval.
+4. Expect UI first/history cited answers and source navigation, actual checked
+   German IPC routing with exactly one final validated public channel emission,
+   a clean subsequent request, cancel interruption persistence, busy workspace/
+   source guards, lock clearing/revocation/no late assistant/model unload, and
+   explicit keep/confirm source removal preserving the original bytes. Inspect
+   `checked-model-chat.png` and `checked-model-ui-result.json`; failures remain
+   failures. A syntax check of this prepared script is not runtime acceptance.
+5. Confirm the owned native/CDP processes exit and explicitly release the slot.
+   Dense/reranker end-to-end, all private/final decode phases, normal OS picker,
+   complete QA routing and matched performance measurements remain separate gates.
