@@ -8,15 +8,15 @@ impl Default for Utf8Decoder {
     }
 }
 impl Utf8Decoder {
-    pub fn decode(&mut self, bytes: &[u8], last: bool) -> crate::Result<String> {
+    pub fn decode(&mut self, bytes: &[u8], last: bool) -> super::Result<String> {
         let capacity = self
             .0
             .max_utf8_buffer_length(bytes.len())
-            .ok_or_else(|| crate::fail("Token decode capacity"))?;
+            .ok_or_else(|| super::fail("Token decode capacity"))?;
         let mut text = String::with_capacity(capacity);
         let (_, read, broken) = self.0.decode_to_string(bytes, &mut text, last);
         if read != bytes.len() || broken {
-            return Err(crate::fail("Invalid model UTF-8 output"));
+            return Err(super::fail("Invalid model UTF-8 output"));
         }
         Ok(text)
     }
