@@ -480,26 +480,30 @@ impl LlamaModel {
         if !observer.set_params(&mut local_params) {
             return Err(E::ExistingCallback);
         }
-        // Unlike the upstream &self constructor, this call holds &mut model.
-        let raw = unsafe {
-            llama_cpp_sys_2::llama_new_context_with_model(self.model.as_mut_ptr(), local_params)
-        };
-        let context = Ptr::new(raw).ok_or(E::ContextCreation)?;
-        let mut context = LlamaContext::new(context);
-        // Transfer ownership BEFORE attachment: on any later failure context Drop
-        // frees llama (callbacks included) before Rust drops the observer field.
-        context.gpu_observer = Some(observer);
-        let raw_context = context.context.as_mut_ptr();
-        if !unsafe {
-            context
-                .gpu_observer
-                .as_mut()
-                .expect("observer was installed")
-                .attach(raw_context)
-        } {
-            return Err(E::ObserverAttachment);
-        }
-        Ok(context)
+        crate::gpu_observation::finish_construction(
+            observer,
+            || {
+                // Unlike the upstream &self constructor, this holds &mut model.
+                let raw = unsafe {
+                    llama_cpp_sys_2::llama_new_context_with_model(
+                        self.model.as_mut_ptr(),
+                        local_params,
+                    )
+                };
+                Ok(LlamaContext::new(Ptr::new(raw).ok_or(E::ContextCreation)?))
+            },
+            |context, observer| context.gpu_observer = Some(observer),
+            |context| {
+                let raw = context.context.as_mut_ptr();
+                unsafe {
+                    context
+                        .gpu_observer
+                        .as_mut()
+                        .expect("observer was installed")
+                        .attach(raw)
+                }
+            },
+        )
     }
 
     /// Create a new context bound to another context via llama.cpp's `ctx_other` field.

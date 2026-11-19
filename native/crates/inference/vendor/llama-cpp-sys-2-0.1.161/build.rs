@@ -710,6 +710,7 @@ fn main() {
     println!("cargo:rerun-if-changed=wrapper_common.h");
     println!("cargo:rerun-if-changed=wrapper_common.cpp");
     println!("cargo:rerun-if-changed=gpu_observer_state.h");
+    println!("cargo:rerun-if-changed=gpu_observer_impl.h");
     println!("cargo:rerun-if-changed=wrapper_utils.h");
     println!("cargo:rerun-if-changed=wrapper_mtmd.h");
 

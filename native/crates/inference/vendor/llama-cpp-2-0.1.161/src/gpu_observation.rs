@@ -133,6 +133,22 @@ pub(crate) struct Observer {
     _not_sync: PhantomData<Cell<()>>,
 }
 
+/// Shared construction choreography, tested with drop sentinels. The observer
+/// stays owned through creation and is moved into the context BEFORE attach.
+pub(crate) fn finish_construction<O, C>(
+    observer: O,
+    create: impl FnOnce() -> Result<C, GpuObservationError>,
+    install: impl FnOnce(&mut C, O),
+    attach: impl FnOnce(&mut C) -> bool,
+) -> Result<C, GpuObservationError> {
+    let mut context = create()?;
+    install(&mut context, observer);
+    if !attach(&mut context) {
+        return Err(GpuObservationError::ObserverAttachment);
+    }
+    Ok(context)
+}
+
 // SAFETY: stable heap allocation; native callback state has a mutex. No callback
 // can run after the owning context has synchronized/freed. Access is serialized
 // by the owning !Sync context, and mutation requires its exclusive Rust borrow.
@@ -203,10 +219,88 @@ impl Drop for Observer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{cell::RefCell, rc::Rc};
 
     static_assertions::assert_impl_all!(Observer: Send);
     static_assertions::assert_not_impl_any!(Observer: Sync, Clone, Copy);
     static_assertions::assert_not_impl_any!(GpuExecution: Clone, Copy);
+
+    type Trace = Rc<RefCell<Vec<&'static str>>>;
+    struct MockObserver(Trace);
+    impl Drop for MockObserver {
+        fn drop(&mut self) {
+            self.0.borrow_mut().push("observer-free");
+        }
+    }
+    struct MockContext {
+        trace: Trace,
+        observer: Option<MockObserver>,
+    }
+    impl Drop for MockContext {
+        fn drop(&mut self) {
+            assert!(
+                self.observer.is_some(),
+                "callback owner must outlive context cleanup"
+            );
+            self.trace.borrow_mut().push("context-synchronize-free");
+        }
+    }
+
+    #[test]
+    fn construction_failure_keeps_observer_alive_until_native_returns() {
+        let trace = Trace::default();
+        let result: Result<MockContext, _> = finish_construction(
+            MockObserver(trace.clone()),
+            || {
+                assert!(trace.borrow().is_empty());
+                Err(GpuObservationError::ContextCreation)
+            },
+            |ctx, observer| ctx.observer = Some(observer),
+            |_| panic!("attach cannot run after constructor failure"),
+        );
+        assert!(matches!(result, Err(GpuObservationError::ContextCreation)));
+        assert_eq!(*trace.borrow(), ["observer-free"]);
+    }
+
+    #[test]
+    fn attachment_success_failure_and_unwind_free_context_before_observer() {
+        for outcome in [0, 1, 2] {
+            let trace = Trace::default();
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                finish_construction(
+                    MockObserver(trace.clone()),
+                    || {
+                        Ok(MockContext {
+                            trace: trace.clone(),
+                            observer: None,
+                        })
+                    },
+                    |ctx, observer| ctx.observer = Some(observer),
+                    |ctx| {
+                        assert!(ctx.observer.is_some());
+                        assert!(trace.borrow().is_empty());
+                        assert!(outcome != 2, "synthetic attach unwind");
+                        outcome == 1
+                    },
+                )
+            }));
+            if outcome == 1 {
+                assert!(trace.borrow().is_empty());
+                drop(result.unwrap().unwrap());
+            } else if outcome == 0 {
+                assert!(matches!(
+                    result,
+                    Ok(Err(GpuObservationError::ObserverAttachment))
+                ));
+            } else {
+                assert!(result.is_err());
+            }
+            assert_eq!(
+                *trace.borrow(),
+                ["context-synchronize-free", "observer-free"]
+            );
+        }
+    }
 
     #[test]
     fn null_native_handles_never_create_observations() {

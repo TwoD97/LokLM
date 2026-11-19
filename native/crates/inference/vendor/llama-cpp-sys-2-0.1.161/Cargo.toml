@@ -17,12 +17,16 @@ version = "0.1.161"
 build = "build.rs"
 links = "llama"
 include = [
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
     "README.md",
     "wrapper.h",
     "wrapper_common.h",
     "wrapper_common.cpp",
     "gpu_observer_state.h",
+    "gpu_observer_impl.h",
     "tests/gpu_observer_state.cpp",
+    "tests/gpu_observer_native.cpp",
     "wrapper_utils.h",
     "wrapper_mtmd.h",
     "build.rs",

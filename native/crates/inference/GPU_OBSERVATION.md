@@ -24,8 +24,8 @@ file differences/additions/removals without mutating source. No source was
 downloaded; original cached archives were used. Only the two missing license
 texts were fetched from the exact pinned upstream revision, separately recorded.
 
-Current patch changes nine existing files and adds three. It is approximately
-800 added lines including Rust API documentation, compile-fail examples, state
+Current patch changes nine existing files and adds five code/test files plus
+four root license copies. It includes Rust API documentation, compile-fail examples, state
 tests and modification notices, with no removed upstream lines. This exceeds
 the early 250–450-line implementation estimate; use the generated exact diff,
 not that estimate. No llama/ggml engine implementation files were changed.
@@ -37,8 +37,10 @@ Changed existing package files:
 - Sys `wrapper_common.h`, `wrapper_common.cpp`, `build.rs` (header rebuild
   tracking only), `Cargo.toml` (include added header/test in source packaging).
 
-Added package files: wrapper `src/gpu_observation.rs`; sys
-`gpu_observer_state.h` and `tests/gpu_observer_state.cpp`.
+Added code/test files: wrapper `src/gpu_observation.rs`; sys
+`gpu_observer_state.h`, `gpu_observer_impl.h`, `tests/gpu_observer_state.cpp`
+and `tests/gpu_observer_native.cpp`. Both packages also carry verified upstream
+`LICENSE-MIT`/`LICENSE-APACHE` files at their own roots.
 
 Workspace changes are exactly the two local `[patch.crates-io]` mappings, vendor
 workspace exclusions (avoid inadvertently running upstream tests in a workspace
@@ -150,6 +152,8 @@ Original wrapper/sys package metadata licenses are MIT OR Apache-2.0. The
 published archives omit their root license files; unchanged texts from the
 exact wrapper revision are in `vendor-licenses/LICENSE-MIT` (Dial AI copyright)
 and `LICENSE-APACHE`, with URLs/hashes in `vendor-licenses/SOURCES.json`. Retain
+identical copies at both vendor package roots (included in sys package metadata)
+so a path-package license collector cannot inherit the application license. Retain
 these in source and binary distribution notices. Modified files carry an explicit
 LokLM modification notice. The copied llama.cpp MIT license and embedded third
 party notices remain in their original locations; the source manifest covers
@@ -160,7 +164,7 @@ them. This is not a claim that future GPU DLL redistribution has been audited.
 All compiled/native checks below are **UNRUN** for this code-only snapshot.
 
 1. Review `VENDOR_PATCH.json`, `vendor-observation.patch` and the source manifest.
-   Run the Python audit: expect only the nine changes/three additions listed
+   Run the Python audit: expect only the nine changes/nine additions listed
    above and no removed originals. Verify both license hashes independently.
 2. After a separately granted CPU2 native build slot, run locked/offline wrapper
    tests, including the null-handle FFI test, Send/!Sync assertions and exclusive
@@ -175,15 +179,56 @@ All compiled/native checks below are **UNRUN** for this code-only snapshot.
    stale generation, late error/abort, overflow and cross-context proof reuse;
    then successful clean retries. These tests cannot prove the native scheduler
    hook, real buffer accounting or resource lifetimes.
-4. Add/run a native mock harness for callback installation rejection, observed
-   context constructor/attach failure cleanup and real buffer/view deduplication
-   before claiming full native negative coverage. The current null/state tests
-   leave these as explicit validation gaps; do not label them runtime-tested.
-   Exercise MTP, observed-peer construction and optional MTMD rejection before
-   native helper invocation. MTMD compilation needs its own feature/build review.
+4. Run `run-native-mocks.ps1`: it compiles both standalone C++17 suites with
+   assertions and strict warnings, then executes them without linking llama/ggml.
+   The native suite includes the same `gpu_observer_impl.h` used by production;
+   only device/buffer/context/scheduler dependencies are explicit test doubles.
+   It covers existing callback/userdata preservation, constructor-null/attach
+   rejection, post-poison callback returning true, selected-device rejection,
+   copies, retries, concurrent independent observers, tied/view/root deduplication,
+   host/pinned-host exclusion, partial overlap, missing buffers, view cycles and
+   address/byte-count overflow. Rust tests exercise the same `finish_construction`
+   ownership helper used in production with drop sentinels for constructor error,
+   attach error, success and unwind. No fake pointer is passed to real llama_free.
+   These prepared tests are still UNRUN and do not prove actual engine allocator,
+   scheduler callback timing, driver behavior or native destructor execution.
+   Full MTP/observed-peer/optional MTMD executable negatives remain separate gates;
+   their current guards are source-reviewed only. MTMD requires its own build review.
 5. Only after review plus a separate GPU build/runtime grant, verify selected
    device placement and completed non-copy computation using the exact pinned
    synthetic workload. Exercise wrong/missing device, insufficient VRAM, every
    decoding/cancellation phase, each embedding/rerank context, clean retry and
    owned-resource cleanup. Record driver/backend/build/model hashes, dependency
    footprint and callback overhead. No native proof is claimed by this snapshot.
+
+## Queued CPU2 commands (do not run before the scheduled slot)
+
+From the repository root in PowerShell, preserving all existing release artifacts:
+
+```powershell
+$env:LIBCLANG_PATH = (Resolve-Path native/scratch/tools/libclang/libclang-18.1.1.data/platlib/clang/native).Path
+$env:CARGO_BUILD_JOBS = '2'
+$env:CMAKE_BUILD_PARALLEL_LEVEL = '2'
+$env:RUST_TEST_THREADS = '2'
+& ./native/crates/inference/run-native-mocks.ps1
+cargo test --locked --offline --manifest-path native/Cargo.toml -p loklm-inference
+cargo test --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features
+cargo test --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --lib gpu_observation::tests
+cargo test --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --doc new_context_observed
+cargo clippy --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --all-targets -- -D warnings
+cargo clippy --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features --all-targets -- -D warnings
+cargo clippy --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --all-targets -- -D warnings
+cargo tree --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features
+```
+
+Wrapper tests deliberately disable its defaults and enable only existing `common`:
+no incidental OpenMP/GPU feature expansion. They do not run the full upstream
+model/backend test suite. Trait assertions are checked while compiling the wrapper
+library tests. No `--all-features`, release build, GPU backend or model is included.
+
+Planning estimate: standalone mocks should take under one minute; changed path
+packages can force a complete CPU llama/common rebuild, provisionally 5–15 minutes
+at two jobs plus checks. This estimate is not a measured build result. Report
+progress each minute; stop and report if the native rebuild exceeds 20 minutes
+instead of expanding resource use. Native compilation errors may need a separately
+communicated repair/retry within the granted window; no dependency upgrades/downloads.
