@@ -3,7 +3,9 @@
 Root approved and the manifest-only patch described below is now applied to the
 complete verified archive under this adapter. Core remains on regex **=1.13.2**
 and mistral.rs remains at **fb4cdc3730dc64b366724e7637a205a8b7747499**. Source
-resolution/fetch succeeded; compilation and behavior tests are still unrun.
+resolution/fetch succeeded. Adapter policy/core-feature checks have since passed;
+the patched YAML implementation, differential quoting and SDK behavior tests are
+still uncompiled/unrun (see VALIDATION.md).
 
 ## Cause and primary evidence
 

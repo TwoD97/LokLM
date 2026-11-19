@@ -1,5 +1,11 @@
 # Source preparation status
 
+**Later CPU acceptance:** policy-only adapter tests now pass 13/13 in both normal
+and serde_json/preserve_order configurations; strict all-target Clippy passes.
+SDK/YAML/differential runtime checks remain unrun. See VALIDATION.md for the exact
+evidence and missing isolated-lock requirements. Source preparation observations
+below are unchanged.
+
 ## Proven without compilation
 
 - Official serde-saphyr 0.0.16 archive: 296,121 bytes, SHA256
@@ -22,8 +28,9 @@
   `afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd`.
   731 packages, no llama-cpp package; this is lock-graph evidence, not compiled
   dependency or binary evidence. Shared native Cargo.lock/manifests are unchanged.
-- Installed rustc/Cargo 1.95.0 meet the pinned SDK's declared MSRV. No toolchain
-  upgrade, build script, compilation, tests, model access or GPU initialization.
+- Installed rustc/Cargo 1.95.0 meet the pinned SDK's declared MSRV. The source
+  preparation phase performed no toolchain upgrade, build script, compilation,
+  tests, model access or GPU initialization; later policy validation is separate.
 
 ## Alignment and remaining risks
 
@@ -49,12 +56,13 @@ the actual compiler remain gates; no successful build is claimed.
 serde-saphyr's transitive serde_json/preserve_order remains a separate compatibility
 gate. Quoting differential probes, actual SDK topology tests and core ordered-
 schema/fingerprint compatibility tests are prepared under compat/ and tests/;
-none have run. Probe roots have no lockfiles yet and need separate source grants.
+the policy/core-feature subset has since passed, while SDK topology and YAML
+probes remain unrun. Probe roots have no lockfiles yet and need separate source grants.
 
 ## Next acceptance
 
-Root must release a bounded CPU2 slot for the offline, locked main policy tests
-and their preserve_order variant; SDK compilation is a later, separate slot.
+The bounded CPU2 policy/preserve_order/Clippy slot passed and was released;
+SDK compilation remains a later, separate slot.
 Follow compat/README.md for independently locked quoting differential tests.
 No production loading, baseline GPU proof, full checked reasoning/schema bridge,
 embedding/reranker format port, desktop integration or complete footprint

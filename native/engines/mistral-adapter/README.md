@@ -23,11 +23,13 @@ The complete checksum-verified serde-saphyr 0.0.16 archive is vendored, with onl
 its runtime regex bound changed to core's existing =1.13.2 in two manifests.
 Original/patched file hashes and lock differences are under provenance/.
 
-No adapter compilation, Rust test execution, GPU initialization or model access
-has occurred. The initial offline test attempt failed before compilation because
-the SDK checkout was absent; the subsequent regex resolution conflict was fixed
-only under root's explicit manifest-patch approval. SOURCE_STATUS.md records the
-exact source-preparation results and remaining compatibility gates.
+The policy-only adapter now compiles: all 13 tests pass both without extra
+features and with serde_json/preserve_order, and strict all-target Clippy passes.
+The SDK transport and patched YAML package remain uncompiled; no backend/GPU
+initialization or model access occurred. Quoting differential/package tests lack
+reviewed isolated locks and were not attempted. VALIDATION.md records exact
+commands, counts, the four-line warning fix and the released CPU2 slot;
+SOURCE_STATUS.md records dependency provenance and remaining gates.
 
 ## Next acceptance commands (require coordinator resource slot)
 

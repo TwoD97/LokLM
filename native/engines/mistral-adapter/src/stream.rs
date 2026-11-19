@@ -232,6 +232,7 @@ mod tests {
     fn final_text_omits_reasoning_and_rejects_late_content() {
         let ticket = ticket();
         let mut stream = OrdinaryStream::new(10, 20);
+        assert!(!stream.is_complete());
         let mut emitted = String::new();
         stream
             .content("visible<think>private</think>tail", &ticket, &mut |text| {
@@ -240,6 +241,7 @@ mod tests {
             })
             .unwrap();
         stream.finish_reason("stop").unwrap();
+        assert!(!stream.is_complete());
         assert!(stream.content("late", &ticket, &mut |_| Ok(())).is_err());
         stream
             .usage(TokenUsage {
@@ -248,6 +250,7 @@ mod tests {
                 total: 22,
             })
             .unwrap();
+        assert!(stream.is_complete());
         let (text, count) = stream.complete(&ticket).unwrap();
         assert_eq!(text.as_str(), "visibletail");
         assert_eq!(emitted, text.as_str());

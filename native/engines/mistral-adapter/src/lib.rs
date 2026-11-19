@@ -7,6 +7,7 @@ compile_error!("The SDK transport requires an explicit GPU backend");
 
 pub mod checked;
 pub mod policy;
+#[cfg(any(feature = "sdk", test))]
 mod stream;
 #[cfg(feature = "sdk")]
 pub mod transport;
