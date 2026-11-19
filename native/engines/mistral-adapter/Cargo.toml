@@ -1,0 +1,25 @@
+[package]
+name = "loklm-mistral-adapter"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+# Deliberately independent until L01 integrates the application feature facade.
+[workspace]
+
+[features]
+default = []
+sdk = ["dep:mistralrs", "dep:tokio", "dep:either", "dep:candle-core"]
+cuda = ["sdk", "mistralrs/cuda"]
+metal = ["sdk", "mistralrs/metal"]
+
+[dependencies]
+loklm-core = { path = "../../crates/core", default-features = false }
+sha2 = "0.10"
+hex = "0.4"
+zeroize = "1"
+serde_json = "1"
+mistralrs = { git = "https://github.com/EricLBuehler/mistral.rs", rev = "fb4cdc3730dc64b366724e7637a205a8b7747499", optional = true, default-features = false }
+tokio = { version = "1", optional = true, default-features = false, features = ["macros", "time", "rt"] }
+either = { version = "1", optional = true }
+candle-core = { version = "=0.11.1", optional = true, default-features = false }
