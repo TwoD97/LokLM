@@ -744,5 +744,5 @@
       "sha256": "2ee9297e930823b146e2c8f661367eed951663e36e373fe89591f9d747622bdd"
     }
   ],
-  "scope": "Normal CPU Windows release artifact and separate ui-test artifact. Core tests, Rust/WASM release build, strict core/desktop release Clippy and nine normal parser checks passed. Windows library workflow acceptance pending. No installer, performance or full parity claim."
+  "scope": "Build provenance for the normal CPU Windows artifact and separate ui-test artifact. Core tests, Rust/WASM release build, strict core/desktop release Clippy and nine normal parser checks passed. Subsequent functional evidence is in native-library-markdown.json, native-library-normal.json, native-library-pdf.json and native-library-docx.json. No installer, performance or full parity claim."
 }

@@ -60,7 +60,7 @@ evidence, and lists the remaining user-visible release gates.
 | Productivity | Translation, summarization, quiz, writing, organizer | Pending |
 | Settings | encrypted global KV, avatars, model tiers, workspace type/default, storage estimates | Pending |
 | Source viewer | scoped chunk/source read; PDF page/code-line navigation, generated text, missing originals | Indexed plain text viewer exercised, malicious HTML inert; full original/PDF viewer pending |
-| Library reader/removal | `DocumentPreview.tsx`, `DocumentService.deleteDocuments`, original schema cascades | Ordered bounded indexed-revision reader and confirmed scoped removal implemented; core original-fixture tests pass, new Windows acceptance tracked in DESKTOP_ACCEPTANCE.md |
+| Library reader/removal | `DocumentPreview.tsx`, `DocumentService.deleteDocuments`, original schema cascades | Ordered bounded indexed-revision reader and confirmed scoped removal pass core/original-fixture tests, Windows Markdown/PDF/DOCX and normal-executable copied-vault workflows; see DESKTOP_ACCEPTANCE.md |
 | Packaging | Electron payload; existing Tauri installer; CUDA split archives; signing status in release docs | Pending |
 | Headless agent | New target, canonical Markdown+attachments, derived index, no desktop dependency | Separate independent `loklm-unraid-knowledge` owner; consumes committed core |
 | Obsidian sync | New target; maintained LiveSync CLI/Commonlib; never guessed DB format | Separate peer owns validation and report; not a desktop completion claim |

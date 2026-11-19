@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 15457792,
+  "sha256": "577f5d027c40a701433d795f9c5d4a46ba1eb14ce14b0c0f79c6debd021154e6",
+  "source": "76c2a5a80974b6f38a8867eec8668729b512d772",
+  "acceptanceCheckout": "1276fad8406d5c0c8d7e233240cf04004bae74d1",
+  "acceptanceWorkingTree": "M native/crates/core/src/lib.rs\n M native/crates/core/src/store.rs\n?? docs/migration/evidence/native-library-markdown.json\n?? native/crates/core/src/conversations.rs",
+  "phases": [
+    "normal-open-ordered-pages-and-citation-anchor",
+    "normal-confirmed-removal-original-preserved-search-cleared",
+    "normal-removal-durable-after-close-reopen",
+    "normal-lock-denies-document-read"
+  ],
+  "errors": [],
+  "scope": "Normal CPU Windows executable at the recorded build source (later uncompiled work may exist in acceptanceCheckout), copied synthetic vault, ordered document browsing/citation anchor, explicit removal confirmation/cancel, original file preservation, removal/search persistence after graceful restart, locked read denial. No model load, OS picker automation, performance claim or installer."
+}

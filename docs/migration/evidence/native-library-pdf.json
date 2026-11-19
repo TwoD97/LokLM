@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "phases": [
+    "ready",
+    "selecting-synthetic-fixture",
+    "imported",
+    "pdf-atomic-failures-and-duplicate-passed",
+    "recovery-preserved-documents",
+    "reopened-search-passed",
+    "library-reader-confirmed-removal-original-preserved",
+    "library-lock-revocation-and-restart-passed"
+  ],
+  "errors": [],
+  "pdfTest": true,
+  "docxTest": false,
+  "combinedModels": false,
+  "generatorOnly": false,
+  "embeddingTest": false,
+  "generationTest": false,
+  "scope": "Actual Windows executable with compile-time ui-test picker adapter. Text/Markdown, text-layer PDF (pdfTest) or DOCX (docxTest) import, atomic document failure/duplicate checks, retrieval and source display, DE/EN, injection as inert text, no evidence, missing model, workspace scope, lock, cancelled authentication, recovery, graceful close/restart. Optional real BGE embedding/index and reranker test identified by embeddingTest. Combined residency is covered only when combinedModels is true; stream lock is covered when combinedModels or generatorOnly is true. OS picker not included; optional actual answer generation/streaming identified by generationTest.",
+  "buildSource": "76c2a5a80974b6f38a8867eec8668729b512d772",
+  "executableSha256": "4152c013ba039aad303379b607bc80e2d2445466c2b8a1fc7e3210ed263241d8",
+  "libraryWorkflow": "PDF indexed page reader, keep/remove confirmation, cancellation reload, original-file preservation, lock and restart"
+}
