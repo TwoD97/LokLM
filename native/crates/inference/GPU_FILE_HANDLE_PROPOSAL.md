@@ -1,5 +1,10 @@
 # Same-handle model loading — proposal only
 
+**Historical proposal at `40ff9640`; the coordinator approved its code-only scope.**
+The subsequent implementation and its still-unrun validation gates are documented
+in [GPU_FILE_HANDLE.md](GPU_FILE_HANDLE.md). The original text below records the
+proposal boundary, not the current implementation status.
+
 Requested after CPU validation of `53b22168`. **No implementation, build or runtime
 test of this proposal has been performed.** Review/authorization is required
 before editing the bridge. The pathname-rebinding gate in `GPU_LOADER.md` remains

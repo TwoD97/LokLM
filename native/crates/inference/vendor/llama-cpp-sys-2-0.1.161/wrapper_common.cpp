@@ -164,6 +164,7 @@ extern "C" void llama_rs_memory_breakdown_print(const struct llama_context * ctx
 #include "gpu_observer_impl.h"
 #include "llama.cpp/src/llama-ext.h"
 #include "gpu_memory_impl.h"
+#include "model_file_impl.h"
 
 struct llama_rs_mtp_speculative {
     common_params_speculative params;

@@ -10,5 +10,8 @@ pub use llama_cpp_2::llama_backend;
 // by these null/lifecycle tests; unused functions here do not imply unused code
 // in the real wrapper. Do not initialize a backend to silence these warnings.
 #[allow(dead_code)]
+#[path = "../vendor/llama-cpp-2-0.1.161/src/model_file.rs"]
+mod model_file;
+#[allow(dead_code)]
 #[path = "../vendor/llama-cpp-2-0.1.161/src/gpu_observation.rs"]
 mod observation;

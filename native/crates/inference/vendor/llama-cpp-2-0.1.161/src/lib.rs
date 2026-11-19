@@ -35,6 +35,8 @@ pub mod llama_batch;
 pub(crate) mod llguidance_sampler;
 mod log;
 pub mod model;
+#[cfg(feature = "common")]
+mod model_file;
 #[cfg(feature = "mtmd")]
 pub mod mtmd;
 mod ptr;

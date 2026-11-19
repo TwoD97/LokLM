@@ -19,7 +19,7 @@ use loklm_core::{
 use sha2::{Digest, Sha256};
 use std::{
     fs::File,
-    io::Read,
+    io::{Read, Seek, SeekFrom},
     path::Path,
     sync::{Mutex, OnceLock},
 };
@@ -320,11 +320,22 @@ fn backend() -> Result<&'static LlamaBackend> {
         .map_err(|_| fail("Native inference backend failed"))
 }
 pub fn verify_file(path: &Path, expected: &str, ticket: &Ticket) -> Result<()> {
+    // Historical pathname convenience for metadata fixtures only. GPU loading
+    // hashes its already-open guarded File directly and never calls this path.
     ticket.check()?;
+    validate_digest(expected)?;
+    verify_open_file(&mut File::open(path)?, expected, ticket)
+}
+fn validate_digest(expected: &str) -> Result<()> {
     if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(fail("Invalid model digest"));
     }
-    let mut file = File::open(path)?;
+    Ok(())
+}
+fn verify_open_file(file: &mut File, expected: &str, ticket: &Ticket) -> Result<()> {
+    ticket.check()?;
+    validate_digest(expected)?;
+    file.seek(SeekFrom::Start(0))?;
     let mut sha = Sha256::new();
     let mut buf = vec![0u8; 1024 * 1024];
     loop {
@@ -335,6 +346,9 @@ pub fn verify_file(path: &Path, expected: &str, ticket: &Ticket) -> Result<()> {
         }
         sha.update(&buf[..n]);
     }
+    // DuplicateHandle shares this cursor; all users are serialized. Always
+    // rewind before handing the same object to native GGUF parsing.
+    file.seek(SeekFrom::Start(0))?;
     if hex::encode(sha.finalize()) != expected.to_lowercase() {
         return Err(fail("Model checksum mismatch; file was not loaded"));
     }
@@ -358,12 +372,10 @@ fn guarded_model_file(path: &Path) -> Result<File> {
     }
 }
 pub struct Model {
+    // Drop native model/retained stream before Runtime closes the original File.
     model: Mutex<LlamaModel>,
     gpu: gpu::Runtime,
     kind: ModelKind,
-    // On Windows deny model replacement/writes while its mapped pages are live.
-    // Drop order releases llama.cpp before this guard.
-    _verified_file: File,
 }
 impl Model {
     /// Original node-llama-cpp LlamaRankingContext BGE input:
@@ -467,18 +479,20 @@ impl Model {
             ));
         }
         let path = std::fs::canonicalize(path)?;
-        let verified_file = guarded_model_file(&path)?;
+        let mut verified_file = guarded_model_file(&path)?;
         // The held handle denies write/delete sharing throughout simulation,
         // load, mapping and every request. Hash validation is still mandatory.
-        verify_file(&path, kind.sha(), ticket)?;
-        let (model, gpu) = gpu::Runtime::load(&path, kind, request, ticket)?;
-        ticket.check()?;
-        Ok(Self {
+        verify_open_file(&mut verified_file, kind.sha(), ticket)?;
+        let (model, gpu) = gpu::Runtime::load(verified_file, kind, request, ticket)?;
+        // Assemble the drop-order owner BEFORE a fallible publication check.
+        // Separate locals would drop gpu/original before model on this error.
+        let loaded = Self {
             model: Mutex::new(model),
             gpu,
             kind,
-            _verified_file: verified_file,
-        })
+        };
+        ticket.check()?;
+        Ok(loaded)
     }
     pub fn embed(
         &self,
@@ -826,5 +840,34 @@ mod tests {
         assert!(verify_file(&path, BGE_SHA, &t).is_err());
         t.cancel();
         assert!(verify_file(&path, &sha, &t).is_err());
+    }
+
+    #[test]
+    fn opened_hash_ignores_rebound_path_and_rewinds_shared_cursor() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("synthetic.gguf");
+        let original = b"original\0\r\n\xf0\x9f\x8c\x8d";
+        std::fs::write(&path, original).unwrap();
+        // Hash identity independently of Windows' stricter production guard.
+        // std File allows rename here; no model/backend is involved.
+        let mut opened = File::open(&path).unwrap();
+        let mut duplicate = opened.try_clone().unwrap();
+        std::fs::rename(&path, dir.path().join("original.gguf")).unwrap();
+        std::fs::write(&path, b"replacement").unwrap();
+        duplicate.seek(SeekFrom::End(0)).unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let digest = hex::encode(Sha256::digest(original));
+        verify_open_file(&mut opened, &digest, &ticket).unwrap();
+        assert_eq!(duplicate.stream_position().unwrap(), 0);
+        assert!(verify_file(&path, &digest, &ticket).is_err());
+        assert!(verify_open_file(&mut opened, BGE_SHA, &ticket).is_err());
+        assert_eq!(duplicate.stream_position().unwrap(), 0);
+        ticket.cancel();
+        assert!(matches!(
+            verify_open_file(&mut opened, &digest, &ticket),
+            Err(Error::Revoked)
+        ));
     }
 }

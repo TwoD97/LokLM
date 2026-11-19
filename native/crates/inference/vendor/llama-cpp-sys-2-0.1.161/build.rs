@@ -8,6 +8,7 @@ use std::str::FromStr as _;
 use cmake::Config;
 use glob::glob;
 use walkdir::DirEntry;
+mod model_file_build_policy;
 
 enum WindowsVariant {
     Msvc,
@@ -503,6 +504,28 @@ fn main() {
         .map(|v| v == "1")
         .unwrap_or(false);
 
+    let file_bridge = cfg!(feature = "common")
+        && matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc));
+    if file_bridge {
+        for key in ["CMAKE_MSVC_RUNTIME_LIBRARY", "CMAKE_BUILD_TYPE", "CARGO_CFG_TARGET_FEATURE"] {
+            println!("cargo:rerun-if-env-changed={key}");
+        }
+        let crt_flags: Vec<_> = env::vars().filter(|(key, _)|
+            key.contains("CXXFLAGS") || (key.starts_with("CMAKE_") && key.contains("FLAGS")))
+            .map(|(key, value)| {
+                println!("cargo:rerun-if-env-changed={key}");
+                value
+            }).collect();
+        model_file_build_policy::validate(static_crt, build_shared_libs, &profile,
+            &env::var("CARGO_CFG_TARGET_FEATURE").unwrap_or_default(),
+            env::var("CMAKE_MSVC_RUNTIME_LIBRARY").ok().as_deref(), &crt_flags)
+            .expect("Unsupported LokLM open-file bridge CRT/linkage configuration");
+        if let Ok(requested) = env::var("CMAKE_BUILD_TYPE") {
+            model_file_build_policy::validate(false, false, &requested, "", None, &[])
+                .expect("Unsupported explicit native build type for FILE bridge");
+        }
+    }
+
     println!("cargo:rerun-if-env-changed=LLAMA_LIB_PROFILE");
     println!("cargo:rerun-if-env-changed=LLAMA_BUILD_SHARED_LIBS");
     println!("cargo:rerun-if-env-changed=LLAMA_STATIC_CRT");
@@ -712,6 +735,10 @@ fn main() {
     println!("cargo:rerun-if-changed=gpu_observer_state.h");
     println!("cargo:rerun-if-changed=gpu_observer_impl.h");
     println!("cargo:rerun-if-changed=gpu_memory_impl.h");
+    println!("cargo:rerun-if-changed=model_file_impl.h");
+    println!("cargo:rerun-if-changed=model_file_crt.h");
+    println!("cargo:rerun-if-changed=model_file_state.h");
+    println!("cargo:rerun-if-changed=model_file_build_policy.rs");
     println!("cargo:rerun-if-changed=wrapper_utils.h");
     println!("cargo:rerun-if-changed=wrapper_mtmd.h");
 
@@ -732,6 +759,12 @@ fn main() {
 
         if matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc)) {
             common_wrapper_build.flag("/std:c++17");
+            // Already validated rather than silently overriding static/debug CRT.
+            common_wrapper_build.static_crt(false);
+            let tool = common_wrapper_build.get_compiler();
+            let flags = tool.args().iter().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>();
+            model_file_build_policy::validate(false, false, &profile, "", None, &flags)
+                .expect("Unsupported effective common-wrapper CRT flags");
         }
 
         // Suppress cc's automatic C++ stdlib link when this build script already
@@ -919,6 +952,15 @@ fn main() {
     }
 
     config.static_crt(static_crt);
+    if file_bridge {
+        // Check the actual GGUF/llama translation units as well as the wrapper.
+        // Flags/toolchain cache cannot silently select a different CRT variant.
+        // This header only asserts configuration and emits a linker mismatch tag.
+        let header = PathBuf::from(&manifest_dir).join("model_file_crt.h");
+        let forced = format!("/FI\"{}\"", header.display());
+        config.cflag(&forced);
+        config.cxxflag(&forced);
+    }
 
     if matches!(target_os, TargetOs::Android) {
         if cfg!(feature = "shared-stdcxx") && cfg!(feature = "static-stdcxx") {

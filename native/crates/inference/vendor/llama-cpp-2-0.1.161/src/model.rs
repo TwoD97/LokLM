@@ -21,13 +21,19 @@ use crate::{
 pub mod params;
 // For backwards compat.
 pub use crate::vocab::{LlamaTokenTypeFromIntError, VocabType};
+#[cfg(feature = "common")]
+pub use crate::model_file::OpenModelFileError;
 
 /// A safe wrapper around `llama_model`.
 #[derive(Debug)]
-#[repr(transparent)]
+// Windows common builds also retain their owned native file stream. This is
+// an opaque Rust owner, never layout-cast to a native model pointer.
+#[cfg_attr(not(all(windows, feature = "common")), repr(transparent))]
 #[allow(clippy::module_name_repetitions)]
 pub struct LlamaModel {
     pub(crate) model: Ptr<llama_cpp_sys_2::llama_model>,
+    #[cfg(all(windows, feature = "common"))]
+    _model_file: Option<crate::model_file::NativeModelFile>,
 }
 
 // SAFETY: The model is immutable except for methods where it's passed as `&mut`.
@@ -363,7 +369,42 @@ impl LlamaModel {
         let model = Ptr::new(llama_model).ok_or(LlamaModelLoadError::NullResult)?;
 
         tracing::debug!(?path, "Loaded model");
-        Ok(LlamaModel { model })
+        Ok(LlamaModel {
+            model,
+            #[cfg(all(windows, feature = "common"))]
+            _model_file: None,
+        })
+    }
+
+    /// Load from the same open object using a private, retained CRT stream.
+    /// No pathname or companion split is opened. The native duplicate shares
+    /// the `File` cursor: callers must serialize all source-handle cursor use.
+    /// The caller supplies file immutability/hash policy; this API does not.
+    ///
+    /// # Errors
+    /// Rejects unsupported targets, invalid files/streams, split metadata and
+    /// native load failures. No CPU/device fallback is performed here.
+    #[cfg(feature = "common")]
+    pub fn load_from_open_file(
+        _: &LlamaBackend,
+        source: &mut std::fs::File,
+        params: &LlamaModelParams,
+    ) -> Result<Self, OpenModelFileError> {
+        #[cfg(windows)]
+        {
+            let mut stream = crate::model_file::NativeModelFile::open(source)?;
+            let raw = stream.load(params.params)?;
+            let model = Ptr::new(raw.as_ptr()).ok_or(OpenModelFileError::State)?;
+            Ok(Self {
+                model,
+                _model_file: Some(stream),
+            })
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = (source, params);
+            Err(OpenModelFileError::Unsupported)
+        }
     }
 
     /// Initializes a lora adapter from a file.
@@ -723,6 +764,8 @@ where
 
 impl Drop for LlamaModel {
     fn drop(&mut self) {
+        // Native context/model/mapping cleanup MUST precede the field destructor
+        // that closes our private FILE/descriptor/duplicate in its owning CRT.
         unsafe { llama_cpp_sys_2::llama_free_model(self.model.as_mut_ptr()) }
     }
 }

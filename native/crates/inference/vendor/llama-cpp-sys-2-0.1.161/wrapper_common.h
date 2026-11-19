@@ -62,6 +62,30 @@ int llama_rs_fit_params(
 
 void llama_rs_memory_breakdown_print(const struct llama_context * ctx);
 
+// Windows-only same-object model transport. No FILE pointer crosses into Rust.
+enum llama_rs_model_file_status {
+    LLAMA_RS_FILE_OK = 0,
+    LLAMA_RS_FILE_INVALID_HANDLE = 1,
+    LLAMA_RS_FILE_DUPLICATE_FAILED = 2,
+    LLAMA_RS_FILE_CRT_OPEN_FAILED = 3,
+    LLAMA_RS_FILE_STREAM_FAILED = 4,
+    LLAMA_RS_FILE_SEEK_FAILED = 5,
+    LLAMA_RS_FILE_INVALID_GGUF = 6,
+    LLAMA_RS_FILE_SPLIT_UNSUPPORTED = 7,
+    LLAMA_RS_FILE_MODEL_FAILED = 8,
+    LLAMA_RS_FILE_UNSUPPORTED = 9,
+    LLAMA_RS_FILE_EXCEPTION = 10,
+    LLAMA_RS_FILE_STATE = 11
+};
+struct llama_rs_model_file;
+enum llama_rs_model_file_status llama_rs_model_file_open_win32(
+    void * borrowed_handle, struct llama_rs_model_file ** out);
+enum llama_rs_model_file_status llama_rs_model_file_load(
+    struct llama_rs_model_file *, struct llama_model_params,
+    struct llama_model ** out);
+// Caller frees the native model/contexts first. Never frees the original handle.
+void llama_rs_model_file_free(struct llama_rs_model_file *);
+
 // Counts-only memory accounting. kind: 1 = no_alloc estimate, 2 = owned
 // buffers. Neither includes total driver peak nor proves execution.
 struct llama_rs_memory_counts_v1 {

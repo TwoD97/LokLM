@@ -9,15 +9,15 @@ use llama_cpp_2::{
     gpu_observation::{GpuMemory, GpuMemoryCounts, GpuMemoryKind, RegisteredGpu},
     llama_batch::LlamaBatch,
     model::{
-        LlamaModel,
+        LlamaModel, OpenModelFileError,
         params::{LlamaModelParams, LlamaSplitMode},
     },
 };
 use loklm_core::{Result, session::Ticket};
 use std::{
     collections::BTreeMap,
+    fs::File,
     num::NonZeroU32,
-    path::{Path, PathBuf},
     sync::{Mutex, MutexGuard, TryLockError},
     time::Duration,
 };
@@ -45,6 +45,10 @@ pub struct GpuLoadReport {
 }
 
 impl GpuLoadReport {
+    /// Artifact transport provenance, separate from numerical execution identity.
+    pub fn file_transport(&self) -> &'static str {
+        "same-open-object-win32-crt-md-v1"
+    }
     pub fn request(&self) -> GpuLoadRequest {
         self.request
     }
@@ -93,9 +97,9 @@ pub(super) fn acquire<'a, T>(mutex: &'a Mutex<T>, ticket: &Ticket) -> Result<Mut
 
 pub(super) struct Runtime {
     device: RegisteredGpu<'static>,
-    // Caller-owned Windows write/delete-sharing guard outlives Runtime. Native
-    // pathname reopen does not prove protection from ancestor/reparse rebinding.
-    path: PathBuf,
+    // Original object hashed before loading. Model/stream drop before Runtime.
+    // Duplicate cursor use is serialized; no pathname is retained or reopened.
+    source: Mutex<File>,
     profiles: Mutex<BTreeMap<u32, policy::Budget>>,
     pub report: GpuLoadReport,
 }
@@ -109,6 +113,15 @@ fn finish_native<T, E>(
     // Any owned successful return value is dropped here when revocation wins.
     ticket.check()?;
     result.map_err(|_| fail(message))
+}
+
+fn finish_file<T>(
+    result: std::result::Result<T, OpenModelFileError>,
+    ticket: &Ticket,
+) -> Result<T> {
+    ticket.check()?;
+    // Fixed typed messages preserve split refusal without native diagnostics.
+    result.map_err(|error| fail(&error.to_string()))
 }
 
 fn counts(n: GpuMemoryCounts) -> policy::Counts {
@@ -164,7 +177,7 @@ fn params(request: GpuLoadRequest, ticket: &Ticket, dry: bool) -> Result<LlamaMo
 
 impl Runtime {
     pub fn load(
-        path: &Path,
+        mut source: File,
         kind: ModelKind,
         request: GpuLoadRequest,
         ticket: &Ticket,
@@ -190,10 +203,9 @@ impl Runtime {
         // Metadata and graph planning may allocate host bookkeeping/driver state,
         // but no_alloc prevents model/context tensor buffers. Never decode here.
         memory_guard(768 * policy::MIB)?;
-        let dry = finish_native(
-            LlamaModel::load_from_file(backend, path, &params(request, ticket, true)?),
+        let dry = finish_file(
+            LlamaModel::load_from_open_file(backend, &mut source, &params(request, ticket, true)?),
             ticket,
-            "Native GPU memory simulation failed",
         )?;
         if request.requested_layers
             > dry
@@ -249,10 +261,9 @@ impl Runtime {
                 .ok_or_else(|| fail("Host budget overflow"))?,
         )?;
         ticket.check()?;
-        let model = finish_native(
-            LlamaModel::load_from_file(backend, path, &params(request, ticket, false)?),
+        let model = finish_file(
+            LlamaModel::load_from_open_file(backend, &mut source, &params(request, ticket, false)?),
             ticket,
-            "Verified GPU model load failed; no CPU retry was attempted",
         )?;
         ticket.check()?;
         let placement = model
@@ -300,7 +311,7 @@ impl Runtime {
             model,
             Self {
                 device,
-                path: path.to_owned(),
+                source: Mutex::new(source),
                 profiles: Mutex::new(BTreeMap::from([(key, budget)])),
                 report,
             },
@@ -331,17 +342,17 @@ impl Runtime {
             } else {
                 // Checked plans can choose a smaller physical context. Simulate
                 // that exact profile once instead of assuming monotonic scratch
-                // requirements. The original model-file sharing guard remains
-                // held; see GPU_LOADER.md for the pathname-rebinding boundary.
+                // requirements. Borrow the same originally hashed object; its
+                // duplicate cursor cannot be used concurrently with another load.
                 memory_guard(768 * policy::MIB)?;
-                let dry = finish_native(
-                    LlamaModel::load_from_file(
+                let mut source = acquire(&self.source, ticket)?;
+                let dry = finish_file(
+                    LlamaModel::load_from_open_file(
                         backend()?,
-                        &self.path,
+                        &mut source,
                         &self::params(self.report.request, ticket, true)?,
                     ),
                     ticket,
-                    "Exact request memory simulation failed",
                 )?;
                 ticket.check()?;
                 let ctx = finish_native(
@@ -499,6 +510,21 @@ mod tests {
     use loklm_core::session::Sessions;
 
     #[test]
+    fn file_error_and_revocation_boundary_remains_explicit() {
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let error =
+            finish_file::<()>(Err(OpenModelFileError::SplitUnsupported), &ticket).unwrap_err();
+        assert!(error.to_string().contains("Split GGUF"));
+        ticket.cancel();
+        assert!(matches!(
+            finish_file::<()>(Err(OpenModelFileError::SplitUnsupported), &ticket),
+            Err(loklm_core::Error::Revoked)
+        ));
+    }
+
+    #[test]
     fn revoked_native_result_is_not_published_and_owned_value_drops() {
         use std::sync::{
             Arc,
@@ -524,6 +550,12 @@ mod tests {
             finish_native::<(), _>(Err(()), &ticket, "native"),
             Err(loklm_core::Error::Revoked)
         ));
+        dropped.store(false, Ordering::SeqCst);
+        assert!(matches!(
+            finish_file(Ok(Owned(dropped.clone())), &ticket),
+            Err(loklm_core::Error::Revoked)
+        ));
+        assert!(dropped.load(Ordering::SeqCst));
     }
 
     #[test]
