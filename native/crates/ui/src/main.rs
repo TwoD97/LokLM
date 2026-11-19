@@ -4,6 +4,8 @@ use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 mod answer_parts;
+mod reader;
+mod views;
 
 #[wasm_bindgen]
 unsafe extern "C" {
@@ -64,9 +66,27 @@ struct Ui {
     answer: RwSignal<String>,
     answer_citations: RwSignal<Vec<Value>>,
     answering: RwSignal<bool>,
+    conversations: RwSignal<Value>,
+    conversation_page: RwSignal<Value>,
 }
 impl Ui {
+    fn apply_conversations(self, value: &Value) {
+        if let Some(v) = value.get("conversations") {
+            self.conversations.set(v.clone());
+        }
+        if let Some(v) = value.get("conversation_page") {
+            self.conversation_page.set(v.clone());
+        }
+    }
+    fn workspace(self) -> Value {
+        self.status.get_untracked()["workspace"].clone()
+    }
+    fn conversation(self) -> Value {
+        self.conversation_page.get_untracked()["conversation"]["id"].clone()
+    }
     fn clear(self) {
+        self.conversations.set(Value::Null);
+        self.conversation_page.set(Value::Null);
         self.docs.set(vec![]);
         self.hits.set(vec![]);
         self.source.set(Value::Null);
@@ -117,6 +137,18 @@ impl Ui {
                     self.error.set(e);
                     if asking {
                         self.answer.set(String::new());
+                        self.busy.set(true);
+                        if let Ok(value) = request(
+                            json!({"action":"refresh_workspace","workspace":self.workspace()}),
+                        )
+                        .await
+                            && self.generation.get_untracked() == generation
+                        {
+                            self.apply_conversations(&value);
+                        }
+                        if self.generation.get_untracked() == generation {
+                            self.busy.set(false);
+                        }
                     }
                 }
                 Ok(value) => {
@@ -129,6 +161,7 @@ impl Ui {
                         }
                         self.status.set(s.clone());
                     }
+                    self.apply_conversations(&value);
                     if let Some(d) = value["documents"].as_array() {
                         self.docs.set(d.clone());
                     }
@@ -205,7 +238,7 @@ impl Ui {
                 Ok(_) => {
                     self.message.set("Cancelled".into());
                     if let Some(id) = workspace {
-                        self.run(json!({"action":"select_workspace","id":id}));
+                        self.run(json!({"action":"refresh_workspace","workspace":id}));
                     }
                 }
             }
@@ -239,12 +272,11 @@ fn App() -> impl IntoView {
         answer: RwSignal::new(String::new()),
         answer_citations: RwSignal::new(vec![]),
         answering: RwSignal::new(false),
+        conversations: RwSignal::new(Value::Null),
+        conversation_page: RwSignal::new(Value::Null),
     };
     let name = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());
-    let workspace = RwSignal::new(String::new());
-    let query = RwSignal::new(String::new());
-    let language = RwSignal::new("en".to_string());
     let recovering = RwSignal::new(false);
     let phrase = RwSignal::new(String::new());
     ui.run(json!({"action":"status"}));
@@ -282,9 +314,9 @@ fn App() -> impl IntoView {
     };
     view! {
         <Show when=move||ui.status.get()["unlocked"]==true fallback=move||view!{
-            <main class="auth">
-                <div class="brand">"Lok"<span>"LM"</span></div>
-                <div class="eyebrow" style="margin-top:10px">"Native preview"</div>
+            <main class="auth-card auth-card--compact native-auth">
+                <div class="auth-avatar"><span class="auth-avatar__letter">"L"</span></div>
+
                 <h1>{move||if ui.status.get()["registered"]==true{"Unlock your workspace"}else{"Your knowledge, kept local"}}</h1>
                 <p class="muted">"This preview uses a separate encrypted vault. Your existing LokLM data stays in the original application."</p>
                 <Show when=move||ui.status.get()["registered"]!=true>
@@ -298,65 +330,8 @@ fn App() -> impl IntoView {
                 <Show when=move||ui.status.get()["registered"]==true><button on:click=move|_|{recovering.update(|v|*v = !*v);password.set(String::new());phrase.set(String::new());}>{move||if recovering.get(){"Back to unlock"}else{"Recover with saved phrase"}}</button></Show>
             </main>
         }>
-            <div class="layout">
-                <aside class="sidebar">
-                    <div class="brand">"Lok"<span>"LM"</span></div>
-                    <div class="eyebrow">"Workspaces"</div>
-                    <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{
-                        if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.clear();ui.run(json!({"action":"select_workspace","id":id}));}
-                    }>
-                        <option value="">"Select workspace"</option>
-                        {move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}
-                    </select>
-                    <input aria-label="New workspace name" placeholder="New workspace name" prop:value=move||workspace.get() on:input=move|e|workspace.set(event_target_value(&e))/>
-                    <button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace.get_untracked()}));workspace.set(String::new());}>"Create workspace"</button>
-                    <div class="documents"><div class="eyebrow">"Documents"</div>
-                        {move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let title=d["title"].as_str().unwrap_or("").to_string();let workspace=ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);view!{<div class="doc"><button class="document-open" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","document_id":id,"workspace":workspace,"offset":0}))>{title}<span class="muted">{format!(" · {} passages",d["chunk_count"])}</span></button></div>}}).collect_view()}
-                    </div>
-                    <footer><button on:click=move|_|{password.set(String::new());query.set(String::new());ui.lock();}>"Lock vault"</button><p class="muted">"Encrypted locally · No cloud connection"</p></footer>
-                </aside>
-                <main class="main">
-                    <div class="top"><div><div class="eyebrow">"Your private library"</div><h1>"Find it. Read the source."</h1></div><span class="badge">"Local · Rust"</span></div>
-                    <p class="muted">"Native preview · Text, Markdown, simple PDFs and DOCX. Local CPU models and source-linked answers. Rich document/OCR, advanced answer checks and voice are still being migrated."</p>
-                    <Show when=move||!ui.recovery.get().is_empty()>
-                        <div class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><p class="muted">"Use this phrase to reset your password without losing documents. Keep it private and out of chat."</p><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></div>
-                    </Show>
-                    <div class="search"><input aria-label="Search documents" placeholder="Ask for a topic, name or exact phrase…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button class="primary" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"search","query":query.get_untracked()}))>"Search"</button></div>
-                    <div class="toolbar"><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button><button on:click=move|_|ui.cancel()>"Cancel"</button></div>
-                    <details class="models"><summary>"Local models · CPU, 2 threads"</summary><p class="muted">"Select the existing LokLM GGUF files. Loading uses additional RAM. Models unload when this vault locks."</p><div class="toolbar">
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"generator"}))>"Load Qwen3.5-4B"</button>
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"bge"}))>"Load BGE-M3"</button>
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"qwen_embedding"}))>"Load Qwen3 embedding"</button>
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"reranker"}))>"Load BGE reranker"</button>
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button>
-                        <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload preview models"</button>
-                    </div></details>
-                    <div class="toolbar"><select aria-label="Answer language" style="width:150px" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"ask","query":query.get_untracked(),"language":language.get_untracked()}))>"Ask with sources"</button></div>
-                    <Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show>
-                    <p class="status" role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p>
-                    <Show when=move||!ui.answer.get().is_empty()><section class="panel answer"><h2>{move||if ui.answering.get(){"Provisional answer · checking citations"}else{"Answer"}}</h2><div class="source">{move||answer_view(ui.answer.get(),ui.answer_citations.get(),ui.hits.get(),ui)}</div></section></Show>
-                    <div class="columns"><section class="panel"><h2>"Source passages"</h2>
-                        <Show when=move||!ui.hits.get().is_empty() fallback=||view!{<div class="empty">"Your sources will appear here."<br/>"Import a document and search its contents."</div>}>
-                            {move||ui.hits.get().into_iter().enumerate().map(|(i,h)|{let id=h["chunk_id"].as_i64().unwrap_or(0);let workspace=ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);let title=format!("[{}] {}",i+1,h["title"].as_str().unwrap_or(""));let text=h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))><strong>{title}</strong><p>{text}</p></button>}}).collect_view()}
-                        </Show>
-                    </section><section class="panel"><h2>"Verify the source"</h2>
-                        <Show when=move||!ui.document_page.get().is_null() fallback=||view!{<div class="empty">"Open a document or citation to read the indexed revision."<br/>"Document text is displayed as untrusted plain text."</div>}>
-                            <h3>{move||ui.document_page.get()["document"]["title"].as_str().unwrap_or("").to_string()}</h3>
-                            <div class="filename">{move||ui.document_page.get()["document"]["source_path"].as_str().unwrap_or("").to_string()}</div>
-                            <p class="muted">"Stored indexed revision. The original file may have changed or moved. Formatting and PDF images are not shown."</p>
-                            <div class="source-page">{move||ui.source.get()["page_from"].as_u64().map(|p|format!("Page {p}")).unwrap_or_default()}</div>
-                            <div class="source" aria-label="Indexed document passages">{move||ui.document_page.get()["chunks"].as_array().cloned().unwrap_or_default().into_iter().map(|c|{let cited=ui.source.get()["chunk_id"]==c["chunk_id"];let text=c["text"].as_str().unwrap_or("").to_string();let heading=c["heading_path"].as_array().map(|h|h.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" / ")).unwrap_or_default();let page=c["page_from"].as_u64().map(|p|format!(" · Page {p}")).unwrap_or_default();view!{<section class=if cited{"document-passage cited-passage"}else{"document-passage"}><div class="muted">{format!("Passage {}{}{}",c["ordinal"].as_u64().unwrap_or(0)+1,page,if cited{" · Cited passage"}else{""})}</div><strong>{heading}</strong><pre>{text}</pre></section>}}).collect_view()}</div>
-                            <p class="document-range muted">{move||{let p=ui.document_page.get();let offset=p["offset"].as_u64().unwrap_or(0);let total=p["total"].as_u64().unwrap_or(0);if total==0{"No indexed passages.".into()}else{format!("Passages {}–{} of {total}",offset+1,(offset+20).min(total))}}}</p>
-                            <div class="toolbar">
-                                <button disabled=move||ui.busy.get()||ui.document_page.get()["offset"].as_u64().unwrap_or(0)==0 on:click=move|_|{let p=ui.document_page.get_untracked();ui.run(json!({"action":"document","document_id":p["document"]["id"],"workspace":ui.status.get_untracked()["workspace"],"offset":p["offset"].as_u64().unwrap_or(0).saturating_sub(20)}));}>"Previous passages"</button>
-                                <button disabled=move||{let p=ui.document_page.get();ui.busy.get()||p["offset"].as_u64().unwrap_or(0)+20>=p["total"].as_u64().unwrap_or(0)} on:click=move|_|{let p=ui.document_page.get_untracked();ui.run(json!({"action":"document","document_id":p["document"]["id"],"workspace":ui.status.get_untracked()["workspace"],"offset":p["offset"].as_u64().unwrap_or(0)+20}));}>"Next passages"</button>
-                                <button disabled=move||ui.busy.get() on:click=move|_|ui.removing.set(ui.document_page.get_untracked()["document"].clone())>"Remove from library"</button>
-                            </div>
-                            <Show when=move||!ui.removing.get().is_null()><div class="remove-confirmation" role="group" aria-label="Confirm library removal"><p>{move||format!("Remove {} and its indexed passages from this workspace? Stored citations to these passages will be removed. The original file will remain on disk.",ui.removing.get()["title"].as_str().unwrap_or("this document"))}</p><div class="toolbar"><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"remove_document","document_id":ui.removing.get_untracked()["id"],"workspace":ui.status.get_untracked()["workspace"]}))>"Confirm removal"</button><button disabled=move||ui.busy.get() on:click=move|_|ui.removing.set(Value::Null)>"Keep document"</button></div></div></Show>
-                        </Show>
-                    </section></div>
-                </main>
-            </div>
+            <views::Desktop ui=ui/>
+
         </Show>
     }
 }

@@ -24,6 +24,7 @@ struct Live {
     vault: Option<Vault>,
     store: Option<Store>,
     workspace: Option<u64>,
+    conversation: Option<i64>,
     last_activity: Instant,
     failures: Vec<Instant>,
     generator: Option<loklm_inference::Model>,
@@ -48,6 +49,10 @@ impl Drop for AuthGuard {
 #[serde(tag = "action", rename_all = "snake_case")]
 enum Request {
     Status,
+    Activity,
+    SaveSettings {
+        settings: loklm_core::settings::DesktopSettings,
+    },
     Register {
         name: String,
         password: String,
@@ -65,6 +70,31 @@ enum Request {
     },
     SelectWorkspace {
         id: u64,
+    },
+    RefreshWorkspace {
+        workspace: u64,
+    },
+    CreateConversation {
+        workspace: u64,
+        name: String,
+    },
+    SelectConversation {
+        workspace: u64,
+        id: i64,
+        before: Option<i64>,
+    },
+    ListConversations {
+        workspace: u64,
+        offset: usize,
+    },
+    RenameConversation {
+        workspace: u64,
+        id: i64,
+        name: String,
+    },
+    RemoveConversation {
+        workspace: u64,
+        id: i64,
     },
     Import,
     Search {
@@ -91,12 +121,26 @@ enum Request {
     UnloadModels,
     Index,
     Ask {
+        workspace: u64,
+        conversation: Option<i64>,
         query: String,
         language: loklm_core::qa::Language,
         stream: tauri::ipc::JavaScriptChannelId,
     },
 }
 impl Runtime {
+    fn require_workspace(live: &Live, workspace: u64) -> Result<()> {
+        if live.workspace != Some(workspace) {
+            return Err(Error::Revoked);
+        }
+        Ok(())
+    }
+    fn workspace_view(&self, live: &Live, ticket: &Ticket) -> Result<Value> {
+        let store = live.store.as_ref().ok_or(Error::Revoked)?;
+        Ok(
+            json!({"status":self.status(live),"documents":store.list(ticket)?,"conversations":store.conversations(0,ticket)?,"conversation_page":live.conversation.map(|id|store.conversation_page(id,None,ticket)).transpose()?,"epoch":ticket.epoch()}),
+        )
+    }
     fn status(&self, live: &Live) -> Value {
         let workspaces = live
             .vault
@@ -110,7 +154,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup)})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()}})
     }
     fn open_workspace(&self, live: &mut Live, id: u64) -> Result<()> {
         let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
@@ -135,6 +179,7 @@ impl Runtime {
         let store = Store::open(&file, &key, !file.exists())?;
         live.store = Some(store);
         live.workspace = Some(id);
+        live.conversation = None;
         Ok(())
     }
     fn perform(
@@ -158,6 +203,7 @@ impl Runtime {
                 live.reranker = None;
                 live.store = None;
                 live.workspace = None;
+                live.conversation = None;
                 live.vault = None;
                 Ok(self.status(&live))
             }
@@ -253,6 +299,18 @@ impl Runtime {
                         return Err(Error::Revoked);
                     }
                     match request {
+                        Request::Activity => Ok(json!({"active":true})),
+                        Request::SaveSettings { settings } => {
+                            live.vault
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .save_desktop_settings(
+                                    &settings,
+                                    &self.root.join("loklm.vault"),
+                                    &ticket,
+                                )?;
+                            Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
+                        }
                         Request::CreateWorkspace { name } => {
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
                             let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
@@ -269,15 +327,73 @@ impl Runtime {
                                 live.vault.as_mut().unwrap().body = old;
                                 live.store = None;
                                 live.workspace = None;
+                                live.conversation = None;
                                 return Err(e);
                             }
-                            Ok(json!({"status":self.status(&live),"documents":[]}))
+                            self.workspace_view(&live, &ticket)
                         }
                         Request::SelectWorkspace { id } => {
                             self.open_workspace(&mut live, id)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::RefreshWorkspace { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::CreateConversation { workspace, name } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let id = live
+                                .store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .create_conversation(&name, &ticket)?;
+                            live.conversation = Some(id);
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::SelectConversation {
+                            workspace,
+                            id,
+                            before,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let page = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .conversation_page(id, before, &ticket)?;
+                            live.conversation = Some(id);
+                            Ok(json!({"conversation_page":page,"epoch":ticket.epoch()}))
+                        }
+                        Request::ListConversations { workspace, offset } => {
+                            Self::require_workspace(&live, workspace)?;
                             Ok(
-                                json!({"status":self.status(&live),"documents":live.store.as_ref().unwrap().list(&ticket)?}),
+                                json!({"conversations":live.store.as_ref().ok_or(Error::Revoked)?.conversations(offset,&ticket)?,"epoch":ticket.epoch()}),
                             )
+                        }
+                        Request::RenameConversation {
+                            workspace,
+                            id,
+                            name,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .rename_conversation(id, &name, &ticket)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::RemoveConversation { workspace, id } => {
+                            Self::require_workspace(&live, workspace)?;
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .remove_conversation(id, &ticket)?;
+                            if live.conversation == Some(id) {
+                                live.conversation = None;
+                            }
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["removed_conversation"] = json!(id);
+                            Ok(value)
                         }
                         Request::Import => {
                             if live.store.is_none() {
@@ -445,14 +561,14 @@ impl Runtime {
                                 return Ok(json!({"message":"Model selection cancelled"}));
                             }
                             Ok(
-                                json!({"message":"Model ready on CPU (2 threads)","generator":live.generator.is_some(),"embedder":live.embedder.is_some()}),
+                                json!({"message":"Model ready on CPU (2 threads)","status":self.status(&live)}),
                             )
                         }
                         Request::UnloadModels => {
                             live.generator = None;
                             live.embedder = None;
                             live.reranker = None;
-                            Ok(json!({"message":"Preview models unloaded"}))
+                            Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
                         }
                         Request::Index => {
                             let Live {
@@ -488,10 +604,16 @@ impl Runtime {
                             )
                         }
                         Request::Ask {
+                            workspace,
+                            conversation,
                             query,
                             language,
                             stream,
                         } => {
+                            Self::require_workspace(&live, workspace)?;
+                            if conversation != live.conversation {
+                                return Err(Error::Revoked);
+                            }
                             let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
                             let stream = stream.channel_on::<_, String>(window.as_ref().clone());
                             use loklm_core::{
@@ -503,122 +625,254 @@ impl Runtime {
                                     "Question must contain 1–4096 bytes".into(),
                                 ));
                             }
-                            let store = live
+                            let conversation = if let Some(id) = conversation {
+                                id
+                            } else {
+                                let id = live
+                                    .store
+                                    .as_mut()
+                                    .ok_or(Error::Revoked)?
+                                    .create_conversation("", &ticket)?;
+                                live.conversation = Some(id);
+                                id
+                            };
+                            let scope = live
                                 .store
                                 .as_ref()
-                                .ok_or(Error::Invalid("Select a workspace".into()))?;
-                            let lexical = store.search(&query, 16, &ticket)?;
-                            let mut hits = lexical.clone();
-                            let mut mode = "lexical";
-                            if let Some(model) = &live.embedder {
-                                let fingerprint = model.embedding_fingerprint(false)?;
-                                store.initialize_native_index(&ticket)?;
-                                if !store.pending_vectors(&fingerprint, 1, &ticket)?.is_empty() {
+                                .unwrap()
+                                .conversation_page(conversation, None, &ticket)?
+                                .conversation
+                                .active_document_ids;
+                            let history = live
+                                .store
+                                .as_ref()
+                                .unwrap()
+                                .conversation_history(conversation, &ticket)?;
+                            // Preserve the user's question before retrieval/generation,
+                            // just as the original chat:stream admission does.
+                            live.store.as_mut().unwrap().append_user_message(
+                                conversation,
+                                &query,
+                                &ticket,
+                            )?;
+                            let mut partial = Zeroizing::new(String::new());
+                            let mut offered_sources = Vec::new();
+                            let outcome = (|| -> Result<Value> {
+                                let store = live
+                                    .store
+                                    .as_ref()
+                                    .ok_or(Error::Invalid("Select a workspace".into()))?;
+                                let mut lexical = store.search(&query, 16, &ticket)?;
+                                lexical
+                                    .retain(|h| scope.is_empty() || scope.contains(&h.document_id));
+                                let mut hits = lexical.clone();
+                                let mut mode = "lexical";
+                                if let Some(model) = &live.embedder {
+                                    let fingerprint = model.embedding_fingerprint(false)?;
+                                    store.initialize_native_index(&ticket)?;
+                                    if !store.pending_vectors(&fingerprint, 1, &ticket)?.is_empty()
+                                    {
+                                        return Err(Error::Invalid(
+                                            "Index this workspace with the selected embedder first"
+                                                .into(),
+                                        ));
+                                    }
+                                    let vector = model.embed(&query, true, false, &ticket)?;
+                                    let dense = store.dense(&vector, &fingerprint, 16, &ticket)?;
+                                    // A dense-only score is not a calibrated relevance gate.
+                                    // Without a reranker require lexical overlap. Dense-only
+                                    // candidates can enter the real reranker when loaded.
+                                    if !lexical.is_empty() || live.reranker.is_some() {
+                                        let lex = lexical
+                                            .iter()
+                                            .map(|h| RankedHit {
+                                                chunk_id: h.chunk_id,
+                                                score: h.score,
+                                            })
+                                            .collect();
+                                        hits = fuse_rrf(&[(lex, 1.0), (dense, 1.0)], 12)
+                                            .into_iter()
+                                            .map(|h| store.source(h.chunk_id, &ticket))
+                                            .collect::<Result<Vec<_>>>()?;
+                                    }
+                                    mode = "hybrid-preview-no-reranker";
+                                }
+                                // Existing conversation document scope must not silently
+                                // widen when resuming an Electron conversation.
+                                hits.retain(|h| scope.is_empty() || scope.contains(&h.document_id));
+                                if let Some(reranker) = &live.reranker
+                                    && !hits.is_empty()
+                                {
+                                    let documents =
+                                        hits.iter().map(|h| h.text.clone()).collect::<Vec<_>>();
+                                    let scores = reranker.rerank(&query, &documents, &ticket)?;
+                                    for (hit, score) in hits.iter_mut().zip(scores) {
+                                        hit.score = score;
+                                    }
+                                    hits.sort_by(|a, b| {
+                                        b.score
+                                            .total_cmp(&a.score)
+                                            .then(a.chunk_id.cmp(&b.chunk_id))
+                                    });
+                                    // Original CHAT_RELEVANCE_FLOOR, applied only to actual
+                                    // cross-encoder scores. Until checked QA is ported, a
+                                    // completely weak slate refuses instead of keeping one
+                                    // weak source for model-side refusal verification.
+                                    hits.retain(|h| h.score >= 0.2);
+                                    mode = "reranked-preview";
+                                }
+                                if hits.is_empty() {
+                                    return Ok(
+                                        json!({"answer":qa::refusal(language),"hits":[],"mode":mode}),
+                                    );
+                                }
+                                let model = live.generator.as_ref().ok_or(Error::Invalid(
+                                    "Load the Qwen3.5-4B answer model first".into(),
+                                ))?;
+                                let candidates = hits
+                                    .iter()
+                                    .map(|h| qa::Passage {
+                                        document_id: h.document_id,
+                                        chunk_id: h.chunk_id,
+                                        document_title: h.title.clone(),
+                                        text: h.text.clone(),
+                                        heading_path: h.heading_path.clone(),
+                                        page_from: h.page_from.and_then(|p| p.try_into().ok()),
+                                        page_to: h.page_to.and_then(|p| p.try_into().ok()),
+                                        language: h.language.clone(),
+                                        origin: None,
+                                    })
+                                    .collect::<Vec<_>>();
+                                // Reuse the original, fixture-tested complete-context
+                                // allocator rather than invent a separate history cap.
+                                let input = loklm_core::context_budget::ContextInput {
+                                    context_tokens: Some(8192.0),
+                                    question: query.clone(),
+                                    language,
+                                    codebase: false,
+                                    history: history.clone(),
+                                    hits: candidates
+                                        .iter()
+                                        .map(|p| {
+                                            loklm_core::context_budget::ContextHit::try_from(
+                                                serde_json::to_value(p)?,
+                                            )
+                                        })
+                                        .collect::<std::result::Result<Vec<_>, serde_json::Error>>(
+                                        )?,
+                                    pinned_groups: vec![],
+                                    summary: None,
+                                    answer_mode: None,
+                                };
+                                let plan =
+                                    loklm_core::context_budget::plan(&input).map_err(|_| {
+                                        Error::Invalid(
+                                            "Conversation context could not be allocated".into(),
+                                        )
+                                    })?;
+                                let supplied = plan
+                                    .hits()
+                                    .iter()
+                                    .map(|h| h.passage().clone())
+                                    .collect::<Vec<_>>();
+                                if !plan.fits() || supplied.is_empty() {
                                     return Err(Error::Invalid(
-                                        "Index this workspace with the selected embedder first"
-                                            .into(),
+                                        "No complete passage fits the context window".into(),
                                     ));
                                 }
-                                let vector = model.embed(&query, true, false, &ticket)?;
-                                let dense = store.dense(&vector, &fingerprint, 16, &ticket)?;
-                                // A dense-only score is not a calibrated relevance gate.
-                                // Without a reranker require lexical overlap. Dense-only
-                                // candidates can enter the real reranker when loaded.
-                                if !lexical.is_empty() || live.reranker.is_some() {
-                                    let lex = lexical
-                                        .iter()
-                                        .map(|h| RankedHit {
-                                            chunk_id: h.chunk_id,
-                                            score: h.score,
-                                        })
-                                        .collect();
-                                    hits = fuse_rrf(&[(lex, 1.0), (dense, 1.0)], 12)
-                                        .into_iter()
-                                        .map(|h| store.source(h.chunk_id, &ticket))
-                                        .collect::<Result<Vec<_>>>()?;
-                                }
-                                mode = "hybrid-preview-no-reranker";
-                            }
-                            if let Some(reranker) = &live.reranker
-                                && !hits.is_empty()
-                            {
-                                let documents =
-                                    hits.iter().map(|h| h.text.clone()).collect::<Vec<_>>();
-                                let scores = reranker.rerank(&query, &documents, &ticket)?;
-                                for (hit, score) in hits.iter_mut().zip(scores) {
-                                    hit.score = score;
-                                }
-                                hits.sort_by(|a, b| {
-                                    b.score
-                                        .total_cmp(&a.score)
-                                        .then(a.chunk_id.cmp(&b.chunk_id))
-                                });
-                                // Original CHAT_RELEVANCE_FLOOR, applied only to actual
-                                // cross-encoder scores. Until checked QA is ported, a
-                                // completely weak slate refuses instead of keeping one
-                                // weak source for model-side refusal verification.
-                                hits.retain(|h| h.score >= 0.2);
-                                mode = "reranked-preview";
-                            }
-                            if hits.is_empty() {
-                                return Ok(
-                                    json!({"answer":qa::refusal(language),"hits":[],"mode":mode}),
+                                let system =
+                                    qa::system_prompt(language, qa::Depth::Thorough, false);
+                                let output = plan.max_tokens();
+                                let prompt = qa::build_prompt(
+                                    &query,
+                                    &supplied,
+                                    plan.history(),
+                                    language,
+                                    &[],
+                                    None,
                                 );
-                            }
-                            let model = live.generator.as_ref().ok_or(Error::Invalid(
-                                "Load the Qwen3.5-4B answer model first".into(),
-                            ))?;
-                            let candidates = hits
-                                .iter()
-                                .map(|h| qa::Passage {
-                                    document_id: h.document_id,
-                                    chunk_id: h.chunk_id,
-                                    document_title: h.title.clone(),
-                                    text: h.text.clone(),
-                                    heading_path: h.heading_path.clone(),
-                                    page_from: h.page_from.and_then(|p| p.try_into().ok()),
-                                    page_to: h.page_to.and_then(|p| p.try_into().ok()),
-                                    language: h.language.clone(),
-                                    origin: None,
-                                })
-                                .collect::<Vec<_>>();
-                            let system = qa::system_prompt(language, qa::Depth::Concise, false);
-                            let output = qa::answer_max_tokens(8192);
-                            let empty = qa::build_prompt(&query, &[], &[], language, &[], None);
-                            let budget = 8192usize.saturating_sub(
-                                output
-                                    + qa::estimate_tokens(system)
-                                    + qa::estimate_tokens(&empty)
-                                    + qa::CONTEXT_PACK_MARGIN_TOKENS
-                                    + 128,
-                            );
-                            let supplied = qa::pack_hits_to_budget(&candidates, budget, language);
-                            if supplied.is_empty() {
-                                return Err(Error::Invalid(
-                                    "No complete passage fits the context window".into(),
-                                ));
-                            }
-                            let prompt =
-                                qa::build_prompt(&query, &supplied, &[], language, &[], None);
-                            let answer =
-                                model.generate(system, &prompt, output, &ticket, |text| {
-                                    ticket.check()?;
-                                    stream.send(text.to_owned()).map_err(|_| Error::Revoked)
-                                })?;
-                            let cited = qa::validate_citations(&answer, &supplied)?;
-                            let citations =
-                                loklm_core::citation_markers::find_citation_matches(&answer);
-                            let sources = hits
-                                .into_iter()
-                                .filter(|h| {
-                                    cited.iter().any(|c| {
-                                        c.chunk_id == h.chunk_id && c.document_id == h.document_id
+                                offered_sources = hits
+                                    .iter()
+                                    .filter(|h| {
+                                        supplied.iter().any(|p| {
+                                            p.chunk_id == h.chunk_id
+                                                && p.document_id == h.document_id
+                                        })
                                     })
-                                })
-                                .collect::<Vec<_>>();
-                            Ok(
-                                json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"epoch":ticket.epoch()}),
-                            )
+                                    .cloned()
+                                    .collect();
+                                let answer =
+                                    model.generate(system, &prompt, output, &ticket, |text| {
+                                        ticket.check()?;
+                                        partial.push_str(text);
+                                        stream.send(text.to_owned()).map_err(|_| Error::Revoked)
+                                    })?;
+                                let cited = qa::validate_citations(&answer, &supplied)?;
+                                let citations =
+                                    loklm_core::citation_markers::find_citation_matches(&answer);
+                                let sources = hits
+                                    .into_iter()
+                                    .filter(|h| {
+                                        cited.iter().any(|c| {
+                                            c.chunk_id == h.chunk_id
+                                                && c.document_id == h.document_id
+                                        })
+                                    })
+                                    .collect::<Vec<_>>();
+                                Ok(
+                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"epoch":ticket.epoch()}),
+                                )
+                            })();
+                            match outcome {
+                                Ok(answer) => {
+                                    let sources: Vec<loklm_core::store::SourceHit> =
+                                        serde_json::from_value(answer["hits"].clone())?;
+                                    live.store.as_mut().unwrap().append_assistant_message(
+                                        conversation,
+                                        answer["answer"].as_str().ok_or(Error::Revoked)?,
+                                        &sources,
+                                        &ticket,
+                                    )?;
+                                    let mut value = self.workspace_view(&live, &ticket)?;
+                                    for (key, item) in answer.as_object().unwrap() {
+                                        value[key] = item.clone();
+                                    }
+                                    Ok(value)
+                                }
+                                Err(error) => {
+                                    // Cancel can persist an interrupted turn while the
+                                    // same session is open; lock must never reopen a
+                                    // revoked epoch to publish or save late output.
+                                    if let Ok(save_ticket) = self.sessions.ticket()
+                                        && save_ticket.epoch() == ticket.epoch()
+                                    {
+                                        let note = match (language, matches!(error, Error::Revoked))
+                                        {
+                                            (qa::Language::En, true) => "Answer interrupted.",
+                                            (qa::Language::De, true) => {
+                                                "Antwort wurde unterbrochen."
+                                            }
+                                            (qa::Language::En, false) => {
+                                                "The answer could not be completed."
+                                            }
+                                            (qa::Language::De, false) => {
+                                                "Die Antwort konnte nicht abgeschlossen werden."
+                                            }
+                                        };
+                                        if !partial.is_empty() {
+                                            partial.push_str("\n\n");
+                                        }
+                                        partial.push_str(&format!("_[{note}]_"));
+                                        live.store.as_mut().unwrap().append_assistant_message(
+                                            conversation,
+                                            &partial,
+                                            &offered_sources,
+                                            &save_ticket,
+                                        )?;
+                                    }
+                                    Err(error)
+                                }
+                            }
                         }
                         Request::Source {
                             chunk_id,
@@ -664,9 +918,11 @@ impl Runtime {
                                 .as_mut()
                                 .ok_or(Error::Revoked)?
                                 .remove_document(document_id, &ticket)?;
-                            Ok(
-                                json!({"documents":live.store.as_ref().unwrap().list(&ticket)?,"removed_document":document_id,"message":"Removed from this library. The original file is unchanged.","epoch":ticket.epoch()}),
-                            )
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["removed_document"] = json!(document_id);
+                            value["message"] =
+                                json!("Removed from this library. The original file is unchanged.");
+                            Ok(value)
                         }
                         _ => unreachable!(),
                     }
@@ -758,6 +1014,7 @@ fn main() {
                     vault: None,
                     store: None,
                     workspace: None,
+                    conversation: None,
                     last_activity: Instant::now(),
                     failures: vec![],
                     generator: None,
@@ -777,8 +1034,15 @@ fn main() {
                         .live
                         .lock()
                         .map(|v| {
-                            v.vault.is_some()
-                                && v.last_activity.elapsed() >= Duration::from_secs(900)
+                            v.vault.as_ref().is_some_and(|vault| {
+                                let minutes = vault
+                                    .desktop_settings()
+                                    .unwrap_or_default()
+                                    .auto_lock_minutes;
+                                minutes > 0
+                                    && v.last_activity.elapsed()
+                                        >= Duration::from_secs(minutes * 60)
+                            })
                         })
                         .unwrap_or(true);
                     if expired {
@@ -805,6 +1069,7 @@ fn main() {
                     live.reranker = None;
                     live.vault = None;
                     live.workspace = None;
+                    live.conversation = None;
                 }
             }
         })

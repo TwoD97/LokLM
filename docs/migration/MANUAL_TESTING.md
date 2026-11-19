@@ -170,3 +170,32 @@ legacy v4/v5 payloads or Lance formats. No real-data UI migration is exposed.
 Use only synthetic/copy fixtures until full compatibility passes. Rollback means
 closing the preview and returning to the untouched original app/data. Publishing,
 installing over the old app or migrating real data needs final user approval.
+# History/settings and original-style UI (next build, acceptance pending)
+
+1. Use a fresh `LOKLM_NATIVE_DATA_DIR` containing a **copy** of the checked-in
+   synthetic v6 vault and database; never point it at an original user profile.
+   Build with at most two jobs. `node native/scripts/normal-history.mjs` creates
+   that copy automatically and requires the matching history executable manifest.
+2. Unlock using the synthetic fixture credential, select its workspace and open
+   Library. Confirm the original blue/gray palette, sidebar navigation and document
+   table. Unavailable modules are dimmed. Open a document: the source dialog must
+   trap focus, close with Escape, show the indexed revision and require explicit
+   confirmation before removal; Keep document preserves the entry.
+3. Open Chat > History > Synthetic citations. Both original messages must be
+   unchanged. Expand Saved sources and open the source. The `[1]` text is not
+   guessed into an inline link. Rename the conversation, create another chat and
+   switch between Library and Chat; an unsent draft must survive tab changes.
+4. Without loading any model, send a unique nonexistent term to save a refusal;
+   then send ALPHA to exercise model-unavailable failure persistence. Restart and
+   reopen history: the user and assistant/refusal/failure turns must still exist.
+   Actual generated multi-turn content requires a separately scheduled model run.
+5. Open Settings, choose Light and 5 minutes, and save. Close/reopen the dialog,
+   lock/unlock and restart: settings remain. Under a separately timed check, leave
+   the unlocked UI untouched for five minutes (plus the five-second polling
+   tolerance): it must lock. Typing or clicking resets inactivity; Never disables
+   the idle deadline. No timer-duration acceptance is claimed by the short script.
+6. Delete a chat after first choosing Keep chat. Only confirmed deletion removes
+   messages; library documents remain. Remove a cited library document: historical
+   text stays unchanged but Saved sources and inline links to it disappear. Lock
+   must clear history and reject history IPC. Original fixture bytes remain intact.
+

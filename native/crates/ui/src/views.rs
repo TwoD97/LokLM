@@ -1,0 +1,158 @@
+use super::*;
+
+#[component]
+fn Icon(kind: &'static str) -> impl IntoView {
+    let path = match kind {
+        "Library" => "M4 6v14M8 4v16M12 5v15M16 4l4 15",
+        "Chat" => "M21 11a8 8 0 0 1-8 8H5l-4 3V11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8Z",
+        "Settings" => {
+            "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
+        }
+        _ => "M4 4h16v16H4zM8 8h8M8 12h8M8 16h4",
+    };
+    view! {<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path/></svg>}
+}
+
+#[component]
+pub fn Desktop(ui: Ui) -> impl IntoView {
+    let tab = RwSignal::new("Library");
+    let expanded = RwSignal::new(true);
+    let settings = RwSignal::new(false);
+    let workspace_name = RwSignal::new(String::new());
+    let last_activity = RwSignal::new(0.0);
+    let activity = move || {
+        let now = js_sys::Date::now();
+        if now - last_activity.get_untracked() > 15000.0 && !ui.busy.get_untracked() {
+            last_activity.set(now);
+            spawn_local(async {
+                let _ = request(json!({"action":"activity"})).await;
+            });
+        }
+    };
+    Effect::new(move |_| {
+        let status = ui.status.get();
+        let theme = status["settings"]["theme"].as_str().unwrap_or("system");
+        if let Some(window) = web_sys::window()
+            && let Some(document) = window.document()
+            && let Some(root) = document.document_element()
+        {
+            let light = theme == "light"
+                || (theme == "system"
+                    && window
+                        .match_media("(prefers-color-scheme: light)")
+                        .ok()
+                        .flatten()
+                        .is_some_and(|m| m.matches()));
+            let _ = root.set_attribute("data-theme", if light { "light" } else { "dark" });
+        }
+    });
+    view! {
+        <header class="native-titlebar"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="22" width="36" height="30" rx="2" stroke="#F6F4EF" stroke-width="3" opacity=".4"/><rect x="11" y="17" width="36" height="30" rx="2" stroke="#F6F4EF" stroke-width="3" opacity=".7"/><rect x="8" y="12" width="36" height="30" rx="2" fill="#0B1B2B" stroke="#F6F4EF" stroke-width="3"/><circle cx="38" cy="20" r="2.6" fill="#7DD3FC"/></svg><span>"LOKLM"</span><div class="native-model-status">{move||["generator","embedding","reranker"].into_iter().map(|kind|{let ready=ui.status.get()["models"][kind]==true;view!{<span title=format!("{kind}: {}",if ready{"loaded"}else{"unloaded"}) class=if ready{"model-dot model-dot--ready"}else{"model-dot"}></span>}}).collect_view()}</div><button on:click=move|_|settings.set(true) aria-label="Settings"><Icon kind="Settings"/></button><button on:click=move|_|ui.lock()>"Lock"</button></header>
+        <div class=move||if expanded.get(){"app-shell app-shell--expanded"}else{"app-shell"} on:pointerdown=move|_|activity() on:keydown=move|_|activity()>
+            <aside class="app-shell__sidebar">
+                <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v=!*v)>"☰"</button></div>
+                <nav class="sidebar__rail" aria-label="Main navigation">
+                    {["Library","Chat"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} aria-label=name title=name on:click=move|_|tab.set(name)><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Calendar","Notes","Todos","Quiz","Transcription","Translation","Writing"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                </nav>
+                <Show when=move||expanded.get()><div class="sidebar__expanded">
+                    <div class="sidebar__section-label">"Workspaces"</div>
+                    <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
+                    <details class="native-new-workspace"><summary>"New workspace"</summary><input aria-label="New workspace name" prop:value=move||workspace_name.get() on:input=move|e|workspace_name.set(event_target_value(&e))/><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace_name.get_untracked()}));workspace_name.set(String::new());}>"Create workspace"</button></details>
+                    <p class="muted native-migration-note">"Native migration · unavailable modules are dimmed."</p>
+                </div></Show>
+            </aside>
+            <main class="app-shell__main">
+                <Show when=move||!ui.recovery.get().is_empty()><section class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></section></Show>
+                <div class="native-feedback" hidden=move||ui.error.get().is_empty()&&ui.message.get().is_empty()&&!ui.busy.get()><Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show><span role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</span><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show></div>
+                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui/></div>
+                <div class="native-view" hidden=move||tab.get()!="Chat"><Chat ui=ui/></div>
+            </main>
+        </div>
+        <reader::Reader ui=ui/>
+        <Settings ui=ui open=settings/>
+    }
+}
+
+#[component]
+fn Library(ui: Ui) -> impl IntoView {
+    let query = RwSignal::new(String::new());
+    view! {<section class="library">
+        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
+        <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
+        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Language"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].clone();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{d["title"].as_str().unwrap_or("").to_string()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{d["language"].as_str().unwrap_or("—").to_string()}</td></tr>}}).collect_view()}</tbody></table>
+        <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
+        <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
+    </section>}
+}
+
+#[component]
+fn Chat(ui: Ui) -> impl IntoView {
+    let draft = RwSignal::new(String::new());
+    let language = RwSignal::new("en".to_string());
+    let history = RwSignal::new(false);
+    let rename = RwSignal::new(false);
+    let title = RwSignal::new(String::new());
+    let remove = RwSignal::new(false);
+    // Retire drafts/confirmation on workspace or conversation changes, including lock.
+    let current = RwSignal::new((Value::Null, Value::Null));
+    Effect::new(move |_| {
+        let key = (
+            ui.status.get()["workspace"].clone(),
+            ui.conversation_page.get()["conversation"]["id"].clone(),
+        );
+        if current.get_untracked() != key {
+            current.set(key);
+            draft.set(String::new());
+            rename.set(false);
+            remove.set(false);
+        }
+    });
+    view! {<section class="chat">
+        <header class="chat__header"><h1 class="chat__header-title">{move||ui.conversation_page.get()["conversation"]["title"].as_str().unwrap_or("New conversation").to_string()}</h1><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|history.update(|v|*v=!*v)>"History"</button><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"create_conversation","workspace":ui.workspace(),"name":""}))>"New chat"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|{title.set(ui.conversation_page.get_untracked()["conversation"]["title"].as_str().unwrap_or("").into());rename.update(|v|*v=!*v);}>"Rename"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|remove.set(true)>"Delete chat"</button></header>
+        <Show when=move||rename.get()><form class="toolbar native-chat-controls" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"rename_conversation","workspace":ui.workspace(),"id":ui.conversation(),"name":title.get_untracked()}));rename.set(false);} ><input aria-label="Conversation title" prop:value=move||title.get() on:input=move|e|title.set(event_target_value(&e))/><button disabled=move||ui.busy.get()>"Save title"</button></form></Show>
+        <Show when=move||remove.get()><div class="remove-confirmation" role="group" aria-label="Confirm conversation deletion"><p>"Delete this conversation and its messages? Library documents and original files remain unchanged."</p><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"remove_conversation","workspace":ui.workspace(),"id":ui.conversation()}));remove.set(false);}>"Confirm chat deletion"</button><button on:click=move|_|remove.set(false)>"Keep chat"</button></div></Show>
+        <Show when=move||history.get()><section class="native-history" aria-label="Conversation history">{move||ui.conversations.get()["items"].as_array().cloned().unwrap_or_default().into_iter().map(|c|{let id=c["id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":id}));history.set(false);} >{c["title"].as_str().unwrap_or("Untitled conversation").to_string()}<small>{format!(" · {} messages",c["message_count"])}</small></button>}}).collect_view()}<div class="toolbar"><button disabled=move||ui.busy.get()||ui.conversations.get()["offset"].as_u64().unwrap_or(0)==0 on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0).saturating_sub(50)}))>"Previous chats"</button><button disabled=move||{let c=ui.conversations.get();ui.busy.get()||c["offset"].as_u64().unwrap_or(0)+50>=c["total"].as_u64().unwrap_or(0)} on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0)+50}))>"More chats"</button></div></section></Show>
+        <div class="chat__messages"><div class="chat__inner">
+            <Show when=move||ui.conversation_page.get()["has_older"]==true><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation(),"before":ui.conversation_page.get_untracked()["messages"][0]["id"]}))>"Older messages"</button></Show>
+            <Show when=move||ui.conversation_page.get()["is_latest"]==false><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation()}))>"Latest messages"</button></Show>
+            {move||ui.conversation_page.get()["messages"].as_array().cloned().unwrap_or_default().into_iter().map(|m|{let text=m["content"].as_str().unwrap_or("").to_string();let citations=m["citations"].as_array().cloned().unwrap_or_default();let hits=m["hits"].as_array().cloned().unwrap_or_default();let saved=hits.clone();let has_saved=!saved.is_empty();let user=m["role"]=="user";view!{<article class=if user{"chat__message-row bubble bubble--user native-message--user"}else{"chat__message-row bubble bubble--assistant"}><span class="muted">{if user{"You"}else{"LokLM"}}</span><div class="native-message-content">{answer_view(text,citations,hits,ui)}</div><Show when=move||has_saved><details class="native-saved-sources"><summary>"Saved sources"</summary>{saved.clone().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","workspace":ui.workspace(),"chunk_id":id}))>{h["title"].as_str().unwrap_or("Source").to_string()}</button>}}).collect_view()}</details></Show></article>}}).collect_view()}
+            <Show when=move||ui.conversation_page.get()["messages"].as_array().is_none_or(|a|a.is_empty())&&!ui.answering.get()><div class="chat__messages-empty"><h2>"Ask your documents"</h2><p>"Start a conversation with sources from this workspace."</p></div></Show>
+            <Show when=move||ui.answering.get()><article class="native-message"><span class="muted">"Provisional answer · checking citations"</span><div class="native-message-content">{move||ui.answer.get()}</div></article></Show>
+        </div></div>
+        <form class="chat__input-wrap native-composer" on:submit=move|e|{e.prevent_default();if !ui.busy.get_untracked(){let query=draft.get_untracked();if !query.trim().is_empty(){ui.run(json!({"action":"ask","workspace":ui.workspace(),"conversation":ui.conversation(),"query":query,"language":language.get_untracked()}));draft.set(String::new());}}}>
+            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…" prop:value=move||draft.get() on:input=move|e|draft.set(event_target_value(&e)) rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
+        </form>
+    </section>}
+}
+
+#[component]
+fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
+    let dialog = NodeRef::<leptos::html::Dialog>::new();
+    let theme = RwSignal::new("system".to_string());
+    let minutes = RwSignal::new("15".to_string());
+    Effect::new(move |_| {
+        let shown = open.get();
+        if let Some(element) = dialog.get() {
+            if shown && !element.open() {
+                let s = ui.status.get_untracked();
+                theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
+                minutes.set(
+                    s["settings"]["autoLockMinutes"]
+                        .as_u64()
+                        .unwrap_or(15)
+                        .to_string(),
+                );
+                let _ = element.show_modal();
+            } else if !shown && element.open() {
+                element.close();
+            }
+        }
+    });
+    view! {<dialog node_ref=dialog class="native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header><h1>"Settings"</h1><button aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
+        <h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select>
+        <h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select><button class="primary" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15)}}))>"Save settings"</button>
+        <h2>"System · Local models"</h2><p class="muted">"CPU · 2 threads. Select your existing LokLM model files. Models unload when the vault locks."</p><div class="toolbar">{[("generator","Load Qwen3.5-4B"),("bge","Load BGE-M3"),("qwen_embedding","Load Qwen3 embedding"),("reranker","Load BGE reranker")].into_iter().map(|(kind,label)|view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":kind}))>{label}</button>}).collect_view()}<button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload models"</button></div>
+        <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
+    </dialog>}
+}
