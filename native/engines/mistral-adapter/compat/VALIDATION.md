@@ -53,11 +53,13 @@ baseline embedding/reranking and full engine acceptance remain incomplete.
 ## Next decision
 
 Keep the strict scalar-type assertion and `_10` case as a failing fidelity gate.
-A separately reviewed diagnostic observation mode could record all cases and
-their typed outcomes without asserting success, allowing a regex-family
-comparison while retaining the failed fidelity result. Equality of two defective
-outputs must not be reported as scalar preservation. No such mode or vendor
-source fix is included here; further compilation requires a new coordinator grant.
+The coordinator subsequently authorized a code-only diagnostic observation mode
+that records all cases and their typed outcomes without asserting success,
+allowing a regex-family comparison while retaining the failed fidelity result.
+See OBSERVATION_PLAN.md for the implemented but uncompiled recorder and exact
+next commands. Equality of two defective outputs must not be reported as scalar
+preservation. No vendor source fix is included; further compilation requires a
+new coordinator grant.
 
 ## Manual testing
 

@@ -9,6 +9,10 @@ compilation can still be expensive.
 
 ## Differential quoting
 
+The authorized code-only follow-up separates diagnostic observation from strict
+scalar fidelity. OBSERVATION_PLAN.md supersedes the original execution order
+below for the next proposed CPU2 window; its recorder remains uncompiled.
+
 `baseline` and `patched` are independent Cargo roots using identical `quoting.rs`.
 Baseline uses official unpatched serde-saphyr 0.0.16 with archived regex 1.12.2; patched
 uses the audited complete vendor package with regex 1.13.2. Both pin smallvec
