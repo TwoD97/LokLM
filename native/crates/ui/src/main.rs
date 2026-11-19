@@ -69,6 +69,8 @@ struct Ui {
     answering: RwSignal<bool>,
     conversations: RwSignal<Value>,
     conversation_page: RwSignal<Value>,
+    regenerating: RwSignal<bool>,
+    regeneration_cancelled: RwSignal<bool>,
 }
 impl Ui {
     fn apply_conversations(self, value: &Value) {
@@ -99,6 +101,125 @@ impl Ui {
         self.answer.set(String::new());
         self.answer_citations.set(vec![]);
         self.answering.set(false);
+        self.regenerating.set(false);
+        self.regeneration_cancelled.set(false);
+    }
+    fn regenerate(self, draft: RwSignal<String>, language: String) {
+        if self.busy.get_untracked() {
+            return;
+        }
+        let snapshot = self.conversation_page.get_untracked();
+        let Some(messages) = snapshot["messages"].as_array() else {
+            return;
+        };
+        if snapshot["is_latest"] != true || messages.len() < 2 {
+            return;
+        }
+        let user = &messages[messages.len() - 2];
+        let assistant = &messages[messages.len() - 1];
+        let Some(revision) = snapshot["revision"].as_str().map(str::to_owned) else {
+            self.error.set("This history exceeds the bounded regeneration snapshot. Saved messages are unchanged.".into());
+            return;
+        };
+        let question = user["content"].as_str().unwrap_or("").to_string();
+        if user["role"] != "user"
+            || assistant["role"] != "assistant"
+            || question.trim().is_empty()
+            || question.len() > 4096
+        {
+            self.error.set("Could not regenerate: the final saved turn cannot be resent. Saved messages are unchanged.".into());
+            return;
+        }
+        let workspace = self.workspace();
+        let conversation = self.conversation();
+        let user_id = user["id"].clone();
+        let assistant_id = assistant["id"].clone();
+        let count = snapshot["conversation"]["message_count"]
+            .as_u64()
+            .unwrap_or(0);
+        let generation = self.generation.get_untracked();
+        self.busy.set(true);
+        self.regenerating.set(true);
+        self.regeneration_cancelled.set(false);
+        self.error.set(String::new());
+        spawn_local(async move {
+            let still_here = || {
+                self.generation.get_untracked() == generation
+                    && self.workspace() == workspace
+                    && self.conversation() == conversation
+            };
+            let mut deleting = false;
+            let mut answering = false;
+            let result: Result<(), String> = async {
+                // Original read/delete/send preflight, owned by one busy cycle.
+                let fresh = request(json!({"action":"refresh_workspace","workspace":workspace})).await?;
+                if !still_here() || self.regeneration_cancelled.get_untracked() { return Ok(()) }
+                let page = &fresh["conversation_page"];
+                if page["conversation"]["id"] != conversation
+                    || page["revision"].as_str() != Some(revision.as_str())
+                    || page["conversation"]["message_count"].as_u64() != Some(count)
+                {
+                    return Err("Conversation changed; reload it before regenerating".into());
+                }
+                deleting = true;
+                let value = request(json!({"action":"delete_latest_turn","workspace":workspace,"conversation":conversation,
+                    "user_message":user_id,"assistant_message":assistant_id,"revision":revision})).await?;
+                if !still_here() { return Ok(()) }
+                self.apply_conversations(&value);
+                if self.regeneration_cancelled.get_untracked() {
+                    draft.set(question.clone());
+                    return Ok(());
+                }
+                // Ask reads the stored prefix after the atomic deletion. Neither
+                // the removed question nor old answer is fed back as history.
+                self.regenerating.set(false);
+                self.run(json!({"action":"ask","workspace":workspace,"conversation":conversation,
+                    "query":question,"language":language}));
+                answering = true;
+                Ok(())
+            }.await;
+            if !still_here() {
+                return;
+            }
+            if !answering {
+                // Cancel may arrive just after commit, suppressing the delete
+                // response. Reload durable state before deciding whether the
+                // removed question belongs back in this conversation's draft.
+                if (result.is_err() || self.regeneration_cancelled.get_untracked())
+                    && let Ok(value) =
+                        request(json!({"action":"refresh_workspace","workspace":workspace})).await
+                    && still_here()
+                    && value["conversation_page"]["conversation"]["id"] == conversation
+                {
+                    let page = &value["conversation_page"];
+                    if deleting
+                        && self.regeneration_cancelled.get_untracked()
+                        && page["conversation"]["message_count"].as_u64() == count.checked_sub(2)
+                        && page["messages"].as_array().is_some_and(|rows| {
+                            rows.iter()
+                                .all(|m| m["id"] != user_id && m["id"] != assistant_id)
+                        })
+                    {
+                        draft.set(question.clone());
+                    }
+                    self.apply_conversations(&value);
+                }
+                if !still_here() {
+                    return;
+                }
+                if let Err(error) = result
+                    && !self.regeneration_cancelled.get_untracked()
+                {
+                    self.error.set(format!("Could not regenerate: {error}"));
+                }
+                if self.regeneration_cancelled.get_untracked() {
+                    self.message.set("Regeneration cancelled.".into());
+                }
+                self.busy.set(false);
+            }
+            self.regenerating.set(false);
+            self.regeneration_cancelled.set(false);
+        });
     }
     fn run(self, input: Value) {
         let generation = self.generation.get_untracked();
@@ -223,6 +344,15 @@ impl Ui {
         self.run(json!({"action":"lock"}));
     }
     fn cancel(self) {
+        if self.regenerating.get_untracked() {
+            // Keep the original history visible while read/delete settles. The
+            // original Stop action marks preflight cancelled without sending a
+            // stream cancellation before a stream exists. Atomic deletion may
+            // finish; its owner then restores the removed question to the draft.
+            self.regeneration_cancelled.set(true);
+            self.message.set("Cancelling…".into());
+            return;
+        }
         self.generation.update(|n| *n += 1);
         let generation = self.generation.get_untracked();
         let workspace = self.status.get_untracked()["workspace"].as_u64();
@@ -280,6 +410,8 @@ fn App() -> impl IntoView {
         answering: RwSignal::new(false),
         conversations: RwSignal::new(Value::Null),
         conversation_page: RwSignal::new(Value::Null),
+        regenerating: RwSignal::new(false),
+        regeneration_cancelled: RwSignal::new(false),
     };
     let name = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());

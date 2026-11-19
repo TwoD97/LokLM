@@ -97,6 +97,13 @@ enum Request {
         workspace: u64,
         id: i64,
     },
+    DeleteLatestTurn {
+        workspace: u64,
+        conversation: i64,
+        user_message: i64,
+        assistant_message: i64,
+        revision: String,
+    },
     Import,
     Search {
         query: String,
@@ -395,6 +402,29 @@ impl Runtime {
                             let mut value = self.workspace_view(&live, &ticket)?;
                             value["removed_conversation"] = json!(id);
                             Ok(value)
+                        }
+                        Request::DeleteLatestTurn {
+                            workspace,
+                            conversation,
+                            user_message,
+                            assistant_message,
+                            revision,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            if live.conversation != Some(conversation) {
+                                return Err(Error::Revoked);
+                            }
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .delete_latest_turn(
+                                    conversation,
+                                    user_message,
+                                    assistant_message,
+                                    &revision,
+                                    &ticket,
+                                )?;
+                            self.workspace_view(&live, &ticket)
                         }
                         Request::Import => {
                             if live.store.is_none() {
