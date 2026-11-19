@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 16364032,
+  "sha256": "f6cbf044ab597cf00abae276ef240fd34c257ddd12c791056ca266180214b84f",
+  "harnessSha256": "4c4eb882faf43c112cdf00be9b0f0ef46aa872ce8359d8cfa9de0f5307b236ac",
+  "source": "75b674784135038a8aeae1c975fd2b672d3b4708",
+  "acceptanceCheckout": "75b674784135038a8aeae1c975fd2b672d3b4708",
+  "phases": [
+    "raw-markdown-canonical-citations-unicode-whitespace-copy-keyboard-no-history-mutation",
+    "promise-rejection-and-synchronous-unavailable-api-show-original-failure-text",
+    "copy-does-not-own-composer-or-block-navigation-late-failure-retired",
+    "completed-history-copy-available-during-real-pending-ask-no-provisional-copy",
+    "lock-clears-copy-controls-and-late-errors-original-legacy-text-and-fixtures-preserved"
+  ],
+  "errors": [],
+  "profile": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\native-message-copy-fwKpgP",
+  "scope": "Actual normal UI with an explicitly injected in-page clipboard writer and delayed real no-hit Ask response. No OS clipboard read/write, model, GPU or microphone. Actual WebView OS clipboard permission/success remains a separate manual gate.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/copy-message-copy-light.png",
+      "sha256": "82507fb343b3678e18833283ea897b489dc14cd4abec4240925fea50d6cbab05",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/migration/evidence/copy-message-copy-dark-focus.png",
+      "sha256": "128402c2349f45cb096aa668d3e29ca8d3b4f559af9d88bf5cfb7cde993116f8",
+      "visuallyInspected": true
+    }
+  ],
+  "regenerationRegression": {
+    "passed": true,
+    "synthetic": true,
+    "normalExecutable": true,
+    "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+    "bytes": 16364032,
+    "sha256": "f6cbf044ab597cf00abae276ef240fd34c257ddd12c791056ca266180214b84f",
+    "harnessSha256": "d415e871f4bdbe7e8e288e1f2400a2105323bdf00bd69933a3ac6bf18dd4f62d",
+    "source": "75b674784135038a8aeae1c975fd2b672d3b4708",
+    "acceptanceCheckout": "75b674784135038a8aeae1c975fd2b672d3b4708",
+    "phases": [
+      "real-no-hit-regeneration-replaces-only-final-pair-preserves-prefix-no-model-loaded",
+      "unseen-later-exchange-rejected-and-durable-history-reloaded",
+      "cancel-during-read-preserves-all-messages-and-blocks-new-chat",
+      "cancel-after-commit-restores-question-without-resend-duplicate-and-send-blocked",
+      "wrong-workspace-denied-lock-retires-pending-read-and-draft-without-deletion",
+      "restart-preserves-prefix-original-conversation-citations-and-fixture-bytes"
+    ],
+    "errors": [],
+    "profile": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\native-regenerate-z44UsJ",
+    "scope": "Normal no-model refusal workflow plus real-backend IPC response barriers for deterministic races. No fake provider. GPU generated answers, streamed cancellation and renderer performance remain untested.",
+    "screenshots": [
+      {
+        "path": "docs/migration/evidence/copy-regenerate-original-action.png",
+        "sha256": "0a58a1df952d0badfa8d22010594db5e66664a5c03cc45e095115ad4eb45b265",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/copy-regenerate-cancel-restored-question.png",
+        "sha256": "f2798cd0ef2ff0d1ba2f48f80b33cfdeab0c3c551f810882e83de15d40278ab8",
+        "visuallyInspected": true
+      }
+    ]
+  },
+  "resourcesClosed": "Both native harnesses exited0; no owned loklm-native/WebView processes remained; CPU/native/browser slots explicitly released."
+}

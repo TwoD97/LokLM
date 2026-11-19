@@ -1,8 +1,11 @@
 # Original chat message actions — bounded Copy slice
 
-Status: **code prepared, not compiled or runtime-accepted**. Resource scheduling
-currently holds CPU/native/browser/model execution. The accepted normal
-`55e099d6` executable and its source/evidence have not been changed or relabeled.
+Status: **normal UI acceptance with an in-page clipboard adapter passed**;
+actual OS clipboard permission/success remains untested. Source `75b67478`
+includes root's scoped retrieval `3ee27247`. New normal executable:
+16,364,032 bytes, SHA-256
+`f6cbf044ab597cf00abae276ef240fd34c257ddd12c791056ca266180214b84f`.
+The accepted `55e099d6` executable and historical evidence remain unchanged.
 This is not full message-action or desktop parity.
 
 ## Reference and behavior
@@ -41,18 +44,32 @@ erase content the user has chosen to copy. Copy does not hold the composer busy.
 
 | Behavior | Code | Evidence |
 |---|---|---|
-| Copy exact stored text, including markers, markup, Unicode and whitespace | Implemented | Original-component tests and normal harness prepared; unrun |
-| Hide Copy for user/empty/provisional messages; retain it for older completed messages | Implemented | Original reference tests plus real pending-Ask response barrier prepared; unrun |
-| Original action icon/style and keyboard activation | Implemented | Light/hover and dark/focus screenshots plus Enter activation prepared; unrun |
-| Explicit browser denial / unavailable API error | Implemented | Injected synchronous/asynchronous denial checks prepared; unrun |
-| Late failure after navigation or lock | Implemented | Navigation away/back and lock checks prepared; unrun |
-| Preserve stored history, citation rows and original fixtures | No store mutation | Exact pre/post native state and fixture byte checks prepared; unrun |
+| Copy exact stored text, including markers, markup, Unicode and whitespace | Implemented | Two original-component tests and normal adapter harness pass |
+| Hide Copy for user/empty/provisional messages; retain it for older completed messages | Implemented | Original reference tests plus real pending-Ask response barrier pass |
+| Original action icon/style and keyboard activation | Implemented | Light/hover and dark/focus screenshots inspected; Enter activation passes |
+| Explicit browser denial / unavailable API error | Implemented | Injected synchronous exception and promise rejection checks pass; real permission gate untested |
+| Late failure after navigation or lock | Implemented | Navigation away/back and lock checks pass |
+| Preserve stored history, citation rows and original fixtures | No store mutation | Exact pre/post native state and fixture byte checks pass |
 | Actual OS clipboard success and WebView permission behavior | Browser API wired | Unmeasured; separate manual gate, not proven by injected writer |
 | Other message actions, translation and rich Markdown rendering | Not part of this slice | Remain explicit migration gaps |
 
-Only `cargo fmt`, `node --check native/scripts/normal-message-copy.mjs` and
-`git diff --check` have run for this source preparation. No model, GPU,
-microphone, clipboard read/write or native browser has been started.
+Validation: both original-component tests, targeted ESLint, strict WASM Clippy,
+WASM and normal desktop builds passed. Native Copy passed five phases and the
+existing Regenerate harness passed all six phases against the new binary;
+four screenshots were inspected. No OS clipboard or microphone was accessed,
+and no model/GPU inference ran. Both native/CDP runs closed and resources were released. See
+[build/source manifest](evidence/windows-copy-executable.json) and
+[normal Copy/regeneration evidence](evidence/native-copy-normal.json).
+
+The first `pnpm exec vitest` attempt failed because this worktree had only
+minimal Playwright dependencies. Existing package directories were reused from
+the original migration worktree via local junctions, with test cache/build
+outputs in this release worktree; the direct Vitest entrypoint then passed.
+There was no dependency download, lock update or write to the original target.
+The build used the coordinator-requested existing nested libclang directory;
+its exact path is recorded in the manifest. Root's earlier 47 core tests and
+core/native Clippy for `3ee27247` are attributed separately, not claimed as
+rerun during this Copy slot.
 
 ## Manual testing
 
@@ -60,7 +77,7 @@ microphone, clipboard read/write or native browser has been started.
    reference tests with one worker, then strict WASM UI Clippy and the WASM build:
 
    ```powershell
-   pnpm exec vitest run --project web src/renderer/src/chat/MessageList.copy.test.tsx --maxWorkers=1
+   node node_modules/vitest/vitest.mjs run --project web src/renderer/src/chat/MessageList.copy.test.tsx --maxWorkers=1
    # Own target directories only; CARGO_BUILD_JOBS=2.
    cargo clippy --locked --manifest-path native/Cargo.toml --release -p loklm-ui --target wasm32-unknown-unknown -- -D warnings
    # From native, with CARGO_TARGET_DIR=<this worktree>/native/target-wasm:
@@ -70,7 +87,8 @@ microphone, clipboard read/write or native browser has been started.
    Build the normal desktop executable with the existing CPU2/toolchain setup,
    record its new source/hash manifest and preserve all earlier frozen binaries.
    Any native vendor integration remains separately owned and scheduled.
-2. Set `LOKLM_NATIVE_BUILD_MANIFEST` to that new manifest and run
+2. Set `LOKLM_NATIVE_BUILD_MANIFEST=docs/migration/evidence/windows-copy-executable.json`
+   for the frozen `f6cbf044` binary, or supply a newer binary's own manifest, and run
    `node --import tsx native/scripts/normal-message-copy.mjs`. It copies the
    original synthetic vault and seeds only that copy through the original
    `AuthService`/encrypted store; no original fixture is rewritten. The script
