@@ -17,7 +17,8 @@ await copyFile(join(fixture,'original-meta.db'),join(profile,'vault','workspaces
 const exe=resolve('native/target/release/loklm-native.exe')
 const bytes=await readFile(exe)
 const hash=buffer=>createHash('sha256').update(buffer).digest('hex')
-const build=JSON.parse(await readFile('docs/migration/evidence/windows-history-executable.json','utf8'))
+const build=JSON.parse(await readFile(process.env.LOKLM_NATIVE_BUILD_MANIFEST??'docs/migration/evidence/windows-history-executable.json','utf8'))
+const harnessSha256=hash(await readFile(new URL(import.meta.url)))
 if(hash(bytes)!==build.sha256)throw new Error('Executable does not match history build manifest')
 let child,browser,page;const errors=[],phases=[]
 async function launch(){
@@ -85,6 +86,7 @@ try{
   phases.push('no-hit-refusal-and-model-unavailable-failure-turns-persisted')
   await page.getByRole('button',{name:'Settings',exact:true}).click()
   await page.getByLabel('Theme',{exact:true}).selectOption('light')
+  await page.getByRole('button',{name:'Advanced',exact:true}).click()
   await page.getByLabel('Lock after inactivity').selectOption('5')
   await page.getByRole('button',{name:'Save settings',exact:true}).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme','light')
@@ -96,7 +98,7 @@ try{
   if(!wrong)throw new Error('Wrong workspace history read admitted')
   await close();await launch();await expect(page.locator('html')).toHaveAttribute('data-theme','light')
   await chat();await selectChat('No-model persistence');await expect(page.locator('.native-message-content')).toHaveCount(4)
-  await page.getByRole('button',{name:'Settings',exact:true}).click();await expect(page.getByLabel('Lock after inactivity')).toHaveValue('5');await page.keyboard.press('Escape')
+  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('button',{name:'Advanced',exact:true}).click();await expect(page.getByLabel('Lock after inactivity')).toHaveValue('5');await page.keyboard.press('Escape')
   phases.push('restart-restores-conversations-theme-security-setting-and-scope-denial')
   await page.getByRole('button',{name:'Delete chat',exact:true}).click();await page.getByRole('button',{name:'Keep chat',exact:true}).click();await expect(page.locator('.native-message-content')).toHaveCount(4)
   await page.getByRole('button',{name:'Delete chat',exact:true}).click();await page.getByRole('button',{name:'Confirm chat deletion',exact:true}).click();await expect(page.locator('.native-message-content')).toHaveCount(0)
@@ -123,5 +125,5 @@ try{
   if(!(await readFile(join(fixture,'original-v6.vault'))).equals(originalVault)||!(await readFile(join(fixture,'original-meta.db'))).equals(originalDb))throw new Error('Original fixture changed')
   if(errors.length)throw new Error(errors.join('; '))
   phases.push('lock-retires-history-and-original-fixtures-unchanged')
-  await writeFile(join(out,'normal-history-result.json'),JSON.stringify({passed:true,synthetic:true,normalExecutable:true,exe,bytes:bytes.length,sha256:hash(bytes),source:build.sourceCommit,acceptanceCheckout:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),phases,errors,profile,scope:'Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.'},null,2))
+  await writeFile(join(out,'normal-history-result.json'),JSON.stringify({passed:true,synthetic:true,normalExecutable:true,exe,bytes:bytes.length,sha256:hash(bytes),harnessSha256,source:build.sourceCommit,acceptanceCheckout:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),phases,errors,profile,scope:'Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.'},null,2))
 }catch(error){if(page&&!page.isClosed())await page.screenshot({path:join(out,'normal-history-failure.png'),fullPage:true,animations:'disabled'}).catch(()=>{});throw error}finally{await close()}

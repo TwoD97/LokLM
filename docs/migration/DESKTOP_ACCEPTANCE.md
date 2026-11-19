@@ -83,15 +83,44 @@ behavior remain unmeasured. Saved library
 binaries retain their previous identities, including a frozen normal copy in
 `native/artifacts/loklm-native-library-normal.exe`.
 
+## Integration in progress: checked generation and HTML source
+
+Reviewed exact owner contributions were cherry-picked, without file overwrites:
+inference `97fc89c` → `5365e42`, `03b10cb` → `1fad34b`; documents `aa05042` →
+`0c4b793`, `0002b08` → `ac97d0c`. The saved history artifact above remains frozen.
+
+Desktop wiring now calls bounded128 checked generation for standalone native
+retrieval. History and codebase prompts retain the ordinary path. Checked output
+is buffered until parsed and citation-validated; a rejected result never falls
+back to ordinary prose. The experimental evidence-assessment environment route
+fails explicitly as unported. This is not full QA routing: summary/corpus routes,
+contextualization, query expansion and the remaining retrieval parity gaps still
+need implementation. Structural validity is not semantic entailment.
+
+HTML imports preserve the original `.html` contract: inert UTF-8 source with Node
+replacement semantics and one leading BOM removed, filename title, `text/html`,
+plain logical page 1, original-byte hash/size and unchanged external source file.
+They do not decode a DOM, execute scripts, fetch links, accept `.htm`, or archive
+an extra raw-byte copy inside the vault. Source metadata is now returned from
+the original document columns. No schema migration is introduced.
+
+Validation so far: 7 affected core integration tests pass; release document
+tests 10, inference tests 10 and desktop orchestration tests 3 pass with two
+jobs/two test threads. All 451 original HTML parser reference outputs match.
+Actual integrated normal/picker-adapter executables, UI workflows and real model
+generation remain pending at this point. Original Settings modal styles/layout
+are also being reused directly for General/System/Advanced; screenshots from the
+previous validated milestone do not certify these subsequent edits.
+
 ## Remaining release gates (bounded groups)
 
 | Area | Implemented/tested before this milestone | Still missing or unverified |
 |---|---|---|
 | Vault/session | v6 create/unlock/recovery, encrypted original DB, lock/cancel/restart | Legacy v4/v5 conversion; full copy-first user migration |
-| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures | HTML, rich PDF/DOCX, OCR, codebase import; broader parser equivalence |
+| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures; HTML source core tests pass, desktop integration pending | Rich PDF/DOCX, OCR, codebase import; broader parser equivalence |
 | Library | Import/search, this reader/removal slice | Refresh/replacement/folder sync, library filters, tags/folders/pinning and bulk actions |
 | Sources | Indexed provenance, citation identities and this browser | Verified original PDF rendering, code-line navigation, generated-document viewer and rich formatting |
-| Retrieval/answers | Native CPU embedding/reranker/basic streaming answer, pure compatibility fixtures | Full calibrated routing and structured checked-QA runtime integration; production vector adapter |
+| Retrieval/answers | Native CPU embedding/reranker/basic streaming answer, pure compatibility fixtures; checked runtime wiring passes synthetic provider tests | Actual checked model acceptance, full routing/retrieval parity and production vector adapter |
 | Conversations | Encrypted history/storage and normal no-model UI acceptance pass | Full message actions/edit/regenerate, scope editor/pins, generated multi-turn acceptance |
 | Settings | Encrypted theme/security supported subset passes core and normal UI/restart/five-minute idle tests | Locale/auto answer-language, avatar, full model/resource settings and other timer-duration/active-generation acceptance |
 | Productivity | Pure source/calculation helper ports | Translation, summarization, quiz, writing, calendar, notes, tasks/organizer workflows |

@@ -64,6 +64,7 @@ struct Ui {
     generation: RwSignal<u64>,
     message: RwSignal<String>,
     answer: RwSignal<String>,
+    pending_question: RwSignal<String>,
     answer_citations: RwSignal<Vec<Value>>,
     answering: RwSignal<bool>,
     conversations: RwSignal<Value>,
@@ -94,6 +95,7 @@ impl Ui {
         self.removing.set(Value::Null);
         self.recovery.set(String::new());
         self.message.set(String::new());
+        self.pending_question.set(String::new());
         self.answer.set(String::new());
         self.answer_citations.set(vec![]);
         self.answering.set(false);
@@ -104,6 +106,8 @@ impl Ui {
         self.error.set(String::new());
         let asking = input["action"] == "ask";
         if asking {
+            self.pending_question
+                .set(input["query"].as_str().unwrap_or("").to_string());
             self.answer.set(String::new());
             self.answer_citations.set(vec![]);
             self.hits.set(vec![]);
@@ -130,6 +134,7 @@ impl Ui {
             }
             self.busy.set(false);
             if asking {
+                self.pending_question.set(String::new());
                 self.answering.set(false);
             }
             match result {
@@ -270,6 +275,7 @@ fn App() -> impl IntoView {
         generation: RwSignal::new(0),
         message: RwSignal::new(String::new()),
         answer: RwSignal::new(String::new()),
+        pending_question: RwSignal::new(String::new()),
         answer_citations: RwSignal::new(vec![]),
         answering: RwSignal::new(false),
         conversations: RwSignal::new(Value::Null),
