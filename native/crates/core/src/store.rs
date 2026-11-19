@@ -11,6 +11,9 @@ pub struct Document {
     pub title: String,
     pub source_path: String,
     pub chunk_count: i64,
+    pub mime_type: Option<String>,
+    pub byte_size: Option<i64>,
+    pub content_hash: Option<String>,
 }
 /// Bounded reader of the indexed revision, never a read of a mutable source file.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -183,7 +186,7 @@ impl Store {
         ticket.check()?;
         let mut st = self
             .db
-            .prepare("SELECT id,title,source_path,chunk_count FROM documents ORDER BY id")?;
+            .prepare("SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash FROM documents ORDER BY id")?;
         let rows = st
             .query_map([], |r| {
                 Ok(Document {
@@ -191,6 +194,9 @@ impl Store {
                     title: r.get(1)?,
                     source_path: r.get(2)?,
                     chunk_count: r.get(3)?,
+                    mime_type: r.get(4)?,
+                    byte_size: r.get(5)?,
+                    content_hash: r.get(6)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -321,7 +327,7 @@ impl Store {
     ) -> Result<DocumentPage> {
         ticket.check()?;
         let document = self.db.query_row(
-            "SELECT id,title,source_path,chunk_count FROM documents WHERE id=?1",
+            "SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash FROM documents WHERE id=?1",
             [id],
             |r| {
                 Ok(Document {
@@ -329,6 +335,9 @@ impl Store {
                     title: r.get(1)?,
                     source_path: r.get(2)?,
                     chunk_count: r.get(3)?,
+                    mime_type: r.get(4)?,
+                    byte_size: r.get(5)?,
+                    content_hash: r.get(6)?,
                 })
             },
         )?;

@@ -82,6 +82,14 @@ fn parsed_pages_preserve_citations_and_reject_partial_or_changed_revisions() {
     drop(store);
     let store = Store::open(&path, &[91; 32], false).unwrap();
     assert_eq!(store.list(&ticket).unwrap().len(), 1);
+    for document in [
+        store.list(&ticket).unwrap().remove(0),
+        store.document_page(id, 0, None, &ticket).unwrap().document,
+    ] {
+        assert_eq!(document.mime_type.as_deref(), Some("application/pdf"));
+        assert_eq!(document.byte_size, Some(512));
+        assert_eq!(document.content_hash.as_deref(), Some(hash.as_str()));
+    }
     let hit = store.search("ALPHA", 8, &ticket).unwrap().remove(0);
     assert_eq!(hit.document_id, id);
     assert_eq!(hit.page_from, Some(2));
