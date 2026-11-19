@@ -1,0 +1,80 @@
+#![cfg(feature = "storage")]
+use loklm_core::{session::Sessions, settings::DesktopSettings, vault::Vault};
+use serde_json::{Value, json};
+
+#[test]
+fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-Password-42!";
+    let mut vault = Vault::create(
+        "Synthetic",
+        password,
+        b"synthetic recovery phrase for settings fixture",
+    )
+    .unwrap();
+    vault.body["kv"]["user.settings"]=json!(json!({"basic":{"theme":"dark","language":"de"},"advanced":{"unknown":"SYNTHETIC-PRIVATE-SENTINEL"},"security":{"autoLockMinutes":5,"future":true}}).to_string());
+    vault.body["kv"]["unrelated"] = json!("untouched");
+    vault.persist(&path).unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    assert_eq!(vault.desktop_settings().unwrap().auto_lock_minutes, 5);
+    let settings = DesktopSettings {
+        theme: "light".into(),
+        auto_lock_minutes: 60,
+    };
+    let before = vault.body.clone();
+    std::fs::write(root.path().join("blocked"), b"synthetic blocker").unwrap();
+    assert!(
+        vault
+            .save_desktop_settings(&settings, &root.path().join("blocked/fail.vault"), &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.body, before);
+    vault
+        .save_desktop_settings(&settings, &path, &ticket)
+        .unwrap();
+    let reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.desktop_settings().unwrap(), settings);
+    let saved: Value =
+        serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
+    assert_eq!(saved["basic"]["language"], "de");
+    assert_eq!(saved["security"]["future"], true);
+    assert_eq!(saved["advanced"]["unknown"], "SYNTHETIC-PRIVATE-SENTINEL");
+    assert_eq!(reopened.body["kv"]["unrelated"], "untouched");
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(
+        !bytes
+            .windows(b"SYNTHETIC-PRIVATE-SENTINEL".len())
+            .any(|w| w == b"SYNTHETIC-PRIVATE-SENTINEL")
+    );
+    let before = vault.body.clone();
+    ticket.cancel();
+    assert!(
+        vault
+            .save_desktop_settings(&DesktopSettings::default(), &path, &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.body, before);
+    let ticket = sessions.ticket().unwrap();
+    assert!(
+        vault
+            .save_desktop_settings(
+                &DesktopSettings {
+                    theme: "invalid".into(),
+                    auto_lock_minutes: 15
+                },
+                &path,
+                &ticket
+            )
+            .is_err()
+    );
+    vault.body["kv"]["user.settings"] = json!("not-json");
+    assert!(
+        vault
+            .save_desktop_settings(&settings, &path, &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.body["kv"]["user.settings"], "not-json");
+}

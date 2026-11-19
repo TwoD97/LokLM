@@ -1,0 +1,97 @@
+//! Supported settings share Electron's encrypted `user.settings` JSON string.
+//! Unknown sections are preserved and never returned to the renderer.
+use crate::{Error, Result, session::Ticket, vault::Vault};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::path::Path;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DesktopSettings {
+    pub theme: String,
+    pub auto_lock_minutes: u64,
+}
+impl Default for DesktopSettings {
+    fn default() -> Self {
+        Self {
+            theme: "system".into(),
+            auto_lock_minutes: 15,
+        }
+    }
+}
+impl Vault {
+    fn settings_object(&self) -> Result<Value> {
+        match self.body["kv"].get("user.settings") {
+            None => Ok(json!({})),
+            Some(Value::String(raw)) if raw.len() <= 1024 * 1024 => {
+                let value: Value = serde_json::from_str(raw)?;
+                if !value.is_object() {
+                    return Err(Error::Invalid("Stored settings must be an object".into()));
+                }
+                Ok(value)
+            }
+            _ => Err(Error::Invalid("Unsupported stored settings".into())),
+        }
+    }
+    pub fn desktop_settings(&self) -> Result<DesktopSettings> {
+        let value = self.settings_object()?;
+        let mut settings = DesktopSettings::default();
+        if let Some(theme) = value["basic"]["theme"]
+            .as_str()
+            .filter(|s| matches!(*s, "system" | "light" | "dark"))
+        {
+            settings.theme = theme.into();
+        }
+        if let Some(minutes) = value["security"]["autoLockMinutes"]
+            .as_u64()
+            .filter(|n| matches!(n, 0 | 5 | 15 | 60))
+        {
+            settings.auto_lock_minutes = minutes;
+        }
+        Ok(settings)
+    }
+    pub fn save_desktop_settings(
+        &mut self,
+        settings: &DesktopSettings,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        if !matches!(settings.theme.as_str(), "system" | "light" | "dark")
+            || !matches!(settings.auto_lock_minutes, 0 | 5 | 15 | 60)
+        {
+            return Err(Error::Invalid("Unsupported desktop setting".into()));
+        }
+        let mut value = self.settings_object()?;
+        for section in ["basic", "security"] {
+            if value.get(section).is_none() {
+                value[section] = json!({});
+            }
+            if !value[section].is_object() {
+                return Err(Error::Invalid("Unsupported settings section".into()));
+            }
+        }
+        value["basic"]["theme"] = json!(settings.theme);
+        value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
+        let old = self.body["kv"]
+            .as_object_mut()
+            .ok_or(Error::Authentication)?
+            .insert(
+                "user.settings".into(),
+                Value::String(serde_json::to_string(&value)?),
+            );
+        let result = ticket.check().and_then(|_| self.persist(path));
+        if result.is_err() {
+            let kv = self.body["kv"].as_object_mut().unwrap();
+            match old {
+                Some(value) => {
+                    kv.insert("user.settings".into(), value);
+                }
+                None => {
+                    kv.remove("user.settings");
+                }
+            }
+        }
+        result
+    }
+}

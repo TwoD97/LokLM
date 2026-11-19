@@ -6,6 +6,8 @@ pub mod citation_markers;
 pub mod comparison_answer;
 pub mod conflict_summary;
 pub mod context_budget;
+#[cfg(feature = "storage")]
+pub mod conversations;
 pub mod crypto;
 #[cfg(feature = "storage")]
 pub mod migration;
@@ -14,6 +16,8 @@ pub mod ordered_json;
 pub mod qa;
 pub mod retrieval;
 pub mod session;
+#[cfg(feature = "storage")]
+pub mod settings;
 pub mod source_calculations;
 pub mod source_fragments;
 pub mod source_linked_answer;

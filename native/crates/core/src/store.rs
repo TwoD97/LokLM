@@ -38,7 +38,7 @@ pub struct SourceHit {
 /// One connection belongs to one workspace. IDs from another connection never
 /// authorize access. SQLCipher is required; plain SQLite is a hard failure.
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
 }
 impl Store {
     /// Versioned derived data in the encrypted database. Existing Lance files
