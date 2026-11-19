@@ -422,13 +422,14 @@
  
  enum WindowsVariant {
      Msvc,
-@@ -501,6 +503,28 @@
+@@ -501,6 +503,29 @@
      let static_crt = env::var("LLAMA_STATIC_CRT")
          .map(|v| v == "1")
          .unwrap_or(false);
 +
 +    let file_bridge = cfg!(feature = "common")
 +        && matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc));
++    let file_crt_flag = format!("/FI\"{}\"", PathBuf::from(&manifest_dir).join("model_file_crt.h").display());
 +    if file_bridge {
 +        for key in ["CMAKE_MSVC_RUNTIME_LIBRARY", "CMAKE_BUILD_TYPE", "CARGO_CFG_TARGET_FEATURE"] {
 +            println!("cargo:rerun-if-env-changed={key}");
@@ -451,7 +452,7 @@
  
      println!("cargo:rerun-if-env-changed=LLAMA_LIB_PROFILE");
      println!("cargo:rerun-if-env-changed=LLAMA_BUILD_SHARED_LIBS");
-@@ -708,6 +732,13 @@
+@@ -708,6 +733,13 @@
      println!("cargo:rerun-if-changed=wrapper.h");
      println!("cargo:rerun-if-changed=wrapper_common.h");
      println!("cargo:rerun-if-changed=wrapper_common.cpp");
@@ -465,7 +466,7 @@
      println!("cargo:rerun-if-changed=wrapper_utils.h");
      println!("cargo:rerun-if-changed=wrapper_mtmd.h");
  
-@@ -728,6 +759,12 @@
+@@ -728,6 +760,12 @@
  
          if matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc)) {
              common_wrapper_build.flag("/std:c++17");
@@ -478,7 +479,21 @@
          }
  
          // Suppress cc's automatic C++ stdlib link when this build script already
-@@ -915,6 +952,15 @@
+@@ -772,6 +810,13 @@
+     // Pass CMAKE_ environment variables down to CMake
+     for (key, value) in env::vars() {
+         if key.starts_with("CMAKE_") {
++            // cmake 0.1.58 skips its cflag/cxxflag accumulation when a matching
++            // explicit definition exists. Retain the guard in that path too.
++            let value = if file_bridge {
++                model_file_build_policy::guarded_definition(&key, &value, &file_crt_flag)
++            } else {
++                value
++            };
+             config.define(&key, &value);
+         }
+     }
+@@ -915,6 +960,13 @@
      }
  
      config.static_crt(static_crt);
@@ -486,14 +501,24 @@
 +        // Check the actual GGUF/llama translation units as well as the wrapper.
 +        // Flags/toolchain cache cannot silently select a different CRT variant.
 +        // This header only asserts configuration and emits a linker mismatch tag.
-+        let header = PathBuf::from(&manifest_dir).join("model_file_crt.h");
-+        let forced = format!("/FI\"{}\"", header.display());
-+        config.cflag(&forced);
-+        config.cxxflag(&forced);
++        config.cflag(&file_crt_flag);
++        config.cxxflag(&file_crt_flag);
 +    }
  
      if matches!(target_os, TargetOs::Android) {
          if cfg!(feature = "shared-stdcxx") && cfg!(feature = "static-stdcxx") {
+@@ -1242,7 +1294,10 @@
+     config
+         .profile(&profile)
+         .very_verbose(std::env::var("CMAKE_VERBOSE").is_ok()) // Not verbose by default
+-        .always_configure(false);
++        // A surviving cache otherwise skips ALL new definitions/cflags, even
++        // after this build script changed. Reconfigure the guarded bridge only;
++        // preserve other configurations' historical behavior, never delete cache.
++        .always_configure(file_bridge);
+ 
+     let build_dir = config.build();
+ 
 --- a/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
 +++ b/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
 @@ -1,3 +1,4 @@
@@ -2223,8 +2248,23 @@
 +DEALINGS IN THE SOFTWARE.
 --- /dev/null
 +++ b/llama-cpp-sys-2-0.1.161/model_file_build_policy.rs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,107 @@
 +// LokLM Windows FILE-bridge build policy, independently testable without Cargo.
++pub fn guarded_definition(key: &str, value: &str, forced_include: &str) -> String {
++    // Covers generic flags, per-profile flags and initialization flags. Do not
++    // reinterpret compiler paths, linker flags or other unrelated CMake values.
++    if ["CMAKE_C_FLAGS", "CMAKE_CXX_FLAGS"].iter().any(|prefix| {
++        key == *prefix
++            || key
++                .strip_prefix(*prefix)
++                .is_some_and(|tail| tail.starts_with('_'))
++    }) {
++        format!("{value} {forced_include}")
++    } else {
++        value.to_owned()
++    }
++}
++
 +pub fn validate(
 +    static_crt: bool,
 +    shared: bool,
@@ -2258,7 +2298,35 @@
 +
 +#[cfg(test)]
 +mod tests {
-+    use super::validate;
++    use super::{guarded_definition, validate};
++    #[test]
++    fn explicit_c_and_cpp_flags_cannot_discard_forced_guard() {
++        let guard = "/FI\"C:/synthetic space/model_file_crt.h\"";
++        for key in [
++            "CMAKE_C_FLAGS",
++            "CMAKE_CXX_FLAGS",
++            "CMAKE_C_FLAGS_RELWITHDEBINFO",
++            "CMAKE_CXX_FLAGS_RELEASE",
++            "CMAKE_C_FLAGS_INIT",
++        ] {
++            assert_eq!(
++                guarded_definition(key, "/MD /O2", guard),
++                format!("/MD /O2 {guard}")
++            );
++            assert_eq!(guarded_definition(key, "", guard), format!(" {guard}"));
++        }
++        for key in [
++            "CMAKE_C_COMPILER",
++            "CMAKE_CXX_COMPILER",
++            "CMAKE_EXE_LINKER_FLAGS",
++        ] {
++            assert_eq!(guarded_definition(key, "unchanged", guard), "unchanged");
++        }
++        assert_eq!(
++            guarded_definition("CMAKE_C_FLAGSNOT_A_FLAG", "unchanged", guard),
++            "unchanged"
++        );
++    }
 +    #[test]
 +    fn accepted_profile_never_implies_static_or_debug_crt() {
 +        for p in ["Release", "RelWithDebInfo"] {

@@ -91,3 +91,30 @@ Ignored logs under `native/artifacts`:
 4. Keep valid-model/mmap lifetime, cancellation latency, GPU placement/compute and
    final desktop acceptance separate. Those need their own explicit resource
    window and cannot be inferred from synthetic metadata or native doubles.
+
+## Subsequent code-only repair — not executed
+
+Within the reviewed sys build-policy scope, the follow-up sets
+`always_configure(file_bridge)` rather than false. Only the guarded Windows/common
+configuration reconfigures its existing cache; no cache is deleted. Explicit
+environment-forwarded C/CXX generic, profile and initialization flag definitions
+also retain the forced include, preserving unrelated definition values. A new
+pure policy test covers both languages, profile/init flags, empty flags and
+unrelated keys. No compiler, fixture or Cargo command has run on this repair.
+
+New cumulative vendor manifest SHA256:
+`415221bc59bc4ebec1b7a009c4b8d8e3bf8177ed09c02d715b9d85de6b5dd376`;
+patch SHA256:
+`76d33fd0356431391fa6df39f562dd428ef870788f937e28fce51ec290ffd531`.
+Inventory: 9 changed original files, 18 added, 2,889 added lines and 3 removed.
+The additional original removal is the old unconditional no-reconfigure call.
+Lock, native engine sources, application API and numerical identity are unchanged.
+
+Next grant must budget for a real native rebuild; the earlier fast cached test
+run is not a reliable build-duration estimate. After that rebuild, inspect the
+selected C `ggml.c` and C++ `gguf.cpp` command records, generated projects and
+both objects' CRT/mismatch directives. For native negatives, replay those exact
+new compile commands into separate disposable object/PDB paths with `/MT` and
+`/MDd` replacing `/MD`, requiring failure at `model_file_crt.h` in each language.
+Do not modify the production cache/project or run/link those negative objects.
+This replay is a pending validation procedure, **not already-run evidence**.

@@ -506,6 +506,7 @@ fn main() {
 
     let file_bridge = cfg!(feature = "common")
         && matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc));
+    let file_crt_flag = format!("/FI\"{}\"", PathBuf::from(&manifest_dir).join("model_file_crt.h").display());
     if file_bridge {
         for key in ["CMAKE_MSVC_RUNTIME_LIBRARY", "CMAKE_BUILD_TYPE", "CARGO_CFG_TARGET_FEATURE"] {
             println!("cargo:rerun-if-env-changed={key}");
@@ -809,6 +810,13 @@ fn main() {
     // Pass CMAKE_ environment variables down to CMake
     for (key, value) in env::vars() {
         if key.starts_with("CMAKE_") {
+            // cmake 0.1.58 skips its cflag/cxxflag accumulation when a matching
+            // explicit definition exists. Retain the guard in that path too.
+            let value = if file_bridge {
+                model_file_build_policy::guarded_definition(&key, &value, &file_crt_flag)
+            } else {
+                value
+            };
             config.define(&key, &value);
         }
     }
@@ -956,10 +964,8 @@ fn main() {
         // Check the actual GGUF/llama translation units as well as the wrapper.
         // Flags/toolchain cache cannot silently select a different CRT variant.
         // This header only asserts configuration and emits a linker mismatch tag.
-        let header = PathBuf::from(&manifest_dir).join("model_file_crt.h");
-        let forced = format!("/FI\"{}\"", header.display());
-        config.cflag(&forced);
-        config.cxxflag(&forced);
+        config.cflag(&file_crt_flag);
+        config.cxxflag(&file_crt_flag);
     }
 
     if matches!(target_os, TargetOs::Android) {
@@ -1288,7 +1294,10 @@ fn main() {
     config
         .profile(&profile)
         .very_verbose(std::env::var("CMAKE_VERBOSE").is_ok()) // Not verbose by default
-        .always_configure(false);
+        // A surviving cache otherwise skips ALL new definitions/cflags, even
+        // after this build script changed. Reconfigure the guarded bridge only;
+        // preserve other configurations' historical behavior, never delete cache.
+        .always_configure(file_bridge);
 
     let build_dir = config.build();
 

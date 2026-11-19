@@ -1,4 +1,19 @@
 // LokLM Windows FILE-bridge build policy, independently testable without Cargo.
+pub fn guarded_definition(key: &str, value: &str, forced_include: &str) -> String {
+    // Covers generic flags, per-profile flags and initialization flags. Do not
+    // reinterpret compiler paths, linker flags or other unrelated CMake values.
+    if ["CMAKE_C_FLAGS", "CMAKE_CXX_FLAGS"].iter().any(|prefix| {
+        key == *prefix
+            || key
+                .strip_prefix(*prefix)
+                .is_some_and(|tail| tail.starts_with('_'))
+    }) {
+        format!("{value} {forced_include}")
+    } else {
+        value.to_owned()
+    }
+}
+
 pub fn validate(
     static_crt: bool,
     shared: bool,
@@ -32,7 +47,35 @@ pub fn validate(
 
 #[cfg(test)]
 mod tests {
-    use super::validate;
+    use super::{guarded_definition, validate};
+    #[test]
+    fn explicit_c_and_cpp_flags_cannot_discard_forced_guard() {
+        let guard = "/FI\"C:/synthetic space/model_file_crt.h\"";
+        for key in [
+            "CMAKE_C_FLAGS",
+            "CMAKE_CXX_FLAGS",
+            "CMAKE_C_FLAGS_RELWITHDEBINFO",
+            "CMAKE_CXX_FLAGS_RELEASE",
+            "CMAKE_C_FLAGS_INIT",
+        ] {
+            assert_eq!(
+                guarded_definition(key, "/MD /O2", guard),
+                format!("/MD /O2 {guard}")
+            );
+            assert_eq!(guarded_definition(key, "", guard), format!(" {guard}"));
+        }
+        for key in [
+            "CMAKE_C_COMPILER",
+            "CMAKE_CXX_COMPILER",
+            "CMAKE_EXE_LINKER_FLAGS",
+        ] {
+            assert_eq!(guarded_definition(key, "unchanged", guard), "unchanged");
+        }
+        assert_eq!(
+            guarded_definition("CMAKE_C_FLAGSNOT_A_FLAG", "unchanged", guard),
+            "unchanged"
+        );
+    }
     #[test]
     fn accepted_profile_never_implies_static_or_debug_crt() {
         for p in ["Release", "RelWithDebInfo"] {

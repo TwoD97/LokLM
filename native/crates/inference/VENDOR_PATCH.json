@@ -55,9 +55,9 @@
     {
       "path": "llama-cpp-sys-2-0.1.161/build.rs",
       "original_sha256": "0caed61d8e9313104b14f27bc8e415f6f38339b855cc26cb0c205bd95d70a9a0",
-      "patched_sha256": "063a5c94ed7fae4f68427b89381ebdc6f2b8f280db6fe34e6cc756bd3f6a338a",
-      "added_lines": 46,
-      "removed_lines": 0
+      "patched_sha256": "c0bec359405d55016406e4f5880656308efcf28c9bc7d5ff7b6d02440df73022",
+      "added_lines": 56,
+      "removed_lines": 1
     },
     {
       "path": "llama-cpp-sys-2-0.1.161/wrapper_common.cpp",
@@ -122,8 +122,8 @@
     },
     {
       "path": "llama-cpp-sys-2-0.1.161/model_file_build_policy.rs",
-      "sha256": "9327403fca20b46e5da3877b06ad473cece2cd174d2351fe6f687dae90a321ca",
-      "lines": 64
+      "sha256": "0f22d539c898e54ce4029dc80e6cb85abd9dbd5c64c990126f80f6d746465e6e",
+      "lines": 107
     },
     {
       "path": "llama-cpp-sys-2-0.1.161/model_file_crt.h",
