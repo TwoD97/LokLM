@@ -1,5 +1,5 @@
-//! Bounded PDF text-layer import. The desktop calls `parse_isolated`, never the
-//! parser in its vault process. No paths, keys, network or document logs in IPC.
+//! Bounded PDF, DOCX and inert HTML-source import in isolated workers.
+//! No paths, keys, network or document logs in IPC.
 use loklm_core::{Error, Result, session::Ticket};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::io::{Read, Write};
@@ -14,8 +14,11 @@ pub const INPUT_LIMIT: usize = 16 * 1024 * 1024;
 pub const OUTPUT_LIMIT: usize = 16 * 1024 * 1024;
 pub const WORKER_ARGUMENT: &str = "--loklm-pdf-worker-v1";
 pub const DOCX_WORKER_ARGUMENT: &str = "--loklm-docx-worker-v1";
+pub const HTML_WORKER_ARGUMENT: &str = "--loklm-html-worker-v1";
 mod docx;
+mod html;
 pub use docx::ParsedDocx;
+pub use html::ParsedHtml;
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ParsedPdf {
     pub pages: Vec<(u32, String)>,
@@ -28,6 +31,9 @@ pub fn worker_main() -> i32 {
 }
 pub fn docx_worker_main() -> i32 {
     worker(docx::extract)
+}
+pub fn html_worker_main() -> i32 {
+    worker(html::extract)
 }
 fn worker<T: Serialize>(parse: fn(&[u8]) -> Result<T>) -> i32 {
     std::panic::set_hook(Box::new(|_| {}));
@@ -148,6 +154,12 @@ pub fn parse_isolated(bytes: &[u8], ticket: &Ticket) -> Result<ParsedPdf> {
 }
 pub fn parse_docx_isolated(bytes: &[u8], ticket: &Ticket) -> Result<ParsedDocx> {
     parse_worker(bytes, ticket, DOCX_WORKER_ARGUMENT)
+}
+/// Original `.html` semantics: inert UTF-8 source text, not rendered HTML.
+/// Caller retains raw bytes/hash, filename title, text/html MIME and plain-page
+/// chunking. Never pass the result to innerHTML or a Markdown reinterpretation.
+pub fn parse_html_isolated(bytes: &[u8], ticket: &Ticket) -> Result<ParsedHtml> {
+    parse_worker(bytes, ticket, HTML_WORKER_ARGUMENT)
 }
 fn parse_worker<T: DeserializeOwned>(bytes: &[u8], ticket: &Ticket, argument: &str) -> Result<T> {
     ticket.check()?;
