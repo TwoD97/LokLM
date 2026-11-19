@@ -305,7 +305,7 @@ pub fn parse_code(bytes: &[u8], options: &CodeParseOptions, ticket: &Ticket) -> 
         chunks: Vec::new(),
         accounted_bytes: source_counter.bytes,
     };
-    let mut virtual_index = 0;
+    let mut virtual_index: usize = 0;
     for (physical, raw) in source_text.split('\n').enumerate() {
         ticket.check()?;
         if physical >= MAX_CODE_LINES {

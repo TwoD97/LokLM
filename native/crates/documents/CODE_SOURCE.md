@@ -124,6 +124,28 @@ core, UI, worker-dispatch, embedding and sync integration.
    identity, explicit transformation handling and intended embedding admission.
    Do not infer directory-import, real-model or UI parity from parser fixtures.
 
-Current status: code-only implementation and actual original reference capture.
-Native compilation, tests, Clippy and cancellation example execution are pending
-the next CPU slot. No Cargo/native/model/browser work performed for this slice.
+## Recorded Windows validation
+
+The granted CPU2 window passed **14 document unit tests**, including exact
+comparison of all 110 original code cases / 254 chunks and the prior 451 HTML
+reference cases. Code comparisons cover pre-storage units, stored text,
+transformation counts, context prefixes, headings/scope, legacy virtual indices
+and mapped physical ranges. All-target Clippy with `-D warnings` passed.
+The first compile required an explicit `usize` annotation on the virtual-line
+counter; this type-only correction is the sole production change after the
+code-only `96c8a99` snapshot. No fixture values changed to obtain a passing run.
+
+The debug cancellation example returned `Revoked` for concurrent cancel and
+lock in 82/81 ms from entry, with revocation requested after 5 ms. A subsequent
+fresh request succeeded. These are functional smoke observations, not a speed
+comparison or proof of the exact internal point at which cancellation arrived.
+The exact debug executable SHA256 is
+`e322e6420dcc8342a30e81a93ad3845b61ad6ee698c7132b54a89f531d9f5ca6`.
+Ignored logs: `native/artifacts/code-documents-tests.log`,
+`code-documents-clippy.log`, `code-cancel.log`. Tests took 1.38 seconds after
+incremental compilation; Clippy took 2.74 seconds. CPU slot released explicitly.
+
+No model/GPU/browser work, benchmark or training was run. GPU-only model
+acceptance remains independent of CPU parser validation. Native desktop
+integration, filesystem selection/sync and actual embedding behavior remain
+separate gates; this is not a complete codebase-import acceptance result.
