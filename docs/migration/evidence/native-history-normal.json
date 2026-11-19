@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 15878144,
+  "sha256": "5c50e5b4ea32292e6973140a878b2f0e777d3af33c2b08e515b54607eb7b98ff",
+  "source": "db4e78cda380a646197f1a05c8abf08d33da12e3",
+  "acceptanceCheckout": "db4e78cda380a646197f1a05c8abf08d33da12e3",
+  "phases": [
+    "dark-theme-and-minimum-900x620-css-viewport",
+    "original-conversation-citations-reader-escape-rename-tab-draft",
+    "no-hit-refusal-and-model-unavailable-failure-turns-persisted",
+    "restart-restores-conversations-theme-security-setting-and-scope-denial",
+    "confirmed-chat-delete-preserves-docs-and-document-removal-retires-saved-links",
+    "real-five-minute-idle-lock-304690ms",
+    "lock-retires-history-and-original-fixtures-unchanged"
+  ],
+  "errors": [],
+  "scope": "Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.",
+  "harnessSha256": "50f77a222b1b1e167bb9bacd43cdfac2dff0ff777327ff95b9007586a95c600d",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/history-library-dark-minimum.png",
+      "sha256": "b0d2e1edfa6a8c6c016baaa34c1cc5173a0e84769140e5121ba6d435e23f228d",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/history-library-dark.png",
+      "sha256": "9c2e3c9eb68ee2e28e7d3fb21f31a66832c17313ff3ff0e7d3aa69a016d82585",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/history-chat-light.png",
+      "sha256": "cb7b6d72d7954fb17b57239e5be8d00b70f1f8cf1150e68180657e1c944e7484",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/history-settings-light.png",
+      "sha256": "23fe4f7b082b39784e2ee744e437320c9cd6628ce9dfe1516712ada47e170fb6",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/history-source-reader.png",
+      "sha256": "0684a03501c59a460c84ca7bceb5344a37b47af10f854a4a425e93c2b901dbfc",
+      "inspected": true
+    }
+  ],
+  "notes": [
+    "The minimum viewport uses 900x620 CSS viewport emulation in native WebView2, not a separate native resize/performance test.",
+    "Screenshots use disabled animations to capture the final dialog state.",
+    "Original CSS is reused; visual/interaction parity remains incomplete (see acceptance ledger).",
+    "All own native/CDP processes closed gracefully after acceptance."
+  ]
+}

@@ -170,7 +170,7 @@ legacy v4/v5 payloads or Lance formats. No real-data UI migration is exposed.
 Use only synthetic/copy fixtures until full compatibility passes. Rollback means
 closing the preview and returning to the untouched original app/data. Publishing,
 installing over the old app or migrating real data needs final user approval.
-# History/settings and original-style UI (next build, acceptance pending)
+# History/settings and original-style UI (normal executable validated)
 
 1. Use a fresh `LOKLM_NATIVE_DATA_DIR` containing a **copy** of the checked-in
    synthetic v6 vault and database; never point it at an original user profile.
@@ -193,7 +193,9 @@ installing over the old app or migrating real data needs final user approval.
    lock/unlock and restart: settings remain. Under a separately timed check, leave
    the unlocked UI untouched for five minutes (plus the five-second polling
    tolerance): it must lock. Typing or clicking resets inactivity; Never disables
-   the idle deadline. No timer-duration acceptance is claimed by the short script.
+   the idle deadline. Set `LOKLM_HISTORY_IDLE_ACCEPTANCE=1` for the real five-minute check. The
+   recorded normal run observed lock at 304690 ms; the default short run does not
+   claim timer-duration coverage.
 6. Delete a chat after first choosing Keep chat. Only confirmed deletion removes
    messages; library documents remain. Remove a cited library document: historical
    text stays unchanged but Saved sources and inline links to it disappear. Lock

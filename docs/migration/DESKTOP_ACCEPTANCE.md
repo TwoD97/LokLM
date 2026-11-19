@@ -49,9 +49,9 @@ picker automation, model/removal races, installer behavior or comparative speed.
 Later conversation source edits were deliberately not compiled into those saved
 binaries; the normal harness checks the recorded binary hash before launching.
 
-## Next bounded milestone: history, supported settings and original UI reference
+## Validated bounded milestone: history, supported settings and original UI reference
 
-Implementation in progress; **no native UI acceptance claim yet**. The original
+Normal no-model Windows acceptance passes; this is **not complete parity**. The original
 `styles.css`, `shell/shell.css`, `library/library.css` and `chat/chat.css` are now
 direct build inputs, preserving the user's design tokens and established shell,
 library, chat and reader classes. Library and Chat are distinct mounted views;
@@ -61,17 +61,25 @@ source rendering still differ from Electron and remain visual/interaction gaps.
 
 | Workflow | Implemented | Tested |
 |---|---|---|
-| Conversation create/list/rename/delete | Original encrypted tables; 50-chat pages, explicit delete confirmation | Core ordering/isolation/cascade tests pass; native pending |
+| Conversation create/list/rename/delete | Original encrypted tables; 50-chat pages, explicit delete confirmation | Core ordering/isolation/cascade and normal native create/rename/keep/delete tests pass |
 | Message history and saved citations | Latest/older 50-message pages, canonical links authorized only by stored rows, legacy numbered text unchanged with separate saved sources | Original Electron fixture, 60-message pagination, restart and deleted-source tests pass |
-| Persistent user/refusal/failure turns | User saved before generation; assistant plus citation rows atomic; same-session interruption note; revoked lock cannot publish late persistence | Core storage/cancel/fault tests pass; native no-model workflow and actual model races pending |
+| Persistent user/refusal/failure turns | User saved before generation; assistant plus citation rows atomic; same-session interruption note; revoked lock cannot publish late persistence | Core storage/cancel/fault and native refusal/model-unavailable/restart tests pass; actual model races pending |
 | Context history | Existing original complete-context allocator; existing document scope retained | Allocator reference tests pass; actual generated multi-turn answers pending |
-| Theme and auto-lock | Existing encrypted `user.settings` string, only theme and 0/5/15/60-minute fields exposed; unknown fields preserved; UI activity feeds idle deadline | Encryption, reopen, canceled/invalid changes and failed-write rollback pass; native/timer acceptance pending |
-| Original visual reference | Original styles imported directly; Library table, Chat, source dialog, blue palette/light theme | WASM release build passes; screenshot comparison pending |
+| Theme and auto-lock | Existing encrypted `user.settings` string, only theme and 0/5/15/60-minute fields exposed; unknown fields preserved; UI activity feeds idle deadline | Core encryption/rollback and native theme/restart tests pass; real five-minute idle lock observed at 304690 ms (within polling tolerance) |
+| Original visual reference | Original styles imported directly; Library table, Chat, source dialog, blue palette/light theme | WASM/native release pass; dark/light Library/Chat/Settings/reader screenshots inspected; 900×620 CSS viewport has no horizontal overflow |
 
 All 41 core tests pass with two build jobs/two test threads; strict release
 Clippy for core/desktop all targets passes. `normal-history.mjs` exercises the
 next **normal** executable against a new copy of the original synthetic vault;
-it does not load models or represent generated-answer equivalence. Saved library
+it does not load models or represent generated-answer equivalence. Normal binary is
+15,878,144 bytes, SHA-256
+`5c50e5b4ea32292e6973140a878b2f0e777d3af33c2b08e515b54607eb7b98ff`,
+application source `db4e78c`, shared core `89ef219`. See the
+[build manifest](evidence/windows-history-executable.json) and
+[normal acceptance](evidence/native-history-normal.json), including screenshot
+hashes. All own native/CDP processes closed gracefully; both build and browser
+slots were released. Never/15/60-minute durations and active-generation idle
+behavior remain unmeasured. Saved library
 binaries retain their previous identities, including a frozen normal copy in
 `native/artifacts/loklm-native-library-normal.exe`.
 
@@ -84,8 +92,8 @@ binaries retain their previous identities, including a frozen normal copy in
 | Library | Import/search, this reader/removal slice | Refresh/replacement/folder sync, library filters, tags/folders/pinning and bulk actions |
 | Sources | Indexed provenance, citation identities and this browser | Verified original PDF rendering, code-line navigation, generated-document viewer and rich formatting |
 | Retrieval/answers | Native CPU embedding/reranker/basic streaming answer, pure compatibility fixtures | Full calibrated routing and structured checked-QA runtime integration; production vector adapter |
-| Conversations | Encrypted history/storage tests pass; UI/runtime implemented, acceptance pending | Full message actions/edit/regenerate, scope editor/pins, generated multi-turn acceptance |
-| Settings | Encrypted theme/security supported subset passes core tests; UI acceptance pending | Locale/auto answer-language, avatar, full model/resource settings and timer-duration acceptance |
+| Conversations | Encrypted history/storage and normal no-model UI acceptance pass | Full message actions/edit/regenerate, scope editor/pins, generated multi-turn acceptance |
+| Settings | Encrypted theme/security supported subset passes core and normal UI/restart/five-minute idle tests | Locale/auto answer-language, avatar, full model/resource settings and other timer-duration/active-generation acceptance |
 | Productivity | Pure source/calculation helper ports | Translation, summarization, quiz, writing, calendar, notes, tasks/organizer workflows |
 | Voice | None in Rust desktop | Transcription, diarization, recording, alignment; microphone acceptance needs coordination |
 | Model lifecycle | Explicit hash-checked CPU load/unload with RAM admission | Download/installer flows, full resource planner, user-visible residency/recovery management |
