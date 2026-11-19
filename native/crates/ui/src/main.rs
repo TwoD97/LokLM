@@ -17,6 +17,8 @@ unsafe extern "C" {
     fn new() -> TauriChannel;
     #[wasm_bindgen(method,setter,js_name=onmessage)]
     fn set_onmessage(this: &TauriChannel, callback: &JsValue);
+    #[wasm_bindgen(catch,js_namespace=["window","navigator","clipboard"],js_name=writeText)]
+    fn write_clipboard(text: &str) -> Result<js_sys::Promise, JsValue>;
 }
 thread_local! {static EMPTY_STREAM:Closure<dyn FnMut(JsValue)>=Closure::new(|_|{});}
 async fn request_stream(
@@ -71,6 +73,7 @@ struct Ui {
     conversation_page: RwSignal<Value>,
     regenerating: RwSignal<bool>,
     regeneration_cancelled: RwSignal<bool>,
+    clipboard_view: RwSignal<u64>,
 }
 impl Ui {
     fn apply_conversations(self, value: &Value) {
@@ -88,6 +91,7 @@ impl Ui {
         self.conversation_page.get_untracked()["conversation"]["id"].clone()
     }
     fn clear(self) {
+        self.clipboard_view.update(|n| *n = n.wrapping_add(1));
         self.conversations.set(Value::Null);
         self.conversation_page.set(Value::Null);
         self.docs.set(vec![]);
@@ -103,6 +107,50 @@ impl Ui {
         self.answering.set(false);
         self.regenerating.set(false);
         self.regeneration_cancelled.set(false);
+    }
+    fn copy_message(self, message_id: Value, content: &str) {
+        if self.status.get_untracked()["unlocked"] != true
+            || content.is_empty()
+            || !self.conversation_page.get_untracked()["messages"]
+                .as_array()
+                .is_some_and(|rows| {
+                    rows.iter().any(|m| {
+                        m["id"] == message_id
+                            && m["role"] == "assistant"
+                            && m["content"].as_str() == Some(content)
+                    })
+                })
+        {
+            return;
+        }
+        let generation = self.generation.get_untracked();
+        let clipboard_view = self.clipboard_view.get_untracked();
+        let workspace = self.workspace();
+        let conversation = self.conversation();
+        // Invoke during the click/keyboard activation, before any await, just
+        // like ChatView.onCopyMessage. Copy raw stored text, never rendered DOM.
+        let write = write_clipboard(content);
+        spawn_local(async move {
+            let result = match write {
+                Ok(promise) => JsFuture::from(promise).await.map(|_| ()),
+                Err(error) => Err(error),
+            };
+            // Clipboard writes already authorized by the click cannot be
+            // cancelled. A late rejection must not rehydrate a retired view.
+            if result.is_err()
+                && self.generation.get_untracked() == generation
+                && self.clipboard_view.get_untracked() == clipboard_view
+                && self.workspace() == workspace
+                && self.conversation() == conversation
+                && self.status.get_untracked()["unlocked"] == true
+                && self.conversation_page.get_untracked()["messages"]
+                    .as_array()
+                    .is_some_and(|rows| rows.iter().any(|m| m["id"] == message_id))
+            {
+                self.error
+                    .set("Could not copy. Select the message to copy it manually.".into());
+            }
+        });
     }
     fn regenerate(self, draft: RwSignal<String>, language: String) {
         if self.busy.get_untracked() {
@@ -222,6 +270,20 @@ impl Ui {
         });
     }
     fn run(self, input: Value) {
+        if matches!(
+            input["action"].as_str(),
+            Some(
+                "select_conversation"
+                    | "create_conversation"
+                    | "remove_conversation"
+                    | "select_workspace"
+                    | "create_workspace"
+            )
+        ) {
+            // Retire pending errors at navigation start, including away/back
+            // to the same conversation while a clipboard promise is pending.
+            self.clipboard_view.update(|n| *n = n.wrapping_add(1));
+        }
         let generation = self.generation.get_untracked();
         self.busy.set(true);
         self.error.set(String::new());
@@ -412,6 +474,7 @@ fn App() -> impl IntoView {
         conversation_page: RwSignal::new(Value::Null),
         regenerating: RwSignal::new(false),
         regeneration_cancelled: RwSignal::new(false),
+        clipboard_view: RwSignal::new(0),
     };
     let name = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());
