@@ -56,6 +56,8 @@ struct Ui {
     docs: RwSignal<Vec<Value>>,
     hits: RwSignal<Vec<Value>>,
     source: RwSignal<Value>,
+    document_page: RwSignal<Value>,
+    removing: RwSignal<Value>,
     recovery: RwSignal<String>,
     generation: RwSignal<u64>,
     message: RwSignal<String>,
@@ -68,6 +70,8 @@ impl Ui {
         self.docs.set(vec![]);
         self.hits.set(vec![]);
         self.source.set(Value::Null);
+        self.document_page.set(Value::Null);
+        self.removing.set(Value::Null);
         self.recovery.set(String::new());
         self.message.set(String::new());
         self.answer.set(String::new());
@@ -84,6 +88,7 @@ impl Ui {
             self.answer_citations.set(vec![]);
             self.hits.set(vec![]);
             self.source.set(Value::Null);
+            self.document_page.set(Value::Null);
             self.answering.set(true);
         }
         spawn_local(async move {
@@ -119,6 +124,9 @@ impl Ui {
                         self.status.set(value.clone());
                     }
                     if let Some(s) = value.get("status") {
+                        if s["workspace"] != self.status.get_untracked()["workspace"] {
+                            self.clear();
+                        }
                         self.status.set(s.clone());
                     }
                     if let Some(d) = value["documents"].as_array() {
@@ -127,6 +135,7 @@ impl Ui {
                     if let Some(h) = value["hits"].as_array() {
                         self.hits.set(h.clone());
                         self.source.set(Value::Null);
+                        self.document_page.set(Value::Null);
                         self.message.set(
                             if h.is_empty() {
                                 "No matching sources. Try another word."
@@ -138,6 +147,18 @@ impl Ui {
                     }
                     if let Some(s) = value.get("source") {
                         self.source.set(s.clone());
+                    }
+                    if let Some(page) = value.get("document_page") {
+                        self.document_page.set(page.clone());
+                        self.removing.set(Value::Null);
+                    }
+                    if value.get("removed_document").is_some() {
+                        self.source.set(Value::Null);
+                        self.document_page.set(Value::Null);
+                        self.removing.set(Value::Null);
+                        self.hits.set(vec![]);
+                        self.answer.set(String::new());
+                        self.answer_citations.set(vec![]);
                     }
                     if let Some(r) = value["recovery"].as_str() {
                         self.recovery.set(r.into());
@@ -163,12 +184,39 @@ impl Ui {
         self.busy.set(false);
         self.run(json!({"action":"lock"}));
     }
+    fn cancel(self) {
+        self.generation.update(|n| *n += 1);
+        let generation = self.generation.get_untracked();
+        let workspace = self.status.get_untracked()["workspace"].as_u64();
+        // A mutation may already have committed when cancellation arrives.
+        // Retire old views immediately and reload the durable document list
+        // only after the cancel request has been acknowledged.
+        self.clear();
+        self.busy.set(true);
+        self.message.set("Cancelling…".into());
+        spawn_local(async move {
+            let result = request(json!({"action":"cancel"})).await;
+            if self.generation.get_untracked() != generation {
+                return;
+            }
+            self.busy.set(false);
+            match result {
+                Err(e) => self.error.set(e),
+                Ok(_) => {
+                    self.message.set("Cancelled".into());
+                    if let Some(id) = workspace {
+                        self.run(json!({"action":"select_workspace","id":id}));
+                    }
+                }
+            }
+        });
+    }
 }
 fn answer_view(answer: String, citations: Vec<Value>, hits: Vec<Value>, ui: Ui) -> impl IntoView {
     answer_parts::segments(&answer, &citations, &hits).into_iter().map(|part| {
         if let Some(id) = part.chunk_id {
             let workspace = ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);
-            view!{<button class="citation" on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))>{part.text}</button>}.into_any()
+            view!{<button class="citation" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))>{part.text}</button>}.into_any()
         } else {
             view! {<span>{part.text}</span>}.into_any()
         }
@@ -183,6 +231,8 @@ fn App() -> impl IntoView {
         docs: RwSignal::new(vec![]),
         hits: RwSignal::new(vec![]),
         source: RwSignal::new(Value::Null),
+        document_page: RwSignal::new(Value::Null),
+        removing: RwSignal::new(Value::Null),
         recovery: RwSignal::new(String::new()),
         generation: RwSignal::new(0),
         message: RwSignal::new(String::new()),
@@ -261,7 +311,7 @@ fn App() -> impl IntoView {
                     <input aria-label="New workspace name" placeholder="New workspace name" prop:value=move||workspace.get() on:input=move|e|workspace.set(event_target_value(&e))/>
                     <button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace.get_untracked()}));workspace.set(String::new());}>"Create workspace"</button>
                     <div class="documents"><div class="eyebrow">"Documents"</div>
-                        {move||ui.docs.get().into_iter().map(|d|view!{<div class="doc"><span>{d["title"].as_str().unwrap_or("").to_string()}</span><span class="muted">{d["chunk_count"].to_string()}</span></div>}).collect_view()}
+                        {move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let title=d["title"].as_str().unwrap_or("").to_string();let workspace=ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);view!{<div class="doc"><button class="document-open" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","document_id":id,"workspace":workspace,"offset":0}))>{title}<span class="muted">{format!(" · {} passages",d["chunk_count"])}</span></button></div>}}).collect_view()}
                     </div>
                     <footer><button on:click=move|_|{password.set(String::new());query.set(String::new());ui.lock();}>"Lock vault"</button><p class="muted">"Encrypted locally · No cloud connection"</p></footer>
                 </aside>
@@ -272,7 +322,7 @@ fn App() -> impl IntoView {
                         <div class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><p class="muted">"Use this phrase to reset your password without losing documents. Keep it private and out of chat."</p><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></div>
                     </Show>
                     <div class="search"><input aria-label="Search documents" placeholder="Ask for a topic, name or exact phrase…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button class="primary" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"search","query":query.get_untracked()}))>"Search"</button></div>
-                    <div class="toolbar"><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button><button on:click=move|_|{ui.generation.update(|n|*n+=1);ui.busy.set(false);ui.answer.set(String::new());ui.answering.set(false);ui.message.set("Cancelled".into());spawn_local(async{let _=request(json!({"action":"cancel"})).await;});}>"Cancel"</button></div>
+                    <div class="toolbar"><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button><button on:click=move|_|ui.cancel()>"Cancel"</button></div>
                     <details class="models"><summary>"Local models · CPU, 2 threads"</summary><p class="muted">"Select the existing LokLM GGUF files. Loading uses additional RAM. Models unload when this vault locks."</p><div class="toolbar">
                         <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"generator"}))>"Load Qwen3.5-4B"</button>
                         <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":"bge"}))>"Load BGE-M3"</button>
@@ -287,13 +337,22 @@ fn App() -> impl IntoView {
                     <Show when=move||!ui.answer.get().is_empty()><section class="panel answer"><h2>{move||if ui.answering.get(){"Provisional answer · checking citations"}else{"Answer"}}</h2><div class="source">{move||answer_view(ui.answer.get(),ui.answer_citations.get(),ui.hits.get(),ui)}</div></section></Show>
                     <div class="columns"><section class="panel"><h2>"Source passages"</h2>
                         <Show when=move||!ui.hits.get().is_empty() fallback=||view!{<div class="empty">"Your sources will appear here."<br/>"Import a document and search its contents."</div>}>
-                            {move||ui.hits.get().into_iter().enumerate().map(|(i,h)|{let id=h["chunk_id"].as_i64().unwrap_or(0);let workspace=ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);let title=format!("[{}] {}",i+1,h["title"].as_str().unwrap_or(""));let text=h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>();view!{<button class="hit" on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))><strong>{title}</strong><p>{text}</p></button>}}).collect_view()}
+                            {move||ui.hits.get().into_iter().enumerate().map(|(i,h)|{let id=h["chunk_id"].as_i64().unwrap_or(0);let workspace=ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);let title=format!("[{}] {}",i+1,h["title"].as_str().unwrap_or(""));let text=h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))><strong>{title}</strong><p>{text}</p></button>}}).collect_view()}
                         </Show>
                     </section><section class="panel"><h2>"Verify the source"</h2>
-                        <Show when=move||!ui.source.get().is_null() fallback=||view!{<div class="empty">"Open a citation to read the indexed passage."<br/>"Document text is displayed as untrusted plain text."</div>}>
-                            <div class="filename">{move||ui.source.get()["source_path"].as_str().unwrap_or("").to_string()}</div>
+                        <Show when=move||!ui.document_page.get().is_null() fallback=||view!{<div class="empty">"Open a document or citation to read the indexed revision."<br/>"Document text is displayed as untrusted plain text."</div>}>
+                            <h3>{move||ui.document_page.get()["document"]["title"].as_str().unwrap_or("").to_string()}</h3>
+                            <div class="filename">{move||ui.document_page.get()["document"]["source_path"].as_str().unwrap_or("").to_string()}</div>
+                            <p class="muted">"Stored indexed revision. The original file may have changed or moved. Formatting and PDF images are not shown."</p>
                             <div class="source-page">{move||ui.source.get()["page_from"].as_u64().map(|p|format!("Page {p}")).unwrap_or_default()}</div>
-                            <pre class="source">{move||ui.source.get()["text"].as_str().unwrap_or("").to_string()}</pre>
+                            <div class="source" aria-label="Indexed document passages">{move||ui.document_page.get()["chunks"].as_array().cloned().unwrap_or_default().into_iter().map(|c|{let cited=ui.source.get()["chunk_id"]==c["chunk_id"];let text=c["text"].as_str().unwrap_or("").to_string();let heading=c["heading_path"].as_array().map(|h|h.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" / ")).unwrap_or_default();let page=c["page_from"].as_u64().map(|p|format!(" · Page {p}")).unwrap_or_default();view!{<section class=if cited{"document-passage cited-passage"}else{"document-passage"}><div class="muted">{format!("Passage {}{}{}",c["ordinal"].as_u64().unwrap_or(0)+1,page,if cited{" · Cited passage"}else{""})}</div><strong>{heading}</strong><pre>{text}</pre></section>}}).collect_view()}</div>
+                            <p class="document-range muted">{move||{let p=ui.document_page.get();let offset=p["offset"].as_u64().unwrap_or(0);let total=p["total"].as_u64().unwrap_or(0);if total==0{"No indexed passages.".into()}else{format!("Passages {}–{} of {total}",offset+1,(offset+20).min(total))}}}</p>
+                            <div class="toolbar">
+                                <button disabled=move||ui.busy.get()||ui.document_page.get()["offset"].as_u64().unwrap_or(0)==0 on:click=move|_|{let p=ui.document_page.get_untracked();ui.run(json!({"action":"document","document_id":p["document"]["id"],"workspace":ui.status.get_untracked()["workspace"],"offset":p["offset"].as_u64().unwrap_or(0).saturating_sub(20)}));}>"Previous passages"</button>
+                                <button disabled=move||{let p=ui.document_page.get();ui.busy.get()||p["offset"].as_u64().unwrap_or(0)+20>=p["total"].as_u64().unwrap_or(0)} on:click=move|_|{let p=ui.document_page.get_untracked();ui.run(json!({"action":"document","document_id":p["document"]["id"],"workspace":ui.status.get_untracked()["workspace"],"offset":p["offset"].as_u64().unwrap_or(0)+20}));}>"Next passages"</button>
+                                <button disabled=move||ui.busy.get() on:click=move|_|ui.removing.set(ui.document_page.get_untracked()["document"].clone())>"Remove from library"</button>
+                            </div>
+                            <Show when=move||!ui.removing.get().is_null()><div class="remove-confirmation" role="group" aria-label="Confirm library removal"><p>{move||format!("Remove {} and its indexed passages from this workspace? Stored citations to these passages will be removed. The original file will remain on disk.",ui.removing.get()["title"].as_str().unwrap_or("this document"))}</p><div class="toolbar"><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"remove_document","document_id":ui.removing.get_untracked()["id"],"workspace":ui.status.get_untracked()["workspace"]}))>"Confirm removal"</button><button disabled=move||ui.busy.get() on:click=move|_|ui.removing.set(Value::Null)>"Keep document"</button></div></div></Show>
                         </Show>
                     </section></div>
                 </main>

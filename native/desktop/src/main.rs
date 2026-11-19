@@ -74,6 +74,15 @@ enum Request {
         chunk_id: i64,
         workspace: u64,
     },
+    Document {
+        document_id: i64,
+        workspace: u64,
+        offset: usize,
+    },
+    RemoveDocument {
+        document_id: i64,
+        workspace: u64,
+    },
     Cancel,
     Close,
     LoadModel {
@@ -618,8 +627,45 @@ impl Runtime {
                             if live.workspace != Some(workspace) {
                                 return Err(Error::Revoked);
                             }
+                            let store = live.store.as_ref().ok_or(Error::Revoked)?;
+                            let source = store.source(chunk_id, &ticket)?;
+                            let page = store.document_page(
+                                source.document_id,
+                                0,
+                                Some(chunk_id),
+                                &ticket,
+                            )?;
+                            Ok(json!({"source":source,"document_page":page,"epoch":ticket.epoch()}))
+                        }
+                        Request::Document {
+                            document_id,
+                            workspace,
+                            offset,
+                        } => {
+                            if live.workspace != Some(workspace) {
+                                return Err(Error::Revoked);
+                            }
+                            let page = live.store.as_ref().ok_or(Error::Revoked)?.document_page(
+                                document_id,
+                                offset,
+                                None,
+                                &ticket,
+                            )?;
+                            Ok(json!({"source":null,"document_page":page,"epoch":ticket.epoch()}))
+                        }
+                        Request::RemoveDocument {
+                            document_id,
+                            workspace,
+                        } => {
+                            if live.workspace != Some(workspace) {
+                                return Err(Error::Revoked);
+                            }
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .remove_document(document_id, &ticket)?;
                             Ok(
-                                json!({"source":live.store.as_ref().ok_or(Error::Revoked)?.source(chunk_id,&ticket)?,"epoch":ticket.epoch()}),
+                                json!({"documents":live.store.as_ref().unwrap().list(&ticket)?,"removed_document":document_id,"message":"Removed from this library. The original file is unchanged.","epoch":ticket.epoch()}),
                             )
                         }
                         _ => unreachable!(),

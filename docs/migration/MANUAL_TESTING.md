@@ -107,6 +107,59 @@ with Python 3.11 or later. Expect nine synthetic PDF/DOCX worker checks and an
 executable hash. This exercises private parser entry points without opening a
 GUI or a vault; the real UI workflow above remains separate.
 
+## Library reader and removal
+
+Use only a new synthetic vault and files. This reader displays the stored indexed
+revision as plain text; PDF images and original document formatting are still
+pending. The executable must come from this checkout, not an earlier artifact.
+
+1. Import a synthetic Markdown document with 45 sections (`# Section 1` through
+   `# Section 45`, each followed by a distinct short paragraph such as
+   `Uniqueentry44 Berlin passage 44.`). Click its title in the Documents list.
+   Expect passages 1–20 of 45 with headings. Next shows 21–40, then 41–45; Next
+   must then be disabled. Previous returns to 21–40. No text should execute.
+2. Search `Uniqueentry44`, open the result, and expect the page containing passage
+   44 with **Cited passage** highlighted. PDF imports retain indexed page numbers;
+   DOCX/Markdown retain heading paths. The path is provenance, not a link that
+   launches another application.
+3. Change or move the synthetic original outside LokLM, then open its library
+   entry again. Expect the same indexed revision with its stored-revision notice,
+   not the changed external text. Restore the original before the next step.
+4. Select **Remove from library**, read the confirmation, and choose **Keep
+   document**. The entry and passages remain. Repeat and choose **Confirm
+   removal**. The entry, source pane, old search results and answer disappear.
+   Searching again finds no removed passage. The original file remains byte-for-
+   byte unchanged. Import it again and expect a new readable entry.
+5. Create another workspace, import the same synthetic file and remove it there.
+   Return to the first workspace; its document remains. Lock with a removal
+   confirmation open: all document/confirmation text must disappear. Unlock and
+   check the unconfirmed entry remains. Close/reopen the application and confirm
+   completed removals stay removed while retained documents stay readable.
+6. When root grants a separate CPU-model slot, start real answer generation or
+   indexing. Document/removal controls must not permit a simultaneous mutation.
+   Cancel, open the document and remove it; no late answer/source or vector result
+   may resurrect the retired passages. Lock during the operation as well. This
+   real-model scenario is not certified by the no-model library tests.
+
+Automated coverage: `cargo test --locked --manifest-path native/Cargo.toml -p
+loklm-core --test document_library` checks ordered paging, original-fixture
+provenance, cancellation/revocation, storage-fault rollback, cascade cleanup,
+original-file preservation, restart and stale vector rejection. The existing
+`node native/scripts/native-ui.mjs` now also runs library browsing/removal and
+workspace tests (45-passage pagination in Markdown mode). Its final close drains
+the synthetic vault before a copy is used for normal-executable acceptance.
+
+Save the ui-test executable separately before building the normal binary. After
+the no-model Markdown UI run passes, run `node native/scripts/normal-library.mjs
+native/artifacts/native-ui-<exact-profile>` using that run's explicit synthetic
+profile path. It copies only that test vault into a new sibling test directory,
+then launches **the normal** `native/target/release/loklm-native.exe`. It checks
+ordered reading, citation navigation, confirmation/keep/remove, original-file
+preservation, locked reads and durable removal after restart. Test-only loopback
+CDP is enabled by the harness environment; production startup has no listener.
+Neither script automates the normal OS picker or loads models unless separately
+requested through the existing explicit model-test flags.
+
 ## Copy-only migration / rollback
 
 `core::migration::copy_snapshot` stages and hash-verifies an entire closed vault
