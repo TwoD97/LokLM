@@ -9,7 +9,7 @@ compilation can still be expensive.
 ## Differential quoting
 
 `baseline` and `patched` are independent Cargo roots using identical `quoting.rs`.
-Baseline uses official unpatched serde-saphyr 0.0.16 with regex 1.12.4; patched
+Baseline uses official unpatched serde-saphyr 0.0.16 with archived regex 1.12.2; patched
 uses the audited complete vendor package with regex 1.13.2. Both pin smallvec
 2.0.0-alpha.12 and serde_json 1.0.154. These probe roots do not import loklm-core,
 so the baseline cannot downgrade or conflict with its fixed regex pin.
@@ -21,12 +21,12 @@ characters and literal thought markers. Each run proves round-trip equality and
 that YAML still deserializes as a string rather than a coerced scalar, and emits
 the exact serialized YAML for cross-version comparison.
 
-The two probe lockfiles are deliberately not generated under the main adapter's
-source grant. In a subsequent source slot, generate/review them, pin their other
-common dependencies to equal versions, and require only the intended regex and
-regex-automata/regex-syntax differences. Do not attribute differences to regex if
-unrelated packages differ. The original registry archive must match the approved
-checksum before any baseline test. Then, in sequential approved CPU2 slots:
+The separate source grant generated and fetched both probe locks and a disposable
+upstream test lock. See SOURCE_SETUP.md for their hashes, controlled differences,
+archive checks and exact next commands. The baseline regex family matches the
+archived package lock; all other common dependencies match each other and the
+main adapter lock. This does not recreate the entire archived dependency graph.
+The original registry archive checksum was verified. In an approved CPU2 slot:
 
 ```text
 cargo test --offline --locked --manifest-path compat/baseline/Cargo.toml -j 2
@@ -40,11 +40,11 @@ equal length and exact structural equality of every input, value_yaml, key_yaml
 and typed value. A process error/missing artifact is failure, not an empty match.
 Use `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=2` and coordinator-agreed process caps.
 
-For full upstream serde-saphyr tests, create a disposable verified source copy
-outside the audited vendor directory, apply the same two manifest changes, and
-resolve its dev-test lock in a separately granted source slot. Never rewrite the
-vendor archive's original Cargo.lock or write build outputs into that directory.
-Include its quoting, scalar, alias/duplicate-key, budget and round-trip suites.
+For the selected upstream serde-saphyr tests, recreate a disposable verified source
+copy using scripts/prepare_yaml_tests.py and compat/upstream-tests/Cargo.lock as
+described in SOURCE_SETUP.md. Never rewrite the vendor archive's original lock or
+write build outputs into that directory. A full unrelated upstream suite remains
+outside the bounded acceptance scope.
 
 ## Actual topology and core compatibility
 

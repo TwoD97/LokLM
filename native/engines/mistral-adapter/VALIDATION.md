@@ -34,6 +34,10 @@ All 434 vendored files still pass their recorded original/patched hash audit.
 
 ## Tests deliberately not attempted
 
+The missing-lock details below describe the completed CPU2 window. A subsequent
+source-only grant prepared the three isolated locks; see compat/SOURCE_SETUP.md.
+The differential and selected YAML tests still have not run.
+
 - `compat/baseline/Cargo.lock` is absent.
 - `compat/patched/Cargo.lock` is absent.
 - The patched serde-saphyr selected upstream tests have no reviewed isolated

@@ -1,3 +1,4 @@
 # Keep the audited third-party archive byte-for-byte except the approved patch.
 /vendor/serde-saphyr-0.0.16/** -text
 /Cargo.lock -text
+/compat/**/Cargo.lock -text

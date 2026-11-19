@@ -1,3 +1,4 @@
 /target/
 /compat/baseline/target/
 /compat/patched/target/
+/scripts/__pycache__/

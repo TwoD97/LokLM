@@ -1,0 +1,165 @@
+{
+  "records": [
+    {
+      "root": "baseline",
+      "command": [
+        "cargo",
+        "generate-lockfile"
+      ],
+      "exit": 0,
+      "seconds": 1.83,
+      "output": "    Updating crates.io index\n     Locking 51 packages to latest Rust 1.95.0 compatible versions\n      Adding regex v1.12.2 (available: v1.13.2)\n      Adding serde-saphyr v0.0.16 (available: v2.2.0)\n      Adding smallvec v2.0.0-alpha.12 (available: v2.0.0-beta.4)\n"
+    },
+    {
+      "root": "patched",
+      "command": [
+        "cargo",
+        "generate-lockfile"
+      ],
+      "exit": 0,
+      "seconds": 0.39,
+      "output": "    Updating crates.io index\n     Locking 51 packages to latest Rust 1.95.0 compatible versions\n      Adding smallvec v2.0.0-alpha.12 (available: v2.0.0-beta.4)\n"
+    },
+    {
+      "root": "upstream-tests",
+      "command": [
+        "cargo",
+        "generate-lockfile"
+      ],
+      "exit": 0,
+      "seconds": 2.86,
+      "output": "    Updating crates.io index\n     Locking 159 packages to latest Rust 1.95.0 compatible versions\n      Adding base64 v0.22.1 (available: v0.23.1)\n      Adding garde v0.22.1 (available: v0.23.0)\n      Adding saphyr-parser-bw v0.0.605 (available: v0.0.613)\n      Adding smallvec v2.0.0-beta.4 (available: v2.0.0-beta.5, requires Rust 1.100)\n      Adding validator v0.20.0 (available: v0.21.0)\n"
+    },
+    {
+      "root": "baseline",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "indexmap",
+        "--precise",
+        "2.13.0"
+      ],
+      "exit": 0,
+      "seconds": 0.25,
+      "output": " Downgrading hashbrown v0.17.1 -> v0.16.1\n Downgrading indexmap v2.14.2 -> v2.13.0\nnote: pass `--verbose` to see 3 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "baseline",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "regex-automata",
+        "--precise",
+        "0.4.13"
+      ],
+      "exit": 0,
+      "seconds": 0.25,
+      "output": " Downgrading regex-automata v0.4.19 -> v0.4.13\nnote: pass `--verbose` to see 4 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "baseline",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "regex-syntax",
+        "--precise",
+        "0.8.8"
+      ],
+      "exit": 0,
+      "seconds": 0.25,
+      "output": " Downgrading regex-syntax v0.8.12 -> v0.8.8\nnote: pass `--verbose` to see 5 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "patched",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "indexmap",
+        "--precise",
+        "2.13.0"
+      ],
+      "exit": 0,
+      "seconds": 0.27,
+      "output": " Downgrading hashbrown v0.17.1 -> v0.16.1\n Downgrading indexmap v2.14.2 -> v2.13.0\nnote: pass `--verbose` to see 1 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "upstream-tests",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "indexmap",
+        "--precise",
+        "2.13.0"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "output": " Downgrading hashbrown v0.17.1 -> v0.16.1\n Downgrading indexmap v2.14.2 -> v2.13.0\nnote: pass `--verbose` to see 3 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "upstream-tests",
+      "command": [
+        "cargo",
+        "update",
+        "--offline",
+        "-p",
+        "smallvec@2.0.0-beta.4",
+        "--precise",
+        "2.0.0-alpha.12"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "output": " Downgrading smallvec v2.0.0-beta.4 -> v2.0.0-alpha.12\n    Removing smallvec-macro v0.0.0\nnote: pass `--verbose` to see 4 unchanged dependencies behind latest\n"
+    },
+    {
+      "root": "baseline",
+      "command": [
+        "cargo",
+        "fetch",
+        "--locked",
+        "--target",
+        "x86_64-pc-windows-msvc"
+      ],
+      "exit": 0,
+      "seconds": 1.02,
+      "output": " Downloading crates ...\n  Downloaded regex v1.12.2\n  Downloaded serde-saphyr v0.0.16\n  Downloaded regex-syntax v0.8.8\n  Downloaded regex-automata v0.4.13\n"
+    },
+    {
+      "root": "patched",
+      "command": [
+        "cargo",
+        "fetch",
+        "--locked",
+        "--target",
+        "x86_64-pc-windows-msvc"
+      ],
+      "exit": 0,
+      "seconds": 0.17,
+      "output": ""
+    },
+    {
+      "root": "upstream-tests",
+      "command": [
+        "cargo",
+        "fetch",
+        "--locked",
+        "--target",
+        "x86_64-pc-windows-msvc"
+      ],
+      "exit": 0,
+      "seconds": 1.09,
+      "output": " Downloading crates ...\n  Downloaded serde_bytes v0.11.19\n  Downloaded backtrace-ext v0.2.1\n  Downloaded uncased v0.9.10\n  Downloaded garde_derive v0.22.1\n  Downloaded indoc v2.0.8\n  Downloaded garde v0.22.1\n  Downloaded textwrap v0.16.4\n  Downloaded rustc-demangle v0.1.28\n  Downloaded figment v0.10.19\n  Downloaded compact_str v0.8.2\n  Downloaded miette v7.6.0\n  Downloaded backtrace v0.3.77\n  Downloaded unicode-width v0.1.14\n  Downloaded miette-derive v7.6.0\n  Downloaded owo-colors v4.4.0\n  Downloaded proc-macro-error-attr3 v3.1.1\n  Downloaded supports-hyperlinks v3.2.0\n  Downloaded supports-unicode v3.0.0\n  Downloaded validator_derive v0.20.1\n  Downloaded is_ci v1.2.0\n  Downloaded supports-color v3.0.2\n  Downloaded serde_ignored v0.1.14\n  Downloaded validator v0.20.0\n  Downloaded serde-transcode v1.2.0\n  Downloaded proc-macro-error3 v3.1.1\n"
+    }
+  ],
+  "test_copy_manifest_sha256": "1f73e8d435eec4c25d5530cc60f598814809195eb3bfd01b6de04a884b8fde89",
+  "test_copy_recipe": "scripts/prepare_yaml_tests.py; verified vendor copy plus empty [workspace], independent replacement test lock"
+}
