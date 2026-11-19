@@ -1,5 +1,9 @@
 # Isolated YAML source preparation
 
+Subsequent CPU2 result: the first baseline test failed and the window stopped;
+see VALIDATION.md. Source preparation below remains valid, but is not behavioral
+compatibility evidence.
+
 Source preparation completed under the coordinator's separate grant; no compiler,
 build script, test, model, GPU or UI ran in this phase. The prior adapter policy
 results remain 13 tests in each of two feature configurations plus strict Clippy.

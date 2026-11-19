@@ -2,7 +2,8 @@
 
 The main adapter's 13 tests passed in both normal and preserve_order modes, and
 strict Clippy passed; see ../VALIDATION.md. The differential/YAML/SDK checks below
-remain prepared but unrun. Obtain separate source-resolution and CPU2 grants
+remain incomplete: the first baseline test failed on `_10` scalar fidelity and
+the authorized window stopped immediately; see VALIDATION.md. Obtain new CPU2 grants
 before running them. They never load models or initialize GPUs; an SDK-feature
 compilation can still be expensive.
 

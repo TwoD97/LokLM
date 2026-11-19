@@ -2,3 +2,4 @@
 /vendor/serde-saphyr-0.0.16/** -text
 /Cargo.lock -text
 /compat/**/Cargo.lock -text
+/provenance/yaml-baseline-test-failure.txt -text

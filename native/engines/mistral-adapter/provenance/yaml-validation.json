@@ -1,0 +1,43 @@
+{
+  "commands": [
+    {
+      "label": "baseline-test",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "compat/baseline/Cargo.toml",
+        "-j",
+        "2"
+      ],
+      "cwd": "adapter",
+      "exit": 101,
+      "seconds": 24.31,
+      "stdout_sha256": "a947e24c18b4193aa7ee0734fc21a1005849b7abea8ca9cbdd1397016760f202",
+      "stderr_sha256": "bcc95e8698578a57b14ab808b61dd71714d3dda1b1a07efdf1747981cfbb4e02",
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    }
+  ],
+  "lock_hashes_before": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "status": "stopped",
+  "error": "baseline-test exit 101; stop on first error",
+  "elapsed_seconds": 24.33,
+  "lock_hashes_after": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "locks_unchanged": true
+}

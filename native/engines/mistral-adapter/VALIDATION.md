@@ -36,7 +36,9 @@ All 434 vendored files still pass their recorded original/patched hash audit.
 
 The missing-lock details below describe the completed CPU2 window. A subsequent
 source-only grant prepared the three isolated locks; see compat/SOURCE_SETUP.md.
-The differential and selected YAML tests still have not run.
+The subsequent YAML window stopped on its first baseline fidelity test: `_10`
+became JSON number 10 instead of a string. Patched/differential/selected upstream
+tests did not run; see compat/VALIDATION.md for the separate failed result.
 
 - `compat/baseline/Cargo.lock` is absent.
 - `compat/patched/Cargo.lock` is absent.
