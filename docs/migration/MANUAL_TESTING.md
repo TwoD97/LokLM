@@ -229,3 +229,15 @@ installing over the old app or migrating real data needs final user approval.
    dispatch, including ten original HTML source cases and nine PDF/DOCX checks.
 4. Do not install the picker-adapter executable. Normal packaging is separately
    coordinated and documented in [PACKAGING.md](PACKAGING.md).
+
+### Settings button regression after integrated acceptance
+
+1. Build the next normal executable from the corrected source; do not label the
+   frozen `12eb3251` binary corrected. Open an isolated synthetic vault and Settings.
+2. In General and Advanced, check **Save settings** in both light and dark themes,
+   with the pointer over the button and after moving away. Its label must remain
+   readable; screenshot both hover and resting states. The saved integrated light
+   screenshot records the earlier failure and must remain as evidence.
+3. Save a theme/security change, close and reopen the app, and verify persistence.
+   The source-only class fix reuses the original Settings button styles; native
+   rebuild and visual verification are pending the next coordinated slot.

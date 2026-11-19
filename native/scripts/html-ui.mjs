@@ -53,7 +53,7 @@ try{
   if(external.length||errors.length)throw new Error(JSON.stringify({external,errors}))
   phases.push('escaped-source-no-script-or-resource-fetch-search-anchor-confirmed-removal-original-unchanged')
   await page.getByRole('button',{name:'Lock',exact:true}).click();await expect(page.getByLabel('Password',{exact:true})).toBeVisible()
-  await writeFile(join(out,'html-ui-result.json'),JSON.stringify({passed:true,synthetic:true,pickerAdapter:true,sha256:createHash('sha256').update(executable).digest('hex'),source:build.sourceCommit,harnessSha256,sourceBytes:bytes.length,sourceSha256:digest,phases,external,errors,scope:'HTML source import/search/view/removal in picker-adapter build; not normal OS picker automation, model generation or rich HTML rendering.'},null,2))
+  await writeFile(join(out,'html-ui-result.json'),JSON.stringify({passed:true,synthetic:true,pickerAdapter:true,sha256:createHash('sha256').update(executable).digest('hex'),source:build.uiTestSourceCommit,harnessSha256,sourceBytes:bytes.length,sourceSha256:digest,phases,external,errors,scope:'HTML source import/search/view/removal in picker-adapter build; not normal OS picker automation, model generation or rich HTML rendering.'},null,2))
 }catch(error){if(page&&!page.isClosed())await page.screenshot({path:join(out,'html-ui-failure.png'),fullPage:true,animations:'disabled'}).catch(()=>{});throw error}
 finally{
   if(page&&!page.isClosed())await page.evaluate(()=>window.__TAURI__.core.invoke('dispatch',{input:{action:'close'}})).catch(()=>{})

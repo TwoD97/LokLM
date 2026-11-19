@@ -125,7 +125,9 @@ fetches/script execution. This does not automate the normal OS picker.
 Six new screenshots were inspected. Original Settings modal styles/layout are
 reused for General/System/Advanced, but the light-theme Save settings label was
 unreadable: functional save passes while this visual check fails. That defect
-requires a correction and rebuilt acceptance; it is not hidden by the functional
+has a source correction removing the native primary-button override so the
+original Settings button foreground/background and hover pair apply together.
+Rebuilt visual acceptance remains pending; it is not hidden by the functional
 result. Other original UI differences remain listed above. Both fixture processes
 and CDP connections closed gracefully; no model was loaded. The separate checked
 model harness builds, but actual generated answers, private-phase runtime behavior
