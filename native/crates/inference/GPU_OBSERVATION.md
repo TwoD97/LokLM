@@ -2,10 +2,11 @@
 
 This is the coordinator-authorized implementation of the observation proposal
 in `GPU_POLICY.md`, reviewed at the caller boundary by L01. It is not a GPU
-loader or a validated GPU runtime. No native build, backend initialization,
-model, CUDA/Vulkan compilation or benchmark has run for this patch. Historical
-executable artifacts remain unchanged. The earlier policy tests do not validate
-this new native code.
+loader or a validated GPU runtime. CPU-native partial validation of source
+`c228f05a94418ed90b09d7e9fcc8e45079f4324a` is recorded below. No GPU backend
+initialization, model, CUDA/Vulkan compilation or benchmark ran. Historical
+application executable artifacts remain unchanged. Subsequent validation-harness
+preparation is code-only and has not been compiled yet.
 
 ## Source and dependency scope
 
@@ -42,11 +43,15 @@ Added code/test files: wrapper `src/gpu_observation.rs`; sys
 and `tests/gpu_observer_native.cpp`. Both packages also carry verified upstream
 `LICENSE-MIT`/`LICENSE-APACHE` files at their own roots.
 
-Workspace changes are exactly the two local `[patch.crates-io]` mappings, vendor
+Workspace changes include the two local `[patch.crates-io]` mappings, vendor
 workspace exclusions (avoid inadvertently running upstream tests in a workspace
 test), and removal of registry source/checksum fields for those same two locked
-packages. No package version, feature or dependency upgrade. Lock resolution
-has not yet been checked by Cargo. The archive checksums remain in the source
+packages. An additional unpublished `observation-tests` workspace member now
+includes the actual observation source for unit tests, using only already-pinned
+wrapper/sys 0.1.161 and thiserror 2.0.21 dependencies. Its manually added lock
+entry does not change existing package versions or feature selections, but needs
+the next locked Cargo check. The pre-harness patch lock resolved successfully in
+the CPU window. The archive checksums remain in the source
 manifest; paths in the lock mean locally patched source, not pristine archives.
 
 ## Safe API and ownership
@@ -161,7 +166,41 @@ them. This is not a claim that future GPU DLL redistribution has been audited.
 
 ## Manual testing and outstanding validation
 
-All compiled/native checks below are **UNRUN** for this code-only snapshot.
+The following results apply exactly to source `c228f05a` in the granted CPU2
+window on 2026-11-19, before the new harness:
+
+| Check | Result |
+| --- | --- |
+| Standalone state and shared-implementation native mocks | Both passed; MSVC C++17 `/W4 /WX /Od`, assertions enabled; combined invocation 5.08 s |
+| Patched native CPU bridge and default inference | Compiled in 1m50s; 15 tests passed in 0.33 s |
+| No-default inference | Five tests passed; Cargo invocation 0.64 s |
+| Exclusive observed constructor compile-fail doctest | Passed, one selected / 86 filtered, via `cargo rustdoc`; documentation dependency compilation 1m50s, test 0.08 s |
+| Wrapper null/lifecycle/trait unit execution | Not run: excluded dependency cannot be tested with dev-dependencies through workspace Cargo; upstream static_assertions crate not cached |
+| Strict Clippy for this native patch | Not run before the coordinator ended the CPU slot |
+| Final no-default graph check | Not repeated in this slot; prior pure-policy graph evidence remains separate |
+
+The generated CPU CMake cache explicitly has CUDA, Vulkan, Metal and OpenMP OFF.
+Existing upstream warnings observed: deprecated `cc::Tool::env` in sys build.rs
+and unconstructed `Module::Mtmd` with MTMD disabled. No warning suppression,
+dependency upgrade, download or upstream dev-lock adoption was used. All command
+sessions exited and CPU2 was explicitly released before the next Macro window.
+
+Artifact SHA256 values (ignored local artifacts, not shipped application builds):
+
+- `native/artifacts/gpu-observer-mocks/gpu_observer_state.exe`:
+  `cd9907be1ea45339c3dab98722a950a8a34a1eba5b8200caf6cc3609166970c8`.
+- `native/artifacts/gpu-observer-mocks/gpu_observer_native.exe`:
+  `7632bf12f3551a9d825bb4a40a25284874dadee21a19917dfa0a89c54aba49c7`.
+- Default inference test executable `loklm_inference-c81c1d2b084497fa.exe`:
+  `71548b12a41b7112cf9ce8c1bf7b8b24260933617b50640777fd365e3be0912c`.
+- Policy-only test executable `loklm_inference-13fa13689c4989de.exe`:
+  `e4f215910b98f76671f837a6bbb611af2cb71eae96bcb1106b12e657fb34a82c`.
+
+The new harness avoids adding the upstream dev-dependencies or admitting their
+different lock graph. Compile-time negative trait assertions use ordinary Rust
+type-inference ambiguity, not an unavailable macro dependency. It also checks
+the actual wrapper context's Send/!Sync contract. This follow-up is **UNRUN**;
+the c228f05a results must not be described as validation of it.
 
 1. Review `VENDOR_PATCH.json`, `vendor-observation.patch` and the source manifest.
    Run the Python audit: expect only the nine changes/nine additions listed
@@ -190,7 +229,8 @@ All compiled/native checks below are **UNRUN** for this code-only snapshot.
    address/byte-count overflow. Rust tests exercise the same `finish_construction`
    ownership helper used in production with drop sentinels for constructor error,
    attach error, success and unwind. No fake pointer is passed to real llama_free.
-   These prepared tests are still UNRUN and do not prove actual engine allocator,
+   The native mocks passed on c228f05a; the Rust lifecycle units remain UNRUN.
+   Neither can prove actual engine allocator,
    scheduler callback timing, driver behavior or native destructor execution.
    Full MTP/observed-peer/optional MTMD executable negatives remain separate gates;
    their current guards are source-reviewed only. MTMD requires its own build review.
@@ -213,18 +253,21 @@ $env:RUST_TEST_THREADS = '2'
 & ./native/crates/inference/run-native-mocks.ps1
 cargo test --locked --offline --manifest-path native/Cargo.toml -p loklm-inference
 cargo test --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features
-cargo test --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --lib gpu_observation::tests
-cargo test --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --doc new_context_observed
+cargo test --locked --offline --manifest-path native/Cargo.toml -p loklm-observation-tests --lib
+cargo rustdoc --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --lib -- --test --test-args new_context_observed
 cargo clippy --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --all-targets -- -D warnings
 cargo clippy --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features --all-targets -- -D warnings
-cargo clippy --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --no-default-features --features common --all-targets -- -D warnings
+cargo clippy --locked --offline --manifest-path native/Cargo.toml -p loklm-observation-tests --all-targets -- -D warnings
+cargo clippy --locked --offline --manifest-path native/Cargo.toml -p llama-cpp-2 --lib -- -D warnings
 cargo tree --locked --offline --manifest-path native/Cargo.toml -p loklm-inference --no-default-features
 ```
 
-Wrapper tests deliberately disable its defaults and enable only existing `common`:
-no incidental OpenMP/GPU feature expansion. They do not run the full upstream
-model/backend test suite. Trait assertions are checked while compiling the wrapper
-library tests. No `--all-features`, release build, GPU backend or model is included.
+The harness dependencies disable defaults and enable only existing `common`.
+The selected wrapper inherits `common` from the app graph (confirmed by offline
+tree inspection before the successful Rustdoc invocation); Cargo rejects direct
+feature flags for that excluded package. No incidental OpenMP/GPU feature expansion
+or full upstream model/backend test suite is intended. No `--all-features`, release
+build, GPU backend or model is included. Check graph features before future runs.
 
 Planning estimate: standalone mocks should take under one minute; changed path
 packages can force a complete CPU llama/common rebuild, provisionally 5–15 minutes

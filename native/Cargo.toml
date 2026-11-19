@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/core", "crates/ui", "crates/inference", "crates/documents", "desktop"]
+members = ["crates/core", "crates/ui", "crates/inference", "crates/inference/observation-tests", "crates/documents", "desktop"]
 default-members = ["crates/core"]
 exclude = ["crates/inference/vendor/llama-cpp-2-0.1.161", "crates/inference/vendor/llama-cpp-sys-2-0.1.161"]
 resolver = "2"

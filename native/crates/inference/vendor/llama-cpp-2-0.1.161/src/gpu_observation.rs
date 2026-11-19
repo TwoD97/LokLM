@@ -221,9 +221,34 @@ mod tests {
     use super::*;
     use std::{cell::RefCell, rc::Rc};
 
-    static_assertions::assert_impl_all!(Observer: Send);
-    static_assertions::assert_not_impl_any!(Observer: Sync, Clone, Copy);
-    static_assertions::assert_not_impl_any!(GpuExecution: Clone, Copy);
+    // Negative trait assertions using type-inference ambiguity; no uncached
+    // upstream dev-dependency is needed by the isolated validation harness.
+    macro_rules! assert_not_impl {
+        ($type:ty, $bound:path) => {
+            const _: fn() = || {
+                trait Unambiguous<A> {
+                    fn marker() {}
+                }
+                impl<T: ?Sized> Unambiguous<()> for T {}
+                struct Implemented;
+                impl<T: ?Sized + $bound> Unambiguous<Implemented> for T {}
+                let _ = <$type as Unambiguous<_>>::marker;
+            };
+        };
+    }
+    assert_not_impl!(Observer, Sync);
+    assert_not_impl!(Observer, Clone);
+    assert_not_impl!(Observer, Copy);
+    assert_not_impl!(GpuExecution, Clone);
+    assert_not_impl!(GpuExecution, Copy);
+    assert_not_impl!(crate::context::LlamaContext<'static>, Sync);
+
+    #[test]
+    fn observed_owner_and_context_are_send() {
+        fn require_send<T: Send>() {}
+        require_send::<Observer>();
+        require_send::<crate::context::LlamaContext<'static>>();
+    }
 
     type Trace = Rc<RefCell<Vec<&'static str>>>;
     struct MockObserver(Trace);

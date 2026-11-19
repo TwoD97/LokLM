@@ -2802,6 +2802,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "loklm-observation-tests"
+version = "0.1.0"
+dependencies = [
+ "llama-cpp-2",
+ "llama-cpp-sys-2",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "loklm-ui"
 version = "0.1.0"
 dependencies = [

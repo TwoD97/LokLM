@@ -2,8 +2,8 @@
 
 This records the validated pure-policy snapshot. The subsequently authorized
 native observation implementation is now separately documented in
-`GPU_OBSERVATION.md` as **code-only, not compiled/runtime-validated**. The test
-results below apply to source `7a2593f`, before that native patch.
+`GPU_OBSERVATION.md`, with **partial CPU validation and no GPU execution proof**.
+The test results below apply to source `7a2593f`, before that native patch.
 
 The user requires GPU-backed inference without CPU-only fallback, separate
 llama.cpp and mistral.rs builds, and a measured footprint-first choice. This
