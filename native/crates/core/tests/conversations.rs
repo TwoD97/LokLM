@@ -11,6 +11,226 @@ fn sql(path: &std::path::Path, key: &[u8], statement: &str) {
 }
 
 #[test]
+fn regenerate_removes_only_the_unchanged_latest_pair_atomically() {
+    // Matches the original conversation-turn-regenerate integration fixture:
+    // final adjacent pair, citation cascade, second-delete rollback and reopen.
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let key = [64; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &key, true).unwrap();
+    let doc = store
+        .import_text(
+            "synthetic://source.md",
+            "Synthetic source",
+            "ALPHA-47",
+            &ticket,
+        )
+        .unwrap();
+    let hit = store.search("ALPHA", 8, &ticket).unwrap().remove(0);
+    let conversation = store.create_conversation("Regenerate", &ticket).unwrap();
+    store
+        .append_user_message(conversation, "First question", &ticket)
+        .unwrap();
+    store
+        .append_assistant_message(conversation, "First answer", &[], &ticket)
+        .unwrap();
+    let user = store
+        .append_user_message(conversation, "Retry this question", &ticket)
+        .unwrap();
+    let assistant = store
+        .append_assistant_message(
+            conversation,
+            &format!("ALPHA-47 [doc:{doc}, chunk:{}]", hit.chunk_id),
+            std::slice::from_ref(&hit),
+            &ticket,
+        )
+        .unwrap();
+    let before = store
+        .conversation_page(conversation, None, &ticket)
+        .unwrap();
+    let revision = before.revision.unwrap();
+    for (c, u, a) in [
+        (conversation, 1, 2),
+        (conversation, user, user),
+        (conversation, assistant, user),
+        (99999, user, assistant),
+        (0, user, assistant),
+    ] {
+        assert!(
+            store
+                .delete_latest_turn(c, u, a, &revision, &ticket)
+                .is_err()
+        );
+        assert_eq!(
+            store
+                .conversation_page(conversation, None, &ticket)
+                .unwrap()
+                .conversation
+                .message_count,
+            4
+        );
+    }
+    sql(
+        &path,
+        &key,
+        &format!(
+            "CREATE TRIGGER synthetic_second_delete BEFORE DELETE ON messages WHEN OLD.id={user} BEGIN SELECT RAISE(ABORT,'Synthetic second-delete failure'); END;"
+        ),
+    );
+    assert!(
+        store
+            .delete_latest_turn(conversation, user, assistant, &revision, &ticket)
+            .is_err()
+    );
+    drop(store);
+    let mut store = Store::open(&path, &key, false).unwrap();
+    let restored = store
+        .conversation_page(conversation, None, &ticket)
+        .unwrap();
+    assert_eq!(restored.revision.as_deref(), Some(revision.as_str()));
+    assert_eq!(restored.messages.last().unwrap().hits.len(), 1);
+    sql(&path, &key, "DROP TRIGGER synthetic_second_delete;");
+    store
+        .delete_latest_turn(conversation, user, assistant, &revision, &ticket)
+        .unwrap();
+    assert!(
+        store
+            .delete_latest_turn(conversation, user, assistant, &revision, &ticket)
+            .is_err()
+    );
+    drop(store);
+    let store = Store::open(&path, &key, false).unwrap();
+    let after = store
+        .conversation_page(conversation, None, &ticket)
+        .unwrap();
+    assert_eq!(
+        after
+            .messages
+            .iter()
+            .map(|m| m.content.as_str())
+            .collect::<Vec<_>>(),
+        ["First question", "First answer"]
+    );
+    assert_eq!(
+        store.source(hit.chunk_id, &ticket).unwrap().document_id,
+        doc
+    );
+    sql(
+        &path,
+        &key,
+        "CREATE TEMP TABLE synthetic_assert(n INTEGER CHECK(n=0)); INSERT INTO synthetic_assert SELECT COUNT(*) FROM citations;",
+    );
+}
+
+#[test]
+fn regeneration_revision_covers_hidden_history_and_revocation_without_deleting() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let key = [65; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &key, true).unwrap();
+    let conversation = store
+        .create_conversation("Paged regeneration", &ticket)
+        .unwrap();
+    for n in 0..31 {
+        store
+            .append_user_message(conversation, &format!("Question {n}"), &ticket)
+            .unwrap();
+        store
+            .append_assistant_message(conversation, &format!("Answer {n}"), &[], &ticket)
+            .unwrap();
+    }
+    let page = store
+        .conversation_page(conversation, None, &ticket)
+        .unwrap();
+    assert!(page.has_older);
+    let user = page.messages[48].id;
+    let assistant = page.messages[49].id;
+    let old = page.revision.unwrap();
+    assert!(
+        store
+            .conversation_page(conversation, Some(page.messages[0].id), &ticket)
+            .unwrap()
+            .revision
+            .is_none()
+    );
+    sql(
+        &path,
+        &key,
+        "UPDATE messages SET content='Changed stored prefix' WHERE id=2;",
+    );
+    assert!(
+        store
+            .delete_latest_turn(conversation, user, assistant, &old, &ticket)
+            .is_err()
+    );
+    let revised = store
+        .conversation_page(conversation, None, &ticket)
+        .unwrap()
+        .revision
+        .unwrap();
+    assert_ne!(old, revised);
+    let other = store.create_conversation("Other", &ticket).unwrap();
+    assert!(
+        store
+            .delete_latest_turn(other, user, assistant, &revised, &ticket)
+            .is_err()
+    );
+    store
+        .append_user_message(conversation, "Newer incomplete question", &ticket)
+        .unwrap();
+    assert!(
+        store
+            .delete_latest_turn(conversation, user, assistant, &revised, &ticket)
+            .is_err()
+    );
+    let cancelled = sessions.ticket().unwrap();
+    cancelled.cancel();
+    assert!(matches!(
+        store.delete_latest_turn(conversation, user, assistant, &revised, &cancelled),
+        Err(loklm_core::Error::Revoked)
+    ));
+    assert_eq!(
+        store
+            .conversation_page(conversation, None, &ticket)
+            .unwrap()
+            .conversation
+            .message_count,
+        63
+    );
+    sessions.revoke();
+    assert!(matches!(
+        store.delete_latest_turn(conversation, user, assistant, &revised, &ticket),
+        Err(loklm_core::Error::Revoked)
+    ));
+}
+
+#[test]
+fn oversized_regeneration_snapshot_keeps_history_readable_and_unchanged() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let key = [66; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let store = Store::open(&path, &key, true).unwrap();
+    sql(
+        &path,
+        &key,
+        "INSERT INTO conversations(id,title) VALUES(1,'Bounded preflight'); WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<16385) INSERT INTO messages(conversation_id,role,content) SELECT 1,'assistant','Synthetic' FROM n;",
+    );
+    let page = store.conversation_page(1, None, &ticket).unwrap();
+    assert_eq!(page.conversation.message_count, 16385);
+    assert_eq!(page.messages.len(), 50);
+    assert!(page.revision.is_none());
+}
+
+#[test]
 fn encrypted_turns_keep_only_persisted_citations_and_rollback_partial_answers() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("meta.db");

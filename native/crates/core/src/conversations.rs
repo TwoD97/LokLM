@@ -9,6 +9,7 @@ use crate::{
 };
 use rusqlite::{Row, params};
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 
 const PAGE_SIZE: usize = 50;
@@ -44,6 +45,48 @@ pub struct ConversationPage {
     pub messages: Vec<Message>,
     pub has_older: bool,
     pub is_latest: bool,
+    /// Whole stored message snapshot, not just the visible 50-message page.
+    /// None for older pages or histories outside the regeneration read budget.
+    pub revision: Option<String>,
+}
+
+const REVISION_BYTES: i64 = 16 * 1024 * 1024;
+const REVISION_MESSAGES: i64 = 16_384;
+const JS_SAFE_ID: i64 = 9_007_199_254_740_991;
+
+fn message_revision(
+    db: &rusqlite::Connection,
+    conversation: i64,
+    ticket: &Ticket,
+) -> Result<Option<String>> {
+    ticket.check()?;
+    let (count, bytes): (i64, i64) = db.query_row(
+        "SELECT COUNT(*),COALESCE(SUM(length(CAST(content AS BLOB))),0) FROM (SELECT content FROM messages WHERE conversation_id=?1 LIMIT ?2)",
+        params![conversation, REVISION_MESSAGES + 1], |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if count > REVISION_MESSAGES || bytes > REVISION_BYTES {
+        return Ok(None);
+    }
+    let mut digest = Sha256::new();
+    digest.update(b"loklm-conversation-messages-v1\0");
+    digest.update(conversation.to_le_bytes());
+    digest.update(count.to_le_bytes());
+    let mut statement =
+        db.prepare("SELECT id,role,content FROM messages WHERE conversation_id=?1 ORDER BY id")?;
+    let mut rows = statement.query([conversation])?;
+    while let Some(row) = rows.next()? {
+        ticket.check()?;
+        let id: i64 = row.get(0)?;
+        let role: String = row.get(1)?;
+        let content: String = row.get(2)?;
+        digest.update(id.to_le_bytes());
+        for value in [role, content] {
+            digest.update((value.len() as u64).to_le_bytes());
+            digest.update(value.as_bytes());
+        }
+    }
+    ticket.check()?;
+    Ok(Some(hex::encode(digest.finalize())))
 }
 
 fn conversation(r: &Row<'_>) -> rusqlite::Result<Conversation> {
@@ -125,6 +168,63 @@ impl Store {
         tx.commit()?;
         ticket.check()
     }
+    /// Original deleteLatestTurn contract: unchanged adjacent final user and
+    /// assistant only, with both cascading deletes in one transaction. The
+    /// revision carries the original UI's whole-history comparison across our
+    /// bounded history pages. Workspace authorization belongs to the caller
+    /// selecting this encrypted Store; IDs are never resolved in another Store.
+    pub fn delete_latest_turn(
+        &mut self,
+        conversation: i64,
+        user_message: i64,
+        assistant_message: i64,
+        expected_revision: &str,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        if [conversation, user_message, assistant_message]
+            .iter()
+            .any(|id| !(1..=JS_SAFE_ID).contains(id))
+            || user_message == assistant_message
+            || expected_revision.len() != 64
+            || !expected_revision.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            return Err(Error::Invalid("Invalid conversation turn".into()));
+        }
+        let tx = self.db.transaction()?;
+        let revision = message_revision(&tx, conversation, ticket)?;
+        if revision.as_deref() != Some(expected_revision) {
+            return Err(Error::Invalid(
+                "Conversation changed; reload it before regenerating".into(),
+            ));
+        }
+        let latest = {
+            let mut statement = tx.prepare(
+                "SELECT id,role FROM messages WHERE conversation_id=?1 ORDER BY id DESC LIMIT 2",
+            )?;
+            statement
+                .query_map([conversation], |r| {
+                    Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<std::result::Result<Vec<_>, _>>()?
+        };
+        if latest
+            != [
+                (assistant_message, "assistant".to_string()),
+                (user_message, "user".to_string()),
+            ]
+        {
+            return Err(Error::Invalid(
+                "Conversation changed; reload it before regenerating".into(),
+            ));
+        }
+        ticket.check()?;
+        tx.execute("DELETE FROM messages WHERE id=?1", [assistant_message])?;
+        tx.execute("DELETE FROM messages WHERE id=?1", [user_message])?;
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
+    }
     pub fn conversation_page(
         &self,
         id: i64,
@@ -135,6 +235,9 @@ impl Store {
         if before.is_some_and(|n| n < 1) {
             return Err(Error::Invalid("Invalid message cursor".into()));
         }
+        // Rows, citation authorization and the whole-history revision must
+        // describe one SQLite snapshot, including against another connection.
+        let read = self.db.unchecked_transaction()?;
         let conversation = self.db.query_row("SELECT c.id,c.title,c.active_document_ids,c.created_at,COALESCE(MAX(m.created_at),c.created_at),COUNT(m.id) FROM conversations c LEFT JOIN messages m ON m.conversation_id=c.id WHERE c.id=?1 GROUP BY c.id", [id], conversation)?;
         let bytes: i64 = self.db.query_row("SELECT COALESCE(SUM(length(CAST(content AS BLOB))),0) FROM (SELECT content FROM messages WHERE conversation_id=?1 AND (?2 IS NULL OR id<?2) ORDER BY id DESC LIMIT ?3)", params![id,before,PAGE_SIZE as i64], |r| r.get(0))?;
         if bytes > 4 * 1024 * 1024 {
@@ -195,12 +298,20 @@ impl Store {
             false
         };
         ticket.check()?;
-        Ok(ConversationPage {
+        let page = ConversationPage {
             conversation,
             messages,
             has_older,
             is_latest: before.is_none(),
-        })
+            revision: if before.is_none() {
+                message_revision(&self.db, id, ticket)?
+            } else {
+                None
+            },
+        };
+        read.commit()?;
+        ticket.check()?;
+        Ok(page)
     }
     /// The desktop's 8192-token context reserves at most 1024 estimated history
     /// tokens. 512 framed messages exceed that budget even with empty bodies;
