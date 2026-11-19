@@ -64,9 +64,11 @@ Original parser SHA256:
 `6fdf958a714cb30697f0d9369598b31c99dcf2be262fd86f601d4f3a6c11f678`.
 Generated `tests/fixtures/original-html-source.json` SHA256:
 `389069eb5cfec212138a995aa577f866186844d478e70480d42b621de9051323`.
-The generator output is evidence of original behavior. Native equality is
-still pending unit-test execution in the next CPU window; it is not asserted
-merely because both decoders use replacement characters.
+The generator output records original behavior. Native unit tests compared
+the exact decoded text against every one of these 451 captured cases and
+passed with no mismatches. Hashes above describe generated LF fixture bytes
+and the exact original-parser bytes read during capture; Git line-ending
+conversion can change checkout file hashes without changing these values.
 
 ## Manual testing
 
@@ -81,14 +83,35 @@ merely because both decoders use replacement characters.
 3. In the granted CPU window, run
    `cargo run --locked -p loklm-documents --example html_isolated --manifest-path native/Cargo.toml`.
    Expect ten original source cases through actual private worker pipes plus
-   input/output bounds, pre-cancel and locked-session rejection. This example
-   does not prove cancellation in the middle of HTML decoding; its cancellation
-   cases explicitly exercise the initial Ticket gate.
+   input/output bounds, pre-cancel and locked-session rejection, then concurrent
+   cancel and lock during two admitted 16 MiB synthetic source requests. Both
+   must return `Revoked` within two seconds and a subsequent worker must succeed.
+   These exercise the request lifecycle; timing does not locate cancellation
+   within decoding versus private pipe transport or worker startup.
 4. After desktop-owner wiring, import synthetic `.html` with a script, remote
    URL, literal `#` text, entities and mismatched `<title>`. Expect filename
    title, preserved original bytes, page-1 source chunks, escaped source display
    and no fetched/executed content. Check lock/cancel/reopen in that executable.
    Real UI behavior and retrieval/cited-answer checks remain integration gates.
 
-Current status: code and original-reference capture only. Native compilation,
-worker tests and desktop integration are not yet validated for this slice.
+## Recorded Windows validation
+
+Production HTML code at `aa05042` passed **10 document unit tests** (including
+all 451 HTML reference cases and the existing PDF/DOCX tests) and strict
+all-target Clippy. The extended debug `html_isolated` harness passed ten
+reference subprocess cases, both bounds, pre-cancel/lock, concurrent
+cancel/lock and a clean subsequent request. Concurrent requests returned in
+260/258 ms from entry, with cancellation/revocation requested after 25 ms.
+This is a functional smoke observation, not a comparative latency benchmark.
+After completion, an exact executable-path process inventory found zero own
+`html_isolated.exe` processes. The parent API waits/reaps and closes its Job
+Object before returning. No content was printed by the worker harness.
+
+Debug harness executable SHA256:
+`21d0e5729c450d3d113d7b55569b248be3e62cca3d7410b5bc17a2f6fb18d67b`.
+Ignored local evidence: `native/artifacts/html-documents-tests.log`,
+`html-documents-clippy.log`, `html-isolated.log`.
+
+The CPU slot was released. No models, GPU, browser/UI, real vaults or shared
+services were used. Desktop integration, actual cited-answer/source UI and
+other-platform worker behavior remain separate validation gates.

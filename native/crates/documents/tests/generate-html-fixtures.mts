@@ -32,6 +32,14 @@ for (const bytes of [[0xef, 0xbb], [0xef, 0xbb, 0xbf, 0xff], [0xed, 0xa0, 0x80],
 }
 const scratchRoot = await realpath(tmpdir())
 const dir = await mkdtemp(join(scratchRoot, 'loklm-synthetic-html-'))
+async function cleanupScratch() {
+  // The exact newly created disposable directory only; no user paths.
+  const resolved = await realpath(dir)
+  if (dirname(resolved) !== scratchRoot || !basename(resolved).startsWith('loklm-synthetic-html-')) {
+    throw new Error('Refusing cleanup outside the synthetic temporary directory')
+  }
+  await rm(resolved, { recursive: true, force: true })
+}
 try {
   const path = join(dir, 'synthetic.HTML')
   for (const item of cases) {
@@ -48,10 +56,5 @@ try {
   await writeFile(new URL('./fixtures/original-html-source.json', import.meta.url), JSON.stringify(result, null, 2) + '\n')
   console.log(`Captured ${cases.length} original HTML source cases from ${fileURLToPath(new URL('../../../../src/main/services/documents/parser.ts', import.meta.url))}`)
 } finally {
-  // The exact newly created disposable directory only; no user paths.
-  const resolved = await realpath(dir)
-  if (dirname(resolved) !== scratchRoot || !basename(resolved).startsWith('loklm-synthetic-html-')) {
-    throw new Error('Refusing cleanup outside the synthetic temporary directory')
-  }
-  await rm(resolved, { recursive: true, force: true })
+  await cleanupScratch()
 }

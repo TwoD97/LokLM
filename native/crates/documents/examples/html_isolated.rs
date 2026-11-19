@@ -32,7 +32,44 @@ fn main() {
         parse_html_isolated(b"source", &locked),
         Err(Error::Revoked)
     ));
+    sessions.publish(sessions.epoch()).unwrap();
+    // Admitted source, with JSON escaping expansion in the private pipe. The
+    // worker is the production worker, without artificial delays or test hooks.
+    let bytes = vec![0; INPUT_LIMIT];
+    let cancel_ticket = sessions.ticket().unwrap();
+    let cancelling = cancel_ticket.clone();
+    let started = std::time::Instant::now();
+    let result = std::thread::scope(|scope| {
+        scope.spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(25));
+            cancelling.cancel();
+        });
+        parse_html_isolated(&bytes, &cancel_ticket)
+    });
+    assert!(matches!(result, Err(Error::Revoked)));
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+    let cancel_ms = started.elapsed().as_millis();
+    let lock_ticket = sessions.ticket().unwrap();
+    let locking = sessions.clone();
+    let started = std::time::Instant::now();
+    let result = std::thread::scope(|scope| {
+        scope.spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(25));
+            locking.revoke();
+        });
+        parse_html_isolated(&bytes, &lock_ticket)
+    });
+    assert!(matches!(result, Err(Error::Revoked)));
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+    let lock_ms = started.elapsed().as_millis();
+    sessions.publish(sessions.epoch()).unwrap();
+    assert_eq!(
+        parse_html_isolated(b"clean subsequent request", &sessions.ticket().unwrap())
+            .unwrap()
+            .text,
+        "clean subsequent request"
+    );
     println!(
-        "{checked} original HTML source worker cases, input/output bounds, pre-cancellation and locked-session checks passed; no source content logged"
+        "{checked} original HTML source worker cases, input/output bounds, pre-cancel/lock and concurrent cancel/lock passed; cancel_ms={cancel_ms}, lock_ms={lock_ms}; clean subsequent worker passed; no source content logged"
     );
 }
