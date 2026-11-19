@@ -35,6 +35,15 @@ separate license text in their published cache. The nonzero exit and
 `missingText` list deliberately retain those unresolved entries. Do not treat a
 package's SPDX declaration or another package's license as its missing notice.
 Upstream license retrieval/review and embedded vendor notices remain pending.
+An additional source audit has retrieved repository-root notice candidates for
+29 of those 41 packages at the revisions recorded in their cached
+`.cargo_vcs_info.json`. The files, exact upstream URLs and SHA256 values are in
+`native/artifacts/upstream-license-review/report.json`; they have not been
+silently substituted into the admitted inventory. Twelve packages still lack
+such candidates: some upstream roots contain no license file, two recorded
+Leptos revisions return HTTP 404, and `find_cuda_helper` has no recorded VCS
+revision. Dirty publication markers and monorepo package scope also require
+review. Retrieval alone does not resolve those distribution gates.
 This conservative graph includes build-only dependencies; it is not a binary
 composition or legal review. The installer carries the inventory, and its
 packaging report retains the missing count. Local packaging is permitted for
