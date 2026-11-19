@@ -1,5 +1,10 @@
 # Same-open-object model transport — code-only checkpoint
 
+Historical code checkpoint at `44b1aaf8`. Subsequent partial CPU validation and
+the effective native CRT build failure are recorded in
+[GPU_FILE_VALIDATION.md](GPU_FILE_VALIDATION.md). The original status below is
+retained to identify what had, and had not, run when this source was committed.
+
 Implements the reviewed proposal at `40ff9640`, after source `53b22168` and its
 separately recorded CPU evidence. **No compiler, native fixture, Cargo test, GPU
 initialization or model load has run for this change.** Previous CPU results do
