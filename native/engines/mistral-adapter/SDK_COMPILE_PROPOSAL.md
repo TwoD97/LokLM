@@ -6,6 +6,12 @@ This proposal does not authorize any compilation, dependency/source fetch,
 backend initialization or model operation. It requires a separate coordinator
 grant and satisfaction of the preflight gates below.
 
+The subsequently granted read-only toolchain/cache preflight is recorded in
+CUTLASS_SOURCE_PLAN.md. Versions are available through the existing VS2022 x64
+environment; missing CUTLASS source/cache preparation is still ungranted. Offline
+metadata enumerated 641 selected package identities and 65 build entrypoints,
+without compiling them. No compiler/backend permission follows from preflight.
+
 ## Source-discovered build requirements
 
 Pinned mistral revision is `fb4cdc3730dc64b366724e7637a205a8b7747499`; main lock
@@ -14,11 +20,11 @@ Rust/Cargo 1.95.0 meet its declared MSRV. The optional SDK is still uncompiled.
 `cargo check` executes dependency build scripts, including native CUDA compilation.
 It is substantially more expensive than the 13-test policy gate.
 
-Read-only command lookup found `nvcc.exe` at the installed CUDA v13.3 path;
-`cl.exe` was not on this shell's PATH. This is not proof MSVC is absent or that
-nvcc's actual version/host-compiler combination works. No compiler version
-command was executed during this source-only proposal. The pinned quant build's
-supported-toolkit list includes 13.3, and MSVC paths add `/Zc:preprocessor`.
+Read-only lookup initially found nvcc but not cl in the ordinary shell. The later
+process-local VS2022 x64 preflight confirms nvcc 13.3.33 and cl 19.44.35227, with
+link/lib 14.44.35227. These help/version results do not prove CUDA/MSVC compile
+compatibility. The pinned quant build's supported-toolkit list includes 13.3,
+and MSVC paths add `/Zc:preprocessor`.
 
 The pinned [quant build script](https://github.com/EricLBuehler/mistral.rs/blob/fb4cdc3730dc64b366724e7637a205a8b7747499/mistralrs-quant/build.rs)
 unconditionally attaches NVIDIA CUTLASS revision
@@ -26,8 +32,10 @@ unconditionally attaches NVIDIA CUTLASS revision
 source outside Cargo.lock's two approved git repositories. cudaforge 0.1.6's
 `src/dependency.rs` directly runs git clone/fetch if its include directory and
 exact HEAD do not match. **Cargo `--offline` alone does not prevent that fetch.**
-The documented default `~/.cudaforge/git/checkouts/cutlass-7127592069c2fe01`
-location was absent; alternate configured caches were not searched. Do not begin
+The documented `~/.cudaforge/git/checkouts/cutlass-7127592069c2fe01` location is
+absent. Later preflight found CUDAFORGE_HOME/HOME/CARGO_HOME all unset, making the
+actual fallback a future OUT_DIR/git_cache; CUTLASS_SOURCE_PLAN.md proposes an
+explicit task-local CUDAFORGE_HOME and bounded source/license verification. Do not begin
 the CUDA command until the exact cache is reviewed or a separate bounded
 source-only preparation grant covers this newly identified source. No CUTLASS
 fetch or checkout has been performed by this worker.
@@ -66,6 +74,7 @@ For the granted compiler subprocess only, set:
 ```text
 CARGO_BUILD_JOBS=1
 CARGO_NET_OFFLINE=true
+CUDAFORGE_HOME=C:/Users/denys/AppData/Local/LokLM-build-cache/mistral-fb4cdc3-sm80/cudaforge
 CUDAFORGE_THREADS=1
 RAYON_NUM_THREADS=1
 CUDA_COMPUTE_CAP=80

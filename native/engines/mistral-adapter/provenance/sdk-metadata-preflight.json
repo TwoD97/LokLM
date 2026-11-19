@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "metadata",
+    "--offline",
+    "--locked",
+    "--no-default-features",
+    "--features",
+    "cuda",
+    "--filter-platform",
+    "x86_64-pc-windows-msvc",
+    "--format-version",
+    "1"
+  ],
+  "exit": 0,
+  "seconds": 7.09,
+  "kind": "offline resolution metadata only; no build scripts or compiler"
+}

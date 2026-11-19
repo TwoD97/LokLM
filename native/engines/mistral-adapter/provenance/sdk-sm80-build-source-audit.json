@@ -1,0 +1,1167 @@
+{
+  "target": "x86_64-pc-windows-msvc",
+  "feature": "cuda",
+  "root_plus_non_dev_transitive_packages": 641,
+  "build_script_count": 65,
+  "build_scripts": [
+    {
+      "name": "mistralrs-core",
+      "version": "0.10.0",
+      "source": "git+https://github.com/EricLBuehler/mistral.rs?rev=fb4cdc3730dc64b366724e7637a205a8b7747499#fb4cdc3730dc64b366724e7637a205a8b7747499",
+      "features": [
+        "cuda"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs",
+      "sha256": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+      "review_hits": [
+        {
+          "line": 2,
+          "text": "include!(\"src/metal/kernels/source_set.rs\");"
+        },
+        {
+          "line": 196,
+          "text": ".with_cutlass(Some(CUTLASS_COMMIT))"
+        },
+        {
+          "line": 197,
+          "text": ".with_git_dependency("
+        },
+        {
+          "line": 285,
+          "text": "let cudnn_root = PathBuf::from(r\"C:\\Program Files\\NVIDIA\\CUDNN\");"
+        },
+        {
+          "line": 311,
+          "text": "let commit = std::process::Command::new(\"git\")"
+        }
+      ]
+    },
+    {
+      "name": "mistralrs-paged-attn",
+      "version": "0.10.0",
+      "source": "git+https://github.com/EricLBuehler/mistral.rs?rev=fb4cdc3730dc64b366724e7637a205a8b7747499#fb4cdc3730dc64b366724e7637a205a8b7747499",
+      "features": [
+        "cuda"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs",
+      "sha256": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42",
+      "review_hits": [
+        {
+          "line": 4,
+          "text": "include!(\"src/metal/kernels/source_set.rs\");"
+        },
+        {
+          "line": 199,
+          "text": ".with_cutlass(Some(FA3_CUTLASS_COMMIT))"
+        }
+      ]
+    },
+    {
+      "name": "mistralrs-quant",
+      "version": "0.10.0",
+      "source": "git+https://github.com/EricLBuehler/mistral.rs?rev=fb4cdc3730dc64b366724e7637a205a8b7747499#fb4cdc3730dc64b366724e7637a205a8b7747499",
+      "features": [
+        "cuda"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs",
+      "sha256": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+      "review_hits": [
+        {
+          "line": 16,
+          "text": "mod cuda_toolkit;"
+        },
+        {
+          "line": 66,
+          "text": "include!(\"src/metal_kernels/source_set.rs\");"
+        },
+        {
+          "line": 70,
+          "text": "mod cuda_headers;"
+        },
+        {
+          "line": 74,
+          "text": "mod deepgemm_jit_bundle;"
+        },
+        {
+          "line": 79,
+          "text": "let output = std::process::Command::new(\"nvcc\")"
+        },
+        {
+          "line": 185,
+          "text": ".fetch(&out_dir)"
+        },
+        {
+          "line": 228,
+          "text": "builder = builder.with_cutlass(Some(&cutlass_commit));"
+        },
+        {
+          "line": 260,
+          "text": ".with_cutlass(Some(&cutlass_commit))"
+        },
+        {
+          "line": 295,
+          "text": ".with_cutlass(Some(&nvfp4_cutlass_commit));"
+        }
+      ]
+    },
+    {
+      "name": "loklm-core",
+      "version": "0.1.0",
+      "source": null,
+      "features": [],
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\crates\\core\\build.rs",
+      "sha256": "ff5dd97d92db972424e5298f4acf38c0c7e8034f7e56cf642fe3cbc8db8d2c48",
+      "review_hits": []
+    },
+    {
+      "name": "ahash",
+      "version": "0.8.12",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "getrandom",
+        "runtime-rng",
+        "serde",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\ahash-0.8.12\\build.rs",
+      "sha256": "d7dd5428c78b80bb3c99068561641ec661f0f94defbda17f85b443e358ab6396",
+      "review_hits": []
+    },
+    {
+      "name": "anyhow",
+      "version": "1.0.104",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\anyhow-1.0.104\\build.rs",
+      "sha256": "89d1baedcff59822ed692d3a33f131c211a213bdec33c83f68b54110d9c64223",
+      "review_hits": [
+        {
+          "line": 117,
+          "text": "let mut cmd = Command::new(rustc.next().unwrap());"
+        },
+        {
+          "line": 177,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "av-scenechange",
+      "version": "0.14.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\av-scenechange-0.14.1\\build.rs",
+      "sha256": "ac91ff305fd1b0ab4607c3b6c4ad152b63563bbd8e6e4076aff47c837a9fda3e",
+      "review_hits": [
+        {
+          "line": 143,
+          "text": "let _ = std::process::Command::new(strip)"
+        }
+      ]
+    },
+    {
+      "name": "aws-lc-rs",
+      "version": "1.19.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "aws-lc-sys",
+        "prebuilt-nasm"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\aws-lc-rs-1.19.0\\build.rs",
+      "sha256": "791f97e6abdb685bcc722342d49f2646b3146b209f68753669c178716f6cee01",
+      "review_hits": []
+    },
+    {
+      "name": "aws-lc-sys",
+      "version": "0.47.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "prebuilt-nasm"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\aws-lc-sys-0.47.0\\builder\\main.rs",
+      "sha256": "c6d21709e49e952cd068b1ec2b99aa27552192f579db3137da6ce1f12280c88a",
+      "review_hits": [
+        {
+          "line": 77,
+          "text": "mod binding_names;"
+        },
+        {
+          "line": 78,
+          "text": "mod cc_builder;"
+        },
+        {
+          "line": 79,
+          "text": "mod cmake_builder;"
+        },
+        {
+          "line": 80,
+          "text": "mod fips_probe;"
+        },
+        {
+          "line": 81,
+          "text": "mod nasm_builder;"
+        },
+        {
+          "line": 83,
+          "text": "mod sys_bindgen;"
+        },
+        {
+          "line": 84,
+          "text": "mod system_detect;"
+        },
+        {
+          "line": 85,
+          "text": "mod system_library;"
+        },
+        {
+          "line": 425,
+          "text": "match Command::new(executable).args(args).output() {"
+        },
+        {
+          "line": 1388,
+          "text": "emit_warning(\"###### WARNING: MISSING GIT SUBMODULE ######\");"
+        },
+        {
+          "line": 1390,
+          "text": "\"  -- Did you initialize the repo's git submodules? Unable to find crypto directory: {}.\","
+        },
+        {
+          "line": 1393,
+          "text": "emit_warning(\"  -- run 'git submodule update --init --recursive' to initialize.\");"
+        },
+        {
+          "line": 1820,
+          "text": "mod tests {"
+        }
+      ]
+    },
+    {
+      "name": "blake3",
+      "version": "1.8.7",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std",
+        "wasm32_simd"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\blake3-1.8.7\\build.rs",
+      "sha256": "9ec9b359db417071b525a459a191b810e3dd79b9708ae66be4085b2efd2ba7d9",
+      "review_hits": [
+        {
+          "line": 148,
+          "text": "// vs. in the terminal vs. in a Git pre-commit hook."
+        }
+      ]
+    },
+    {
+      "name": "candle-kernels",
+      "version": "0.11.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs",
+      "sha256": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+      "review_hits": []
+    },
+    {
+      "name": "constant_time_eq",
+      "version": "0.6.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\constant_time_eq-0.6.1\\build.rs",
+      "sha256": "4e23a60cd7315883885737a5d6cd91129bc29a3655a6166f6603fd265d5f4504",
+      "review_hits": []
+    },
+    {
+      "name": "crc32fast",
+      "version": "1.5.5",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\crc32fast-1.5.5\\build.rs",
+      "sha256": "deb6052c4a586e8875ef677fe2d9e9dcfafebfa949803455ea8eff6e7dbde436",
+      "review_hits": [
+        {
+          "line": 23,
+          "text": "Command::new(env::var_os(\"RUSTC\")?)"
+        }
+      ]
+    },
+    {
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\crossbeam-deque-0.8.8\\build.rs",
+      "sha256": "c8c35fc536a2e6481549bc13979293cb51244cd9c72d4ed9e35c22a1d70fa9ae",
+      "review_hits": []
+    },
+    {
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\crossbeam-epoch-0.9.21\\build.rs",
+      "sha256": "c8c35fc536a2e6481549bc13979293cb51244cd9c72d4ed9e35c22a1d70fa9ae",
+      "review_hits": []
+    },
+    {
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\crossbeam-utils-0.8.23\\build.rs",
+      "sha256": "79cc5363313f77ab76e2de4779e384c672a747fbcd4b96647a79286568714807",
+      "review_hits": [
+        {
+          "line": 17,
+          "text": "include!(\"no_atomic.rs\");"
+        },
+        {
+          "line": 18,
+          "text": "include!(\"build-common.rs\");"
+        }
+      ]
+    },
+    {
+      "name": "cudarc",
+      "version": "0.19.10",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "cublas",
+        "cublaslt",
+        "cuda-version-from-build-system",
+        "curand",
+        "driver",
+        "dynamic-linking",
+        "f16",
+        "f8",
+        "nvrtc",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudarc-0.19.10\\build.rs",
+      "sha256": "575af2dcc77d6e2ba07405cd5cb556a25f09db83f749ef798082240d0aea8089",
+      "review_hits": [
+        {
+          "line": 159,
+          "text": "let output = match std::process::Command::new(\"nvcc\").arg(\"--version\").output() {"
+        },
+        {
+          "line": 356,
+          "text": "\"C:/Program Files/NVIDIA GPU Computing Toolkit\".into(),"
+        },
+        {
+          "line": 357,
+          "text": "\"C:/Program Files/NVIDIA\".into(),"
+        },
+        {
+          "line": 364,
+          "text": "\"C:/Program Files/NVIDIA/CUDNN/v{cudnn_major}.{cudnn_minor}\""
+        },
+        {
+          "line": 503,
+          "text": "\"C:/Program Files/NVIDIA/CUDNN/v{major}.{minor}/include\""
+        }
+      ]
+    },
+    {
+      "name": "encoding_rs",
+      "version": "0.8.44",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "default"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\encoding_rs-0.8.44\\build.rs",
+      "sha256": "10340f257415e3adf390f894347b8bf7e0a992098200450b8e3ecd818e6550de",
+      "review_hits": []
+    },
+    {
+      "name": "esaxx-rs",
+      "version": "0.1.10",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\esaxx-rs-0.1.10\\build.rs",
+      "sha256": "c83421c6d1a109c3cd12042bb3f9af238e57b7b0711d5899424dd81b57d33ff2",
+      "review_hits": []
+    },
+    {
+      "name": "generic-array",
+      "version": "0.14.7",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "more_lengths"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\generic-array-0.14.7\\build.rs",
+      "sha256": "08fa30c4a2c1ad24fe5f987e721dfb20131f45ea5b5dc3e836dcf88a8e33248c",
+      "review_hits": []
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "std",
+        "wasm_js"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\getrandom-0.3.4\\build.rs",
+      "sha256": "d542c9c3bbc2f64a26c758eac8af16178aab52464bdd8bf0b9a767ba87665021",
+      "review_hits": [
+        {
+          "line": 10,
+          "text": "let mut cmd = Command::new(wrapper);"
+        },
+        {
+          "line": 14,
+          "text": "Command::new(rustc)"
+        }
+      ]
+    },
+    {
+      "name": "getrandom",
+      "version": "0.4.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "std",
+        "sys_rng",
+        "wasm_js"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\getrandom-0.4.3\\build.rs",
+      "sha256": "662faa06d7b2a9c5bea2c17a127a90e00b9f9b31105b0360da516e47cf816e95",
+      "review_hits": []
+    },
+    {
+      "name": "httparse",
+      "version": "1.10.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\httparse-1.10.1\\build.rs",
+      "sha256": "eba8e341d746a6cf54249c62afe9eb237e7c21fcf9937223e894549e3a34d489",
+      "review_hits": [
+        {
+          "line": 9,
+          "text": "let output = Command::new(rustc)"
+        }
+      ]
+    },
+    {
+      "name": "icu_locale_fallback_data",
+      "version": "2.4.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\icu_locale_fallback_data-2.4.0\\build.rs",
+      "sha256": "c2d446772e3d766a804963dbf36e51729f910920f91f4b68c0c199fe6ca0853e",
+      "review_hits": []
+    },
+    {
+      "name": "icu_normalizer_data",
+      "version": "2.4.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\icu_normalizer_data-2.4.0\\build.rs",
+      "sha256": "c2d446772e3d766a804963dbf36e51729f910920f91f4b68c0c199fe6ca0853e",
+      "review_hits": []
+    },
+    {
+      "name": "icu_properties_data",
+      "version": "2.4.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\icu_properties_data-2.4.0\\build.rs",
+      "sha256": "c2d446772e3d766a804963dbf36e51729f910920f91f4b68c0c199fe6ca0853e",
+      "review_hits": []
+    },
+    {
+      "name": "icu_segmenter_data",
+      "version": "2.4.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\icu_segmenter_data-2.4.0\\build.rs",
+      "sha256": "c2d446772e3d766a804963dbf36e51729f910920f91f4b68c0c199fe6ca0853e",
+      "review_hits": []
+    },
+    {
+      "name": "indexmap",
+      "version": "1.9.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "serde",
+        "serde-1",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\indexmap-1.9.3\\build.rs",
+      "sha256": "558b4d0b9e9b3a44f7e1a2b69f7a7567ea721cd45cb54f4e458e850bf702f35c",
+      "review_hits": []
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "extra_traits",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\libc-0.2.191\\build.rs",
+      "sha256": "e70593206df4d2a3138eab463567e0ae8f91c1bea565da4ab5370ea8986840ac",
+      "review_hits": [
+        {
+          "line": 395,
+          "text": "Some(ref wrapper) if wrapper.is_empty() => Command::new(rustc),"
+        },
+        {
+          "line": 397,
+          "text": "let mut cmd = Command::new(wrapper);"
+        },
+        {
+          "line": 405,
+          "text": "None => Command::new(rustc),"
+        },
+        {
+          "line": 452,
+          "text": "// will have neither a git hash nor a commit date"
+        },
+        {
+          "line": 455,
+          "text": "// or a git checkout"
+        },
+        {
+          "line": 558,
+          "text": "let output = Command::new(\"freebsd-version\").output().ok()?;"
+        },
+        {
+          "line": 585,
+          "text": "let output = Command::new(emcc).arg(\"-dumpversion\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "libm",
+      "version": "0.2.16",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "arch",
+        "default"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\libm-0.2.16\\build.rs",
+      "sha256": "85dfa93693f40e282ecf2d9a3115280d8f508f056063862add9e529b8143b71b",
+      "review_hits": [
+        {
+          "line": 3,
+          "text": "mod configure;"
+        }
+      ]
+    },
+    {
+      "name": "llguidance",
+      "version": "1.4.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "lark"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\llguidance-1.4.0\\build.rs",
+      "sha256": "fd87ec113a75eca704cfd8104d709b9b365a6631d234545347c030acfe3b3609",
+      "review_hits": []
+    },
+    {
+      "name": "matrixmultiply",
+      "version": "0.3.11",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "avx512",
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\matrixmultiply-0.3.11\\build.rs",
+      "sha256": "70108cb12936fdbe2123b2018c42899a531c7cb0007b3e402a8fdea7411e88a7",
+      "review_hits": []
+    },
+    {
+      "name": "mime_guess",
+      "version": "2.0.5",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "rev-mappings"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\mime_guess-2.0.5\\build.rs",
+      "sha256": "bc413487e376b343b65089a9a897f4bb3c9d5fbaa5a6833e87db1d3c18c462d8",
+      "review_hits": [
+        {
+          "line": 18,
+          "text": "mod mime_types;"
+        }
+      ]
+    },
+    {
+      "name": "ntapi",
+      "version": "0.4.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "user"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\ntapi-0.4.3\\build.rs",
+      "sha256": "13a274ea4cb1886872626b8a98269e9bf2e1f93cb1068fc8c797e421746cac7e",
+      "review_hits": []
+    },
+    {
+      "name": "num-traits",
+      "version": "0.2.19",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "i128",
+        "libm",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\num-traits-0.2.19\\build.rs",
+      "sha256": "d3969209fc1c9d201c66ed11820d0b328600d75b3971f8ceebeab04900bc0587",
+      "review_hits": []
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\parking_lot_core-0.9.12\\build.rs",
+      "sha256": "3698c936b75f8332d9b6b30a8a6838ea116c1ff0a819a025c9ea9696e4d8ce72",
+      "review_hits": []
+    },
+    {
+      "name": "paste",
+      "version": "1.0.15",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\paste-1.0.15\\build.rs",
+      "sha256": "dba46ae4291317fb644ba2143f44eaf54a8ab946ba1367a33d055d694715f68a",
+      "review_hits": [
+        {
+          "line": 30,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "portable-atomic",
+      "version": "1.15.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "fallback",
+        "require-cas"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\portable-atomic-1.15.0\\build.rs",
+      "sha256": "9d0b1e071715580497aadb918d4b3b124ee366ba66f15ac05a3d8045f0bc2cf0",
+      "review_hits": [
+        {
+          "line": 8,
+          "text": "mod generated;"
+        },
+        {
+          "line": 10,
+          "text": "mod version;"
+        }
+      ]
+    },
+    {
+      "name": "prettyplease",
+      "version": "0.3.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\prettyplease-0.3.0\\build.rs",
+      "sha256": "6e18666b8a69aa6b3d6fc6c7273e2d313f55075035ef5aff73b000e52eaedbfd",
+      "review_hits": []
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\proc-macro2-1.0.107\\build.rs",
+      "sha256": "baeb20b52f6b536be8657a566591a507bb2e34a45cf8baa42b135510a0c3c729",
+      "review_hits": [
+        {
+          "line": 190,
+          "text": "let mut cmd = Command::new(rustc.next().unwrap());"
+        },
+        {
+          "line": 250,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "pulp",
+      "version": "0.22.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\pulp-0.22.3\\build.rs",
+      "sha256": "ba006df9f748fd817b68f9ff9b174ece596cf9fa3e4f1a008dbcb762bd7f00b8",
+      "review_hits": []
+    },
+    {
+      "name": "quinn-udp",
+      "version": "0.5.16",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "tracing"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\quinn-udp-0.5.16\\build.rs",
+      "sha256": "1d7ecadda4a26fb0eba598789eef9b99a1b4febba9bcb61a34f0c92b1d1bbaeb",
+      "review_hits": []
+    },
+    {
+      "name": "quinn",
+      "version": "0.11.12",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "aws-lc-rs",
+        "ring",
+        "runtime-tokio",
+        "rustls",
+        "rustls-aws-lc-rs",
+        "rustls-ring"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\quinn-0.11.12\\build.rs",
+      "sha256": "da265b34113659b194be9d5972d4af6e5a334e0afa4adf02f949e4a1ab39a7ad",
+      "review_hits": []
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "proc-macro"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\quote-1.0.47\\build.rs",
+      "sha256": "cd6808c02e476b09a520105e2c6f6d325cccb1ecd542cbbcc836a0ae6f6fb0f1",
+      "review_hits": [
+        {
+          "line": 25,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "rav1e",
+      "version": "0.8.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "threading",
+        "wasm",
+        "wasm-bindgen"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rav1e-0.8.1\\build.rs",
+      "sha256": "762a52a53ca01a04d5c173619555391ec0d4029377d43e31a177d14bb0562add",
+      "review_hits": [
+        {
+          "line": 160,
+          "text": "let _ = std::process::Command::new(strip)"
+        }
+      ]
+    },
+    {
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rayon-core-1.13.0\\build.rs",
+      "sha256": "fa31cb198b772600d100a7c403ddedccef637d2e6b2da431fa7f02ca41307fc6",
+      "review_hits": []
+    },
+    {
+      "name": "redb",
+      "version": "3.1.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\redb-3.1.3\\build.rs",
+      "sha256": "4471ea862d76c2c695622758363fbde43c859b7e4c259d3a43dbb368e88f9d77",
+      "review_hits": []
+    },
+    {
+      "name": "ref-cast",
+      "version": "1.0.27",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\ref-cast-1.0.27\\build.rs",
+      "sha256": "095bc1870b75dd5c80a68bddaae03d2de9f817e134b026ebf3f63e0ff81cf5ca",
+      "review_hits": [
+        {
+          "line": 43,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "ring",
+      "version": "0.17.14",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "default",
+        "dev_urandom_fallback",
+        "wasm32_unknown_unknown_js"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\ring-0.17.14\\build.rs",
+      "sha256": "9d1928ffb1d8e15766c1c1b9ead73e4b81a21703dd25f7c27b87842a2e6e9cee",
+      "review_hits": [
+        {
+          "line": 30,
+          "text": "mod env {"
+        },
+        {
+          "line": 313,
+          "text": "let is_git = fs::metadata(c_root_dir.join(\".git\")).is_ok();"
+        },
+        {
+          "line": 316,
+          "text": "let is_debug = is_git && env::var(\"DEBUG\").unwrap() != \"false\";"
+        },
+        {
+          "line": 348,
+          "text": "let generated_dir = if !is_git {"
+        },
+        {
+          "line": 622,
+          "text": "let mut c = Command::new(\"./target/tools/windows/nasm/nasm\");"
+        },
+        {
+          "line": 639,
+          "text": "let mut cmd = Command::new(command_name);"
+        }
+      ]
+    },
+    {
+      "name": "rustls",
+      "version": "0.23.46",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "aws-lc-rs",
+        "aws_lc_rs",
+        "ring",
+        "std",
+        "tls12"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rustls-0.23.46\\build.rs",
+      "sha256": "380b9a051325baa7d4957bd9a4f1a637c27a663610b1b502f9524530f6995f4d",
+      "review_hits": []
+    },
+    {
+      "name": "rustversion",
+      "version": "1.0.23",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rustversion-1.0.23\\build\\build.rs",
+      "sha256": "4438b108d5b198ca43ef0a78509da89861020674abd05166addd1c3058afbfa6",
+      "review_hits": [
+        {
+          "line": 8,
+          "text": "mod rustc;"
+        },
+        {
+          "line": 30,
+          "text": "command = Command::new(&rustc);"
+        },
+        {
+          "line": 33,
+          "text": "command = Command::new(wrapped_rustc.next().unwrap());"
+        }
+      ]
+    },
+    {
+      "name": "selectors",
+      "version": "0.33.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\selectors-0.33.0\\build.rs",
+      "sha256": "36ba09a8d2089d0cae8e310829ecf0e94bcbaa87e775a6578c7d2f0459a5b6ca",
+      "review_hits": []
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "default",
+        "derive",
+        "serde_derive",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\serde-1.0.229\\build.rs",
+      "sha256": "e2ea6a7a82f5404c3e28cb055883c737ee7903367a10206fbb47b75c009f0eb3",
+      "review_hits": [
+        {
+          "line": 62,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "default",
+        "result",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\serde_core-1.0.229\\build.rs",
+      "sha256": "7bc6b1eec8913ff4cd8e4b9b92cd04a82a4f38beb30a0b73a64c1e6e49f07b5f",
+      "review_hits": [
+        {
+          "line": 106,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "serde_json",
+      "version": "1.0.154",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "alloc",
+        "default",
+        "float_roundtrip",
+        "indexmap",
+        "preserve_order",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\serde_json-1.0.154\\build.rs",
+      "sha256": "a681e754be844c7dbef957f5d2d00b01f37c5dca160ef1055a8d8f975697a881",
+      "review_hits": []
+    },
+    {
+      "name": "stop-words",
+      "version": "0.9.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "nltk"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\stop-words-0.9.0\\build.rs",
+      "sha256": "e99b943fcfce27e4c3c421723c47aed5cb93377489be1e3db0c0d869050dbd0a",
+      "review_hits": []
+    },
+    {
+      "name": "syn",
+      "version": "1.0.109",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "clone-impls",
+        "default",
+        "derive",
+        "extra-traits",
+        "full",
+        "parsing",
+        "printing",
+        "proc-macro",
+        "quote"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\syn-1.0.109\\build.rs",
+      "sha256": "b815649fd2929d3debd93a58f5da2fb8eba506047a6a5ba538347305828a87b0",
+      "review_hits": [
+        {
+          "line": 42,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "target-features",
+      "version": "0.1.6",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\target-features-0.1.6\\build.rs",
+      "sha256": "9650482fd3452168e0b0ade2ea8d2719e0d81e42767fa71ce4d95acbbbf7c126",
+      "review_hits": []
+    },
+    {
+      "name": "thiserror",
+      "version": "2.0.21",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\thiserror-2.0.21\\build.rs",
+      "sha256": "ccc38283604f99237ad2333bbe395259e29fdf2ff4e04a60a95de9e4499c09a3",
+      "review_hits": [
+        {
+          "line": 122,
+          "text": "let mut cmd = Command::new(rustc.next().unwrap());"
+        },
+        {
+          "line": 181,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "version": "0.2.130",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\wasm-bindgen-shared-0.2.130\\build.rs",
+      "sha256": "2ad2b0d08ef35c6a9013b5488bdf568630f0fc517d10b47f3851ad5c6ef10da4",
+      "review_hits": [
+        {
+          "line": 10,
+          "text": "let rev = Command::new(\"git\")"
+        }
+      ]
+    },
+    {
+      "name": "wasm-bindgen",
+      "version": "0.2.130",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "default",
+        "std"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\wasm-bindgen-0.2.130\\build.rs",
+      "sha256": "363b0c2cf7b1353ff702898612ab98956a87fa85e943b41377627c08a053406a",
+      "review_hits": []
+    },
+    {
+      "name": "web_atoms",
+      "version": "0.2.6",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\web_atoms-0.2.6\\build.rs",
+      "sha256": "8b50922bbb295e90a26edc3e2ab34f068fee930cefd73ae03cca210cf08f9d89",
+      "review_hits": [
+        {
+          "line": 19,
+          "text": "mod entities;"
+        }
+      ]
+    },
+    {
+      "name": "winapi",
+      "version": "0.3.9",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "cfg",
+        "consoleapi",
+        "evntrace",
+        "fileapi",
+        "handleapi",
+        "impl-default",
+        "in6addr",
+        "inaddr",
+        "minwinbase",
+        "ntsecapi",
+        "processenv",
+        "processthreadsapi",
+        "securitybaseapi",
+        "std",
+        "synchapi",
+        "winbase",
+        "windef",
+        "winerror",
+        "winioctl",
+        "winnt",
+        "winuser"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\winapi-0.3.9\\build.rs",
+      "sha256": "fa1782968d33345772093666220c7841c2fb4f6dd32fa47951c68a3a400a1a98",
+      "review_hits": []
+    },
+    {
+      "name": "zerocopy",
+      "version": "0.8.63",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [
+        "derive",
+        "simd",
+        "zerocopy-derive"
+      ],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\zerocopy-0.8.63\\build.rs",
+      "sha256": "075d31f4f99cf4e42132e9c3652c846de832576e2f18be281b16405235644fcd",
+      "review_hits": [
+        {
+          "line": 238,
+          "text": "Command::new(rustc_cmd_name).arg(\"--version\").output().expect(\"could not invoke rustc\");"
+        }
+      ]
+    },
+    {
+      "name": "zmij",
+      "version": "1.0.23",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "features": [],
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\zmij-1.0.23\\build.rs",
+      "sha256": "ad320bc635887879bdbbf1b9322da4a157ec2c5a4243bd7c2cf9b6884a3b2a41",
+      "review_hits": [
+        {
+          "line": 31,
+          "text": "let output = Command::new(rustc).arg(\"--version\").output().ok()?;"
+        }
+      ]
+    }
+  ],
+  "reviewed_cuda_helpers": [
+    {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\dependency.rs",
+      "sha256": "5f1af4e1e7136b204d331bad6524ae6ae3371747ab0b225caf750aa2fcb7fd59"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs",
+      "sha256": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\parallel.rs",
+      "sha256": "0e8dc68fb4883436c75cbdceb30c94589ce4ebfd7cafb1eae2149d1eec2ad2c5"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs",
+      "sha256": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\toolkit.rs",
+      "sha256": "b73aa8a810f736b63ba42b4f2754c81bf6b2055cb1e498dddf63563a08ec636c"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs",
+      "sha256": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_headers.rs",
+      "sha256": "f5f5b55c3ef5f9777f9587e0011e264eccfa94d829ad0978e3564f8706c8c2cc"
+    },
+    {
+      "path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\deepgemm_jit_bundle.rs",
+      "sha256": "6ff990b28202e6d437082e139ddaa4b9362c3651b2228a7f8c202b34139a0dcf"
+    }
+  ],
+  "metadata_sha256": "5731e31d8af475940474599604964a063796193710aee1562e72de2268d4e6de",
+  "method": "Inventory/hash65 selected build entrypoints, static source scan and manual CUDA/helper/target-feature trace; no build scripts executed, not a formal proof of arbitrary generated build behavior"
+}

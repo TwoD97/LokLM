@@ -1,0 +1,94 @@
+{
+  "commands": [
+    {
+      "label": "vswhere",
+      "command": [
+        "C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe",
+        "-latest",
+        "-products",
+        "*",
+        "-version",
+        "[17.0,18.0)",
+        "-requires",
+        "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+        "-property",
+        "installationPath"
+      ],
+      "exit": 0,
+      "seconds": 0.05,
+      "stdout_sha256": "8255f63b1b31524ed378da44cbdbbc3bb73f3a48f798d8545e1d3c426296fc82",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "process-local-version-batch",
+      "command": [
+        "cmd.exe",
+        "/d",
+        "/c",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-sdk-preflight-96jn_qom\\versions.cmd"
+      ],
+      "exit": 1,
+      "seconds": 2.02,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "scope": "read-only version/cache/source checks; no compilation or backend query",
+  "vs_development_environment": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat",
+  "version_batch_exit": 1,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\n\n",
+  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)\n\n",
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_Apr_24_19:26:09_Pacific_Daylight_Time_2026\nCuda compilation tools, release 13.3, V13.3.33\nBuild cuda_13.3.r13.3/compiler.37862127_0\n\n",
+  "cl": {
+    "banner": "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35227 for x64\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nCompiler Passes:\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\cl.exe:        Version 19.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1.dll:        Version 19.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c2.dll:        Version 19.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\c1xx.dll:      Version 19.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\link.exe:      Version 14.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\mspdb140.dll:  Version 14.44.35227.0\n C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\HostX64\\x64\\1033\\clui.dll: Version 19.44.35227.0",
+    "help_first_lines": [
+      "                         C/C++ COMPILER OPTIONS",
+      "",
+      ""
+    ]
+  },
+  "link": "Microsoft (R) Incremental Linker Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n usage: LINK [options] [files] [@commandfile]\n\n   options:\n\n      /ALIGN:#\n      /ALLOWBIND[:NO]",
+  "lib": {
+    "banner": "",
+    "help_first_lines": [
+      "Microsoft (R) Library Manager Version 14.44.35227.0",
+      "Copyright (C) Microsoft Corporation.  All rights reserved.",
+      ""
+    ]
+  },
+  "where-tools": {
+    ".stdout": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe\nC:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe\nC:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\lib.exe\nC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe\n",
+    ".stderr": ""
+  },
+  "cache_environment": {
+    "CUDAFORGE_HOME": null,
+    "HOME": null,
+    "CARGO_HOME": null
+  },
+  "selected_cache_branch": "OUT_DIR/git_cache (created only during a future build)",
+  "selected_cache_path": null,
+  "cache_checks": [
+    {
+      "path": "C:\\Users\\denys\\.cudaforge\\git\\checkouts\\cutlass-7127592069c2fe01",
+      "exists": false,
+      "include_exists": false
+    }
+  ],
+  "locks_unchanged": true,
+  "lock_hashes": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "elapsed_seconds": 2.06,
+  "commands_closed": true,
+  "followup_help": {
+    "exit": 0,
+    "seconds": 1.97,
+    "reason": "link /? returned1 after valid version/help output, so initial batch short-circuited before lib and path lookup; no compilation error or compiler invocation with sources occurred",
+    "lib_help_exit": 1100
+  },
+  "preflight_completed": true
+}
