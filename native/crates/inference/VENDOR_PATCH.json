@@ -1,0 +1,94 @@
+{
+  "packages": {
+    "llama-cpp-2-0.1.161": {
+      "archive_sha256": "7e5249e590eab4a5015ba35cf078a4548b941e841ef8024310c3a10b2edb7179",
+      "wrapper_repository_revision": "e7af607ebd5ec2932709ef918c17cca2f9b0fce4"
+    },
+    "llama-cpp-sys-2-0.1.161": {
+      "archive_sha256": "e9bea77fde41bbc15a278891cd5edd2ba07c5260d162614b41080ba1f100b39b",
+      "wrapper_repository_revision": "e7af607ebd5ec2932709ef918c17cca2f9b0fce4"
+    }
+  },
+  "changes": [
+    {
+      "path": "llama-cpp-2-0.1.161/src/context.rs",
+      "original_sha256": "ba03a44dff97beb2ca3a6137568024a0a1d04d88721f7da7d979dbec04601a80",
+      "patched_sha256": "eab0b604b1e829c7cc6c9b324e12ad08cb636a1de8042d54f3794664f0ddae98",
+      "added_lines": 52,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-2-0.1.161/src/lib.rs",
+      "original_sha256": "24b875efd0e9f2699d8e254258427f96d30cf9e5b086b3c4572f97b4a6606c35",
+      "patched_sha256": "6534d6233bf9ec2d9576b5c02d34fd08df8f1f2f38a1f7b4abe504c5b7e90148",
+      "added_lines": 3,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-2-0.1.161/src/model.rs",
+      "original_sha256": "d2e2f7933e765539fd71430070b8695c9d6ceb49d804c861ac42c8abca4a021f",
+      "patched_sha256": "c399d08388b7ceb10773b64482edffe5c02ad700e7dde3d2dd9d6b983840ec07",
+      "added_lines": 82,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-2-0.1.161/src/mtmd.rs",
+      "original_sha256": "4e82651e302987836de2409a2de2aea6a0855e89186835e4f809df6d80899072",
+      "patched_sha256": "bbaccd595a0411e0e3279a767d659ad3c3833408cd41cdf4d8ec3d6c901f5b8a",
+      "added_lines": 9,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-2-0.1.161/src/speculative.rs",
+      "original_sha256": "0e8cd543578188e0d5e5089e28bde31f0afabfa4aaa59f8f6d618f51acaa1ae6",
+      "patched_sha256": "14d058b9271d92f3e5f25408bdc9571c1ee4cc1da7da31e4e99be34668c11ceb",
+      "added_lines": 8,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/Cargo.toml",
+      "original_sha256": "a425f4165e544581d8b3d37db395739adf342b5ab2eda9e7c184946005416fe7",
+      "patched_sha256": "c739e6299448933be0b27cc4ad557967281feaa8d6d2474696cc61a0d1fc3161",
+      "added_lines": 3,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/build.rs",
+      "original_sha256": "0caed61d8e9313104b14f27bc8e415f6f38339b855cc26cb0c205bd95d70a9a0",
+      "patched_sha256": "5c1b1376a146755de1881d704124e645eb699b00f8028fec1eada679c96848b1",
+      "added_lines": 2,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/wrapper_common.cpp",
+      "original_sha256": "8aa31df849b7d2d0fc880dee910f8d4ad94ec5e09149e64197930ae458a13d46",
+      "patched_sha256": "76fe1d3d4d2f644bad122dec4f1a58e5cd5b78e9cc3a849e5392ab8061e10827",
+      "added_lines": 193,
+      "removed_lines": 0
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/wrapper_common.h",
+      "original_sha256": "a93c35a875e13fd10be4e4ac66dbbb7465d57c1f1e2b73d604b6df806d5b19d7",
+      "patched_sha256": "2b90851f7a551909d63270aeb533c2e5f217798fabe739a30cecab7c4003e609",
+      "added_lines": 25,
+      "removed_lines": 0
+    }
+  ],
+  "added": [
+    {
+      "path": "llama-cpp-2-0.1.161/src/gpu_observation.rs",
+      "sha256": "65731cd415ee100804f62a9fe0b83952f1e1f83f33240eefe24ece38507d2436",
+      "lines": 246
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/gpu_observer_state.h",
+      "sha256": "10ae158ec3f4390eeec5d6290a8f44c02c6d4f04f9e47e1c9a54b19f378e137c",
+      "lines": 66
+    },
+    {
+      "path": "llama-cpp-sys-2-0.1.161/tests/gpu_observer_state.cpp",
+      "sha256": "7cdfa7852fc6b70e04917bd4c133361acfe819631229bfb483173d1f8d92d56b",
+      "lines": 107
+    }
+  ]
+}

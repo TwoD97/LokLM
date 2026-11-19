@@ -1,0 +1,4 @@
+# Keep authenticated vendor source bytes identical across checkout platforms.
+vendor/** -text
+vendor-licenses/** -text
+vendor-observation.patch -text

@@ -1,0 +1,980 @@
+--- a/llama-cpp-2-0.1.161/src/context.rs
++++ b/llama-cpp-2-0.1.161/src/context.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! Safe wrapper around `llama_context`.
+ 
+ use std::cell::Cell;
+@@ -29,6 +30,9 @@
+     pub(crate) context: Ptr<llama_cpp_sys_2::llama_context>,
+     /// Backend samplers kept alive for the context's lifetime.
+     _backend_samplers: Vec<(i32, LlamaSampler)>,
++    // Stable callback allocation; context Drop runs before this field is freed.
++    #[cfg(feature = "common")]
++    pub(crate) gpu_observer: Option<crate::gpu_observation::Observer>,
+     /// The context internally holds a reference to the model, which can be
+     /// retrieved with `llama_get_model`.
+     model: PhantomData<&'a LlamaModel>,
+@@ -56,6 +60,8 @@
+         Self {
+             context: llama_context,
+             _backend_samplers: Vec::new(),
++            #[cfg(feature = "common")]
++            gpu_observer: None,
+             model: PhantomData,
+             data: PhantomData,
+         }
+@@ -68,6 +74,8 @@
+         Self {
+             context: llama_context,
+             _backend_samplers: backend_samplers,
++            #[cfg(feature = "common")]
++            gpu_observer: None,
+             model: PhantomData,
+             data: PhantomData,
+         }
+@@ -106,8 +114,26 @@
+     ///
+     /// - the returned [`std::ffi::c_int`] from llama-cpp does not fit into a i32 (this should never happen on most systems)
+     pub fn decode(&mut self, batch: &mut LlamaBatch) -> Result<(), DecodeError> {
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            if !observer.begin() {
++                return Err(DecodeError::Unknown(
++                    crate::gpu_observation::GPU_OBSERVATION_ERROR,
++                ));
++            }
++        }
+         let result =
+             unsafe { llama_cpp_sys_2::llama_decode(self.context.as_mut_ptr(), batch.llama_batch) };
++
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            // Later graph failure invalidates earlier successful callbacks too.
++            if !observer.finish(result) && result == 0 {
++                return Err(DecodeError::Unknown(
++                    crate::gpu_observation::GPU_OBSERVATION_ERROR,
++                ));
++            }
++        }
+ 
+         match NonZeroI32::new(result) {
+             None => Ok(()),
+@@ -125,6 +151,14 @@
+     ///
+     /// - the returned [`std::ffi::c_int`] from llama-cpp does not fit into a i32 (this should never happen on most systems)
+     pub fn encode(&mut self, batch: &mut LlamaBatch) -> Result<(), EncodeError> {
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            // No alternative compute path can bypass the observed decode gate.
++            observer.finish(crate::gpu_observation::GPU_OBSERVATION_ERROR);
++            return Err(EncodeError::Unknown(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         let result =
+             unsafe { llama_cpp_sys_2::llama_encode(self.context.as_mut_ptr(), batch.llama_batch) };
+ 
+@@ -159,6 +193,24 @@
+     /// and is not necessary to call it explicitly in most cases.
+     pub fn synchronize(&self) {
+         unsafe { llama_cpp_sys_2::llama_synchronize(self.synchronizable_ptr()) }
++    }
++
++    /// Read-only vocabulary borrowing this context's pinned model. This does not
++    /// expose a model handle capable of creating a competing context.
++    #[must_use]
++    pub fn vocab(&self) -> crate::vocab::LlamaVocab<'_> {
++        let ptr = unsafe { llama_cpp_sys_2::llama_model_get_vocab(self.model_ptr()) };
++        crate::vocab::LlamaVocab::new(ptr).expect("context model must have vocabulary")
++    }
++
++    /// Latest successful observed decode, invalidated before the next attempt.
++    /// Borrowing the report prevents mutation/drop of the context while it lives.
++    #[cfg(feature = "common")]
++    #[must_use]
++    pub fn gpu_execution(&self) -> Option<&crate::gpu_observation::GpuExecution> {
++        self.gpu_observer
++            .as_ref()
++            .and_then(crate::gpu_observation::Observer::latest)
+     }
+ 
+     /// Get the embeddings for the `i`th sequence in the current context.
+--- a/llama-cpp-2-0.1.161/src/lib.rs
++++ b/llama-cpp-2-0.1.161/src/lib.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! Bindings to the llama.cpp library.
+ //!
+ //! As llama.cpp is a very fast moving target, this crate does not attempt to create a stable API
+@@ -26,6 +27,8 @@
+ 
+ pub mod context;
+ pub mod gguf;
++#[cfg(feature = "common")]
++pub mod gpu_observation;
+ pub mod llama_backend;
+ pub mod llama_batch;
+ #[cfg(feature = "llguidance")]
+--- a/llama-cpp-2-0.1.161/src/model.rs
++++ b/llama-cpp-2-0.1.161/src/model.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! A safe wrapper around `llama_model`.
+ use std::ffi::{c_char, CStr, CString};
+ use std::os::raw::c_int;
+@@ -397,6 +398,8 @@
+     }
+ 
+     /// Create a new context from this model.
++    ///
++    /// The LokLM observed alternative requires an exclusive model borrow.
+     ///
+     /// # Errors
+     ///
+@@ -425,6 +428,80 @@
+         Ok(LlamaContext::new(context))
+     }
+ 
++    /// Count actual allocated nonhost weights on an explicitly selected GPU.
++    /// This is placement only, not proof of successful GPU execution.
++    ///
++    /// # Errors
++    /// Fails on missing/non-GPU devices or unaccountable/absent placement.
++    #[cfg(feature = "common")]
++    pub fn gpu_placement(
++        &self,
++        device_index: usize,
++    ) -> Result<crate::gpu_observation::GpuPlacement, crate::gpu_observation::GpuObservationError>
++    {
++        unsafe { crate::gpu_observation::placement(self.model.as_ptr(), device_index) }
++    }
++
++    /// Create a context that requires selected-device synchronized matrix work
++    /// on every successful decode. Encodes are explicitly rejected.
++    ///
++    /// Exclusive model borrowing prevents concurrent context construction/use;
++    /// prepare chat templates and samplers first, then use `context.vocab()`.
++    /// Callback pointers only enter a private local parameter copy. Context drop
++    /// frees/synchronizes llama before the stable observer allocation is freed.
++    ///
++    /// # Errors
++    /// Rejects existing callbacks, unknown devices, allocation/attachment failure.
++    ///
++    /// A competing context cannot be constructed while the exclusive loan lives:
++    /// ```compile_fail
++    /// use llama_cpp_2::{model::LlamaModel, llama_backend::LlamaBackend,
++    ///     context::params::LlamaContextParams};
++    /// fn competing(model: &mut LlamaModel, backend: &LlamaBackend) {
++    ///     let context = model.new_context_observed(backend, LlamaContextParams::default(), 0).unwrap();
++    ///     let competing = model.new_context(backend, LlamaContextParams::default());
++    ///     drop(context);
++    /// }
++    /// ```
++    #[cfg(feature = "common")]
++    #[allow(clippy::needless_pass_by_value)]
++    pub fn new_context_observed<'a>(
++        &'a mut self,
++        _: &LlamaBackend,
++        params: LlamaContextParams,
++        device_index: usize,
++    ) -> Result<LlamaContext<'a>, crate::gpu_observation::GpuObservationError> {
++        use crate::gpu_observation::{GpuObservationError as E, Observer};
++        let mut local_params = params.context_params;
++        if local_params.cb_eval.is_some() || !local_params.cb_eval_user_data.is_null() {
++            return Err(E::ExistingCallback);
++        }
++        let mut observer = Observer::new(device_index)?;
++        if !observer.set_params(&mut local_params) {
++            return Err(E::ExistingCallback);
++        }
++        // Unlike the upstream &self constructor, this call holds &mut model.
++        let raw = unsafe {
++            llama_cpp_sys_2::llama_new_context_with_model(self.model.as_mut_ptr(), local_params)
++        };
++        let context = Ptr::new(raw).ok_or(E::ContextCreation)?;
++        let mut context = LlamaContext::new(context);
++        // Transfer ownership BEFORE attachment: on any later failure context Drop
++        // frees llama (callbacks included) before Rust drops the observer field.
++        context.gpu_observer = Some(observer);
++        let raw_context = context.context.as_mut_ptr();
++        if !unsafe {
++            context
++                .gpu_observer
++                .as_mut()
++                .expect("observer was installed")
++                .attach(raw_context)
++        } {
++            return Err(E::ObserverAttachment);
++        }
++        Ok(context)
++    }
++
+     /// Create a new context bound to another context via llama.cpp's `ctx_other` field.
+     ///
+     /// This is required for MTP speculative decoding when the target model's
+@@ -441,6 +518,11 @@
+         params: LlamaContextParams,
+         ctx_other: &LlamaContext<'_>,
+     ) -> Result<LlamaContext<'a>, LlamaContextLoadError> {
++        #[cfg(feature = "common")]
++        if ctx_other.gpu_observer.is_some() {
++            // Do not expose an observed context to an unobserved native peer.
++            return Err(LlamaContextLoadError::NullReturn);
++        }
+         let mut context_params = params.context_params;
+         // FIXME(madsmtm): Use `.as_ptr()` after:
+         // https://github.com/ggml-org/llama.cpp/pull/28316
+--- a/llama-cpp-2-0.1.161/src/mtmd.rs
++++ b/llama-cpp-2-0.1.161/src/mtmd.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: reject observed-context compute bypass; see GPU_OBSERVATION.md.
+ //! Safe wrapper around multimodal (MTMD) functionality in llama.cpp.
+ //!
+ //! This module provides Rust bindings for llama.cpp's multimodal support,
+@@ -779,6 +780,14 @@
+         n_batch: i32,
+         logits_last: bool,
+     ) -> Result<llama_cpp_sys_2::llama_pos, MtmdEvalError> {
++        // LokLM: this helper decodes through native code outside the Rust gate.
++        #[cfg(feature = "common")]
++        if let Some(observer) = llama_ctx.gpu_observer.as_mut() {
++            observer.finish(crate::gpu_observation::GPU_OBSERVATION_ERROR);
++            return Err(MtmdEvalError::EvalFailure(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         let mut new_n_past: llama_cpp_sys_2::llama_pos = 0;
+ 
+         let result = unsafe {
+--- a/llama-cpp-2-0.1.161/src/speculative.rs
++++ b/llama-cpp-2-0.1.161/src/speculative.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: reject observed-context compute bypass; see GPU_OBSERVATION.md.
+ //! Experimental wrappers for llama.cpp speculative decoding helpers.
+ 
+ use crate::context::LlamaContext;
+@@ -73,6 +74,13 @@
+         mut draft_context: LlamaContext<'model>,
+         params: MtpSpeculativeParams,
+     ) -> Result<Self, MtpSpeculativeError> {
++        // Native speculative helpers decode without the per-decode Rust gate.
++        // Owned contexts drop safely on rejection; nonobserved behavior is unchanged.
++        if target_context.gpu_observer.is_some() || draft_context.gpu_observer.is_some() {
++            return Err(MtpSpeculativeError::Status(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         if params.n_max <= 0 || params.n_min < 0 || params.n_min > params.n_max {
+             return Err(MtpSpeculativeError::InvalidParams);
+         }
+--- a/llama-cpp-sys-2-0.1.161/Cargo.toml
++++ b/llama-cpp-sys-2-0.1.161/Cargo.toml
+@@ -1,3 +1,4 @@
++# LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ # THIS FILE IS AUTOMATICALLY GENERATED BY CARGO
+ #
+ # When uploading crates to the registry Cargo will automatically
+@@ -20,6 +21,8 @@
+     "wrapper.h",
+     "wrapper_common.h",
+     "wrapper_common.cpp",
++    "gpu_observer_state.h",
++    "tests/gpu_observer_state.cpp",
+     "wrapper_utils.h",
+     "wrapper_mtmd.h",
+     "build.rs",
+--- a/llama-cpp-sys-2-0.1.161/build.rs
++++ b/llama-cpp-sys-2-0.1.161/build.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ use std::env;
+ use std::num::NonZeroUsize;
+ use std::path::{Path, PathBuf};
+@@ -708,6 +709,7 @@
+     println!("cargo:rerun-if-changed=wrapper.h");
+     println!("cargo:rerun-if-changed=wrapper_common.h");
+     println!("cargo:rerun-if-changed=wrapper_common.cpp");
++    println!("cargo:rerun-if-changed=gpu_observer_state.h");
+     println!("cargo:rerun-if-changed=wrapper_utils.h");
+     println!("cargo:rerun-if-changed=wrapper_mtmd.h");
+ 
+--- a/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
++++ b/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ #include "wrapper_common.h"
+ 
+ #include <cstdlib>
+@@ -7,6 +8,15 @@
+ #include <string>
+ #include <stdint.h>
+ #include <vector>
++#include <atomic>
++#include <limits>
++#include <iterator>
++#include <map>
++#include <mutex>
++#include <set>
++#include "gpu_observer_state.h"
++#include "llama.cpp/src/llama-context.h"
++#include "llama.cpp/src/llama-model.h"
+ 
+ #include "llama.cpp/common/common.h"
+ #include "llama.cpp/common/fit.h"
+@@ -151,6 +161,189 @@
+     common_memory_breakdown_print(ctx);
+ }
+ 
++// LokLM observer: no text, tensor contents, tensor names or global counters.
++struct llama_rs_gpu_observer {
++    std::mutex mutex;
++    std::atomic<bool> fatal{false};
++    llama_rs_gpu_state state;
++    ggml_backend_dev_t device;
++    llama_context * context = nullptr;
++    bool params_bound = false;
++    explicit llama_rs_gpu_observer(ggml_backend_dev_t dev) : device(dev) {}
++};
++
++static bool llama_rs_is_gpu(ggml_backend_dev_t device) {
++    if (!device) { return false; }
++    const auto type = ggml_backend_dev_type(device);
++    return type == GGML_BACKEND_DEVICE_TYPE_GPU || type == GGML_BACKEND_DEVICE_TYPE_IGPU;
++}
++
++static bool llama_rs_add_count(uint64_t & count, uint64_t amount) {
++    if (amount > std::numeric_limits<uint64_t>::max() - count) { return false; }
++    count += amount;
++    return true;
++}
++
++extern "C" bool llama_rs_gpu_model_placement(
++        const llama_model * model, ggml_backend_dev_t device, llama_rs_gpu_placement_v1 * out) {
++    if (!out) { return false; }
++    *out = {};
++    try {
++        if (!model || !llama_rs_is_gpu(device)) { return false; }
++        llama_rs_gpu_placement_v1 result{};
++        result.abi_version = 1;
++        std::set<const ggml_tensor *> roots;
++        std::set<ggml_backend_buffer_t> buffers;
++        std::map<uintptr_t, uintptr_t> regions;
++        for (const auto & entry : model->tensors_by_name) {
++            const ggml_tensor * root = entry.second;
++            if (!root) { return false; }
++            // Follow views without reading contents; reject cycles/excessive depth.
++            size_t depth = 0;
++            while (root->view_src) {
++                if (++depth > 64) { return false; }
++                root = root->view_src;
++            }
++            if (!roots.insert(root).second) { continue; }
++            const auto buffer = root->buffer;
++            if (!buffer || !root->data) { return false; } // no_alloc is not placement
++            if (ggml_backend_buffer_is_host(buffer)) { continue; } // includes pinned host
++            if (ggml_backend_buffer_get_usage(buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS) {
++                return false;
++            }
++            const auto buft = ggml_backend_buffer_get_type(buffer);
++            if (!buft || ggml_backend_buft_get_device(buft) != device) { continue; }
++            // Roots/tied views and actual backing buffers are deduplicated separately.
++            const size_t bytes = ggml_nbytes(root);
++            const uintptr_t start = reinterpret_cast<uintptr_t>(root->data);
++            if (!bytes || bytes > std::numeric_limits<uintptr_t>::max() - start) { return false; }
++            const uintptr_t end = start + bytes;
++            const auto next = regions.lower_bound(start);
++            const bool duplicate = next != regions.end() && next->first == start && next->second == end;
++            if (!duplicate && ((next != regions.end() && next->first < end) ||
++                (next != regions.begin() && std::prev(next)->second > start))) {
++                return false; // unknown partial overlap must not double-count
++            }
++            if (!duplicate &&
++                (!llama_rs_add_count(result.logical_weight_bytes, bytes) ||
++                 !llama_rs_add_count(result.weight_tensor_count, 1))) { return false; }
++            regions.emplace(start, end);
++            if (buffers.insert(buffer).second &&
++                !llama_rs_add_count(result.allocated_buffer_bytes, ggml_backend_buffer_get_size(buffer))) {
++                return false;
++            }
++        }
++        if (!result.weight_tensor_count || !result.allocated_buffer_bytes || !result.logical_weight_bytes) {
++            return false;
++        }
++        *out = result;
++        return true;
++    } catch (...) { return false; }
++}
++
++static bool llama_rs_gpu_eval(ggml_tensor * node, bool ask, void * userdata) noexcept {
++    auto * observer = static_cast<llama_rs_gpu_observer *>(userdata);
++    // In the post callback false only breaks a scheduler loop; it is NOT an error.
++    // Always return true for post, even on poison; finish rejects the whole decode.
++    if (!observer) { return !ask; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || !observer->context) { return !ask; }
++        const bool matrix = node && (node->op == GGML_OP_MUL_MAT || node->op == GGML_OP_MUL_MAT_ID);
++        if (ask && (!matrix || !observer->state.active || observer->state.poisoned || observer->state.completed)) {
++            return false;
++        }
++        const auto sched = observer->context->get_sched();
++        const auto backend = sched && node ? ggml_backend_sched_get_tensor_backend(sched, node) : nullptr;
++        const auto device = backend ? ggml_backend_get_device(backend) : nullptr;
++        const auto ctx_id = reinterpret_cast<uintptr_t>(observer->context);
++        const auto dev_id = reinterpret_cast<uintptr_t>(device);
++        const auto node_id = reinterpret_cast<uintptr_t>(node);
++        const auto backend_id = reinterpret_cast<uintptr_t>(backend);
++        if (ask) {
++            return observer->state.ask(ctx_id, dev_id, node_id, backend_id, matrix);
++        }
++        // Pinned scheduler calls this only after successful compute and synchronize.
++        observer->state.post(ctx_id, dev_id, node_id, backend_id, matrix);
++        return true;
++    } catch (...) {
++        observer->fatal.store(true);
++        return !ask;
++    }
++}
++
++extern "C" llama_rs_gpu_observer * llama_rs_gpu_observer_new(ggml_backend_dev_t device) {
++    try {
++        if (!llama_rs_is_gpu(device)) { return nullptr; }
++        return new llama_rs_gpu_observer(device);
++    } catch (...) { return nullptr; }
++}
++
++extern "C" bool llama_rs_gpu_observer_set_params(llama_rs_gpu_observer * observer, llama_context_params * params) {
++    if (!observer) { return false; }
++    if (!params) { observer->fatal.store(true); return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || observer->params_bound || params->cb_eval || params->cb_eval_user_data) {
++            observer->fatal.store(true);
++            return false;
++        }
++        params->cb_eval = llama_rs_gpu_eval;
++        params->cb_eval_user_data = observer;
++        observer->params_bound = true;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_attach(llama_rs_gpu_observer * observer, llama_context * context) {
++    if (!observer) { return false; }
++    if (!context) { observer->fatal.store(true); return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || !observer->params_bound || observer->context ||
++            context->get_cparams().cb_eval != llama_rs_gpu_eval ||
++            context->get_cparams().cb_eval_user_data != observer ||
++            !observer->state.attach(reinterpret_cast<uintptr_t>(context), reinterpret_cast<uintptr_t>(observer->device))) {
++            observer->fatal.store(true);
++            return false;
++        }
++        observer->context = context;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_begin(llama_rs_gpu_observer * observer) {
++    if (!observer) { return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        return !observer->fatal.load() && observer->state.begin();
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_finish(
++        llama_rs_gpu_observer * observer, int decode_status, llama_rs_gpu_execution_v1 * out) {
++    if (!out) {
++        if (observer) { observer->fatal.store(true); }
++        return false;
++    }
++    *out = {};
++    if (!observer) { return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        const bool completed = observer->state.finish(decode_status);
++        if (observer->fatal.load() || !completed) { return false; }
++        out->abi_version = 1;
++        out->decode_generation = observer->state.generation;
++        out->completed_matrix_operations = observer->state.completed;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" void llama_rs_gpu_observer_free(llama_rs_gpu_observer * observer) {
++    // Safe wrapper destroys llama_context (including synchronization) before us.
++    delete observer;
++}
++
+ struct llama_rs_mtp_speculative {
+     common_params_speculative params;
+     common_speculative * spec = nullptr;
+--- a/llama-cpp-sys-2-0.1.161/wrapper_common.h
++++ b/llama-cpp-sys-2-0.1.161/wrapper_common.h
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ #pragma once
+ 
+ #include "llama.cpp/include/llama.h"
+@@ -61,6 +62,30 @@
+ 
+ void llama_rs_memory_breakdown_print(const struct llama_context * ctx);
+ 
++// LokLM counts-only observation ABI v1. These are not requested layer counts.
++struct llama_rs_gpu_placement_v1 {
++    uint32_t abi_version;
++    uint64_t allocated_buffer_bytes;
++    uint64_t logical_weight_bytes;
++    uint64_t weight_tensor_count;
++};
++struct llama_rs_gpu_execution_v1 {
++    uint32_t abi_version;
++    uint64_t decode_generation;
++    uint64_t completed_matrix_operations;
++};
++struct llama_rs_gpu_observer;
++bool llama_rs_gpu_model_placement(const struct llama_model *, ggml_backend_dev_t,
++                                  struct llama_rs_gpu_placement_v1 *);
++struct llama_rs_gpu_observer * llama_rs_gpu_observer_new(ggml_backend_dev_t);
++bool llama_rs_gpu_observer_set_params(struct llama_rs_gpu_observer *, struct llama_context_params *);
++bool llama_rs_gpu_observer_attach(struct llama_rs_gpu_observer *, struct llama_context *);
++bool llama_rs_gpu_observer_begin(struct llama_rs_gpu_observer *);
++bool llama_rs_gpu_observer_finish(struct llama_rs_gpu_observer *, int decode_status,
++                                  struct llama_rs_gpu_execution_v1 *);
++// Caller MUST free/synchronize the llama context first, including attach failure.
++void llama_rs_gpu_observer_free(struct llama_rs_gpu_observer *);
++
+ struct llama_rs_mtp_speculative * llama_rs_mtp_speculative_init(
+     struct llama_context * ctx_tgt,
+     struct llama_context * ctx_dft,
+--- /dev/null
++++ b/llama-cpp-2-0.1.161/src/gpu_observation.rs
+@@ -0,0 +1,246 @@
++//! LokLM's counts-only, per-context observation extension for the pinned runtime.
++//! Allocation is distinct from successful selected-device matrix computation.
++//! No public constructor can mint an execution observation from a snapshot.
++
++use std::cell::Cell;
++use std::marker::PhantomData;
++use std::ptr::NonNull;
++
++use llama_cpp_sys_2 as sys;
++
++/// Existing decode/encode error signatures use `Unknown` with this value when
++/// the observed context cannot prove its required GPU computation.
++pub const GPU_OBSERVATION_ERROR: i32 = -32_001;
++
++/// Failures contain no paths, prompt contents, addresses or tensor names.
++#[derive(Debug, Eq, PartialEq, thiserror::Error)]
++pub enum GpuObservationError {
++    /// Explicit device index is absent or is not a GPU.
++    #[error("Selected GPU is unavailable")]
++    DeviceUnavailable,
++    /// Counts could not establish actual nonhost weight placement.
++    #[error("GPU model placement could not be verified")]
++    PlacementUnavailable,
++    /// Allocation of the observer failed.
++    #[error("GPU observer allocation failed")]
++    ObserverAllocation,
++    /// Existing callbacks must not be overwritten or leaked.
++    #[error("Context already has an evaluation callback")]
++    ExistingCallback,
++    /// Native context creation failed.
++    #[error("Observed context creation failed")]
++    ContextCreation,
++    /// Binding context and observer failed.
++    #[error("GPU observer attachment failed")]
++    ObserverAttachment,
++}
++
++/// Counts of actual selected-device nonhost weight buffers, not a layer claim.
++#[derive(Debug)]
++pub struct GpuPlacement {
++    allocated_buffer_bytes: u64,
++    logical_weight_bytes: u64,
++    weight_tensor_count: u64,
++}
++
++impl GpuPlacement {
++    /// Actual unique backing buffer allocations; distinct from logical weights.
++    #[must_use]
++    pub fn allocated_buffer_bytes(&self) -> u64 {
++        self.allocated_buffer_bytes
++    }
++    /// Logical bytes deduplicated across tied/viewed weights.
++    #[must_use]
++    pub fn logical_weight_bytes(&self) -> u64 {
++        self.logical_weight_bytes
++    }
++    /// Unique selected-device weight regions, excluding views/ties.
++    #[must_use]
++    pub fn weight_tensor_count(&self) -> u64 {
++        self.weight_tensor_count
++    }
++}
++
++/// Borrowed from a context; cannot be constructed, cloned or supplied as proof
++/// to another context. Generation is local to that context, not a global ID.
++#[derive(Debug)]
++pub struct GpuExecution {
++    decode_generation: u64,
++    completed_matrix_operations: u64,
++}
++
++impl GpuExecution {
++    /// Monotonic decode generation in the owning context.
++    #[must_use]
++    pub fn decode_generation(&self) -> u64 {
++        self.decode_generation
++    }
++    /// Number of specifically observed completed operations (currently one),
++    /// NOT total GPU operations or a performance/utilization metric.
++    #[must_use]
++    pub fn completed_matrix_operations(&self) -> u64 {
++        self.completed_matrix_operations
++    }
++}
++
++pub(crate) fn device(index: usize) -> Result<sys::ggml_backend_dev_t, GpuObservationError> {
++    // Registry/device handles remain live for the backend lifetime, just as in
++    // the existing with_devices API. Never expose a raw handle through safe API.
++    if index >= unsafe { sys::ggml_backend_dev_count() } {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    let dev = unsafe { sys::ggml_backend_dev_get(index) };
++    if dev.is_null() {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    let kind = unsafe { sys::ggml_backend_dev_type(dev) };
++    if kind != sys::GGML_BACKEND_DEVICE_TYPE_GPU && kind != sys::GGML_BACKEND_DEVICE_TYPE_IGPU {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    Ok(dev)
++}
++
++pub(crate) unsafe fn placement(
++    model: *const sys::llama_model,
++    index: usize,
++) -> Result<GpuPlacement, GpuObservationError> {
++    let dev = device(index)?;
++    let mut raw = sys::llama_rs_gpu_placement_v1 {
++        abi_version: 0,
++        allocated_buffer_bytes: 0,
++        logical_weight_bytes: 0,
++        weight_tensor_count: 0,
++    };
++    if !unsafe { sys::llama_rs_gpu_model_placement(model, dev, &raw mut raw) }
++        || raw.abi_version != 1
++        || raw.allocated_buffer_bytes == 0
++        || raw.logical_weight_bytes == 0
++        || raw.weight_tensor_count == 0
++    {
++        return Err(GpuObservationError::PlacementUnavailable);
++    }
++    Ok(GpuPlacement {
++        allocated_buffer_bytes: raw.allocated_buffer_bytes,
++        logical_weight_bytes: raw.logical_weight_bytes,
++        weight_tensor_count: raw.weight_tensor_count,
++    })
++}
++
++pub(crate) struct Observer {
++    ptr: NonNull<sys::llama_rs_gpu_observer>,
++    latest: Option<GpuExecution>,
++    // Context and observer can move between threads, but cannot be shared.
++    _not_sync: PhantomData<Cell<()>>,
++}
++
++// SAFETY: stable heap allocation; native callback state has a mutex. No callback
++// can run after the owning context has synchronized/freed. Access is serialized
++// by the owning !Sync context, and mutation requires its exclusive Rust borrow.
++unsafe impl Send for Observer {}
++
++impl Observer {
++    pub(crate) fn new(index: usize) -> Result<Self, GpuObservationError> {
++        let dev = device(index)?;
++        let ptr = NonNull::new(unsafe { sys::llama_rs_gpu_observer_new(dev) })
++            .ok_or(GpuObservationError::ObserverAllocation)?;
++        Ok(Self {
++            ptr,
++            latest: None,
++            _not_sync: PhantomData,
++        })
++    }
++
++    // Only a private local params copy receives the callback. It never escapes
++    // through the public clonable LlamaContextParams wrapper.
++    pub(crate) fn set_params(&mut self, params: &mut sys::llama_context_params) -> bool {
++        unsafe { sys::llama_rs_gpu_observer_set_params(self.ptr.as_ptr(), params) }
++    }
++
++    pub(crate) unsafe fn attach(&mut self, context: *mut sys::llama_context) -> bool {
++        unsafe { sys::llama_rs_gpu_observer_attach(self.ptr.as_ptr(), context) }
++    }
++
++    pub(crate) fn begin(&mut self) -> bool {
++        self.latest = None;
++        unsafe { sys::llama_rs_gpu_observer_begin(self.ptr.as_ptr()) }
++    }
++
++    pub(crate) fn finish(&mut self, result: i32) -> bool {
++        self.latest = None;
++        let mut raw = sys::llama_rs_gpu_execution_v1 {
++            abi_version: 0,
++            decode_generation: 0,
++            completed_matrix_operations: 0,
++        };
++        let ok =
++            unsafe { sys::llama_rs_gpu_observer_finish(self.ptr.as_ptr(), result, &raw mut raw) };
++        if !ok
++            || raw.abi_version != 1
++            || raw.decode_generation == 0
++            || raw.completed_matrix_operations != 1
++        {
++            return false;
++        }
++        self.latest = Some(GpuExecution {
++            decode_generation: raw.decode_generation,
++            completed_matrix_operations: raw.completed_matrix_operations,
++        });
++        true
++    }
++
++    pub(crate) fn latest(&self) -> Option<&GpuExecution> {
++        self.latest.as_ref()
++    }
++}
++
++impl Drop for Observer {
++    fn drop(&mut self) {
++        // Owning LlamaContext::drop frees the context BEFORE Rust drops fields.
++        unsafe { sys::llama_rs_gpu_observer_free(self.ptr.as_ptr()) }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    static_assertions::assert_impl_all!(Observer: Send);
++    static_assertions::assert_not_impl_any!(Observer: Sync, Clone, Copy);
++    static_assertions::assert_not_impl_any!(GpuExecution: Clone, Copy);
++
++    #[test]
++    fn null_native_handles_never_create_observations() {
++        // No backend initialization, model or device enumeration.
++        unsafe {
++            assert!(sys::llama_rs_gpu_observer_new(std::ptr::null_mut()).is_null());
++            assert!(!sys::llama_rs_gpu_observer_begin(std::ptr::null_mut()));
++            let mut output = sys::llama_rs_gpu_execution_v1 {
++                abi_version: 9,
++                decode_generation: 9,
++                completed_matrix_operations: 9,
++            };
++            assert!(!sys::llama_rs_gpu_observer_finish(
++                std::ptr::null_mut(),
++                0,
++                &raw mut output
++            ));
++            assert_eq!(output.abi_version, 0);
++            assert_eq!(output.decode_generation, 0);
++            assert_eq!(output.completed_matrix_operations, 0);
++            let mut placement = sys::llama_rs_gpu_placement_v1 {
++                abi_version: 9,
++                allocated_buffer_bytes: 9,
++                logical_weight_bytes: 9,
++                weight_tensor_count: 9,
++            };
++            assert!(!sys::llama_rs_gpu_model_placement(
++                std::ptr::null(),
++                std::ptr::null_mut(),
++                &raw mut placement
++            ));
++            assert_eq!(placement.abi_version, 0);
++            assert_eq!(placement.allocated_buffer_bytes, 0);
++            sys::llama_rs_gpu_observer_free(std::ptr::null_mut());
++        }
++    }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/gpu_observer_state.h
+@@ -0,0 +1,66 @@
++// LokLM addition. Pure lifecycle state; externally synchronized by the observer.
++// Numeric identities are internal comparisons only, never diagnostics/telemetry.
++#pragma once
++#include <cstdint>
++#include <limits>
++
++struct llama_rs_gpu_state {
++    uintptr_t context = 0;
++    uintptr_t device = 0;
++    uintptr_t armed_node = 0;
++    uintptr_t armed_backend = 0;
++    uint64_t generation = 0;
++    uint64_t armed_generation = 0;
++    uint64_t completed = 0;
++    bool active = false;
++    bool poisoned = false;
++
++    bool attach(uintptr_t ctx, uintptr_t dev) {
++        if (context || !ctx || !dev || active) { invalidate(); return false; }
++        context = ctx;
++        device = dev;
++        return true;
++    }
++    void invalidate() {
++        poisoned = true;
++        completed = 0;
++        armed_node = armed_backend = 0;
++    }
++    bool begin() {
++        if (!context || active || generation == std::numeric_limits<uint64_t>::max()) {
++            invalidate();
++            return false;
++        }
++        ++generation;
++        completed = 0;
++        armed_node = armed_backend = 0;
++        poisoned = false;
++        active = true;
++        return true;
++    }
++    bool ask(uintptr_t ctx, uintptr_t dev, uintptr_t node, uintptr_t backend, bool matrix) {
++        // Constructor/reservation callbacks cannot establish evidence.
++        if (!active || poisoned || completed || !matrix || dev != device) { return false; }
++        if (ctx != context || !node || !backend || armed_node) { invalidate(); return false; }
++        armed_node = node;
++        armed_backend = backend;
++        armed_generation = generation;
++        return true;
++    }
++    void post(uintptr_t ctx, uintptr_t dev, uintptr_t node, uintptr_t backend, bool matrix) {
++        if (!active || poisoned || !matrix || ctx != context || dev != device ||
++            !armed_node || node != armed_node || backend != armed_backend ||
++            armed_generation != generation || completed) {
++            invalidate();
++            return;
++        }
++        completed = 1;
++        armed_node = armed_backend = 0;
++    }
++    bool finish(int decode_status) {
++        const bool ok = active && !poisoned && decode_status == 0 && completed == 1 && !armed_node;
++        active = false;
++        if (!ok) { invalidate(); }
++        return ok;
++    }
++};
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/gpu_observer_state.cpp
+@@ -0,0 +1,107 @@
++// Standalone synthetic lifecycle tests. No llama/ggml link, device or model.
++// Build with assertions enabled (no NDEBUG); not a GPU execution test.
++#include "../gpu_observer_state.h"
++#include <cassert>
++#ifdef NDEBUG
++#error "GPU observer lifecycle tests require assertions enabled"
++#endif
++
++static llama_rs_gpu_state ready() {
++    llama_rs_gpu_state state;
++    assert(state.attach(1, 2));
++    return state;
++}
++static void complete(llama_rs_gpu_state & state) {
++    assert(state.ask(1, 2, 3, 4, true));
++    state.post(1, 2, 3, 4, true);
++}
++int main() {
++    {
++        llama_rs_gpu_state state;
++        assert(!state.begin());
++        assert(!state.finish(0));
++        assert(!state.attach(0, 2));
++    }
++    {
++        auto state = ready();
++        assert(!state.ask(1, 2, 3, 4, true)); // constructor callbacks
++        assert(!state.finish(0));
++        assert(state.begin());
++        assert(state.generation == 1);
++        complete(state);
++        assert(state.finish(0));
++        assert(state.completed == 1);
++        assert(!state.finish(0)); // stale/duplicate finish clears proof
++        assert(state.completed == 0);
++        assert(state.begin());
++        assert(state.generation == 2);
++        assert(!state.finish(0)); // previous generation not reusable
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(!state.begin()); // duplicate begin poisons current decode
++        assert(!state.finish(0));
++        assert(state.begin());
++        complete(state);
++        assert(!state.finish(-1)); // later error invalidates completed GPU work
++        assert(state.completed == 0);
++        assert(state.begin());
++        complete(state);
++        assert(!state.finish(2)); // abort invalidates it too
++        assert(state.begin());
++        complete(state);
++        assert(state.finish(0)); // rejected attempt does not poison clean retry
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(!state.ask(1, 99, 3, 4, true)); // CPU/wrong device
++        assert(!state.ask(1, 2, 3, 4, false)); // copies/views cannot qualify
++        assert(!state.finish(0));
++    }
++    for (int mismatch = 0; mismatch < 6; ++mismatch) {
++        auto state = ready();
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        if (mismatch == 5) { ++state.armed_generation; }
++        state.post(mismatch == 0 ? 9 : 1, mismatch == 1 ? 9 : 2,
++                   mismatch == 2 ? 9 : 3, mismatch == 3 ? 9 : 4, mismatch != 4);
++        assert(!state.finish(0));
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        state.post(1, 2, 3, 4, true); // unarmed completion
++        assert(!state.finish(0));
++        assert(state.begin());
++        complete(state);
++        state.post(1, 2, 3, 4, true); // duplicate completion
++        assert(!state.finish(0));
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        assert(!state.ask(1, 2, 5, 4, true)); // overlapping armed observations
++        assert(!state.finish(0));
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        assert(!state.finish(0)); // no post-sync callback
++    }
++    {
++        auto state = ready();
++        assert(!state.attach(5, 2)); // cannot transfer observer to a new context
++        state.generation = std::numeric_limits<uint64_t>::max();
++        assert(!state.begin());
++    }
++    {
++        auto first = ready();
++        auto second = ready();
++        assert(first.begin());
++        complete(first);
++        assert(second.begin());
++        assert(!second.finish(0)); // no cross-context proof
++        assert(first.finish(0));
++    }
++}
