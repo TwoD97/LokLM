@@ -104,6 +104,29 @@ owner before removing a leftover lock; the script never removes an existing one.
    Reinstall and reopen the synthetic vault. Check same-version reinstall and a
    separately versioned upgrade; a forbidden downgrade must not be accepted.
 
+## Data preservation source audit
+
+The pinned Tauri CLI 2.11.2 [NSIS template](https://github.com/tauri-apps/tauri/blob/499df79be65ef8c0670abc0207cd9e37b55d8491/crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi)
+was inspected at commit `499df79be65ef8c0670abc0207cd9e37b55d8491`.
+The exact source hash, line references and pending runtime matrix are recorded in
+[evidence/installer-data-source-audit.json](evidence/installer-data-source-audit.json).
+This is source evidence only; no installer has been run for this audit.
+
+The explicit `/UPDATE` path skips normal uninstall and disables the optional
+recursive appdata deletion. An ordinary interactive upgrade can instead launch
+the previous uninstaller, so it needs a separate acceptance case. Do not infer
+its behavior from the `/UPDATE` branch or from a new uninstaller's source.
+
+The optional uninstall data checkbox targets both roaming and local directories
+under the native bundle identifier. The native default `preview-vault` is inside
+that local tree: selecting this option can delete that vault. An external
+`LOKLM_NATIVE_DATA_DIR` is not named by the template; an override placed inside
+an installation or appdata directory is not thereby protected. Actual tests must
+use disposable synthetic default and external vaults and compare their hashes
+before and after reinstall, both upgrade paths and ordinary uninstall. Exercise
+the checked deletion option only against disposable data in an isolated account
+or VM. Verify the original Electron identity and data remain unchanged throughout.
+
 ## Validation boundary
 
 The merged configuration passed the official `tauri-cli-v2.11.2`

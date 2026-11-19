@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "scope": "Read-only pinned upstream installer and native default data-path review; no installed behavior verified",
+  "upstream": {
+    "tag": "tauri-cli-v2.11.2",
+    "commit": "499df79be65ef8c0670abc0207cd9e37b55d8491",
+    "path": "crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi",
+    "sha256": "ee84148e405adc4d736a46456dd8345a644751bd1f28a335dd7fd833a32d7c3e",
+    "url": "https://github.com/tauri-apps/tauri/blob/499df79be65ef8c0670abc0207cd9e37b55d8491/crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi"
+  },
+  "findings": [
+    {
+      "lines": [
+        312,
+        315
+      ],
+      "finding": "Explicit /UPDATE skips the normal reinstall uninstall branch."
+    },
+    {
+      "lines": [
+        862,
+        878
+      ],
+      "finding": "Recursive appdata deletion requires selected checkbox and UpdateMode !=1; targets roaming/local BUNDLEID directories."
+    },
+    {
+      "lines": [
+        230,
+        239,
+        317,
+        354
+      ],
+      "finding": "Interactive upgrade may invoke prior uninstaller; it is not equivalent to /UPDATE. Prior uninstaller behavior must also be tested."
+    },
+    {
+      "lines": [
+        780,
+        814
+      ],
+      "finding": "Application/resource removal names packaged files then removes empty directories; appdata removal is a separate conditional block."
+    }
+  ],
+  "local": {
+    "identifier": "com.loklm.native.preview",
+    "product": "LokLM Native Preview",
+    "default_vault": "app_local_data_dir()/preview-vault",
+    "environment_override": "LOKLM_NATIVE_DATA_DIR",
+    "implication": "Default vault lies under the native identifier appdata tree and can be removed by explicitly selected uninstall data deletion. External override is not named by template, but an override inside installation/appdata trees is not protected."
+  },
+  "runtime_tests_completed": false,
+  "required_runtime_matrix": [
+    "Fresh per-user install and original Electron identity/data unchanged",
+    "Same-version reinstall preserves default and external synthetic vault hashes",
+    "Explicit /UPDATE and ordinary interactive newer-version upgrade separately preserve data with deletion unchecked",
+    "Normal uninstall with delete unchecked preserves default/external synthetic vaults",
+    "Only isolated disposable fixture: delete checked removes native appdata while external/original data remains",
+    "Clean-host WebView2 available/missing/offline recovery",
+    "Downgrade refusal through tested supported installer entrypoints"
+  ]
+}
