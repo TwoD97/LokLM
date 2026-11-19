@@ -670,8 +670,9 @@ impl Model {
         let mut filter = stream::ThinkFilter::default();
         let mut loops = stream::LoopDetector::default();
         let mut ended = false;
-        let mut output_tokens = thoughts.combined_tokens();
-        for _ in output_tokens..input.max_output {
+        let private_tokens = thoughts.combined_tokens();
+        let mut output_tokens = private_tokens;
+        for _ in private_tokens..input.max_output {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
             let token = sampler.sample(&ctx, batch.n_tokens() - 1);

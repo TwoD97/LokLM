@@ -49,9 +49,21 @@ until a separately coordinated run records its exact source and executable.
 
 ## Validation status
 
-Code-only snapshot: formatting and diff checks only. Compilation, unit tests,
-Clippy, release build, model and UI execution are pending the coordinator's
-resource window. No model loaded, no GPU or shared services changed.
+The bounded CPU2 validation window passed all **10 inference unit tests** and
+strict all-target Clippy (`-D warnings`) on Windows with Rust 1.95.0. The final
+test invocation compiled incrementally in 3.47 seconds and ran tests in 0.34
+seconds; Clippy completed in 1.21 seconds. These are check durations, not runtime
+performance measurements. The first Clippy invocation flagged a mutable loop
+range bound; an immutable starting count makes the unchanged budget explicit.
+Tests and Clippy were both rerun successfully after that correction. The unit
+suite includes the 196 admitted original schema-compilation cases within its
+schema test, plus four new bounded-phase test groups. Logs are ignored artifacts
+`native/artifacts/bounded-inference-{tests,clippy}.log`.
+
+Release build, actual bounded-model inference and UI execution remain pending
+separate grants. No model was loaded, no GPU or shared services changed, and
+the CPU slot was explicitly released. Earlier model evidence is not evidence
+for this new generation version.
 
 ## Manual testing
 
