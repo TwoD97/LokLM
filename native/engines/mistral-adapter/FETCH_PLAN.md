@@ -1,7 +1,9 @@
 # Bounded source and lock preparation proposal
 
-Not executed. Root has not granted source fetch, CUDA compilation or model work.
-The earlier offline CPU2 attempt exited 101 before compilation:
+Phase 1 was subsequently authorized and attempted; it failed as recorded below.
+Phase 2 was conditional on successful reviewed lock resolution and was not run.
+No CUDA compilation or model work is authorized. The earlier offline CPU2
+attempt exited 101 before compilation:
 
 ```text
 failed to get `mistralrs` as a dependency of package `loklm-mistral-adapter`
@@ -12,6 +14,26 @@ can't checkout from 'https://github.com/EricLBuehler/mistral.rs': you are in the
 No tests ran, no lockfile was generated, and that CPU2 slot was released. This is
 a missing dependency cache, not successful adapter validation or a reason to
 remove/stub the actual SDK dependency.
+
+### Authorized phase 1 result
+
+`cargo generate-lockfile --manifest-path Cargo.toml` exited **101 after 20.4
+seconds**, within its 120-second cap, with HTTP timeout 30 and retries 0. The
+failure is a real version conflict: mistralrs-core's serde-saphyr 0.0.16 requires
+`regex >=1.0,<1.13`; loklm-core pins `regex =1.13.2`. No independent Cargo.lock was
+produced, no compiler/build script/test ran, and phase 2 was stopped. Shared
+native/Cargo.lock and all shared manifests remain unchanged.
+
+Read-only git HEAD verification of the two populated source checkouts found:
+
+| Cache checkout | Verified HEAD |
+| --- | --- |
+| `mistral.rs-d7a5d833e16ad691/fb4cdc3` | `fb4cdc3730dc64b366724e7637a205a8b7747499` |
+| `hf-hub-3c7263c594854a05/473de94` | `473de9430b0fbc544fb1d91102180eb713f8dc87` |
+
+These are source-checkout observations, not an independently resolved lock or
+proof of archive completeness. REGEX_COMPATIBILITY.md proposes a reviewable
+local dependency patch; no patch or additional Cargo operation has been applied.
 
 ## Compiler compatibility observed
 

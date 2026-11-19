@@ -29,6 +29,12 @@ no source was fetched, and no lockfile was created. The CPU2 slot was released.
 Installed Rust/Cargo are both 1.95.0, matching the SDK's declared minimum; see
 FETCH_PLAN.md for the separately gated source/lock preparation.
 
+The later authorized lock-resolution attempt populated the two exact git source
+checkouts but exited **101 after 20.4 seconds**: serde-saphyr 0.0.16 requires
+`regex <1.13`, conflicting with core's `=1.13.2` pin. No lockfile, compilation or
+test execution resulted; conditional archive fetch was not run. See
+REGEX_COMPATIBILITY.md for the proposed minimal fix, still awaiting review.
+
 ## Next acceptance commands (require coordinator resource slot)
 
 From this directory, with network/fetch approval and reviewed Rust toolchain:
