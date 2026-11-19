@@ -1,3 +1,5 @@
+// SUPERSEDED CPU preparation: do not run under the binding GPU inference gate.
+// Adapt to verified GPU load evidence after scoped implementation approval.
 // Explicitly scheduled real CPU-model acceptance. Synthetic data only; never
 // discovers model paths, modifies an existing vault, or contacts model services.
 import {chromium,expect} from '@playwright/test'

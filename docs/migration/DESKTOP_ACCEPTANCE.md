@@ -4,6 +4,17 @@ Base: `a90cc25`, branch `TwoD97/loklm-rust-release`. This ledger separates code
 from exercised workflows. Earlier evidence retains its original artifact/source
 identity; it does not certify a newly built executable. This is not full parity.
 
+## Current binding engine and UI gates
+
+The coordinator relayed user confirmation on 2026-11-19: separate llama.cpp and
+mistral.rs builds from one codebase, no llama.cpp runtime in the mistral.rs build,
+GPU-backed inference without CPU-only fallback, footprint first then speed, no
+training. The implemented Rust/WASM UI is preserved pending an equivalent Tauri
+Rust/WASM versus Tauri React measurement. No renderer advantage is established.
+See [GPU and UI acceptance scope](GPU_UI_ACCEPTANCE.md). Current CPU binaries and
+prior model smokes retain their historical functional identities; they do not
+meet the GPU gate. The prepared CPU checked-model run is superseded and held.
+
 ## Current bounded milestone: library reader and removal
 
 Compared against `DocumentPreview.tsx`, `SourceViewer.tsx`,

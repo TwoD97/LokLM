@@ -242,7 +242,13 @@ installing over the old app or migrating real data needs final user approval.
    The source-only class fix reuses the original Settings button styles; native
    rebuild and visual verification are pending the next coordinated slot.
 
-### Coordinated actual checked-model acceptance (prepared, not run)
+### Historical CPU checked-model preparation (superseded; do not run)
+
+The 2026-11-19 binding GPU-only inference direction supersedes the sequence below.
+It remains reference material only, never GPU acceptance. See
+[GPU_UI_ACCEPTANCE.md](GPU_UI_ACCEPTANCE.md) for the proposed GPU scope and
+separate renderer measurement gate. CPU2 compilation and no-model UI checks are
+still valid; actual CPU-only model execution is held.
 
 1. Obtain the exclusive CPU/model/native slot from the coordinator and an explicit
    existing canonical model directory. Keep other model services idle; no GPU,
