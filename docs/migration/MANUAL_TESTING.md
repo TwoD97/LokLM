@@ -245,6 +245,41 @@ installing over the old app or migrating real data needs final user approval.
    `LOKLM_NATIVE_BUILD_MANIFEST=docs/migration/evidence/windows-settings-executable.json`
    when repeating `node native/scripts/normal-history.mjs` for this frozen binary.
 
+### Latest-turn regeneration (normal no-model acceptance passed)
+
+1. Obtain the coordinated CPU2/native slot and build the new normal executable.
+   Use an isolated copy of `native/crates/core/tests/fixtures/original-v6.vault`
+   and `original-meta.db`, with that fixture's synthetic credentials. Never use
+   an original user vault. Keep models unloaded for these state-machine checks.
+2. Open Chat, start a new conversation, and send two unique no-hit questions
+   such as `zzzxregenerationprefix9172` and `zzzxregenerationlast8291`. Hover the
+   final assistant response and click **Regenerate**. Only the last exchange
+   should be replaced; its question and preceding messages remain unchanged.
+   Check the original message-action appearance and keyboard focus in both themes.
+3. Run `node native/scripts/normal-regenerate.mjs` with
+   `LOKLM_NATIVE_BUILD_MANIFEST=docs/migration/evidence/windows-regenerate-executable.json`
+   for the frozen normal `55e099d6` executable. For any newer binary, supply its
+   own exact build manifest instead of editing this historical manifest.
+   The harness checks the executable hash, uses real no-hit responses and delays
+   real IPC responses to reproduce races. Before deletion, Cancel must retain
+   all messages. After committed deletion, Cancel must restore the removed
+   question to the composer without sending. Duplicate Regenerate and Send are
+   blocked throughout preflight/deletion. An unseen newer exchange is preserved
+   and reloaded, with an explicit stale-history error.
+4. Lock while the preflight response is delayed. Unlock and reopen the same chat:
+   history is unchanged, the draft is empty, and no private late callback appears.
+   Wrong-workspace deletion must be rejected. Restart and verify preceding
+   messages, the separate original fixture conversation and its saved sources.
+5. Core tests cover atomic rollback when the second delete fails, citation
+   cascade without source deletion, hidden-prefix edits beyond the visible
+   50-message page, revoked tickets and the regeneration snapshot limit.
+   Histories above 16,384 messages or 16 MiB cannot be regenerated through this
+   bounded native path; saved history is not truncated. Actual GPU-backed
+   generation and cancellation during decoding require a separate granted slot.
+   Recorded normal results and 11 inspected screenshots are in
+   `evidence/native-regenerate-normal.json`; keyboard-only action acceptance and
+   actual GPU-generated answers remain outstanding.
+
 ### Historical CPU checked-model preparation (superseded; do not run)
 
 The 2026-11-19 binding GPU-only inference direction supersedes the sequence below.

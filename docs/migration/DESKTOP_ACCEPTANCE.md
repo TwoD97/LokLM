@@ -15,6 +15,44 @@ See [GPU and UI acceptance scope](GPU_UI_ACCEPTANCE.md). Current CPU binaries an
 prior model smokes retain their historical functional identities; they do not
 meet the GPU gate. The prepared CPU checked-model run is superseded and held.
 
+## Validated no-model milestone: original latest-turn regeneration
+
+Reference behavior is `ChatView.tsx`'s guarded read/delete/send cycle, its
+`ChatView.regenerate.test.tsx` cases, `WorkspaceDb.deleteLatestTurn`, and
+`tests/integration/conversation-turn-regenerate.test.ts`. This slice adds the
+existing original message-action classes and refresh icon to the final assistant
+message; it does not redesign the Chat UI or implement other message actions.
+
+| Behavior | Implemented | Validation |
+|---|---|---|
+| Regenerate the final completed exchange | Verify the whole stored message snapshot, atomically delete exactly the last adjacent user/assistant pair, then ask the same question with the persisted prefix | Core and normal no-hit refusal workflow pass; no generated-model equivalence claimed |
+| Reject stale or incomplete history | SHA-256 revision covers all message IDs/roles/content in a single SQLite read snapshot, including messages outside the visible page; backend rechecks inside the deletion transaction | Hidden-prefix change, stale IDs, newer incomplete tail and wrong-conversation core tests pass; unseen newer exchange rejected/reloaded in normal UI |
+| Cancel during preflight / after deletion | Before deletion, preserve messages; after commit, restore question to composer without sending; one busy cycle prevents duplicate/new sends | Real-backend response-barrier native harness passes both boundaries and duplicate/send guards |
+| Lock and workspace isolation | Explicit current workspace/conversation admission plus session Ticket checks; late callbacks cannot restore private state | Core revocation and native lock/scope/restart tests pass |
+| Atomicity and provenance | Second-delete failure rolls back both messages and citation cascade; preceding messages and source records remain | Synthetic storage-fault/reopen core tests pass; normal fixture/source preservation passes |
+| Bounded histories | Regeneration revision capped at 16,384 messages and 16 MiB content; oversized history remains readable through existing pages but regeneration fails without deletion | Count-bound core test passes; explicit compatibility limit, no full-history truncation |
+
+`native/scripts/normal-regenerate.mjs` uses a copy of the original synthetic
+vault and real no-hit refusals. Its timing barriers delay actual successful IPC
+fetch responses only; they do not replace backend results or a model provider.
+All 44 core and three desktop release tests pass, as do strict core/desktop
+all-target and WASM UI Clippy, WASM/normal builds and 19 normal parser cases.
+The repeated history/settings workflow passes with 11 inspected screenshots
+across both harnesses. The initial UI lint check flagged three existing
+assignment-spacing sites and one new nested conditional; these were corrected
+before the final successful checks and builds.
+
+Application source `2601450c`, shared core `f1c5fda1`; normal binary 16,358,912
+bytes, SHA-256 `55e099d6171bada390187412c4e7d99ab5fec14ec0bcb646b77cf0e08f97eea1`.
+See [build/source manifest](evidence/windows-regenerate-executable.json) and
+[normal workflow evidence](evidence/native-regenerate-normal.json).
+Root's concurrent `ac2878d5` packaging-only commit does not change application
+inputs. Both native harnesses exited cleanly and CPU/native slots were released.
+The previously frozen `03e30200` and `12eb3251` executables do not contain this
+slice. GPU generation/cancellation, keyboard-only action acceptance, rich message
+rendering, other message actions, complete routing and renderer comparisons
+remain separate gaps. This is a partial desktop milestone, not full parity.
+
 ## Current bounded milestone: library reader and removal
 
 Compared against `DocumentPreview.tsx`, `SourceViewer.tsx`,

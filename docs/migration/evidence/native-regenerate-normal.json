@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 16358912,
+  "sha256": "55e099d6171bada390187412c4e7d99ab5fec14ec0bcb646b77cf0e08f97eea1",
+  "harnessSha256": "d415e871f4bdbe7e8e288e1f2400a2105323bdf00bd69933a3ac6bf18dd4f62d",
+  "source": "2601450c705b7ccbd794d2f05316e3619de1fa4b",
+  "acceptanceCheckout": "ac2878d50624cda31ce60623e0046b92b44b7057",
+  "phases": [
+    "real-no-hit-regeneration-replaces-only-final-pair-preserves-prefix-no-model-loaded",
+    "unseen-later-exchange-rejected-and-durable-history-reloaded",
+    "cancel-during-read-preserves-all-messages-and-blocks-new-chat",
+    "cancel-after-commit-restores-question-without-resend-duplicate-and-send-blocked",
+    "wrong-workspace-denied-lock-retires-pending-read-and-draft-without-deletion",
+    "restart-preserves-prefix-original-conversation-citations-and-fixture-bytes"
+  ],
+  "errors": [],
+  "profile": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\native-regenerate-TriXA9",
+  "scope": "Normal no-model refusal workflow plus real-backend IPC response barriers for deterministic races. No fake provider. GPU generated answers, streamed cancellation and renderer performance remain untested.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/regenerate-original-action.png",
+      "sha256": "e2feab34a939b448edd2b965d9ea69c3ef1e04b44b04950279a7c2181769a197",
+      "visuallyInspected": true
+    },
+    {
+      "path": "docs/migration/evidence/regenerate-cancel-restored-question.png",
+      "sha256": "3c07da068c35db2f1c1e4cc720dfab5bd3fef65808e5808a9ba5cc0a093c3996",
+      "visuallyInspected": true
+    }
+  ],
+  "repeatedHistorySettings": {
+    "passed": true,
+    "synthetic": true,
+    "normalExecutable": true,
+    "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+    "bytes": 16358912,
+    "sha256": "55e099d6171bada390187412c4e7d99ab5fec14ec0bcb646b77cf0e08f97eea1",
+    "harnessSha256": "718c41e91a525c02eb74b06c61c4de9e34a5872ac3c76be84acf24f976617a9e",
+    "source": "2601450c705b7ccbd794d2f05316e3619de1fa4b",
+    "acceptanceCheckout": "ac2878d50624cda31ce60623e0046b92b44b7057",
+    "phases": [
+      "settings-dark-hover-and-rest-screenshots-for-visual-review",
+      "dark-theme-and-minimum-900x620-css-viewport",
+      "original-conversation-citations-reader-escape-rename-tab-draft",
+      "no-hit-refusal-and-model-unavailable-failure-turns-persisted",
+      "settings-light-hover-and-rest-screenshots-for-visual-review",
+      "restart-restores-conversations-theme-security-setting-and-scope-denial",
+      "confirmed-chat-delete-preserves-docs-and-document-removal-retires-saved-links",
+      "lock-retires-history-and-original-fixtures-unchanged"
+    ],
+    "errors": [],
+    "profile": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\native-history-pk5wiH",
+    "scope": "Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.",
+    "screenshots": [
+      {
+        "path": "docs/migration/evidence/regenerate-settings-dark-hover.png",
+        "sha256": "adf66ce27a9b194757e9ff8d9e4f6234c69c9886a72da66d063fc8cdcb2d3171",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-settings-dark-rest.png",
+        "sha256": "173a94af4de2f7c410b3f7d0324efc7b94678e51e83bb1a9aa79aa86cbbafcea",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-settings-light-hover.png",
+        "sha256": "4bd8b74353b4a9ab230d18a775361ebf864537ccff2d110bb1d1527c7f30cbd3",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-settings-light-rest.png",
+        "sha256": "de7ed8c428a97be2ad9b9bc50e1f6aed981d02774f7f43898ead389bd989d726",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-history-chat-light.png",
+        "sha256": "421a960a6f0cd66a43d82eb995b35a46b8c0371e3f7bbe250fb6de0ecc4bef09",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-history-library-dark-minimum.png",
+        "sha256": "b257864681121583efd61616914d28db1f6869ba504fc3a0015087253834edf0",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-history-library-dark.png",
+        "sha256": "7629fa11b399cf2da83b8ddbb97a0e650b135949de4776ad89c52a042a55622a",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-history-source-reader.png",
+        "sha256": "8f844cc2280ee578aacba0427e4805e327ec98e1037a2c04fa2bc6073c867dad",
+        "visuallyInspected": true
+      },
+      {
+        "path": "docs/migration/evidence/regenerate-history-settings-light.png",
+        "sha256": "de7ed8c428a97be2ad9b9bc50e1f6aed981d02774f7f43898ead389bd989d726",
+        "visuallyInspected": true
+      }
+    ]
+  },
+  "resourcesClosed": "Both harness processes exited zero and no owned loklm-native/WebView remained; CPU/native slots explicitly released to coordinator."
+}
