@@ -12,6 +12,14 @@ pub struct Document {
     pub source_path: String,
     pub chunk_count: i64,
 }
+/// Bounded reader of the indexed revision, never a read of a mutable source file.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DocumentPage {
+    pub document: Document,
+    pub chunks: Vec<SourceHit>,
+    pub offset: usize,
+    pub total: usize,
+}
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct SourceHit {
     pub chunk_id: i64,
@@ -301,6 +309,75 @@ impl Store {
         let result = self.db.query_row("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,0.0 FROM chunks c JOIN documents d ON d.id=c.document_id WHERE c.id=?1", [id], hit)?;
         ticket.check()?;
         Ok(result)
+    }
+    /// Read a page in source order. The optional anchor must belong to this
+    /// document; its current position selects the page containing the citation.
+    pub fn document_page(
+        &self,
+        id: i64,
+        offset: usize,
+        anchor: Option<i64>,
+        ticket: &Ticket,
+    ) -> Result<DocumentPage> {
+        ticket.check()?;
+        let document = self.db.query_row(
+            "SELECT id,title,source_path,chunk_count FROM documents WHERE id=?1",
+            [id],
+            |r| {
+                Ok(Document {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                    source_path: r.get(2)?,
+                    chunk_count: r.get(3)?,
+                })
+            },
+        )?;
+        let total: usize = self.db.query_row(
+            "SELECT count(*) FROM chunks WHERE document_id=?1",
+            [id],
+            |r| r.get(0),
+        )?;
+        let offset = if let Some(chunk) = anchor {
+            let ordinal: i64 = self.db.query_row(
+                "SELECT ordinal FROM chunks WHERE id=?1 AND document_id=?2",
+                params![chunk, id],
+                |r| r.get(0),
+            )?;
+            let before: usize = self.db.query_row(
+                "SELECT count(*) FROM chunks WHERE document_id=?1 AND ordinal<?2",
+                params![id, ordinal],
+                |r| r.get(0),
+            )?;
+            before / 20 * 20
+        } else {
+            offset
+        };
+        if offset > total || (offset == total && total != 0) {
+            return Err(Error::Invalid("Document page is out of range".into()));
+        }
+        let mut st = self.db.prepare("SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,0.0 FROM chunks c JOIN documents d ON d.id=c.document_id WHERE d.id=?1 ORDER BY c.ordinal LIMIT 20 OFFSET ?2")?;
+        let chunks = st
+            .query_map(params![id, offset as i64], hit)?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        ticket.check()?;
+        Ok(DocumentPage {
+            document,
+            chunks,
+            offset,
+            total,
+        })
+    }
+
+    /// Remove the library entry and its dependent rows atomically. Original
+    /// source files are not touched. Native vectors cascade with the chunks.
+    pub fn remove_document(&mut self, id: i64, ticket: &Ticket) -> Result<()> {
+        ticket.check()?;
+        let tx = self.db.transaction()?;
+        // Like the original DocumentService, repeated removal is a no-op.
+        tx.execute("DELETE FROM documents WHERE id=?1", [id])?;
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
     }
 }
 fn hit(r: &rusqlite::Row<'_>) -> rusqlite::Result<SourceHit> {

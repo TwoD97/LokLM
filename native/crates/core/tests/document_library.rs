@@ -1,0 +1,205 @@
+#![cfg(feature = "storage")]
+use loklm_core::{chunking::chunk_pages, models::EMBEDDING_DIM, session::Sessions, store::Store};
+
+#[test]
+fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_original_file() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let original = root.path().join("original.txt");
+    std::fs::write(&original, "Original file remains untouched").unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let t = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &[92; 32], true).unwrap();
+    let pages = (1..=45)
+        .map(|p| (p, format!("Berlin source page {p}")))
+        .collect::<Vec<_>>();
+    let chunks = chunk_pages(&pages);
+    let id = store
+        .import_chunks(
+            original.to_str().unwrap(),
+            "Synthetic pages",
+            "text/plain",
+            1000,
+            &"a".repeat(64),
+            &chunks,
+            &t,
+        )
+        .unwrap();
+    let other = store
+        .import_text(
+            "synthetic://other.md",
+            "Retained",
+            "Retained London document",
+            &t,
+        )
+        .unwrap();
+    let first = store.document_page(id, 0, None, &t).unwrap();
+    assert_eq!(first.total, 45);
+    assert_eq!(first.chunks.len(), 20);
+    assert_eq!(first.chunks[0].page_from, Some(1));
+    let next = store.document_page(id, 20, None, &t).unwrap();
+    assert_eq!(next.chunks[0].page_from, Some(21));
+    assert_eq!(next.chunks.last().unwrap().page_from, Some(40));
+    let last = store.document_page(id, 40, None, &t).unwrap();
+    assert_eq!(last.chunks.len(), 5);
+    let anchor = last.chunks[3].chunk_id;
+    assert_eq!(
+        store.document_page(id, 0, Some(anchor), &t).unwrap().offset,
+        40
+    );
+    assert!(store.document_page(other, 0, Some(anchor), &t).is_err());
+    assert!(store.document_page(id, 45, None, &t).is_err());
+    assert!(store.document_page(id, usize::MAX, None, &t).is_err());
+    let cancelled = sessions.ticket().unwrap();
+    cancelled.cancel();
+    assert!(store.document_page(id, 0, None, &cancelled).is_err());
+    assert!(store.remove_document(id, &cancelled).is_err());
+    assert_eq!(store.document_page(id, 0, None, &t).unwrap().total, 45);
+
+    store.initialize_native_index(&t).unwrap();
+    let fingerprint = "b".repeat(64);
+    let mut vector = vec![0.; EMBEDDING_DIM];
+    vector[0] = 1.;
+    store.put_vector(anchor, &fingerprint, &vector, &t).unwrap();
+    let retained_chunk = store.document_page(other, 0, None, &t).unwrap().chunks[0].chunk_id;
+    store
+        .put_vector(retained_chunk, &fingerprint, &vector, &t)
+        .unwrap();
+    store.remove_document(id, &t).unwrap();
+    store.remove_document(id, &t).unwrap();
+    assert!(store.source(anchor, &t).is_err());
+    assert!(store.document_page(id, 0, None, &t).is_err());
+    assert!(store.search("Berlin", 50, &t).unwrap().is_empty());
+    assert_eq!(store.search("London", 8, &t).unwrap().len(), 1);
+    let vectors = store.dense(&vector, &fingerprint, 50, &t).unwrap();
+    assert_eq!(vectors.len(), 1);
+    assert_eq!(vectors[0].chunk_id, retained_chunk);
+    // An already computed embedding cannot resurrect a retired chunk.
+    assert!(store.put_vector(anchor, &fingerprint, &vector, &t).is_err());
+    drop(store);
+    let mut store = Store::open(&path, &[92; 32], false).unwrap();
+    assert_eq!(store.list(&t).unwrap().len(), 1);
+    assert_eq!(
+        store.document_page(other, 0, None, &t).unwrap().chunks[0].text,
+        "Retained London document"
+    );
+    assert_eq!(
+        std::fs::read_to_string(original).unwrap(),
+        "Original file remains untouched"
+    );
+    sessions.revoke();
+    assert!(store.document_page(other, 0, None, &t).is_err());
+    assert!(store.remove_document(other, &t).is_err());
+}
+
+#[test]
+fn original_database_reader_preserves_original_chunk_provenance_and_cascades_citations() {
+    let f: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/synthetic-credentials.json")).unwrap();
+    let vault = loklm_core::vault::Vault::decode(
+        include_bytes!("fixtures/original-v6.vault"),
+        f["password"].as_str().unwrap().as_bytes(),
+        false,
+    )
+    .unwrap();
+    let (_, key) = vault
+        .workspace_key(f["workspaceId"].as_u64().unwrap())
+        .unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("original-copy.db");
+    std::fs::write(&path, include_bytes!("fixtures/original-meta.db")).unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &key, false).unwrap();
+    let doc = store.list(&ticket).unwrap().remove(0);
+    let page = store.document_page(doc.id, 0, None, &ticket).unwrap();
+    assert_eq!(page.total, 1);
+    let source = store.search("Berlin", 8, &ticket).unwrap().remove(0);
+    assert_eq!(
+        serde_json::to_value(&page.chunks[0]).unwrap()["heading_path"],
+        serde_json::to_value(&source).unwrap()["heading_path"]
+    );
+    assert_eq!(page.chunks[0].text, source.text);
+    assert_eq!(page.chunks[0].page_from, Some(2));
+    // Add dependent data through the original schema, then exercise the native
+    // removal on the copied fixture. This verifies real foreign-key cascades.
+    drop(store);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch(&format!(
+        "PRAGMA cipher='sqlcipher'; PRAGMA key=\"x'{}'\"; PRAGMA foreign_keys=ON;",
+        hex::encode(&key)
+    ))
+    .unwrap();
+    db.execute(
+        "INSERT INTO conversations(id,title) VALUES(712,'Synthetic')",
+        [],
+    )
+    .unwrap();
+    db.execute("INSERT INTO messages(id,conversation_id,role,content) VALUES(713,712,'assistant','Synthetic citation')", []).unwrap();
+    db.execute(
+        "INSERT INTO citations(message_id,chunk_id) VALUES(713,?1)",
+        [source.chunk_id],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO document_tags(document_id,tag) VALUES(?1,'synthetic')",
+        [doc.id],
+    )
+    .unwrap();
+    db.execute_batch("CREATE TRIGGER synthetic_remove_failure BEFORE DELETE ON chunks BEGIN SELECT RAISE(ABORT,'synthetic storage failure'); END;").unwrap();
+    drop(db);
+    store = Store::open(&path, &key, false).unwrap();
+    assert!(store.remove_document(doc.id, &ticket).is_err());
+    assert_eq!(
+        store
+            .document_page(doc.id, 0, None, &ticket)
+            .unwrap()
+            .chunks[0]
+            .text,
+        source.text
+    );
+    assert_eq!(store.search("Berlin", 8, &ticket).unwrap().len(), 1);
+    drop(store);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch(&format!(
+        "PRAGMA cipher='sqlcipher'; PRAGMA key=\"x'{}'\"; DROP TRIGGER synthetic_remove_failure;",
+        hex::encode(&key)
+    ))
+    .unwrap();
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM citations WHERE message_id=713",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        1
+    );
+    drop(db);
+    store = Store::open(&path, &key, false).unwrap();
+    store.remove_document(doc.id, &ticket).unwrap();
+    drop(store);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch(&format!(
+        "PRAGMA cipher='sqlcipher'; PRAGMA key=\"x'{}'\"",
+        hex::encode(&key)
+    ))
+    .unwrap();
+    for table in ["documents", "chunks", "citations", "document_tags"] {
+        assert_eq!(
+            db.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            0,
+            "{table}"
+        );
+    }
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM messages WHERE id=713", [], |r| r
+            .get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+}
