@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod answers;
 use loklm_core::{
     Error, Result,
     session::{Sessions, Ticket},
@@ -419,8 +420,8 @@ impl Runtime {
                                 app.dialog()
                                     .file()
                                     .add_filter(
-                                        "Text, Markdown, PDF and DOCX",
-                                        &["txt", "md", "markdown", "pdf", "docx"],
+                                        "Text, Markdown, HTML source, PDF and DOCX",
+                                        &["txt", "md", "markdown", "html", "pdf", "docx"],
                                     )
                                     .blocking_pick_file()
                                     .map(|p| p.into_path())
@@ -435,11 +436,11 @@ impl Runtime {
                                     .and_then(|s| s.to_str())
                                     .unwrap_or("")
                                     .to_lowercase();
-                                if !["txt", "md", "markdown", "pdf", "docx"]
+                                if !["txt", "md", "markdown", "html", "pdf", "docx"]
                                     .contains(&extension.as_str())
                                 {
                                     return Err(Error::Unsupported(
-                                        "Select text, Markdown, text-layer PDF or DOCX".into(),
+                                        "Select text, Markdown, HTML source, text-layer PDF or DOCX".into(),
                                     ));
                                 }
                                 let file = std::fs::File::open(&path)?;
@@ -452,7 +453,24 @@ impl Runtime {
                                 }
                                 ticket.check()?;
                                 let title = path.file_name().unwrap_or_default().to_string_lossy();
-                                if extension == "pdf" {
+                                if extension == "html" {
+                                    use sha2::{Digest, Sha256};
+                                    let parsed =
+                                        loklm_documents::parse_html_isolated(&bytes, &ticket)?;
+                                    // Original parser treats HTML as inert plain text on
+                                    // logical page 1. Hash original bytes, not lossy UTF-8.
+                                    let chunks =
+                                        loklm_core::chunking::chunk_pages(&[(1, parsed.text)]);
+                                    live.store.as_mut().unwrap().import_chunks(
+                                        &path.to_string_lossy(),
+                                        &title,
+                                        "text/html",
+                                        bytes.len(),
+                                        &hex::encode(Sha256::digest(&bytes)),
+                                        &chunks,
+                                        &ticket,
+                                    )?;
+                                } else if extension == "pdf" {
                                     use sha2::{Digest, Sha256};
                                     let parsed = loklm_documents::parse_isolated(&bytes, &ticket)?;
                                     let chunks = loklm_core::chunking::chunk_pages(&parsed.pages);
@@ -648,6 +666,18 @@ impl Runtime {
                                 .as_ref()
                                 .unwrap()
                                 .conversation_history(conversation, &ticket)?;
+                            let codebase =
+                                live.vault.as_ref().unwrap().body["manifest"]["workspaces"]
+                                    .as_array()
+                                    .and_then(|entries| {
+                                        entries.iter().find(|w| w["id"].as_u64() == Some(workspace))
+                                    })
+                                    .is_some_and(|w| w["type"] == "codebase");
+                            // Original QAService default: standalone bundled native
+                            // retrieval uses checked generation; history/codebase keep
+                            // their existing prompt contracts. Summary/corpus routing
+                            // is still a separate, explicitly unported desktop scope.
+                            let checked = history.is_empty() && !codebase;
                             // Preserve the user's question before retrieval/generation,
                             // just as the original chat:stream admission does.
                             live.store.as_mut().unwrap().append_user_message(
@@ -658,6 +688,13 @@ impl Runtime {
                             let mut partial = Zeroizing::new(String::new());
                             let mut offered_sources = Vec::new();
                             let outcome = (|| -> Result<Value> {
+                                if std::env::var("LOKLM_EVIDENCE_ASSESSMENT").as_deref() == Ok("1")
+                                {
+                                    return Err(Error::Unsupported(
+                                        "Experimental evidence-assessment routing is not migrated"
+                                            .into(),
+                                    ));
+                                }
                                 let store = live
                                     .store
                                     .as_ref()
@@ -714,11 +751,14 @@ impl Runtime {
                                             .total_cmp(&a.score)
                                             .then(a.chunk_id.cmp(&b.chunk_id))
                                     });
-                                    // Original CHAT_RELEVANCE_FLOOR, applied only to actual
-                                    // cross-encoder scores. Until checked QA is ported, a
-                                    // completely weak slate refuses instead of keeping one
-                                    // weak source for model-side refusal verification.
-                                    hits.retain(|h| h.score >= 0.2);
+                                    // Original RetrievalService keeps the best hit when
+                                    // the entire reranked slate is weak. Scores alone do
+                                    // not certify answerability or semantic support.
+                                    if hits.first().is_some_and(|h| h.score < 0.2) {
+                                        hits.truncate(1);
+                                    } else {
+                                        hits.retain(|h| h.score >= 0.2);
+                                    }
                                     mode = "reranked-preview";
                                 }
                                 if hits.is_empty() {
@@ -749,7 +789,7 @@ impl Runtime {
                                     context_tokens: Some(8192.0),
                                     question: query.clone(),
                                     language,
-                                    codebase: false,
+                                    codebase,
                                     history: history.clone(),
                                     hits: candidates
                                         .iter()
@@ -762,7 +802,8 @@ impl Runtime {
                                         )?,
                                     pinned_groups: vec![],
                                     summary: None,
-                                    answer_mode: None,
+                                    answer_mode: checked
+                                        .then_some(loklm_core::context_budget::AnswerMode::Checked),
                                 };
                                 let plan =
                                     loklm_core::context_budget::plan(&input).map_err(|_| {
@@ -780,17 +821,6 @@ impl Runtime {
                                         "No complete passage fits the context window".into(),
                                     ));
                                 }
-                                let system =
-                                    qa::system_prompt(language, qa::Depth::Thorough, false);
-                                let output = plan.max_tokens();
-                                let prompt = qa::build_prompt(
-                                    &query,
-                                    &supplied,
-                                    plan.history(),
-                                    language,
-                                    &[],
-                                    None,
-                                );
                                 offered_sources = hits
                                     .iter()
                                     .filter(|h| {
@@ -801,12 +831,19 @@ impl Runtime {
                                     })
                                     .cloned()
                                     .collect();
-                                let answer =
-                                    model.generate(system, &prompt, output, &ticket, |text| {
+                                let answer = answers::generate(
+                                    model,
+                                    &plan,
+                                    &query,
+                                    language,
+                                    codebase,
+                                    &ticket,
+                                    |text| {
                                         ticket.check()?;
                                         partial.push_str(text);
                                         stream.send(text.to_owned()).map_err(|_| Error::Revoked)
-                                    })?;
+                                    },
+                                )?;
                                 let cited = qa::validate_citations(&answer, &supplied)?;
                                 let citations =
                                     loklm_core::citation_markers::find_citation_matches(&answer);
@@ -820,7 +857,7 @@ impl Runtime {
                                     })
                                     .collect::<Vec<_>>();
                                 Ok(
-                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"epoch":ticket.epoch()}),
+                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"answer_route":if checked {"checked-native-bounded128"}else{"ordinary-history-or-codebase"},"epoch":ticket.epoch()}),
                                 )
                             })();
                             match outcome {
@@ -988,6 +1025,12 @@ async fn dispatch(
     .map_err(|e| e.to_string())
 }
 fn main() {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == loklm_documents::HTML_WORKER_ARGUMENT)
+    {
+        std::process::exit(loklm_documents::html_worker_main());
+    }
     if std::env::args_os()
         .nth(1)
         .is_some_and(|a| a == loklm_documents::DOCX_WORKER_ARGUMENT)

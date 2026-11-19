@@ -42,6 +42,18 @@ def main():
         else:
             assert value["Ok"]["markdown"].strip(), name
         results.append({"fixture": name, "imported": success, "passed": True})
+    html = json.loads((fixtures / "original-html-source.json").read_text(encoding="utf-8"))
+    # Unit coverage compares all 451 original outputs; these additionally prove
+    # the normal desktop executable dispatches its HTML worker pipe entry point.
+    for case in html["cases"][:10]:
+        process = subprocess.run(
+            [str(executable), "--loklm-html-worker-v1"],
+            input=bytes(case["bytes"]), capture_output=True, timeout=45, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        value = json.loads(process.stdout)
+        assert value["Ok"]["text"] == case["expected"]["fullText"], case["name"]
+        results.append({"fixture": case["name"], "kind": "html-source", "passed": True})
     with executable.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     print(json.dumps({

@@ -42,8 +42,10 @@ remains explicitly unsupported in this preview.
 Input and decoded output are each limited to 16 MiB. A malformed input can
 expand to three UTF-8 bytes per replacement character; decoded expansion over
 the limit fails the entire import, with no partial result. Even the temporary
-lossy decoder allocation is bounded at 48 MiB by input length. Raw-byte storage
-preserves the exact source when decoding replaces malformed sequences. Empty
+lossy decoder allocation is bounded at 48 MiB by input length. The desktop hashes
+the original bytes and preserves the original source file/path/size; it does not
+claim an archived raw-byte copy inside the vault. Decoded chunks cannot reconstruct
+malformed original bytes. Empty
 and malformed HTML markup remain accepted source text, as in the original;
 empty-document indexing policy belongs to the caller. No dependencies or
 shared workspace lockfile changes are required.
