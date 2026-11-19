@@ -5,8 +5,8 @@ in `GPU_POLICY.md`, reviewed at the caller boundary by L01. It is not a GPU
 loader or a validated GPU runtime. CPU-native partial validation of source
 `c228f05a94418ed90b09d7e9fcc8e45079f4324a` is recorded below. No GPU backend
 initialization, model, CUDA/Vulkan compilation or benchmark ran. Historical
-application executable artifacts remain unchanged. Subsequent validation-harness
-preparation is code-only and has not been compiled yet.
+application executable artifacts remain unchanged. The separate cached-graph
+harness validation of `205f2fa5` is recorded below; it is not GPU validation.
 
 ## Source and dependency scope
 
@@ -199,8 +199,57 @@ Artifact SHA256 values (ignored local artifacts, not shipped application builds)
 The new harness avoids adding the upstream dev-dependencies or admitting their
 different lock graph. Compile-time negative trait assertions use ordinary Rust
 type-inference ambiguity, not an unavailable macro dependency. It also checks
-the actual wrapper context's Send/!Sync contract. This follow-up is **UNRUN**;
-the c228f05a results must not be described as validation of it.
+the actual wrapper context's Send/!Sync contract. The separate follow-up results
+below cover this harness; the c228f05a results do not.
+
+## Cached-graph harness validation, 2026-11-19
+
+Tested source is `205f2fa501a1ba22b046db7e13573903a80eeef8`: the prepared
+`5a012701` harness plus two explicit `&mut MockContext` closure argument types.
+The initial harness compilation reported E0282 in test-only code; those two
+annotations fixed it without changing runtime behavior. The regenerated vendor
+review diff still contains nine modified originals and nine additions, with no
+removed originals. All commands used the application lock, `--locked --offline`,
+two Cargo/CMake jobs and two test threads. No upstream dev-lock was adopted.
+
+- `loklm-observation-tests --lib`: **4 passed**, including positive Send and
+  negative Sync/Clone/Copy compile assertions, native null-handle FFI, constructor
+  error, attach error, success and unwind cleanup ordering. The confirmed cached
+  rerun took 0.44 seconds in Cargo and 0.00 seconds in its test runner. These are
+  build/test observations, not application performance measurements.
+- Strict `--all-targets -- -D warnings` Clippy passed for default inference,
+  no-default inference and the harness. The first command rebuilt the CPU native
+  bridge and completed in 1m35s; the latter two took 1.78s and 1.61s.
+- Wrapper `--lib -- -D warnings` Clippy exited zero, but still emitted the
+  upstream disabled-MTMD dead-code warning. An additional invocation with
+  `--cap-lints deny` also retained that warning. These excluded-package commands
+  are **not evidence of warning-free strict wrapper validation**. The existing
+  sys build-script `cc::Tool::env` deprecation also remains. No warning suppression
+  or unrelated upstream lint cleanup was introduced.
+- Offline dependency inspection confirmed no llama package in no-default
+  inference; the wrapper enables only `common`, and sys enables `common,default`
+  (its default is common). No GPU, OpenMP or MTMD features were enabled.
+- No new runtime/inference tests or native mock rerun was needed for the two
+  test-only annotations. Their earlier c228f05a evidence remains separately
+  identified above; this follow-up does not relabel those artifacts.
+
+Harness lock SHA256:
+`236f7b8bb93a08abe407de189db77e049088ca054fc06cdfdde82016961adc21`.
+Compared with c228f05a, the harness preparation added only its own package record
+and three edges to already locked dependencies; all existing package records
+were unchanged. The current validation did not modify the lock.
+Actual included `gpu_observation.rs` SHA256:
+`21a8c6c692267f5b913c1168827994302acc998a41519b5ebfd4cb8d611d4d28`.
+Harness executable `loklm_observation_tests-a66e54440f20418a.exe` SHA256:
+`6993f489896081439d7359b61e5ca7d1f7719838b7657867deb4539955fb82b4`.
+
+All commands exited and CPU2 was explicitly released within the separately
+granted ten-minute window. No downloads, GPU/backend initialization, model loads,
+native UI, release builds or existing application artifact changes occurred.
+Real selected-device placement/execution, complete loader integration, bypass
+runtime negatives and callback overhead remain acceptance gates.
+
+## Manual testing
 
 1. Review `VENDOR_PATCH.json`, `vendor-observation.patch` and the source manifest.
    Run the Python audit: expect only the nine changes/nine additions listed
@@ -229,7 +278,7 @@ the c228f05a results must not be described as validation of it.
    address/byte-count overflow. Rust tests exercise the same `finish_construction`
    ownership helper used in production with drop sentinels for constructor error,
    attach error, success and unwind. No fake pointer is passed to real llama_free.
-   The native mocks passed on c228f05a; the Rust lifecycle units remain UNRUN.
+   The native mocks passed on c228f05a; the Rust lifecycle units passed on 205f2fa5.
    Neither can prove actual engine allocator,
    scheduler callback timing, driver behavior or native destructor execution.
    Full MTP/observed-peer/optional MTMD executable negatives remain separate gates;
