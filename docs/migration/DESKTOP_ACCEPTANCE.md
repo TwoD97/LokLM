@@ -83,7 +83,7 @@ behavior remain unmeasured. Saved library
 binaries retain their previous identities, including a frozen normal copy in
 `native/artifacts/loklm-native-library-normal.exe`.
 
-## Integration in progress: checked generation and HTML source
+## Validated no-model integration: checked routing and HTML source
 
 Reviewed exact owner contributions were cherry-picked, without file overwrites:
 inference `97fc89c` → `5365e42`, `03b10cb` → `1fad34b`; documents `aa05042` →
@@ -107,17 +107,49 @@ the original document columns. No schema migration is introduced.
 Validation so far: 7 affected core integration tests pass; release document
 tests 10, inference tests 10 and desktop orchestration tests 3 pass with two
 jobs/two test threads. All 451 original HTML parser reference outputs match.
-Actual integrated normal/picker-adapter executables, UI workflows and real model
-generation remain pending at this point. Original Settings modal styles/layout
-are also being reused directly for General/System/Advanced; screenshots from the
-previous validated milestone do not certify these subsequent edits.
+Strict release all-target Clippy and WASM/native builds pass. The integrated
+normal executable is 16,332,800 bytes, SHA-256
+`12eb3251673013cf2b41472c79e9a69391841c330019d35cff71262c03da6811`,
+built at `14eefd0` with application source `03cd4d4`; later packaging-only commits
+are not this binary's source identity. Normal parser dispatch passes 19 PDF/DOCX/
+HTML cases. See [build provenance](evidence/windows-integrated-executable.json).
+
+[Normal native acceptance](evidence/native-integrated-normal.json) passes copied
+original vault/history, canonical source links, rename/new/delete confirmations,
+refusal/failure persistence, restart, themes, workspace denial and lock. The
+[HTML picker-adapter run](evidence/native-integrated-html.json) passes original
+UTF-8/BOM source behavior, filename/hash/size/MIME/page-1 metadata, escaped source,
+search anchor, keep/confirm removal, unchanged original bytes and zero resource
+fetches/script execution. This does not automate the normal OS picker.
+
+Six new screenshots were inspected. Original Settings modal styles/layout are
+reused for General/System/Advanced, but the light-theme Save settings label was
+unreadable: functional save passes while this visual check fails. That defect
+requires a correction and rebuilt acceptance; it is not hidden by the functional
+result. Other original UI differences remain listed above. Both fixture processes
+and CDP connections closed gracefully; no model was loaded. The separate checked
+model harness builds, but actual generated answers, private-phase runtime behavior
+and generated multi-turn/cancel/lock races remain pending coordinated model work.
+
+### Explicit chunking equivalence gap
+
+The preexisting Rust `chunking.rs` counts Unicode scalars while original
+`documents/chunker.ts` uses UTF-16 `length`/`slice`, including hard splits and
+200-unit overlap. Astral characters at boundaries can therefore change chunks.
+`CHUNKER_VERSION = loklm-rust-scalar-v1` is currently an exported constant, not a
+persisted import-version enforcement mechanism. Passing current small fixtures is
+not complete chunker equivalence. Repair requires actual original boundary cases
+(emoji, overlap, tables and split surrogates), an explicit representation policy,
+and versioned new-import provenance. Existing imported chunks/indexes must not be
+silently rewritten. This is a known release parity gap, not a claimed equivalent
+optimization.
 
 ## Remaining release gates (bounded groups)
 
 | Area | Implemented/tested before this milestone | Still missing or unverified |
 |---|---|---|
 | Vault/session | v6 create/unlock/recovery, encrypted original DB, lock/cancel/restart | Legacy v4/v5 conversion; full copy-first user migration |
-| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures; HTML source core tests pass, desktop integration pending | Rich PDF/DOCX, OCR, codebase import; broader parser equivalence |
+| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures; HTML original-source tests and native integration pass | Rich PDF/DOCX, OCR, codebase import; broader parser and UTF-16 chunking equivalence |
 | Library | Import/search, this reader/removal slice | Refresh/replacement/folder sync, library filters, tags/folders/pinning and bulk actions |
 | Sources | Indexed provenance, citation identities and this browser | Verified original PDF rendering, code-line navigation, generated-document viewer and rich formatting |
 | Retrieval/answers | Native CPU embedding/reranker/basic streaming answer, pure compatibility fixtures; checked runtime wiring passes synthetic provider tests | Actual checked model acceptance, full routing/retrieval parity and production vector adapter |
@@ -126,11 +158,11 @@ previous validated milestone do not certify these subsequent edits.
 | Productivity | Pure source/calculation helper ports | Translation, summarization, quiz, writing, calendar, notes, tasks/organizer workflows |
 | Voice | None in Rust desktop | Transcription, diarization, recording, alignment; microphone acceptance needs coordination |
 | Model lifecycle | Explicit hash-checked CPU load/unload with RAM admission | Download/installer flows, full resource planner, user-visible residency/recovery management |
-| Packaging/performance | Prior normal executable and limited locked-shell comparison | Current normal workflow proof, installer, matched complete-process active/cold/warm measurements |
+| Packaging/performance | Integrated normal workflow proof; packaging preparation owned separately; limited locked-shell comparison | Installer install/uninstall/clean-host acceptance, license review and matched complete-process active/cold/warm measurements |
 
-Independent owners could take (1) checked-QA route integration with original
-reference fixtures, (2) import/OCR worker parity, (3) voice pipeline, or (4)
-packaging/update evidence. These need discrete commits and API agreements; no
+Desktop owner retains checked-QA routing and integration. Independent scoped
+work can cover import/OCR or codebase parser parity, voice pipeline, and
+packaging/update evidence; packaging already has a separate owner. These need discrete commits and API agreements; no
 cross-worktree file overwrite is an integration mechanism. Shared core additions
 for this milestone: `Store::document_page(id, offset, anchor, ticket) ->
 DocumentPage` and `Store::remove_document(id, ticket) -> Result<()>`.

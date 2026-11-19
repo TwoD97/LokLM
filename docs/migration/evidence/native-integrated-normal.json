@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 16332800,
+  "sha256": "12eb3251673013cf2b41472c79e9a69391841c330019d35cff71262c03da6811",
+  "harnessSha256": "fb37569ced299358ed8b15e6a0873f3eccb6687a7aba2fdfbb057823983a27c6",
+  "source": "14eefd0b13935190aa50ffa66e7cf922bcfb06a5",
+  "acceptanceCheckout": "c960b067b505e784cebd4d4c046cdddaee259ad8",
+  "phases": [
+    "dark-theme-and-minimum-900x620-css-viewport",
+    "original-conversation-citations-reader-escape-rename-tab-draft",
+    "no-hit-refusal-and-model-unavailable-failure-turns-persisted",
+    "restart-restores-conversations-theme-security-setting-and-scope-denial",
+    "confirmed-chat-delete-preserves-docs-and-document-removal-retires-saved-links",
+    "lock-retires-history-and-original-fixtures-unchanged"
+  ],
+  "errors": [],
+  "scope": "Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/integrated-history-library-dark-minimum.png",
+      "sha256": "b257864681121583efd61616914d28db1f6869ba504fc3a0015087253834edf0",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/integrated-history-library-dark.png",
+      "sha256": "7629fa11b399cf2da83b8ddbb97a0e650b135949de4776ad89c52a042a55622a",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/integrated-history-chat-light.png",
+      "sha256": "46d32ff93816d8b471306e11d476ff708b4f6bfef553e76665799f110bfe6103",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/integrated-history-settings-light.png",
+      "sha256": "2b5a661c1f237d62cdd08022f8c0b64cf11b0633853a634a57eb6a9c7da2956c",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/integrated-history-source-reader.png",
+      "sha256": "8f844cc2280ee578aacba0427e4805e327ec98e1037a2c04fa2bc6073c867dad",
+      "inspected": true
+    }
+  ],
+  "visualIssues": [
+    "Settings Save settings label is unreadable in light theme; functional click/persistence passes but visual acceptance fails for this control. A code correction and rebuilt screenshot gate are required."
+  ],
+  "notes": [
+    "Minimum viewport is CSS viewport emulation, not native window resize or performance evidence.",
+    "Earlier history milestone separately measured the unchanged real five-minute idle timer; this run did not repeat that duration.",
+    "Native/CDP processes closed gracefully; no model loaded."
+  ]
+}

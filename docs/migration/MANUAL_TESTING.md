@@ -49,23 +49,31 @@ cargo build --release -p loklm-native
 7. Lock and select recovery. Use the private synthetic recovery phrase to set a
    replacement password. Save the replacement phrase privately. The old password
    must fail after a subsequent lock; the new password must reopen the same data.
-8. When sufficient RAM is available, open Local models and select the existing
+8. After a coordinated model grant and with sufficient RAM, open Settings >
+   System > Local models and select the existing
    LokLM Qwen3.5-4B GGUF. It must verify its full checksum. Selecting another file
    must fail rather than silently using an unrelated model. Models use CPU only,
    two threads. No network server or automatic download should appear.
 9. Load the installed BGE-M3 (Lite) or Qwen3 embedding model (Standard), select
    Index workspace, then cancel. Restarting indexing should retain completed
    chunks, finish remaining chunks and keep distinct model fingerprints.
-10. Ask a question containing `Berlin` in English and German. A provisional answer
-    should stream; only validated current-source identities become source links.
-    Open them and compare with the actual passage. Unknown/missing markers must
-    produce an error. Optionally load BGE reranker with sufficient RAM and test
-    an unrelated question: if every score is below 0.2 it must refuse without
-    generating. A failed reranker must surface an error. The original structured
-    factual-verification routes remain pending; source identity is not entailment.
+10. In Chat, create a new conversation and ask a standalone question containing
+    `Berlin` in English, then in another new conversation in German. Standalone
+    retrieval uses the buffered bounded128 checked path: private thoughts/raw
+    JSON must never stream or persist. Only its final parsed, source-linked answer
+    is published. A failed check must show a failure, never ordinary fallback.
+    Follow-up history turns use ordinary provisional streaming. Open each source
+    and compare the passage; valid identity is not proof of entailment. With an
+    actual reranker the original best weak hit is retained when all scores are
+    below 0.2; that floor alone must not be represented as answerability.
+    Actual checked model runs remain a separate acceptance gate until recorded.
 11. Cancel during generation, then repeat and lock during generation. No late
     text or source should reappear. Lock unloads only this preview's own models.
     Reopen and verify that documents and completed index checkpoints remain.
+
+**Historical harness (pre-navigation UI, retained as reference):** The following
+`native-ui.mjs` controls match the saved library build, not the current UI.
+Current no-model commands are listed in the history/HTML sections below.
 
 Automated WebView testing uses `cargo build --release -p loklm-native --features
 ui-test` and `node native/scripts/native-ui.mjs` from the repository root. That
@@ -170,12 +178,14 @@ legacy v4/v5 payloads or Lance formats. No real-data UI migration is exposed.
 Use only synthetic/copy fixtures until full compatibility passes. Rollback means
 closing the preview and returning to the untouched original app/data. Publishing,
 installing over the old app or migrating real data needs final user approval.
-# History/settings and original-style UI (normal executable validated)
+## History/settings and original-style UI (normal executable validated)
 
 1. Use a fresh `LOKLM_NATIVE_DATA_DIR` containing a **copy** of the checked-in
    synthetic v6 vault and database; never point it at an original user profile.
    Build with at most two jobs. `node native/scripts/normal-history.mjs` creates
-   that copy automatically and requires the matching history executable manifest.
+   that copy automatically and requires the matching executable manifest. Set
+   `LOKLM_NATIVE_BUILD_MANIFEST=docs/migration/evidence/windows-integrated-executable.json`
+   for the integrated build; the default identifies the saved history milestone.
 2. Unlock using the synthetic fixture credential, select its workspace and open
    Library. Confirm the original blue/gray palette, sidebar navigation and document
    table. Unavailable modules are dimmed. Open a document: the source dialog must
@@ -189,7 +199,8 @@ installing over the old app or migrating real data needs final user approval.
    then send ALPHA to exercise model-unavailable failure persistence. Restart and
    reopen history: the user and assistant/refusal/failure turns must still exist.
    Actual generated multi-turn content requires a separately scheduled model run.
-5. Open Settings, choose Light and 5 minutes, and save. Close/reopen the dialog,
+5. Open Settings > General, choose Light, then Advanced > Security, choose
+   5 minutes, and save. Close/reopen the dialog,
    lock/unlock and restart: settings remain. Under a separately timed check, leave
    the unlocked UI untouched for five minutes (plus the five-second polling
    tolerance): it must lock. Typing or clicking resets inactivity; Never disables
@@ -201,3 +212,20 @@ installing over the old app or migrating real data needs final user approval.
    text stays unchanged but Saved sources and inline links to it disappear. Lock
    must clear history and reject history IPC. Original fixture bytes remain intact.
 
+
+## HTML source integration (acceptance pending for the new executable)
+
+1. In an isolated synthetic profile, import a `.html` file containing a mismatched
+   `<title>`, script/resource strings, `&amp;`, a leading BOM and literal Markdown.
+   Expect filename title, `text/html` and original raw-byte size/hash. The reader
+   shows escaped source on logical page 1 without DOM/entity/heading conversion.
+2. Search a unique source token and open its citation. No script or remote/file
+   resource may execute or load. Confirm removal only after checking Keep document;
+   the original file's raw bytes must remain unchanged. `.htm` remains unsupported.
+3. The picker-adapter harness is `node native/scripts/html-ui.mjs`, using the saved
+   `native/artifacts/loklm-native-html-ui-test.exe` and integrated build manifest.
+   It is not a normal OS picker test. Run `python native/scripts/normal-workers.py
+   native/target/release/loklm-native.exe` separately for normal executable worker
+   dispatch, including ten original HTML source cases and nine PDF/DOCX checks.
+4. Do not install the picker-adapter executable. Normal packaging is separately
+   coordinated and documented in [PACKAGING.md](PACKAGING.md).

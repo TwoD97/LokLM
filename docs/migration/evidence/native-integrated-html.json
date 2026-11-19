@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "pickerAdapter": true,
+  "sha256": "3cb6f02c49cc4165aa86c7a12ce473f71a4476ccb5c5576d7d9edbde9c2865af",
+  "source": "03cd4d4e3ccab6febed0b3e6d136ae9292462563",
+  "harnessSha256": "82814ea2033a7a5f0a4e693dca850343039133ae0892e5d7f8553dbc6b0c6035",
+  "sourceBytes": 225,
+  "sourceSha256": "687616daaea37ad27dc8dd742a03adefbe66010644dc513eb836cc88c1f53d74",
+  "phases": [
+    "HTML-extension-original-UTF8-BOM-semantics-filename-raw-hash-size-MIME-page1",
+    "escaped-source-no-script-or-resource-fetch-search-anchor-confirmed-removal-original-unchanged"
+  ],
+  "external": [],
+  "errors": [],
+  "scope": "HTML source import/search/view/removal in picker-adapter build; not normal OS picker automation, model generation or rich HTML rendering.",
+  "harnessReportedSource": "14eefd0b13935190aa50ffa66e7cf922bcfb06a5",
+  "provenanceNote": "Harness reported the normal-build source field; corrected here to the separately recorded picker-adapter source identity. Executable SHA was verified against uiTestSha256 before launch.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/integrated-html-source-reader.png",
+      "sha256": "a080cfaf0a0b485832daaed455baf4e3178f5816debebbac2b216738189f61f2",
+      "inspected": true
+    }
+  ],
+  "processesClosedGracefully": true
+}
