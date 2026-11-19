@@ -191,4 +191,3 @@ extern "C" void llama_rs_gpu_observer_free(llama_rs_gpu_observer * observer) {
     // Safe wrapper destroys llama_context (including synchronization) before us.
     delete observer;
 }
-

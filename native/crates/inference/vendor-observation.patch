@@ -934,7 +934,7 @@
 +}
 --- /dev/null
 +++ b/llama-cpp-sys-2-0.1.161/gpu_observer_impl.h
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,193 @@
 +// LokLM production implementation, shared verbatim with dependency-mocked tests.
 +// Including translation unit supplies actual pinned types or explicit test doubles.
 +#pragma once
@@ -1128,7 +1128,6 @@
 +    // Safe wrapper destroys llama_context (including synchronization) before us.
 +    delete observer;
 +}
-+
 --- /dev/null
 +++ b/llama-cpp-sys-2-0.1.161/gpu_observer_state.h
 @@ -0,0 +1,66 @@
