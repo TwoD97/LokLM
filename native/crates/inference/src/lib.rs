@@ -1,11 +1,16 @@
 //! Private in-process CPU llama.cpp runtime. No server, downloads or discovery.
 //! Only explicit files with a pinned LokLM manifest digest are admitted.
 use llama_cpp_2::{
-    context::params::{LlamaContextParams, LlamaPoolingType},
+    context::{
+        LlamaContext,
+        params::{LlamaContextParams, LlamaPoolingType},
+    },
     llama_backend::LlamaBackend,
     llama_batch::LlamaBatch,
     model::{LlamaChatMessage, LlamaModel, params::LlamaModelParams},
     sampling::LlamaSampler,
+    token::LlamaToken,
+    token_type::LlamaTokenAttr,
 };
 use loklm_core::{
     Error, Result, checked_answer,
@@ -18,13 +23,24 @@ use loklm_core::{
 use sha2::{Digest, Sha256};
 use std::{fs::File, io::Read, num::NonZeroU32, path::Path, sync::OnceLock};
 use zeroize::Zeroizing;
+mod bounded;
 mod stream;
+pub use bounded::ThoughtCounts;
 
 fn chat_tokens(
     model: &LlamaModel,
     system: &str,
     prompt: &str,
 ) -> Result<Vec<llama_cpp_2::token::LlamaToken>> {
+    framed_chat_tokens(model, system, prompt, false)
+}
+
+fn framed_chat_tokens(
+    model: &LlamaModel,
+    system: &str,
+    prompt: &str,
+    bounded_thoughts: bool,
+) -> Result<Vec<LlamaToken>> {
     let template = model
         .chat_template(None)
         .map_err(|_| fail("GGUF chat template unavailable"))?;
@@ -47,8 +63,9 @@ fn chat_tokens(
             "The pinned Qwen ChatML template changed; refusing unverified framing",
         ));
     }
-    // Match the pinned GGUF Jinja enable_thinking=false suffix. The low-level
-    // llama_chat_apply_template API renders ChatML but omits this Jinja branch.
+    // Ordinary generation retains the pinned enable_thinking=false suffix.
+    // Checked generation matches QwenChatWrapper 3.5's open private segment.
+    // The low-level template API renders ChatML but omits these Jinja branches.
     // Tokenize content separately with special-token parsing disabled: a source
     // containing literal role delimiters must not become a new chat message.
     let segments = [
@@ -57,7 +74,11 @@ fn chat_tokens(
         ("<|im_end|>\n<|im_start|>user\n", true),
         (prompt, false),
         (
-            "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+            if bounded_thoughts {
+                "<|im_end|>\n<|im_start|>assistant\n<think>\n"
+            } else {
+                "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+            },
             true,
         ),
     ];
@@ -66,6 +87,58 @@ fn chat_tokens(
         tokens.extend(model.vocab().tokenize(text.as_bytes(), i == 0, special));
     }
     Ok(tokens)
+}
+
+fn bounded_plan(model: &LlamaModel, max_output: usize) -> Result<bounded::Plan> {
+    let vocab = model.vocab();
+    let close = vocab.tokenize(b"</think>", false, true);
+    let suffix = vocab.tokenize(b"\n</think>", false, true);
+    if close.len() != 1 {
+        return Err(fail("Unverified Qwen thought closing token"));
+    }
+    let close = close[0];
+    if !(vocab.is_control(close) || vocab.attr(close).contains(LlamaTokenAttr::UserDefined))
+        || vocab.is_eog(close)
+        || vocab.token_to_piece(close, true, None) != b"</think>"
+        || suffix.iter().any(|t| vocab.is_eog(*t))
+        || suffix
+            .iter()
+            .flat_map(|t| vocab.token_to_piece(*t, true, None))
+            .collect::<Vec<_>>()
+            != b"\n</think>"
+    {
+        return Err(fail("Unverified Qwen thought closing boundary"));
+    }
+    bounded::Plan::new(close, suffix, max_output)
+}
+
+struct NativeThoughts<'a, 'model, 'batch> {
+    model: &'a LlamaModel,
+    context: &'a mut LlamaContext<'model>,
+    batch: &'a mut LlamaBatch<'batch>,
+    position: &'a mut i32,
+    sampler: LlamaSampler,
+}
+impl bounded::Runtime for NativeThoughts<'_, '_, '_> {
+    fn sample(&mut self) -> Result<LlamaToken> {
+        memory_guard(768 * 1024 * 1024)?;
+        // The binding accepts into this greedy sampler exactly once.
+        Ok(self.sampler.sample(self.context, self.batch.n_tokens() - 1))
+    }
+    fn commit(&mut self, token: LlamaToken) -> Result<()> {
+        memory_guard(768 * 1024 * 1024)?;
+        self.batch.clear();
+        self.batch
+            .add(token, *self.position, &[0], true)
+            .map_err(|_| fail("Private token batch failed"))?;
+        *self.position += 1;
+        self.context
+            .decode(self.batch)
+            .map_err(|_| fail("Private token evaluation failed"))
+    }
+    fn is_eog(&self, token: LlamaToken) -> bool {
+        self.model.vocab().is_eog(token)
+    }
 }
 
 /// Metadata-only validation for the actual pinned GGUF, without tensor loads.
@@ -100,13 +173,15 @@ pub fn verify_qwen_template(path: &Path, ticket: &Ticket) -> Result<()> {
 pub const RUNTIME_ID: &str = "llama-cpp-2-0.1.161-cpu-v1";
 /// Generation provenance is separate from embedding/index identity. Enabling
 /// common exposes the pinned C++ schema compiler; it does not select another model.
-pub const CHECKED_GENERATION_VERSION: &str = "qwen-chatml-gbnf-typed-comparison-v32-1";
+pub const CHECKED_GENERATION_VERSION: &str = "qwen-chatml-bounded128-gbnf-typed-comparison-v32-2";
 
 pub struct CheckedGeneration {
     pub parsed: ParsedAnswer,
     pub prompt_tokens: usize,
-    /// Includes the EOG token; no private JSON or model check is exposed.
+    /// Combined private, closing, constrained-envelope and EOG tokens.
+    /// No private text, JSON or model check is exposed.
     pub output_tokens: usize,
+    pub thoughts: ThoughtCounts,
 }
 struct GenerationInput<'a> {
     system: &'a str,
@@ -115,11 +190,13 @@ struct GenerationInput<'a> {
     window: usize,
     margin: usize,
     grammar: Option<&'a str>,
+    bounded_thoughts: bool,
 }
 struct Generated {
     raw: Zeroizing<String>,
     prompt_tokens: usize,
     output_tokens: usize,
+    thoughts: ThoughtCounts,
 }
 fn admit_tokens(prompt: usize, output: usize, window: usize, margin: usize) -> Result<()> {
     if window == 0
@@ -442,6 +519,7 @@ impl Model {
                 window: 8192,
                 margin: 0,
                 grammar: None,
+                bounded_thoughts: false,
             },
             ticket,
             emit,
@@ -450,8 +528,8 @@ impl Model {
     }
 
     /// Buffered structured generation. Syntax constraints do not establish
-    /// relevance, completeness or entailment: the checked-QA orchestration must
-    /// still assess these before publishing this structurally validated answer.
+    /// relevance, completeness or entailment. The original default checked path
+    /// likewise does not mechanically certify these semantic properties.
     /// The same final bundle owns the prompt, schema and source catalog.
     pub fn generate_checked(
         &self,
@@ -491,6 +569,7 @@ impl Model {
                 margin: loklm_core::qa::CONTEXT_PACK_MARGIN_TOKENS
                     .max(context.context_tokens().div_ceil(10)),
                 grammar: Some(&grammar),
+                bounded_thoughts: true,
             },
             ticket,
             |_| Err(fail("Structured output must remain buffered")),
@@ -508,6 +587,7 @@ impl Model {
             parsed,
             prompt_tokens: generated.prompt_tokens,
             output_tokens: generated.output_tokens,
+            thoughts: generated.thoughts,
         })
     }
 
@@ -521,7 +601,19 @@ impl Model {
         if !matches!(self.kind, ModelKind::Qwen4B | ModelKind::LegacyLite) {
             return Err(fail("Selected model is not a generator"));
         }
-        let tokens = chat_tokens(&self.model, input.system, input.prompt)?;
+        let thought_plan = if input.bounded_thoughts {
+            if !matches!(self.kind, ModelKind::Qwen4B) || input.grammar.is_none() {
+                return Err(fail("Bounded thoughts require the checked Qwen4B profile"));
+            }
+            Some(bounded_plan(&self.model, input.max_output)?)
+        } else {
+            None
+        };
+        let tokens = if input.bounded_thoughts {
+            framed_chat_tokens(&self.model, input.system, input.prompt, true)?
+        } else {
+            chat_tokens(&self.model, input.system, input.prompt)?
+        };
         admit_tokens(tokens.len(), input.max_output, input.window, input.margin)?;
         let mut sampler = if let Some(grammar) = input.grammar {
             let constraint = LlamaSampler::grammar(&self.model, grammar, "root")
@@ -555,13 +647,31 @@ impl Model {
             ctx.decode(&mut batch)
                 .map_err(|_| fail("Prompt evaluation failed"))?;
         }
+        // Each request owns a fresh context. All return/error paths drop it
+        // (llama_free); there is no reused sequence or private KV state carried
+        // into the next request. Deallocation is not a secure-memory wipe claim.
+        let thoughts = if let Some(plan) = thought_plan {
+            bounded::run(
+                &mut NativeThoughts {
+                    model: &self.model,
+                    context: &mut ctx,
+                    batch: &mut batch,
+                    position: &mut pos,
+                    sampler: LlamaSampler::greedy(),
+                },
+                &plan,
+                ticket,
+            )?
+        } else {
+            ThoughtCounts::default()
+        };
         let mut decoder = stream::Utf8Decoder::default();
         let mut answer = Zeroizing::new(String::new());
         let mut filter = stream::ThinkFilter::default();
         let mut loops = stream::LoopDetector::default();
         let mut ended = false;
-        let mut output_tokens = 0;
-        for _ in 0..input.max_output {
+        let mut output_tokens = thoughts.combined_tokens();
+        for _ in output_tokens..input.max_output {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
             let token = sampler.sample(&ctx, batch.n_tokens() - 1);
@@ -606,6 +716,7 @@ impl Model {
             raw: answer,
             prompt_tokens: tokens.len(),
             output_tokens,
+            thoughts,
         })
     }
 }

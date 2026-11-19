@@ -154,8 +154,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let generated = model.generate_checked(&context, language, &ticket)?;
         assert!(generated.parsed.answer.contains("ALPHA-47"));
         assert!(generated.parsed.answer.contains("[doc:7, chunk:11]"));
+        assert!(generated.thoughts.thought_tokens <= 128);
+        assert!(
+            generated.thoughts.natural_closing_tokens == 1
+                || (generated.thoughts.thought_tokens == 128
+                    && generated.thoughts.forced_closing_tokens > 0)
+        );
+        assert!(generated.output_tokens > generated.thoughts.combined_tokens());
+        assert!(generated.output_tokens <= context.max_tokens());
         results.push(json!({"language":language,"parsed":generated.parsed,
             "prompt_tokens":generated.prompt_tokens,"output_tokens":generated.output_tokens,
+            "thought_tokens":generated.thoughts.thought_tokens,
+            "natural_closing_tokens":generated.thoughts.natural_closing_tokens,
+            "forced_closing_tokens":generated.thoughts.forced_closing_tokens,
             "elapsed_ms":started.elapsed().as_millis()}));
     }
     let context =
