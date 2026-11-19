@@ -280,7 +280,7 @@ mod tests {
                 assert!(trace.borrow().is_empty());
                 Err(GpuObservationError::ContextCreation)
             },
-            |ctx, observer| ctx.observer = Some(observer),
+            |ctx: &mut MockContext, observer| ctx.observer = Some(observer),
             |_| panic!("attach cannot run after constructor failure"),
         );
         assert!(matches!(result, Err(GpuObservationError::ContextCreation)));
@@ -300,7 +300,7 @@ mod tests {
                             observer: None,
                         })
                     },
-                    |ctx, observer| ctx.observer = Some(observer),
+                    |ctx: &mut MockContext, observer| ctx.observer = Some(observer),
                     |ctx| {
                         assert!(ctx.observer.is_some());
                         assert!(trace.borrow().is_empty());

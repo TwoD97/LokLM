@@ -87,7 +87,7 @@
     },
     {
       "path": "llama-cpp-2-0.1.161/src/gpu_observation.rs",
-      "sha256": "feb268ca66465ed9cf86191e2dadc155d52891ec639289b86d0f1d4bc67cff99",
+      "sha256": "21a8c6c692267f5b913c1168827994302acc998a41519b5ebfd4cb8d611d4d28",
       "lines": 365
     },
     {
