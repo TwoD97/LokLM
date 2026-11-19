@@ -1,0 +1,317 @@
+{
+  "source_commit": "00289a83",
+  "commands": [
+    {
+      "label": "baseline-observe",
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "compat/baseline/Cargo.toml",
+        "-j",
+        "2",
+        "--bin",
+        "quoting-corpus",
+        "--",
+        "--observe"
+      ],
+      "cwd": "adapter",
+      "exit": 0,
+      "seconds": 2.45,
+      "stdout_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+      "stderr_sha256": "670305fce7d311d811fac800dd5b242e5aecd99f84a8ef95e23ded7e151f36dd",
+      "test_results": []
+    },
+    {
+      "label": "patched-observe",
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "compat/patched/Cargo.toml",
+        "-j",
+        "2",
+        "--bin",
+        "quoting-corpus",
+        "--",
+        "--observe"
+      ],
+      "cwd": "adapter",
+      "exit": 0,
+      "seconds": 28.42,
+      "stdout_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+      "stderr_sha256": "31b20756b2177ab8592928bfeb59e011e2af75b6297bca3c6504ef2d5048b204",
+      "test_results": []
+    },
+    {
+      "label": "compare",
+      "command": [
+        "C:\\Users\\denys\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\scripts\\compare_yaml_observations.py",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\baseline-observe.stdout",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\patched-observe.stdout",
+        "--output",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\comparison.json"
+      ],
+      "cwd": "adapter",
+      "exit": 0,
+      "seconds": 0.11,
+      "stdout_sha256": "ef990d9b9c87643b8b8a2157d053bae3eae2dddea3c833f42dd7a29cbe543347",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": []
+    },
+    {
+      "label": "negative-malformed",
+      "command": [
+        "C:\\Users\\denys\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\scripts\\compare_yaml_observations.py",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\baseline-observe.stdout",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\malformed.json",
+        "--output",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\malformed-result.json"
+      ],
+      "cwd": "adapter",
+      "exit": 1,
+      "seconds": 0.09,
+      "stdout_sha256": "26a065a089cc60819bf4e2c19fc53a787bf5504bfbd7afbbed3228fc5467419a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": []
+    },
+    {
+      "label": "negative-truncated",
+      "command": [
+        "C:\\Users\\denys\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\scripts\\compare_yaml_observations.py",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\baseline-observe.stdout",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\truncated.json",
+        "--output",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\truncated-result.json"
+      ],
+      "cwd": "adapter",
+      "exit": 1,
+      "seconds": 0.11,
+      "stdout_sha256": "25e71552f8f19419fd60d60d72537fed7eadfbabe0e1e6fe388af4a8ccf1acc5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": []
+    },
+    {
+      "label": "negative-inconsistent",
+      "command": [
+        "C:\\Users\\denys\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\scripts\\compare_yaml_observations.py",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\baseline-observe.stdout",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\inconsistent.json",
+        "--output",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\inconsistent-result.json"
+      ],
+      "cwd": "adapter",
+      "exit": 1,
+      "seconds": 0.11,
+      "stdout_sha256": "1918e26539eca6065ec011e8e3d44131f47191c1872d087d8e07b9ac1de1f7ec",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": []
+    },
+    {
+      "label": "prepare-test-copy",
+      "command": [
+        "C:\\Users\\denys\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\scripts\\prepare_yaml_tests.py",
+        "C:\\Users\\denys\\AppData\\Local\\Temp\\loklm-yaml-observe-cpu2-fmeb98dk\\upstream-tests",
+        "--lock",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\compat\\upstream-tests\\Cargo.lock"
+      ],
+      "cwd": "adapter",
+      "exit": 0,
+      "seconds": 0.64,
+      "stdout_sha256": "fbd5ccb0040e0ea4dc383d760e764b89f3fe026b42fd9add7f4e16087246a4cc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test_results": []
+    },
+    {
+      "label": "selected-upstream",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-j",
+        "2",
+        "--test",
+        "key_quoting",
+        "--test",
+        "key_edge_cases",
+        "--test",
+        "serialize_string_fields_quoted",
+        "--test",
+        "scientific_notation",
+        "--test",
+        "number_bases",
+        "--test",
+        "strict_booleans",
+        "--test",
+        "anchors",
+        "--test",
+        "merge_keys_serde",
+        "--test",
+        "attacks",
+        "--test",
+        "json_value_order"
+      ],
+      "cwd": "disposable-upstream",
+      "exit": 0,
+      "seconds": 50.39,
+      "stdout_sha256": "476919a017d80565f13844c5cf4e1a367f7e385854995e55a298a051332edfc8",
+      "stderr_sha256": "16548f71e7921a007d3007aff65831f38330db8c2cd778689806848ab114fb91",
+      "test_results": [
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "duplicate-keys",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-j",
+        "2",
+        "--test",
+        "basic_tests",
+        "duplicate_keys"
+      ],
+      "cwd": "disposable-upstream",
+      "exit": 0,
+      "seconds": 2.45,
+      "stdout_sha256": "56516fe6e71840b710cd3471e971159fd40ad4c310aba4db1bdf2a144a0612ec",
+      "stderr_sha256": "779721042f6ae6e02fdd4c67f6757f3bfceeb26e7de66336eea54b6d6a347862",
+      "test_results": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "label": "baseline-strict",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "compat/baseline/Cargo.toml",
+        "-j",
+        "2"
+      ],
+      "cwd": "adapter",
+      "exit": 101,
+      "seconds": 1.8,
+      "stdout_sha256": "cf9d81155e97dfb327723d5074d61431de689b95b75262639da92eea3f2e87ed",
+      "stderr_sha256": "99057c4ae2369cb750a3fc3a7a1d7b3d800c85e315bf3a6e0efd4753d4658f13",
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+      ],
+      "fidelity_outcome": "failed"
+    },
+    {
+      "label": "patched-strict",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "compat/patched/Cargo.toml",
+        "-j",
+        "2"
+      ],
+      "cwd": "adapter",
+      "exit": 101,
+      "seconds": 1.81,
+      "stdout_sha256": "d5632123380929aa2841cf331cfa39d2f8b9b959c45a085221e88596b9efe0f5",
+      "stderr_sha256": "716b19f2aaf04b97d9799fb8b36f031542f64323491b7b6511df6a822327b5b8",
+      "test_results": [
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+      ],
+      "fidelity_outcome": "failed"
+    }
+  ],
+  "lock_hashes_before": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "status": "diagnostics_completed",
+  "comparison": {
+    "entries": 144,
+    "observations_equal": true,
+    "baseline_fidelity_passed": false,
+    "patched_fidelity_passed": false,
+    "baseline_fidelity_failures": [
+      {
+        "index": 11,
+        "input": "_10",
+        "failed_checks": [
+          "scalar_type_preserved"
+        ]
+      },
+      {
+        "index": 40,
+        "input": "trailing ",
+        "failed_checks": [
+          "string_roundtrip_preserved",
+          "scalar_type_preserved",
+          "key_roundtrip_preserved"
+        ]
+      }
+    ],
+    "patched_fidelity_failures": [
+      {
+        "index": 11,
+        "input": "_10",
+        "failed_checks": [
+          "scalar_type_preserved"
+        ]
+      },
+      {
+        "index": 40,
+        "input": "trailing ",
+        "failed_checks": [
+          "string_roundtrip_preserved",
+          "scalar_type_preserved",
+          "key_roundtrip_preserved"
+        ]
+      }
+    ],
+    "differential_mismatches": [],
+    "baseline_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+    "patched_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+    "scope": "Diagnostic equality only; equal failures do not establish scalar preservation or engine parity"
+  },
+  "negative_checks": [
+    "malformed",
+    "truncated",
+    "inconsistent"
+  ],
+  "elapsed_seconds": 88.44,
+  "lock_hashes_after": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "locks_unchanged": true
+}

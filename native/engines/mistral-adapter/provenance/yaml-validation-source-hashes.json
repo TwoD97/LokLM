@@ -1,0 +1,39 @@
+{
+  "source_commit": "00289a83",
+  "sha256": [
+    {
+      "path": "compat/quoting.rs",
+      "sha256": "007baa5dd2a94da7039849fd021e6467d82c037e15f95c71f5d7e3287f8b6ad0"
+    },
+    {
+      "path": "scripts/compare_yaml_observations.py",
+      "sha256": "81fb67b700efb035c5a322a7a99e04461d5b11560bcc752f498bc227daada0a2"
+    },
+    {
+      "path": "scripts/prepare_yaml_tests.py",
+      "sha256": "af0ccdf4778408975e3af1a283d23f934c4b09e41275d01c08116bd9be32ed60"
+    },
+    {
+      "path": "provenance/quoting-corpus-inputs.json",
+      "sha256": "9004193becc6cbbde840b4638137457002d34b7d4ce2190681cebf0aae3200e1"
+    },
+    {
+      "path": "compat/baseline/Cargo.toml",
+      "sha256": "5467b9599225d5b7cbb9bc573b9729727cd41ca036cbd23bdcc8c55310301ef0"
+    },
+    {
+      "path": "compat/patched/Cargo.toml",
+      "sha256": "f2f77b03f2aafadafa4e8a21c48357e5f2f7386f5d6e8eaaeae9bae5de373cdc"
+    },
+    {
+      "path": "Cargo.toml",
+      "sha256": "e092ef674dc0e4a3c5ff143f8d74b9236e05f3eb2fe27161aae6ee0730356132"
+    }
+  ],
+  "sdk_topology": {
+    "revision": "fb4cdc3730dc64b366724e7637a205a8b7747499",
+    "path": "mistralrs-core/src/topology/mod.rs",
+    "sha256": "6fc65853149cd9396b328c63a88a7cb22bfe2e7d1ec50a747c0c6e979c68c01d",
+    "verification": "read-only source analysis; SDK uncompiled"
+  }
+}

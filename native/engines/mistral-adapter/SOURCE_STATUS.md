@@ -2,9 +2,10 @@
 
 **Later CPU acceptance:** policy-only adapter tests now pass 13/13 in both normal
 and serde_json/preserve_order configurations; strict all-target Clippy passes.
-SDK/YAML/differential runtime checks remain unrun. See VALIDATION.md for the exact
-evidence and missing isolated-lock requirements. Source preparation observations
-below are unchanged.
+The separately locked YAML probes now have 144 equal observations, 57 selected
+upstream passes, three comparator negative checks, and two strict tests that both
+fail on the same fidelity gaps. See compat/OBSERVATION_RESULTS.md. SDK compilation
+remains unrun. Source preparation observations below are unchanged.
 
 ## Proven without compilation
 
@@ -56,8 +57,9 @@ the actual compiler remain gates; no successful build is claimed.
 serde-saphyr's transitive serde_json/preserve_order remains a separate compatibility
 gate. Quoting differential probes, actual SDK topology tests and core ordered-
 schema/fingerprint compatibility tests are prepared under compat/ and tests/;
-the policy/core-feature subset has since passed, while SDK topology and YAML
-probes remain unrun. Probe roots have no lockfiles yet and need separate source grants.
+the policy/core-feature subset has since passed. Controlled YAML differential
+equality and selected tests passed, while strict fidelity failed in both probes.
+SDK topology remains unrun; reviewed probe locks are now committed.
 
 ## Next acceptance
 

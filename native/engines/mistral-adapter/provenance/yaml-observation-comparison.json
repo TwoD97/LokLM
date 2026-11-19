@@ -1,0 +1,46 @@
+{
+  "entries": 144,
+  "observations_equal": true,
+  "baseline_fidelity_passed": false,
+  "patched_fidelity_passed": false,
+  "baseline_fidelity_failures": [
+    {
+      "index": 11,
+      "input": "_10",
+      "failed_checks": [
+        "scalar_type_preserved"
+      ]
+    },
+    {
+      "index": 40,
+      "input": "trailing ",
+      "failed_checks": [
+        "string_roundtrip_preserved",
+        "scalar_type_preserved",
+        "key_roundtrip_preserved"
+      ]
+    }
+  ],
+  "patched_fidelity_failures": [
+    {
+      "index": 11,
+      "input": "_10",
+      "failed_checks": [
+        "scalar_type_preserved"
+      ]
+    },
+    {
+      "index": 40,
+      "input": "trailing ",
+      "failed_checks": [
+        "string_roundtrip_preserved",
+        "scalar_type_preserved",
+        "key_roundtrip_preserved"
+      ]
+    }
+  ],
+  "differential_mismatches": [],
+  "baseline_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+  "patched_sha256": "0c2e253277da13d8d01854dfacf54a399eb9c653c18dbf79f154d63e1baafee7",
+  "scope": "Diagnostic equality only; equal failures do not establish scalar preservation or engine parity"
+}

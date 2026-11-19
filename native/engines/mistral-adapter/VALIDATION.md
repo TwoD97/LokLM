@@ -39,6 +39,9 @@ source-only grant prepared the three isolated locks; see compat/SOURCE_SETUP.md.
 The subsequent YAML window stopped on its first baseline fidelity test: `_10`
 became JSON number 10 instead of a string. Patched/differential/selected upstream
 tests did not run; see compat/VALIDATION.md for the separate failed result.
+The next explicitly granted window did complete: compat/OBSERVATION_RESULTS.md
+records 144 equal observations, 57 upstream passes, three comparator negatives,
+and both strict fidelity tests failing. The 13 policy tests above are separate.
 
 - `compat/baseline/Cargo.lock` is absent.
 - `compat/patched/Cargo.lock` is absent.

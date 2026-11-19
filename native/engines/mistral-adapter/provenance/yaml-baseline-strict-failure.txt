@@ -1,0 +1,75 @@
+
+running 1 test
+test tests::corpus_round_trips_and_preserves_scalar_types ... FAILED
+
+failures:
+
+---- tests::corpus_round_trips_and_preserves_scalar_types stdout ----
+
+thread 'tests::corpus_round_trips_and_preserves_scalar_types' (1004) panicked at ..\quoting.rs:144:5:
+String fidelity failures: [
+    Object {
+        "input": String("_10"),
+        "value_yaml": Object {
+            "status": String("ok"),
+            "value": String("_10\n"),
+        },
+        "string_roundtrip": Object {
+            "status": String("ok"),
+            "value": String("_10"),
+        },
+        "typed": Object {
+            "status": String("ok"),
+            "value": Number(10),
+        },
+        "key_yaml": Object {
+            "status": String("ok"),
+            "value": String("_10: synthetic\n"),
+        },
+        "key_roundtrip": Object {
+            "status": String("ok"),
+            "value": Object {
+                "_10": String("synthetic"),
+            },
+        },
+        "string_roundtrip_preserved": Bool(true),
+        "scalar_type_preserved": Bool(false),
+        "key_roundtrip_preserved": Bool(true),
+    },
+    Object {
+        "input": String("trailing "),
+        "value_yaml": Object {
+            "status": String("ok"),
+            "value": String("trailing \n"),
+        },
+        "string_roundtrip": Object {
+            "status": String("ok"),
+            "value": String("trailing"),
+        },
+        "typed": Object {
+            "status": String("ok"),
+            "value": String("trailing"),
+        },
+        "key_yaml": Object {
+            "status": String("ok"),
+            "value": String("trailing : synthetic\n"),
+        },
+        "key_roundtrip": Object {
+            "status": String("ok"),
+            "value": Object {
+                "trailing": String("synthetic"),
+            },
+        },
+        "string_roundtrip_preserved": Bool(false),
+        "scalar_type_preserved": Bool(false),
+        "key_roundtrip_preserved": Bool(false),
+    },
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::corpus_round_trips_and_preserves_scalar_types
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

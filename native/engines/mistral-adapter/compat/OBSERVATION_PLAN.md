@@ -1,7 +1,7 @@
 # Diagnostic equality and strict fidelity remain separate
 
-Code-only follow-up to the failed baseline window in VALIDATION.md. No new test,
-compiler or runtime execution has occurred. The original corpus function is
+This plan followed the failed baseline window in VALIDATION.md; its subsequent
+execution is recorded in OBSERVATION_RESULTS.md. The original corpus function is
 unchanged, including `_10`; it produces 144 inputs. Its LF-normalized source body
 SHA256 remains `f3a8cfb91dd9f79d51871ae36e4a42f1873f7145e42d8b71610e95348be24456`.
 `../provenance/quoting-corpus-inputs.json` records that exact input sequence,
@@ -30,7 +30,8 @@ flags before comparing complete records. Its report separately identifies
 `observations_equal`, baseline/patched fidelity results, every fidelity failure
 and every changed field. Exit 0 means diagnostic equality only; invalid capture
 or any differential mismatch exits 1. The original baseline `_10` failure remains
-open regardless of diagnostic equality. This script is also unvalidated by tests.
+open regardless of diagnostic equality. The subsequent window validated the
+comparator against real captures plus malformed/truncated/inconsistent negatives.
 
 ## Proposed next CPU2 commands
 
@@ -73,10 +74,10 @@ cargo test --offline --locked --manifest-path compat/baseline/Cargo.toml -j 2
 cargo test --offline --locked --manifest-path compat/patched/Cargo.toml -j 2
 ```
 
-These have **not** been rerun after the refactor. Baseline is expected to retain
-at least the known failure; patched behavior is not measured. The coordinator
-must explicitly authorize any run sequence that continues after that expected
-strict failure. Never relabel that failure as a pass, skip the strict assertion,
+Both strict tests were subsequently rerun with explicit continuation permission;
+each failed on the same two inputs. Future runs still require the coordinator's
+explicit authorization to continue after an expected strict failure. Never
+relabel that failure as a pass, skip the strict assertion,
 or silently omit its failing input. Recheck all five lock hashes and the complete
 vendor inventory afterward; prior 13-test adapter policy results remain separate.
 

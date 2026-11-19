@@ -1,0 +1,104 @@
+
+running 7 tests
+test tests::anchor_assign ... ok
+test tests::deserialize_arc_anchor_strong_with_alias_identity ... ok
+test tests::deserialize_rc_anchor_strong_with_alias_identity ... ok
+test tests::parse_yaml_with_anchors ... ok
+test tests::anchor_struct_deserialize ... ok
+test tests::rc_anchor_shared_in_sequence_produces_anchor_and_alias ... ok
+test tests::rc_weak_anchor_present_and_dangling ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 16 tests
+test allows_utf8_username_via_binary_tag ... ok
+test alias_reuse_for_repeated_users_is_ok ... ok
+test baseline_valid_config_parses ... ok
+test billion_laughs_is_rejected ... ok
+test rejects_bool_tag_in_string_field ... ok
+test rejects_custom_exec_tag_on_user ... ok
+test rejects_include_tag_on_user ... ok
+test rejects_int_tag_in_string_field ... ok
+test rejects_invalid_base64_for_binary_key ... ok
+test rejects_merge_key_injection_in_strict_shape ... ok
+test rejects_multi_document_streams ... ok
+test rejects_non_utf8_username_via_binary_tag ... ok
+test rejects_overflowing_port ... ok
+test rejects_self_referential_alias_in_sequence ... ok
+test rejects_timestamp_for_numeric_port ... ok
+test excessive_document_storm_is_rejected ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 2 tests
+test serde_json_value_preserves_mapping_key_order_from_yaml ... ok
+test serde_json_value_preserves_order_for_flow_mapping_and_nested_objects ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test deserialize_empty_key_into_hashmap_option ... ok
+test deserialize_empty_key_into_hashmap_string ... ok
+test deserialize_null_key_into_hashmap_option_string ... ok
+test deserialize_empty_key_into_json_null ... ok
+test deserialize_quoted_key_into_hashmap_string ... ok
+test deserialize_unit_key_into_hashmap_unit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::numeric_string_keys_roundtrip ... ok
+test tests::specific_key_roundtrip ... ok
+test tests::printable_ascii_single_char_keys_roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test test_anchor_alias_deserialization ... ok
+test test_merge_fake_anchors ... ok
+test test_merge_full_ancestor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test parse_legacy_octal_one ... ok
+test parse_legacy_octal_nine ... ok
+test parse_legacy_octal_zero_variants ... ok
+test parse_numeric_bases_with_legacy_octal ... ok
+test parse_numeric_bases_default ... ok
+test parse_numeric_literals_with_invalid_digits ... ok
+test parse_numeric_literals_with_underscores ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test serialize_large_float_scientific_notation ... ok
+test roundtrip_floats ... ok
+test serialize_positive_exponent_requires_plus_sign ... ok
+test serialize_small_float_scientific_notation ... ok
+test serialize_large_float_scientific_notation_2 ... ok
+test serialize_small_float_scientific_notation_2 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test strings_that_look_special_are_quoted ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test non_strict_accepts_yaml11_bool_literals ... ok
+test strict_inference_for_json_value ... ok
+test strict_rejects_yaml11_bool_literals ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,14 @@
+{
+  "malformed": {
+    "observations_equal": false,
+    "capture_error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+  },
+  "truncated": {
+    "observations_equal": false,
+    "capture_error": "Original corpus inputs/order changed"
+  },
+  "inconsistent": {
+    "observations_equal": false,
+    "capture_error": "Inconsistent preservation flag"
+  }
+}

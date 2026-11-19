@@ -100,6 +100,11 @@ and behavior audit, not bundled into this regex patch.
 
 ## Required acceptance, in separately granted slots
 
+Later evidence: compat/OBSERVATION_RESULTS.md records 144 identical diagnostic
+records and 57 selected upstream tests passed. Both strict fidelity gates remain
+failed for `_10` scalar typing and trailing-space value/map-key loss. These results
+support only the controlled regex-family slice; SDK topology is still uncompiled.
+
 1. Verify the complete official 0.0.16 archive hash and licenses; compare source
    with the pinned tag and record the manifest-only diff. Generate the independent
    lock under the same time bounds, require the two approved git SHAs, registry

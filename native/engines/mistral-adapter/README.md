@@ -25,9 +25,11 @@ Original/patched file hashes and lock differences are under provenance/.
 
 The policy-only adapter now compiles: all 13 tests pass both without extra
 features and with serde_json/preserve_order, and strict all-target Clippy passes.
-The SDK transport and patched YAML package remain uncompiled; no backend/GPU
-initialization or model access occurred. Quoting differential/package tests lack
-reviewed isolated locks and were not attempted. VALIDATION.md records exact
+The SDK transport remains uncompiled; no backend/GPU initialization or model
+access occurred. The separately locked YAML probes now emit 144 identical
+observations and 57 selected patched-package tests pass, but both strict fidelity
+tests fail on `_10` and trailing-space inputs. See compat/OBSERVATION_RESULTS.md;
+equal defects are not general YAML fidelity or SDK acceptance. VALIDATION.md records exact
 commands, counts, the four-line warning fix and the released CPU2 slot;
 SOURCE_STATUS.md records dependency provenance and remaining gates.
 
@@ -57,7 +59,7 @@ model commands are deliberately deferred: there is no safe runnable loader or
 telemetry harness in this slice, and inventing a CLI command would imply one.
 L01 must first wire verified local artifact ownership, template fixtures and GPU
 execution observation, then request the serialized baseline evaluation slot.
-See compat/README.md for the unrun differential quoting/topology/JSON gates.
+See compat/README.md for scoped YAML evidence and remaining topology/JSON gates.
 
 ## Manual testing
 
