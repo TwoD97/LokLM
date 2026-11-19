@@ -68,6 +68,7 @@ impl OrdinaryStream {
     pub(crate) fn usage(&mut self, usage: TokenUsage) -> Result<()> {
         if self.usage.is_some()
             || usage.prompt != self.prompt_tokens
+            || usage.completion == 0
             || usage.completion > self.max_output
             || usage.prompt.checked_add(usage.completion) != Some(usage.total)
         {
@@ -169,6 +170,11 @@ mod tests {
         assert!(stream.complete(&ticket).is_err());
         for usage in [
             TokenUsage {
+                prompt: 10,
+                completion: 0,
+                total: 10,
+            },
+            TokenUsage {
                 prompt: 11,
                 completion: 1,
                 total: 12,
@@ -186,6 +192,15 @@ mod tests {
         ] {
             assert!(OrdinaryStream::new(10, 20).usage(usage).is_err());
         }
+        assert!(
+            OrdinaryStream::new(usize::MAX, 1)
+                .usage(TokenUsage {
+                    prompt: usize::MAX,
+                    completion: 1,
+                    total: 0
+                })
+                .is_err()
+        );
     }
 
     #[test]
