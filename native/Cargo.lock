@@ -2765,6 +2765,7 @@ dependencies = [
  "loklm-core",
  "pdf-extract",
  "quick-xml",
+ "regex",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",

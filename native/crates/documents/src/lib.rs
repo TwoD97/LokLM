@@ -15,6 +15,7 @@ pub const OUTPUT_LIMIT: usize = 16 * 1024 * 1024;
 pub const WORKER_ARGUMENT: &str = "--loklm-pdf-worker-v1";
 pub const DOCX_WORKER_ARGUMENT: &str = "--loklm-docx-worker-v1";
 pub const HTML_WORKER_ARGUMENT: &str = "--loklm-html-worker-v1";
+pub mod code;
 mod docx;
 mod html;
 pub use docx::ParsedDocx;
