@@ -1,0 +1,92 @@
+# Windows installer candidate
+
+This slice packages an already validated **normal** native executable. It does
+not establish feature parity or turn a `ui-test` binary into a release. The
+default Tauri configuration remains unchanged; the explicit installer overlay
+retains `com.loklm.native.preview` / `LokLM Native Preview`, distinct from the
+original Electron `com.loklm.desktop` / `LokLM` installation.
+
+The NSIS candidate installs for the current user, offers German and English,
+does not register file associations or autostart, and includes the existing
+project/native/SQLite3MC notices. WebView2 is a shared prerequisite: when absent,
+the installer downloads Microsoft's bootstrapper. It is not an offline runtime
+bundle. These choices follow the [Tauri Windows installer documentation](https://v2.tauri.app/distribute/windows-installer/)
+and the [configuration reference](https://v2.tauri.app/reference/config/#nsisconfig).
+
+## Build and provenance
+
+Complete the desktop owner's normal build and acceptance first. Obtain its
+`windows-*-executable.json` manifest with `normalExecutable: true`, exact binary
+hash/size, source commit and `trackedInputs` including `tauri.conf.json`. The
+manifest must refer to `native/target/release/loklm-native.exe`. Do not bundle
+while another build can replace that executable. Unset `CARGO_TARGET_DIR`.
+
+From the repository root, validate without compilation or packaging:
+
+```powershell
+pwsh -File native/scripts/package-windows.ps1 `
+  -BuildManifest docs/migration/evidence/windows-history-executable.json
+```
+
+The historical history manifest is an example, not an instruction to accept an
+outdated hash. Select the manifest of the actual accepted candidate. A changed
+executable or base configuration is rejected. The manifest is supplied build
+evidence, not a cryptographic attestation of how the executable was compiled.
+
+Once the packaging resource slot is available:
+
+```powershell
+pwsh -File native/scripts/package-windows.ps1 `
+  -BuildManifest docs/migration/evidence/CURRENT-NORMAL-executable.json -Bundle
+```
+
+This runs `cargo tauri bundle --ci --no-sign --bundles nsis --config
+tauri.installer.conf.json` in `native/desktop`; it does not run a compiler,
+install the result, launch the app or access a vault. The installed Tauri CLI
+must support these flags (preparation used 2.11.2). First packaging may download
+NSIS tooling. The script rejects a changed binary after bundling, requires one
+new installer, and writes its size/hash plus input manifest/config hashes under
+ignored `native/artifacts`. A second packager cannot share its lock. Inspect the
+owner before removing a leftover lock; the script never removes an existing one.
+
+## Manual testing
+
+1. On an isolated Windows account/VM, record the installer and admitted binary
+   SHA256. Leave the original Electron installation and vault untouched. Use a
+   fresh synthetic vault directory, not a personal vault.
+2. Run the installer in German, then separately English. It should offer only
+   the native preview identity and install per user. Verify installation path,
+   Start Menu entry and uninstall metadata are distinct from Electron. Do not
+   approve replacing the original app if the displayed identity differs.
+3. Verify the installed `loklm-native.exe` hash equals the admitted normal hash,
+   and that `licenses` contains every configured notice. Launch with
+   `LOKLM_NATIVE_DATA_DIR` pointing to the synthetic directory. Exercise create,
+   unlock, import, source navigation, history, settings, lock and restart using
+   the desktop acceptance guide; record any missing-runtime failure.
+4. Repeat on a clean machine without WebView2, with network available: verify
+   the bootstrapper installs the required runtime and the app launches. With
+   network blocked, failure must be explicit and must not alter the original
+   app or synthetic vault. This path has not yet been exercised.
+5. Close the preview, uninstall only **LokLM Native Preview**, and verify the
+   original Electron executable/data and synthetic vault bytes remain intact.
+   Leave any upstream uninstaller option to delete application data unchecked;
+   default-directory data deletion behavior also needs an isolated fixture.
+   Reinstall and reopen the synthetic vault. Check same-version reinstall and a
+   separately versioned upgrade; a forbidden downgrade must not be accepted.
+
+## Validation boundary
+
+The merged configuration passed the official `tauri-cli-v2.11.2`
+`crates/tauri-cli/schema.json` (SHA256
+`629adb16db48fff1b71d76195340f00bd8059c091d19eb1c27cd7aea54335af6`).
+PowerShell parsing passed. Three executed negative checks rejected a test-feature
+manifest, an alternate executable path and an invalid hash before packaging.
+The positive admitted-binary check awaits the desktop owner's next frozen build.
+
+Configuration and packaging orchestration are prepared. Actual installer
+generation, installed-executable validation, uninstall/reinstall and clean-host
+WebView2 recovery remain pending until their evidence is recorded. Local
+candidates are unsigned: no trusted publisher, SmartScreen reputation, updater
+or signing claim is made. The existing notices explicitly acknowledge that a
+complete transitive license-text inventory still needs review before public
+distribution. Models are not included or downloaded by this installer.

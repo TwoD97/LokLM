@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "licenseFile": "../../LICENSE",
+    "resources": {
+      "../../LICENSE": "licenses/LOKLM-LICENSE.txt",
+      "../../THIRD_PARTY_NOTICES.md": "licenses/ORIGINAL-THIRD-PARTY-NOTICES.md",
+      "../THIRD_PARTY_NOTICES.md": "licenses/NATIVE-THIRD-PARTY-NOTICES.md",
+      "../crates/core/vendor/sqlite3mc/LICENSE": "licenses/SQLITE3MC-LICENSE.txt"
+    },
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "German"],
+        "displayLanguageSelector": true,
+        "startMenuFolder": "LokLM Native Preview"
+      }
+    }
+  }
+}
