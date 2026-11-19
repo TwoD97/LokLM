@@ -239,8 +239,11 @@ installing over the old app or migrating real data needs final user approval.
    readable; screenshot both hover and resting states. The saved integrated light
    screenshot records the earlier failure and must remain as evidence.
 3. Save a theme/security change, close and reopen the app, and verify persistence.
-   The source-only class fix reuses the original Settings button styles; native
-   rebuild and visual verification are pending the next coordinated slot.
+   The class fix reuses the original Settings button styles. Normal `03e30200`
+   passes the repeated workflow; dark General and light Advanced hover/rest
+   screenshots are recorded in `evidence/native-settings-normal.json`. Set
+   `LOKLM_NATIVE_BUILD_MANIFEST=docs/migration/evidence/windows-settings-executable.json`
+   when repeating `node native/scripts/normal-history.mjs` for this frozen binary.
 
 ### Historical CPU checked-model preparation (superseded; do not run)
 

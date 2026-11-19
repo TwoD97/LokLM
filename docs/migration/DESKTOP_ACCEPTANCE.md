@@ -138,8 +138,8 @@ reused for General/System/Advanced, but the light-theme Save settings label was
 unreadable: functional save passes while this visual check fails. That defect
 has a source correction removing the native primary-button override so the
 original Settings button foreground/background and hover pair apply together.
-Rebuilt visual acceptance remains pending; it is not hidden by the functional
-result. Other original UI differences remain listed above. Both fixture processes
+The subsequent Settings correction milestone below validates the rebuilt control;
+the frozen integrated artifact and its failure screenshot remain unchanged. Other original UI differences remain listed above. Both fixture processes
 and CDP connections closed gracefully; no model was loaded. The separate checked
 model harness builds, but actual generated answers, private-phase runtime behavior
 and generated multi-turn/cancel/lock races remain pending coordinated model work.
@@ -156,6 +156,50 @@ not complete chunker equivalence. Repair requires actual original boundary cases
 and versioned new-import provenance. Existing imported chunks/indexes must not be
 silently rewritten. This is a known release parity gap, not a claimed equivalent
 optimization.
+
+## Validated Settings correction with original styles
+
+Normal executable `03e302009b1cfff2c86583759fb2e2f1956dc7c82f5a40ae17b44b6c7736a04f`
+is 16,332,800 bytes, built from `d1c1ea0` with UI correction `c306bfa`; root's
+packaging-docs-only `e8dfd35` changed during the build and is not a new application
+input. See [build manifest](evidence/windows-settings-executable.json) and
+[normal no-model acceptance](evidence/native-settings-normal.json).
+
+The original Settings button foreground/background and hover styles now apply
+together. Dark General and light Advanced save labels are readable both hovered
+and at rest in inspected screenshots. Normal copied-vault history, saved sources,
+rename/new/delete, theme/security restart, workspace denial, confirmed source
+removal and lock pass again; 900×620 CSS viewport has no horizontal overflow.
+Nine saved screenshots were inspected. All 19 normal parser dispatch checks pass.
+This does not claim full UI parity, GPU inference or matched performance.
+
+All owned build/native/CDP processes exited and the slot was explicitly released.
+The original `12eb3251` normal, old HTML picker adapter and prior evidence retain
+their identities. New frozen normal copy:
+`native/artifacts/loklm-native-settings-normal.exe`. No model inference ran.
+
+## Integrated code parser boundary (not a folder-import UI)
+
+Reviewed owner commits `96c8a99` and `a632a46` were cherry-picked as `c20ca08`
+and `4938e6a`. The release worktree's documents 14 and desktop 3 release tests
+pass, including 110 actual original code/SQLite cases (254 chunks), the prior
+451 HTML cases, and checked orchestration tests. Strict release all-target
+Clippy passes for documents/desktop. The original owner's debug cancellation
+example measured 82 ms cancellation and 81 ms lock from entry with a 5 ms request,
+then a clean subsequent parse; this is recorded owner evidence, not a local rerun.
+
+`documents::code::parse_code(bytes, options, ticket)` returns source text and
+separate original pre-storage UTF-16 units versus actual stored text, explicit
+NUL/surrogate transformations, original heuristic metadata and legacy virtual
+line numbers distinct from mapped physical source lines. No source/index is
+rewritten. See the exact contract and bounds in
+[CODE_SOURCE.md](../../native/crates/documents/CODE_SOURCE.md).
+
+This pure parser is not yet routed by desktop import. Filesystem/ignore policy,
+classification, extension admission, source retention/provenance storage, fresh
+embedding handling and UI source-line display remain integration gates. Stored
+text must not silently replace the original pre-storage embedding input. This
+does not fix the separate general Markdown/page scalar-vs-UTF-16 gap above.
 
 ## Remaining release gates (bounded groups)
 

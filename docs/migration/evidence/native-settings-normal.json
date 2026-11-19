@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\target\\release\\loklm-native.exe",
+  "bytes": 16332800,
+  "sha256": "03e302009b1cfff2c86583759fb2e2f1956dc7c82f5a40ae17b44b6c7736a04f",
+  "harnessSha256": "718c41e91a525c02eb74b06c61c4de9e34a5872ac3c76be84acf24f976617a9e",
+  "source": "d1c1ea0474f297c61864e0ef30b4ea7e716e4186",
+  "acceptanceCheckout": "e8dfd35eb3cc0fbb9e0f0e4f19cdf653624d68d4",
+  "phases": [
+    "settings-dark-hover-and-rest-screenshots-for-visual-review",
+    "dark-theme-and-minimum-900x620-css-viewport",
+    "original-conversation-citations-reader-escape-rename-tab-draft",
+    "no-hit-refusal-and-model-unavailable-failure-turns-persisted",
+    "settings-light-hover-and-rest-screenshots-for-visual-review",
+    "restart-restores-conversations-theme-security-setting-and-scope-denial",
+    "confirmed-chat-delete-preserves-docs-and-document-removal-retires-saved-links",
+    "lock-retires-history-and-original-fixtures-unchanged"
+  ],
+  "errors": [],
+  "scope": "Original fixture copy; normal CPU executable, no model or microphone. Actual generated answers, cancellation during generation, installer and performance remain separate gates; timer duration is covered only when the real-five-minute phase is present.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/settings-fix-settings-dark-hover.png",
+      "sha256": "adf66ce27a9b194757e9ff8d9e4f6234c69c9886a72da66d063fc8cdcb2d3171",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-settings-dark-rest.png",
+      "sha256": "173a94af4de2f7c410b3f7d0324efc7b94678e51e83bb1a9aa79aa86cbbafcea",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-settings-light-hover.png",
+      "sha256": "28136fc23477c8fddbe3e90ad817f8a779ba70bfd3bcddb0b75795a30495a1e4",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-settings-light-rest.png",
+      "sha256": "458410446375ecefed7aabde863c90f778fa5c91edc8ef695637dd1a5c7d8f44",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-history-library-dark-minimum.png",
+      "sha256": "b257864681121583efd61616914d28db1f6869ba504fc3a0015087253834edf0",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-history-library-dark.png",
+      "sha256": "8f794a9486096615b3e5d98d1580592c13bfa08aa7c5ec2d736c7bcaf286205c",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-history-chat-light.png",
+      "sha256": "46fe60d896d8add4b1c2077406810c012364486c15fc7f2d176f550124694ccb",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-history-settings-light.png",
+      "sha256": "db731f0d01e1bdb2e956f30bd0c92c19a7d633c0ace2da92d719f0388cf00890",
+      "inspected": true
+    },
+    {
+      "path": "docs/migration/evidence/settings-fix-history-source-reader.png",
+      "sha256": "8f844cc2280ee578aacba0427e4805e327ec98e1037a2c04fa2bc6073c867dad",
+      "inspected": true
+    }
+  ],
+  "visualReview": "Save settings label readable in dark General and light Advanced, both hovered and at rest; original layout preserved. Other UI parity gaps remain explicit.",
+  "notes": [
+    "All owned native/CDP processes closed gracefully and resource slot released.",
+    "No model loaded; CPU backend is not GPU acceptance.",
+    "Minimum viewport uses CSS emulation, not separate native-resize/performance acceptance.",
+    "Earlier integrated screenshots and12eb3251 failure remain unchanged; this is a separate normal executable.",
+    "Five-minute idle duration was measured at an earlier history milestone, not repeated here."
+  ]
+}
