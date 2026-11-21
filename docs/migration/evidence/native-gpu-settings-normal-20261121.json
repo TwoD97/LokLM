@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "normalExecutable": true,
+  "exe": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\loklm-g1\\release\\loklm-native.exe",
+  "sha256": "49757ea7cf303729d92d847aa45b997e4d20ca1871ba6cc20f9d66a7b8d564cc",
+  "harnessSha256": "4ff9e7a765293b0730b9e5591aca2a4b4929818a2380f30f5f47cf0268758a28",
+  "profile": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\normal-gpu-settings-AoyL9e",
+  "phases": [
+    "actual-default-build-unavailable-disabled-controls-no-device-fixtures",
+    "malicious-ipc-missing-selection-stale-revision-backend-index-denied-before-picker",
+    "unsupported-discovery-fails-before-init-and-retires-server-revision",
+    "workspace-navigation-retires-selection-without-history-document-mutation",
+    "lock-reunlock-no-stale-selection-original-fixtures-preserved"
+  ],
+  "errors": [],
+  "modelExecution": false,
+  "deviceQuery": false,
+  "hardwareAcceptance": false,
+  "scope": "Actual common-only normal binary: unsupported discovery only; no successful GPU fixtures or mocked hardware.",
+  "ownedProcessClosed": true,
+  "supervisor": {
+    "limitSeconds": 180,
+    "manifest": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\native\\artifacts\\gpu-integration-build-a6a18718-attempt2\\normal-build-manifest.json",
+    "manifestSha256": "476b9ad0c420206f3fccf67cd74fa878e405fb0e06cb1c9d1cd0791e80157759",
+    "startedUtc": "2026-11-21T16:53:51Z",
+    "command": [
+      "node",
+      "native/scripts/normal-gpu-settings.mjs"
+    ],
+    "pid": 2752,
+    "elapsedSeconds": 15.031000000002678,
+    "exitCode": 0
+  },
+  "processInspection": "No loklm-native process, profile-matching WebView or owned node2752 remained after exit.",
+  "screenshots": [
+    {
+      "path": "docs/migration/evidence/normal-gpu-settings-unavailable.png",
+      "sha256": "03b76f3009b96ae79cd2d39a0faa3c56291213c8fe8d0f58c7e65d671965bc30",
+      "inspected": true,
+      "finding": "Readable original System Settings layout; unavailable-backend text, disabled discovery and model controls, no clipping."
+    },
+    {
+      "path": "docs/migration/evidence/normal-gpu-settings-reunlock.png",
+      "sha256": "03b76f3009b96ae79cd2d39a0faa3c56291213c8fe8d0f58c7e65d671965bc30",
+      "inspected": true,
+      "finding": "Readable original System Settings layout; unavailable-backend text, disabled discovery and model controls, no clipping."
+    }
+  ],
+  "originalResultSha256": "cc66b172bcb167d0beddf39a9d1989cbe0485e280f3a6b4ebd631562e6156464"
+}

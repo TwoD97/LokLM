@@ -215,6 +215,102 @@ guarantee. These commands do not rebuild normal `target/release` binaries or
 Trunk/dist output. A later normal candidate should use a new isolated target and
 manifest in a separately bounded window. No wall-clock deadline grants execution.
 
+## Isolated release build checkpoint
+
+On 2026-11-21 the sequential 15-minute build grant stopped on its first failure
+after 216.109 seconds. Source checkout was `a6a18718`; all captured compiled
+inputs and historical executable hashes stayed unchanged. The supervisor and
+both owned build processes exited, and CPU2 was released before this writeup.
+
+`trunk build --release --offline --locked` passed in 36.062 seconds using the
+existing `native/target-wasm`. Its new bundle is retained in `native/dist`, with
+the previous bundle backed up under
+`native/artifacts/gpu-integration-build-a6a18718/previous-dist`. The WASM SHA256
+is `1a2e85c7ac2a3dde88fb0471e2060cbc07bdd1dd304b72454d1548031f6e0fbc`;
+the JavaScript SHA256 is
+`0b8fcf28ecf9be6ac3eaad645a34751316db95c3fda5e6b63b93ebd00a996aaf`.
+Original CSS hashes, generated HTML and all bundle files are recorded in the
+supervisor's `status.json`.
+
+The following default/common-only command used the new isolated target
+`native/target-gpu-integration-release-20261121` and exited 101 after 178.422
+seconds:
+
+```text
+cargo build --offline --locked --manifest-path native/Cargo.toml -p loklm-native --release -j2
+```
+
+The process-local environment retained two Cargo/CMake jobs, the reviewed
+libclang path, `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` and offline mode.
+Actual CMake C ABI probe output shows `/MD` and the forced CRT header. The probe
+compiled, but MSBuild FileTracker then reported `FTK1011` creating
+`link-cvtres.read.1.tlog` and `link-cvtres.write.1.tlog` beneath the deeply nested
+new target. This is a tracker-path failure, not a CRT assertion failure. A
+shorter isolated target is the proposed next diagnostic; it requires a new
+scheduled build grant. No source, guard or dependency repair was attempted.
+
+Evidence is retained in
+`native/artifacts/gpu-integration-build-a6a18718/{status.json,wasm.log,normal.log}`.
+There is no accepted normal executable or normal build manifest from this
+attempt. Native Settings acceptance, CUDA compilation and actual GPU execution
+remain unrun. No device query, model load or native UI was launched.
+
+The separately granted normal-only retry used the new external task-local target
+`C:/Users/denys/AppData/Local/LokLM-build-cache/loklm-g1`, leaving the failed target
+intact. It passed in 367.984 supervised seconds (Cargo reported 6m05s), with no
+source/environment change beyond the shorter target. No Trunk rerun occurred.
+The reused bundle and historical executables remained byte-identical. Both
+actual C/C++ ABI probes passed with `/MD` and the forced CRT header; eight actual
+native compile command logs also include both. CMake records CUDA, Vulkan,
+Metal and OpenMP OFF. The earlier 262-character tracker failure is preserved.
+
+New executable: `C:/Users/denys/AppData/Local/LokLM-build-cache/loklm-g1/release/loklm-native.exe`,
+16,503,296 bytes, SHA256
+`49757ea7cf303729d92d847aa45b997e4d20ca1871ba6cc20f9d66a7b8d564cc`.
+Its manifest is
+`native/artifacts/gpu-integration-build-a6a18718-attempt2/normal-build-manifest.json`
+(SHA256 `476b9ad0c420206f3fccf67cd74fa878e405fb0e06cb1c9d1cd0791e80157759`).
+`build-provenance.json` beside it records actual native commands/cache hashes.
+The application source remains `554e91d4`, WASM build checkout `a6a18718`, and
+normal admitted checkout `988fd104`. Terminal checkout `b552b384` differs only
+by the root's packaging documentation and ignore entry for preserved build
+output. All recorded compiled inputs and lock hashes remained unchanged.
+
+CPU2 was released immediately after completion; no Cargo/rustc/CL/CMake/MSBuild
+process remained in the subsequent read-only inventory. The manifest describes
+a normal common-only build, with no compiled GPU backend, and explicitly marks
+native UI acceptance and GPU execution pending. It is not an installer or a
+hardware acceptance result.
+
+The separately granted no-model Settings harness then passed all five phases in
+15.031 supervised seconds against this exact manifest/executable. It verified
+the actual common-only unavailable-backend message and disabled controls,
+missing/stale/wrong selection IPC denial before picker access, unsupported
+discovery retiring its server revision, workspace navigation preserving
+documents/history, and lock/reunlock without stale selection. Browser errors
+were empty. The harness closed the native app and CDP gracefully; subsequent
+process inspection found no owned app, profile WebView or node process. The
+native/browser slot was released before screenshot review.
+
+Both saved screenshots were inspected: the original Settings layout and text
+are readable without clipping at the captured size, with the expected disabled
+controls. They are byte-identical before/after reunlock (SHA256
+`03b76f3009b96ae79cd2d39a0faa3c56291213c8fe8d0f58c7e65d671965bc30`).
+No successful device data was fabricated, no native GPU enumeration succeeded,
+and no picker, model or GPU operation was run. Runtime acceptance covers only
+the explicit unavailable-backend and state boundaries of this normal build.
+
+Frozen evidence:
+
+- `docs/migration/evidence/windows-gpu-common-executable-20261121.json` records
+  the exact executable, all 2,171 tracked input hashes and nine bundle hashes.
+- `docs/migration/evidence/gpu-common-build-provenance-20261121.json` records
+  actual C/C++ commands, CRT/backend configuration and retained failed attempt.
+- `docs/migration/evidence/native-gpu-settings-normal-20261121.json` records
+  the five runtime phases, supervisor exit, closure and inspected PNG hashes.
+- `docs/migration/evidence/normal-gpu-settings-unavailable.png` and
+  `docs/migration/evidence/normal-gpu-settings-reunlock.png` preserve the views.
+
 ## Manual testing
 
 1. After a compiler slot is granted, build/test the default desktop and WASM UI
