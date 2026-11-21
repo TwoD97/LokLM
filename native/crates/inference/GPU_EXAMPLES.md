@@ -1,6 +1,6 @@
 # Explicit GPU example reporting
 
-Current compile result: [CUDA attempt 5 succeeded](CUDA_BUILD_20261121.md) at source `6f7b2493`; all four examples linked. Device, DLL-resolution and model acceptance remain unrun. Historical results below retain their original scope.
+Current result: [CUDA attempt 5 compiled](CUDA_BUILD_20261121.md) and [actual device/model checks passed](GPU_RUNTIME_20261121.md) at source `6f7b2493`, covering ordinary/checked Qwen generation, both embedders and reranking. Desktop CUDA acceptance, full runtime DLL provenance and performance remain open. Historical results below retain their original scope.
 
 ## Current source follow-up: explicit Qwen3 embedding mode
 
