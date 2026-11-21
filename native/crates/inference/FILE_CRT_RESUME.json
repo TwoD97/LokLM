@@ -1,0 +1,390 @@
+{
+  "passed": true,
+  "build": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\build",
+  "cache_sha256": "5795989e0942f702fa12f7fb4aa0c9e380e2a18d2aad1966596e94746fb8504b",
+  "tlog_sha256": "c3a8720fc47674281ed432447f61b761983a3f08b7b246cc27fdb3234412b732",
+  "objects": [
+    {
+      "source": "ggml.c",
+      "source_sha256": "7e8bf2b60598b50d718f46aa3c36c9293b10f4e7dfde6844f0693e6fc976d505",
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\build\\ggml\\src\\ggml-base.dir\\RelWithDebInfo\\ggml.c.obj",
+      "sha256": "a9a7cdbffdbe7d2ead7fe6072390f572e5e11499a43d74695b43c137d52bf190",
+      "guard_sha256": "d957629ba0d552274811620b304103084db277ba5c5f455220a1146354f318de"
+    },
+    {
+      "source": "gguf.cpp",
+      "source_sha256": "7505d6a434dc740941a682fd3b476ef9bd9893ab76adf18c9969daa528bd5be5",
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\build\\ggml\\src\\ggml-base.dir\\RelWithDebInfo\\gguf.obj",
+      "sha256": "203c9f494182cdab1491a262abea8282e76841c99184a3597f9092e86b29b656",
+      "guard_sha256": "d957629ba0d552274811620b304103084db277ba5c5f455220a1146354f318de"
+    },
+    {
+      "source": "wrapper_common.cpp",
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\d39c84c0f2acb80a-wrapper_common.o",
+      "sha256": "2d0b8bd959b69f94fc68a292c3c5a4ccfa1baac0cfa7ff85cc5d44b66e94a4a4"
+    }
+  ],
+  "negatives": [
+    {
+      "source": "ggml.c",
+      "crt": "/MT",
+      "exit": 2,
+      "log_sha256": "56bad350f191fde28da550aa72c0d2e6c1f4c8ee38d8fb10da38e66f46e490fb",
+      "argv": [
+        "/c",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\.",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\TARGET\\DEBUG\\BUILD\\LLAMA-CPP-SYS-2-5617BF9F5E611F8D\\OUT\\BUILD\\GGML\\SRC",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\..\\INCLUDE",
+        "/Zi",
+        "/nologo",
+        "/W0",
+        "/WX-",
+        "/diagnostics:column",
+        "/O2",
+        "/Ob2",
+        "/D",
+        "_MBCS",
+        "/D",
+        "NDEBUG",
+        "/D",
+        "_CRT_SECURE_NO_WARNINGS",
+        "/D",
+        "GGML_SCHED_MAX_COPIES=4",
+        "/D",
+        "_XOPEN_SOURCE=600",
+        "/D",
+        "CMAKE_INTDIR=\"RelWithDebInfo\"",
+        "/MT",
+        "/GS",
+        "/fp:precise",
+        "/Zc:wchar_t",
+        "/Zc:forScope",
+        "/Zc:inline",
+        "/std:c11",
+        "/FoC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\ggml.c-MT.obj",
+        "/FdC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\ggml.c-MT.pdb",
+        "/external:W0",
+        "/Gd",
+        "/TC",
+        "/wd4005",
+        "/wd4244",
+        "/wd4267",
+        "/wd4305",
+        "/wd4566",
+        "/wd4996",
+        "/wd4702",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "-Brepro",
+        "-Brepro",
+        "/utf-8",
+        "/bigobj",
+        "C:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\GGML.C"
+      ]
+    },
+    {
+      "source": "ggml.c",
+      "crt": "/MDd",
+      "exit": 2,
+      "log_sha256": "56bad350f191fde28da550aa72c0d2e6c1f4c8ee38d8fb10da38e66f46e490fb",
+      "argv": [
+        "/c",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\.",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\TARGET\\DEBUG\\BUILD\\LLAMA-CPP-SYS-2-5617BF9F5E611F8D\\OUT\\BUILD\\GGML\\SRC",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\..\\INCLUDE",
+        "/Zi",
+        "/nologo",
+        "/W0",
+        "/WX-",
+        "/diagnostics:column",
+        "/O2",
+        "/Ob2",
+        "/D",
+        "_MBCS",
+        "/D",
+        "NDEBUG",
+        "/D",
+        "_CRT_SECURE_NO_WARNINGS",
+        "/D",
+        "GGML_SCHED_MAX_COPIES=4",
+        "/D",
+        "_XOPEN_SOURCE=600",
+        "/D",
+        "CMAKE_INTDIR=\"RelWithDebInfo\"",
+        "/MDd",
+        "/GS",
+        "/fp:precise",
+        "/Zc:wchar_t",
+        "/Zc:forScope",
+        "/Zc:inline",
+        "/std:c11",
+        "/FoC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\ggml.c-MDd.obj",
+        "/FdC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\ggml.c-MDd.pdb",
+        "/external:W0",
+        "/Gd",
+        "/TC",
+        "/wd4005",
+        "/wd4244",
+        "/wd4267",
+        "/wd4305",
+        "/wd4566",
+        "/wd4996",
+        "/wd4702",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "-Brepro",
+        "-Brepro",
+        "/utf-8",
+        "/bigobj",
+        "C:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\GGML.C"
+      ]
+    },
+    {
+      "source": "gguf.cpp",
+      "crt": "/MT",
+      "exit": 2,
+      "log_sha256": "fc4cb4449f0d89bf02b599b2ac22ab0ddb1f8084c650ab7fcaec09b03507d317",
+      "argv": [
+        "/c",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\.",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\TARGET\\DEBUG\\BUILD\\LLAMA-CPP-SYS-2-5617BF9F5E611F8D\\OUT\\BUILD\\GGML\\SRC",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\..\\INCLUDE",
+        "/Zi",
+        "/nologo",
+        "/W0",
+        "/WX-",
+        "/diagnostics:column",
+        "/O2",
+        "/Ob2",
+        "/D",
+        "_MBCS",
+        "/D",
+        "NDEBUG",
+        "/D",
+        "_CRT_SECURE_NO_WARNINGS",
+        "/D",
+        "GGML_SCHED_MAX_COPIES=4",
+        "/D",
+        "_XOPEN_SOURCE=600",
+        "/D",
+        "CMAKE_INTDIR=\"RelWithDebInfo\"",
+        "/MT",
+        "/GS",
+        "/fp:precise",
+        "/Zc:wchar_t",
+        "/Zc:forScope",
+        "/Zc:inline",
+        "/std:c++17",
+        "/FoC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\gguf.cpp-MT.obj",
+        "/FdC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\gguf.cpp-MT.pdb",
+        "/external:W0",
+        "/Gd",
+        "/TP",
+        "/wd4005",
+        "/wd4244",
+        "/wd4267",
+        "/wd4305",
+        "/wd4566",
+        "/wd4996",
+        "/wd4702",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "-Brepro",
+        "-Brepro",
+        "/utf-8",
+        "/bigobj",
+        "C:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\GGUF.CPP"
+      ]
+    },
+    {
+      "source": "gguf.cpp",
+      "crt": "/MDd",
+      "exit": 2,
+      "log_sha256": "fc4cb4449f0d89bf02b599b2ac22ab0ddb1f8084c650ab7fcaec09b03507d317",
+      "argv": [
+        "/c",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\.",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\TARGET\\DEBUG\\BUILD\\LLAMA-CPP-SYS-2-5617BF9F5E611F8D\\OUT\\BUILD\\GGML\\SRC",
+        "/IC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\..\\INCLUDE",
+        "/Zi",
+        "/nologo",
+        "/W0",
+        "/WX-",
+        "/diagnostics:column",
+        "/O2",
+        "/Ob2",
+        "/D",
+        "_MBCS",
+        "/D",
+        "NDEBUG",
+        "/D",
+        "_CRT_SECURE_NO_WARNINGS",
+        "/D",
+        "GGML_SCHED_MAX_COPIES=4",
+        "/D",
+        "_XOPEN_SOURCE=600",
+        "/D",
+        "CMAKE_INTDIR=\"RelWithDebInfo\"",
+        "/MDd",
+        "/GS",
+        "/fp:precise",
+        "/Zc:wchar_t",
+        "/Zc:forScope",
+        "/Zc:inline",
+        "/std:c++17",
+        "/FoC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\gguf.cpp-MDd.obj",
+        "/FdC:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\artifacts\\file-crt-2610-resumed-v2\\gguf.cpp-MDd.pdb",
+        "/external:W0",
+        "/Gd",
+        "/TP",
+        "/wd4005",
+        "/wd4244",
+        "/wd4267",
+        "/wd4305",
+        "/wd4566",
+        "/wd4996",
+        "/wd4702",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "/FIC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H",
+        "-Brepro",
+        "-Brepro",
+        "/utf-8",
+        "/bigobj",
+        "C:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\LLAMA.CPP\\GGML\\SRC\\GGUF.CPP"
+      ]
+    }
+  ],
+  "model_loaded": false,
+  "source_commit": "2610ad6b5b95227e2fbc24c6d842d531dd7d3f06",
+  "scope": "Actual compiled C/C++/wrapper runtime markers and negative C/C++ replays; no real-model/mmap/GPU acceptance.",
+  "verifier_sha256": "d9014cebe333a0527424e202201b4a32035f084aca1bb74d9930a0fbe1f414bb",
+  "diagnostics": [
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/ggml.c-MDd.log",
+      "sha256": "56bad350f191fde28da550aa72c0d2e6c1f4c8ee38d8fb10da38e66f46e490fb"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/ggml.c-MDd.pdb",
+      "sha256": "55765cd05795d973cc5d8a113942093c04ea929a04dbaa109e02d0afe5d348c7"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/ggml.c-MT.log",
+      "sha256": "56bad350f191fde28da550aa72c0d2e6c1f4c8ee38d8fb10da38e66f46e490fb"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/ggml.c-MT.pdb",
+      "sha256": "55765cd05795d973cc5d8a113942093c04ea929a04dbaa109e02d0afe5d348c7"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/ggml.c.directives.txt",
+      "sha256": "a1609fa154e120b5b9679bbada4e4f8f2c3d5cd6b6e362943d28396a9c4decd8"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/gguf.cpp-MDd.log",
+      "sha256": "fc4cb4449f0d89bf02b599b2ac22ab0ddb1f8084c650ab7fcaec09b03507d317"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/gguf.cpp-MDd.pdb",
+      "sha256": "55765cd05795d973cc5d8a113942093c04ea929a04dbaa109e02d0afe5d348c7"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/gguf.cpp-MT.log",
+      "sha256": "fc4cb4449f0d89bf02b599b2ac22ab0ddb1f8084c650ab7fcaec09b03507d317"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/gguf.cpp-MT.pdb",
+      "sha256": "55765cd05795d973cc5d8a113942093c04ea929a04dbaa109e02d0afe5d348c7"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/gguf.cpp.directives.txt",
+      "sha256": "9008efdada74ff06022aec054c393c81869d4bef040f618500e03e92566d9d73"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/report.json",
+      "sha256": "968ddc5904baee6c79d2551c6275e8c8155d9fc494d9da3a68485bedd5e182fe"
+    },
+    {
+      "path": "native/artifacts/file-crt-2610-resumed-v2/wrapper_common.directives.txt",
+      "sha256": "5502e18c4e15a196985245e470d66fca02922d312fca35afd39d12e5a5a96816"
+    }
+  ],
+  "raw_directives": {
+    "ggml.c.directives.txt": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\build\\ggml\\src\\ggml-base.dir\\RelWithDebInfo\\ggml.c.obj\n\nFile Type: EXTENDED COFF OBJECT\n\n   Linker Directives\n   -----------------\n   /FAILIFMISMATCH:LokLM_FILE_CRT=MD-application-v1\n   /DEFAULTLIB:MSVCRT\n   /DEFAULTLIB:OLDNAMES\n\n  Summary\n\n          20 .bss\n        4E40 .chks64\n         768 .data\n       43590 .debug$S\n          C0 .debug$T\n          62 .drectve\n        15FC .pdata\n        462C .rdata\n       11D30 .text$mn\n           1 .voltbl\n        1E08 .xdata\n",
+    "gguf.cpp.directives.txt": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\build\\ggml\\src\\ggml-base.dir\\RelWithDebInfo\\gguf.obj\n\nFile Type: EXTENDED COFF OBJECT\n\n   Linker Directives\n   -----------------\n   /FAILIFMISMATCH:LokLM_FILE_CRT=MD-application-v1\n   /FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0\n   /FAILIFMISMATCH:_MSC_VER=1900\n   /FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0\n   /FAILIFMISMATCH:RuntimeLibrary=MD_DynamicRelease\n   /DEFAULTLIB:msvcprt\n   /alternatename:_Avx2WmemEnabled=_Avx2WmemEnabledWeakValue\n   /FAILIFMISMATCH:annotate_string=0\n   /FAILIFMISMATCH:annotate_vector=0\n   /DEFAULTLIB:MSVCRT\n   /DEFAULTLIB:OLDNAMES\n\n  Summary\n\n          10 .CRT$XCU\n          24 .bss\n        5010 .chks64\n          C6 .data$r\n          74 .data$rs\n       80FAC .debug$S\n          C0 .debug$T\n         1AA .drectve\n        2418 .pdata\n        1110 .rdata\n         308 .rdata$r\n         421 .text$di\n       1740B .text$mn\n         88F .text$x\n          C6 .text$yd\n          1F .voltbl\n        3A2E .xdata\n          F8 .xdata$x\n",
+    "wrapper_common.directives.txt": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target\\debug\\build\\llama-cpp-sys-2-5617bf9f5e611f8d\\out\\d39c84c0f2acb80a-wrapper_common.o\n\nFile Type: COFF OBJECT\n\n   Linker Directives\n   -----------------\n   /FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0\n   /FAILIFMISMATCH:annotate_string=0\n   /FAILIFMISMATCH:annotate_vector=0\n   /FAILIFMISMATCH:_MSC_VER=1900\n   /FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0\n   /FAILIFMISMATCH:RuntimeLibrary=MD_DynamicRelease\n   /DEFAULTLIB:msvcprt\n   /alternatename:_Avx2WmemEnabled=_Avx2WmemEnabledWeakValue\n   /FAILIFMISMATCH:LokLM_FILE_CRT=MD-application-v1\n   /DEFAULTLIB:uuid.lib\n   /DEFAULTLIB:uuid.lib\n   /DEFAULTLIB:MSVCRT\n   /DEFAULTLIB:OLDNAMES\n\n  Summary\n\n           4 .bss\n        4D58 .chks64\n          77 .data$r\n       7096C .debug$S\n      170244 .debug$T\n         1D8 .drectve\n        195C .pdata\n         176 .rdata\n         150 .rdata$r\n        E580 .text$mn\n         444 .text$x\n         166 .voltbl\n        1570 .xdata\n          A4 .xdata$x\n"
+  },
+  "raw_negative_diagnostics": {
+    "ggml.c-MDd.log": "GGML.C\nC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H(5,1): fatal error C1189: #error:  \"LokLM FILE bridge requires reviewed MSVC dynamic non-debug application CRT\"\n",
+    "ggml.c-MT.log": "GGML.C\nC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H(5,1): fatal error C1189: #error:  \"LokLM FILE bridge requires reviewed MSVC dynamic non-debug application CRT\"\n",
+    "gguf.cpp-MDd.log": "GGUF.CPP\nC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H(5,1): fatal error C1189: #error:  \"LokLM FILE bridge requires reviewed MSVC dynamic non-debug application CRT\"\n",
+    "gguf.cpp-MT.log": "GGUF.CPP\nC:\\USERS\\DENYS\\ORCA\\WORKSPACES\\LOKLM\\LOKLM-TAURI-RUST\\NATIVE\\CRATES\\INFERENCE\\VENDOR\\LLAMA-CPP-SYS-2-0.1.161\\MODEL_FILE_CRT.H(5,1): fatal error C1189: #error:  \"LokLM FILE bridge requires reviewed MSVC dynamic non-debug application CRT\"\n"
+  },
+  "completed_checks": [
+    {
+      "name": "defaultInference",
+      "exit": 0,
+      "passed_count": 24,
+      "log": "native/artifacts/file-bridge-inference-2610-resumed.log",
+      "sha256": "0f8ad0e9573c23a52d63cc66a12d17763a32129283ba1ba1b31df3121d3c2012",
+      "output": "   Compiling bindgen v0.72.1\n   Compiling llama-cpp-sys-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161)\nwarning: use of deprecated method `cc::Tool::env`: use `get_envs` instead\n   --> crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\build.rs:694:14\n    |\n694 |             .env()\n    |              ^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `llama-cpp-sys-2` (build script) generated 1 warning\n   Compiling llama-cpp-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-2-0.1.161)\nwarning: variant `Mtmd` is never constructed\n  --> crates\\inference\\vendor\\llama-cpp-2-0.1.161\\src\\log.rs:75:5\n   |\n71 | pub(super) enum Module {\n   |                 ------ variant in this enum\n...\n75 |     Mtmd,\n   |     ^^^^\n   |\n   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\n   Compiling loklm-inference v0.1.0 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference)\nwarning: `llama-cpp-2` (lib) generated 1 warning\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.74s\n     Running unittests src\\lib.rs (native\\target\\debug\\deps\\loklm_inference-c81c1d2b084497fa.exe)\n\nrunning 24 tests\ntest gpu_policy::tests::bounded_inventory_complete_budget_and_overflow ... ok\ntest gpu_policy::tests::compile_selection_is_not_runtime_discovery ... ok\ntest gpu_policy::tests::exact_fit_retains_explicit_selection_and_layers ... ok\ntest gpu_policy::tests::insufficient_unknown_and_inconsistent_memory_fail ... ok\ntest gpu_policy::tests::no_implicit_device_backend_or_cpu_fallback ... ok\ntest gpu_runtime_policy::tests::caller_cannot_lower_native_estimate_and_zero_kv_is_valid ... ok\ntest gpu_runtime_policy::tests::layers_are_exact_and_execution_cannot_be_stale_or_skipped ... ok\ntest gpu_runtime_policy::tests::missing_simulation_and_overflow_fail_closed ... ok\ntest llama::bounded::tests::cancellation_at_last_thought_and_each_forced_closing_token_is_fail_closed ... ok\ntest llama::bounded::tests::original_natural_and_forced_boundaries_commit_once_with_combined_budget ... ok\ntest llama::bounded::tests::rejects_early_eog_bad_plan_and_no_room_for_final_token ... ok\ntest llama::bounded::tests::revocation_before_after_sampling_and_decode_never_returns_counts ... ok\ntest llama::gpu::tests::file_error_and_revocation_boundary_remains_explicit ... ok\ntest llama::gpu::tests::profiles_pin_original_dimensions_and_numeric_policy ... ok\ntest llama::gpu::tests::revoked_native_result_is_not_published_and_owned_value_drops ... ok\ntest llama::gpu::tests::waiting_model_acquisition_is_cancellable_and_rechecks_epoch ... ok\ntest llama::stream::tests::decoder_preserves_bytes_and_rejects_incomplete_final_scalars ... ok\ntest llama::stream::tests::repeating_prose_aborts_but_whitespace_does_not ... ok\ntest llama::stream::tests::thinking_never_crosses_split_boundaries ... ok\ntest llama::tests::exact_admission_keeps_output_and_margin_without_overflow ... ok\ntest llama::tests::implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend ... ok\ntest llama::tests::opened_hash_ignores_rebound_path_and_rewinds_shared_cursor ... ok\ntest llama::tests::verifies_digest_and_revocation_without_loading_models ... ok\ntest llama::tests::original_admitted_catalog_schemas_compile_with_pinned_cpp_converter ... ok\n\ntest result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s\n\n   Doc-tests loklm_inference\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "name": "nativeSuitesAndPolicy",
+      "exit": 0,
+      "passed_count": 7,
+      "log": "native/artifacts/file-native-2610-resumed.log",
+      "sha256": "8dcd2574913b3a3835c8270b6f977dc8b784a7b6152e5bdd7b4899f77e8eaf39",
+      "output": "gpu_observer_state.cpp\ngpu_observer_state passed\ngpu_observer_native.cpp\ngpu_observer_native passed\ngpu_memory_native.cpp\ngpu_memory_native passed\nmodel_file_state.cpp\nmodel_file_state passed\nmodel_file_windows.cpp\nSKIP ancestor rename: filesystem denied; same-handle CRT tests still run\nreal Win32/CRT ownership passed; GGUF and model calls are doubles\nmodel_file_windows passed\nCRT /MT rejected at intended guard\nCRT /MDd rejected at intended guard\n\nrunning 2 tests\ntest tests::explicit_c_and_cpp_flags_cannot_discard_forced_guard ... ok\ntest tests::accepted_profile_never_implies_static_or_debug_crt ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "name": "noDefaultInference",
+      "exit": 0,
+      "passed_count": 5,
+      "log": "native/artifacts/file-policy-2610-resumed.log",
+      "sha256": "98458a231a7c8b6035de9049fb4d9f5af6bef6ae0409ce2598611313c4a63b77",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.61s\n     Running unittests src\\lib.rs (native\\target\\debug\\deps\\loklm_inference-13fa13689c4989de.exe)\n\nrunning 5 tests\ntest gpu_policy::tests::bounded_inventory_complete_budget_and_overflow ... ok\ntest gpu_policy::tests::compile_selection_is_not_runtime_discovery ... ok\ntest gpu_policy::tests::exact_fit_retains_explicit_selection_and_layers ... ok\ntest gpu_policy::tests::insufficient_unknown_and_inconsistent_memory_fail ... ok\ntest gpu_policy::tests::no_implicit_device_backend_or_cpu_fallback ... ok\n\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests loklm_inference\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "name": "ownershipHarness",
+      "exit": 0,
+      "passed_count": 8,
+      "log": "native/artifacts/file-harness-2610-resumed.log",
+      "sha256": "144afe30dde623089bf1576dbedebbb9c5607d0fb99457efe76f3a1efb26cec2",
+      "output": "   Compiling bindgen v0.72.1\n   Compiling llama-cpp-sys-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161)\nwarning: use of deprecated method `cc::Tool::env`: use `get_envs` instead\n   --> crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\build.rs:694:14\n    |\n694 |             .env()\n    |              ^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `llama-cpp-sys-2` (build script) generated 1 warning\n   Compiling llama-cpp-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-2-0.1.161)\nwarning: variant `Mtmd` is never constructed\n  --> crates\\inference\\vendor\\llama-cpp-2-0.1.161\\src\\log.rs:75:5\n   |\n71 | pub(super) enum Module {\n   |                 ------ variant in this enum\n...\n75 |     Mtmd,\n   |     ^^^^\n   |\n   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `llama-cpp-2` (lib) generated 1 warning\n   Compiling loklm-observation-tests v0.1.0 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\observation-tests)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 48s\n     Running unittests lib.rs (native\\target\\debug\\deps\\loklm_observation_tests-a66e54440f20418a.exe)\n\nrunning 8 tests\ntest model_file::tests::null_owner_is_rejected_without_crt_or_model_access ... ok\ntest model_file::tests::status_preserves_split_and_unknown_errors ... ok\ntest observation::tests::attachment_success_failure_and_unwind_free_context_before_observer ... ok\ntest observation::tests::construction_failure_keeps_observer_alive_until_native_returns ... ok\ntest observation::tests::null_and_foreign_registration_cannot_match ... ok\ntest observation::tests::null_native_handles_never_create_observations ... ok\ntest observation::tests::observed_owner_and_context_are_send ... ok\ngguf_init_from_reader: failed to read key-value pairs\ntest model_file::tests::real_metadata_preflight_rejects_splits_and_preserves_original ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n"
+    },
+    {
+      "name": "strictDefaultClippy",
+      "exit": 0,
+      "passed_count": null,
+      "log": "native/artifacts/file-clippy-default-2610-resumed.log",
+      "sha256": "5b9ccf481b2ac541c3643a8fa3f2e9143aa872e841e7ae9b1e4d6473ad34025a",
+      "output": "   Compiling bindgen v0.72.1\n   Compiling llama-cpp-sys-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161)\nwarning: use of deprecated method `cc::Tool::env`: use `get_envs` instead\n   --> crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\build.rs:694:14\n    |\n694 |             .env()\n    |              ^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `llama-cpp-sys-2` (build script) generated 1 warning\n    Checking llama-cpp-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-2-0.1.161)\nwarning: variant `Mtmd` is never constructed\n  --> crates\\inference\\vendor\\llama-cpp-2-0.1.161\\src\\log.rs:75:5\n   |\n71 | pub(super) enum Module {\n   |                 ------ variant in this enum\n...\n75 |     Mtmd,\n   |     ^^^^\n   |\n   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `llama-cpp-2` (lib) generated 1 warning\n    Checking loklm-inference v0.1.0 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 51s\n"
+    },
+    {
+      "name": "strictNoDefaultClippy",
+      "exit": 0,
+      "passed_count": null,
+      "log": "native/artifacts/file-clippy-policy-2610-resumed.log",
+      "sha256": "99c61bb41db630445dfbb2b08f6e7ab7ca9c4e69b9b89f49c0965fadd866fa52",
+      "output": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s\n"
+    },
+    {
+      "name": "strictHarnessClippy",
+      "exit": 0,
+      "passed_count": null,
+      "log": "native/artifacts/file-clippy-harness-2610-resumed.log",
+      "sha256": "dfc08b8a56a775157a33219219849d2d8e3bbcad90cc094feaf04f4ba23f3259",
+      "output": "warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead\n   --> crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\build.rs:694:14\n    |\n694 |             .env()\n    |              ^^^\n    |\n    = note: `#[warn(deprecated)]` on by default\n\nwarning: `llama-cpp-sys-2` (build script) generated 1 warning\n    Checking llama-cpp-sys-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161)\n    Checking llama-cpp-2 v0.1.161 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-2-0.1.161)\nwarning: variant `Mtmd` is never constructed\n  --> crates\\inference\\vendor\\llama-cpp-2-0.1.161\\src\\log.rs:75:5\n   |\n71 | pub(super) enum Module {\n   |                 ------ variant in this enum\n...\n75 |     Mtmd,\n   |     ^^^^\n   |\n   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis\n   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nwarning: `llama-cpp-2` (lib) generated 1 warning\n    Checking loklm-observation-tests v0.1.0 (C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\observation-tests)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s\n"
+    }
+  ],
+  "lock_sha256": "236f7b8bb93a08abe407de189db77e049088ca054fc06cdfdde82016961adc21",
+  "no_default_excludes_llama": true,
+  "remaining_gates": [
+    "Actual valid model/mmap lifetime",
+    "Ancestor rename fixture skipped: filesystem denial",
+    "GPU placement and execution",
+    "Warning-free upstream wrapper",
+    "Performance and desktop integration"
+  ],
+  "all_commands_exited": true
+}

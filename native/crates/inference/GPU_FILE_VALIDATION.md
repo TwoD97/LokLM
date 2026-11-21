@@ -1,5 +1,53 @@
 # FILE transport CPU checkpoint — partial, not GPU acceptance
 
+## Resumed build and actual object checks, 2026-11-21
+
+Source `2610ad6b5b95227e2fbc24c6d842d531dd7d3f06` completed the previously
+interrupted offline CPU build. Default inference tests passed 24/24. The actual
+`ggml.c`, `gguf.cpp` and `wrapper_common.cpp` object directives now contain
+`LokLM_FILE_CRT=MD-application-v1` and MSVCRT, without LIBCMT. Actual recorded
+C and C++ commands both contain the forced header. Replaying each command with
+`/MT` and `/MDd` into separate object/PDB paths failed at the intended guard in
+all four cases; original cache, command log and object hashes stayed unchanged.
+`FILE_CRT_RESUME.json` records exact hashes, argv and diagnostic hashes.
+
+The new `verify_native_crt.py` initially assumed `/Fo` named an object; MSBuild
+records an output directory here. That verifier-only assumption was corrected
+to resolve the source basename within the directory. Its initial incomplete
+report remains under `native/artifacts/file-crt-2610-resumed`; the complete
+passing report is in `file-crt-2610-resumed-v2`. No vendor production code,
+lockfile, model or application files changed during this validation.
+
+The five native suites and both pure build-policy tests pass on this source;
+the real Win32/CRT fixture still reports ancestor rename SKIP because the
+filesystem denies it. No-default inference passes 5/5 and the actual-source
+ownership/metadata harness passes 8/8. Strict all-target Clippy passed for
+default inference, no-default inference and the harness. The locked no-default
+dependency graph still excludes llama. All commands exited; the one retained
+idle MSBuild node from this window was closed after its parent exited. Earlier
+compile-fail lifetime results remain historical evidence, not reruns here.
+Existing dependency warnings (`cc::Tool::env`, disabled Mtmd variant) remain
+visible and were not suppressed. Actual loaded-model/mmap lifetime,
+GPU allocation/execution, latency and warning-free upstream wrapper acceptance
+are separate unresolved gates.
+
+Manual testing of this repair:
+
+1. In the existing x64 MSVC developer environment, set the existing libclang
+   directory, Cargo/CMake jobs to 2 and test threads to 2. Run the locked offline
+   default inference tests from `GPU_FILE_HANDLE.md`; require build completion.
+2. Run `python native/crates/inference/verify_native_crt.py --build
+   native/target/debug/build/llama-cpp-sys-2-5617bf9f5e611f8d/out/build --output
+   native/artifacts/<new-evidence-directory>`. Use the current actual sys output
+   if Cargo selects a different directory; never reuse a previous report.
+3. Require three matching objects, four rejected native compiles and unchanged
+   production hashes. Inspect the saved directive and guard diagnostics. This
+   command never links the rejected variants or loads a model.
+4. Preserve the earlier failed/partial records and the remaining runtime gates;
+   passing compile-time evidence does not demonstrate model inference.
+
+## Historical 44b1aaf8 checkpoint
+
 Tested source: **`44b1aaf8d67222f44cf4034d887e16888dc30130`**. Windows MSVC,
 cached application lock, offline, Cargo/CMake/test maximum 2 threads. Window
 2026-11-19 **22:10:38–22:13:10 UTC**, explicitly released after every issued
