@@ -6,6 +6,7 @@ use loklm_core::{
     store::Store,
     vault::Vault,
 };
+use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
@@ -21,6 +22,87 @@ use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use zeroize::Zeroizing;
 
+#[derive(Default)]
+struct GpuSession {
+    revision: u64,
+    epoch: Option<u64>,
+    workspace: Option<u64>,
+    devices: Vec<loklm_inference::GpuDeviceInfo>,
+    selected: Option<DeviceId>,
+}
+impl GpuSession {
+    fn retire(&mut self) -> Result<()> {
+        self.epoch = None;
+        self.workspace = None;
+        self.devices.clear();
+        self.selected = None;
+        self.revision = self.revision.checked_add(1).ok_or_else(|| {
+            Error::Invalid("GPU discovery revision exhausted; restart the app".into())
+        })?;
+        Ok(())
+    }
+    fn validate(&self, revision: u64, epoch: u64, workspace: Option<u64>) -> Result<()> {
+        if self.revision != revision || self.epoch != Some(epoch) || self.workspace != workspace {
+            return Err(Error::Invalid(
+                "GPU list changed; find and select a GPU again".into(),
+            ));
+        }
+        Ok(())
+    }
+    fn load_device(&self, revision: u64, epoch: u64, workspace: Option<u64>) -> Result<DeviceId> {
+        self.validate(revision, epoch, workspace)?;
+        let selected = self
+            .selected
+            .ok_or_else(|| Error::Invalid("Select a GPU first".into()))?;
+        validate_gpu_member(self.devices.iter().map(|d| d.id()), selected)?;
+        Ok(selected)
+    }
+    fn commit_selection(&mut self, selected: DeviceId) -> Result<()> {
+        self.revision = self.revision.checked_add(1).ok_or_else(|| {
+            Error::Invalid("GPU discovery revision exhausted; restart the app".into())
+        })?;
+        self.selected = Some(selected);
+        Ok(())
+    }
+}
+fn validate_gpu_member(devices: impl Iterator<Item = DeviceId>, selected: DeviceId) -> Result<()> {
+    if devices.filter(|id| *id == selected).count() != 1 {
+        return Err(Error::Invalid(
+            "Selected GPU is not in the current device list".into(),
+        ));
+    }
+    Ok(())
+}
+fn gpu_backend(name: &str) -> Result<GpuBackend> {
+    match name {
+        "cuda" => Ok(GpuBackend::Cuda),
+        "vulkan" => Ok(GpuBackend::Vulkan),
+        _ => Err(Error::Invalid("Unsupported GPU backend".into())),
+    }
+}
+fn gpu_backend_name(backend: GpuBackend) -> &'static str {
+    match backend {
+        GpuBackend::Cuda => "cuda",
+        GpuBackend::Vulkan => "vulkan",
+    }
+}
+fn model_profile(name: &str) -> Result<(loklm_inference::ModelKind, &'static str, u32)> {
+    use loklm_inference::ModelKind;
+    // Pinned GGUF block counts plus output slot. Loader independently verifies
+    // digest and dry native layer limits; no user layer setting or silent retry.
+    match name {
+        "generator" => Ok((ModelKind::Qwen4B, "Qwen3.5-4B-Q4_K_M.gguf", 33)),
+        "bge" => Ok((ModelKind::BgeM3, "bge-m3-Q4_K_M.gguf", 25)),
+        "qwen_embedding" => Ok((
+            ModelKind::Qwen3Embedding,
+            "Qwen3-Embedding-0.6B-Q8_0.gguf",
+            29,
+        )),
+        "reranker" => Ok((ModelKind::BgeReranker, "bge-reranker-v2-m3-Q4_K_M.gguf", 25)),
+        _ => Err(Error::Invalid("Unknown model profile".into())),
+    }
+}
+
 struct Live {
     vault: Option<Vault>,
     store: Option<Store>,
@@ -31,6 +113,18 @@ struct Live {
     generator: Option<loklm_inference::Model>,
     embedder: Option<loklm_inference::Model>,
     reranker: Option<loklm_inference::Model>,
+    gpu: GpuSession,
+}
+impl Live {
+    fn unload_models(&mut self) {
+        self.generator = None;
+        self.embedder = None;
+        self.reranker = None;
+    }
+    fn retire_gpu(&mut self) -> Result<()> {
+        self.unload_models();
+        self.gpu.retire()
+    }
 }
 struct Runtime {
     root: PathBuf,
@@ -125,6 +219,17 @@ enum Request {
     Close,
     LoadModel {
         kind: String,
+        gpu_revision: u64,
+        workspace: Option<u64>,
+    },
+    DiscoverGpu {
+        workspace: Option<u64>,
+    },
+    SelectGpu {
+        revision: u64,
+        backend: String,
+        registry_index: u32,
+        workspace: Option<u64>,
     },
     UnloadModels,
     Index,
@@ -137,6 +242,27 @@ enum Request {
     },
 }
 impl Runtime {
+    fn gpu_status(live: &Live) -> Value {
+        let device_json = |id: DeviceId| json!({"backend":gpu_backend_name(id.backend),"registry_index":id.ordinal});
+        let loaded = |model: &Option<loklm_inference::Model>| {
+            model.as_ref().map(|model| {
+                let report = model.gpu_load_report();
+                json!({"device":device_json(report.request().device),"name":report.device_name(),
+                    "requested_layers":report.request().requested_layers,
+                    "allocated_weight_bytes":report.allocated_weight_bytes(),"weight_regions":report.weight_regions(),
+                    "observation":"load_placement","execution_proof":"not_reported_by_status","full_offload_proven":false})
+            })
+        };
+        json!({"build":loklm_inference::capabilities::build_capabilities(),
+            "revision":live.gpu.revision,"inventory_current":live.gpu.epoch.is_some(),
+            "selected":live.gpu.selected.map(device_json),
+            "devices":live.gpu.devices.iter().map(|d| json!({"device":device_json(d.id()),
+                "name":d.name(),"description":d.description(),"hardware_id":d.hardware_id(),
+                "integrated":d.integrated(),"free_bytes":d.free_bytes(),"total_bytes":d.total_bytes(),
+                "memory_is_reserved":false})).collect::<Vec<_>>(),
+            "loaded":{"generator":loaded(&live.generator),"embedding":loaded(&live.embedder),"reranker":loaded(&live.reranker)},
+            "acceptance":"gpu_runtime_validation_pending"})
+    }
     fn require_workspace(live: &Live, workspace: u64) -> Result<()> {
         if live.workspace != Some(workspace) {
             return Err(Error::Revoked);
@@ -162,7 +288,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()}})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
     }
     fn open_workspace(&self, live: &mut Live, id: u64) -> Result<()> {
         let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
@@ -185,6 +311,9 @@ impl Runtime {
             return Err(Error::Revoked);
         }
         let store = Store::open(&file, &key, !file.exists())?;
+        if live.workspace != Some(id) {
+            live.retire_gpu()?;
+        }
         live.store = Some(store);
         live.workspace = Some(id);
         live.conversation = None;
@@ -206,9 +335,7 @@ impl Runtime {
         match request {
             Request::Status => Ok(self.status(&live)),
             Request::Lock => {
-                live.generator = None;
-                live.embedder = None;
-                live.reranker = None;
+                let _ = live.retire_gpu();
                 live.store = None;
                 live.workspace = None;
                 live.conversation = None;
@@ -567,22 +694,54 @@ impl Runtime {
                                 .search(&query, 8, &ticket)?;
                             Ok(json!({"hits":hits,"mode":"lexical","epoch":ticket.epoch()}))
                         }
-                        Request::LoadModel { kind } => {
-                            let (kind, filename) = match kind.as_str() {
-                                "generator" => {
-                                    (loklm_inference::ModelKind::Qwen4B, "Qwen3.5-4B-Q4_K_M.gguf")
-                                }
-                                "bge" => (loklm_inference::ModelKind::BgeM3, "bge-m3-Q4_K_M.gguf"),
-                                "qwen_embedding" => (
-                                    loklm_inference::ModelKind::Qwen3Embedding,
-                                    "Qwen3-Embedding-0.6B-Q8_0.gguf",
-                                ),
-                                "reranker" => (
-                                    loklm_inference::ModelKind::BgeReranker,
-                                    "bge-reranker-v2-m3-Q4_K_M.gguf",
-                                ),
-                                _ => return Err(Error::Invalid("Unknown model profile".into())),
+                        Request::DiscoverGpu { workspace } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            // Retire the server-issued revision before any fallible native work.
+                            live.retire_gpu()?;
+                            let devices = loklm_inference::enumerate_gpu_devices(&ticket)?;
+                            ticket.check()?;
+                            live.gpu.devices = devices;
+                            live.gpu.epoch = Some(ticket.epoch());
+                            live.gpu.workspace = workspace;
+                            Ok(
+                                json!({"status":self.status(&live),"message":"Choose a GPU from the list"}),
+                            )
+                        }
+                        Request::SelectGpu {
+                            revision,
+                            backend,
+                            registry_index,
+                            workspace,
+                        } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            live.gpu.validate(revision, ticket.epoch(), workspace)?;
+                            let device = DeviceId {
+                                backend: gpu_backend(&backend)?,
+                                ordinal: registry_index,
                             };
+                            validate_gpu_member(live.gpu.devices.iter().map(|d| d.id()), device)?;
+                            ticket.check()?;
+                            // Every explicit reselection retires old loaded models, never stored rows.
+                            live.gpu.commit_selection(device)?;
+                            live.unload_models();
+                            Ok(json!({"status":self.status(&live),"message":"GPU selected"}))
+                        }
+                        Request::LoadModel {
+                            kind,
+                            gpu_revision,
+                            workspace,
+                        } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            let device =
+                                live.gpu
+                                    .load_device(gpu_revision, ticket.epoch(), workspace)?;
+                            let (kind, filename, requested_layers) = model_profile(&kind)?;
                             #[cfg(feature = "ui-test")]
                             let fixture = std::env::var_os("LOKLM_NATIVE_TEST_MODELS_DIR")
                                 .filter(|p| !p.is_empty())
@@ -610,7 +769,19 @@ impl Runtime {
                                 } else {
                                     live.embedder = None;
                                 }
-                                let model = loklm_inference::Model::load(&path, kind, &ticket)?;
+                                ticket.check()?;
+                                let model = loklm_inference::Model::load_on_gpu(
+                                    &path,
+                                    kind,
+                                    loklm_inference::GpuLoadRequest {
+                                        device,
+                                        requested_layers,
+                                    },
+                                    &ticket,
+                                )?;
+                                // Native admission/placement validates selection again; late results
+                                // must not publish a model into a cancelled or locked session.
+                                ticket.check()?;
                                 if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
                                     live.generator = Some(model);
                                 } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
@@ -621,14 +792,10 @@ impl Runtime {
                             } else {
                                 return Ok(json!({"message":"Model selection cancelled"}));
                             }
-                            Ok(
-                                json!({"message":"Model ready on CPU (2 threads)","status":self.status(&live)}),
-                            )
+                            Ok(json!({"message":"Model loaded","status":self.status(&live)}))
                         }
                         Request::UnloadModels => {
-                            live.generator = None;
-                            live.embedder = None;
-                            live.reranker = None;
+                            live.unload_models();
                             Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
                         }
                         Request::Index => {
@@ -1115,6 +1282,7 @@ fn main() {
                     generator: None,
                     embedder: None,
                     reranker: None,
+                    gpu: GpuSession::default(),
                 }),
                 active: Mutex::new(None),
                 cancellations: AtomicU64::new(0),
@@ -1159,9 +1327,7 @@ fn main() {
                 runtime.sessions.revoke();
                 if let Ok(mut live) = runtime.live.lock() {
                     live.store = None;
-                    live.generator = None;
-                    live.embedder = None;
-                    live.reranker = None;
+                    let _ = live.retire_gpu();
                     live.vault = None;
                     live.workspace = None;
                     live.conversation = None;
@@ -1171,4 +1337,106 @@ fn main() {
         .invoke_handler(tauri::generate_handler![dispatch])
         .run(tauri::generate_context!())
         .expect("LokLM native runtime failed");
+}
+
+#[cfg(test)]
+mod gpu_selection_tests {
+    use super::*;
+
+    fn id(backend: GpuBackend, ordinal: u32) -> DeviceId {
+        DeviceId { backend, ordinal }
+    }
+    fn current() -> GpuSession {
+        GpuSession {
+            revision: 4,
+            epoch: Some(7),
+            workspace: Some(9),
+            ..GpuSession::default()
+        }
+    }
+
+    #[test]
+    fn request_parsing_requires_revision_and_exact_index_type() {
+        assert!(
+            serde_json::from_value::<Request>(json!({"action":"load_model","kind":"generator"}))
+                .is_err()
+        );
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"select_gpu","revision":4,"backend":"cuda","registry_index":-1})
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"select_gpu","revision":4,"backend":"cuda","registry_index":true})
+            )
+            .is_err()
+        );
+        assert!(gpu_backend("cpu").is_err());
+        assert!(gpu_backend("CUDA").is_err());
+    }
+
+    #[test]
+    fn stale_inventory_epoch_and_workspace_are_rejected() {
+        let mut state = current();
+        assert!(state.validate(4, 7, Some(9)).is_ok());
+        assert!(state.validate(3, 7, Some(9)).is_err());
+        assert!(state.validate(4, 8, Some(9)).is_err());
+        assert!(state.validate(4, 7, Some(10)).is_err());
+        state.retire().unwrap(); // Also the first action before fallible discovery.
+        assert_eq!(state.revision, 5);
+        assert!(state.validate(4, 7, Some(9)).is_err());
+        assert!(state.validate(5, 7, Some(9)).is_err()); // Failed discovery cannot revive it.
+    }
+
+    #[test]
+    fn backend_and_index_must_match_exactly_one_retained_snapshot() {
+        let known = id(GpuBackend::Cuda, 7);
+        assert!(validate_gpu_member([known].into_iter(), known).is_ok());
+        assert!(validate_gpu_member([known].into_iter(), id(GpuBackend::Vulkan, 7)).is_err());
+        assert!(validate_gpu_member([known].into_iter(), id(GpuBackend::Cuda, 0)).is_err());
+        assert!(validate_gpu_member([known, known].into_iter(), known).is_err());
+    }
+
+    #[test]
+    fn lock_and_reselection_retire_old_load_requests() {
+        let mut state = current();
+        state.commit_selection(id(GpuBackend::Cuda, 7)).unwrap();
+        assert_eq!(state.revision, 5);
+        assert!(state.validate(4, 7, Some(9)).is_err());
+        state.commit_selection(id(GpuBackend::Cuda, 7)).unwrap();
+        assert_eq!(state.revision, 6); // Even an explicit same-device reselection.
+        state.retire().unwrap();
+        assert!(state.selected.is_none());
+        assert!(state.epoch.is_none());
+        assert!(state.devices.is_empty());
+        assert!(state.load_device(7, 7, Some(9)).is_err());
+    }
+
+    #[test]
+    fn loading_needs_selection_and_revision_exhaustion_fails_closed() {
+        let mut state = current();
+        assert!(state.load_device(4, 7, Some(9)).is_err());
+        state.selected = Some(id(GpuBackend::Cuda, 7));
+        assert!(state.load_device(4, 7, Some(9)).is_err()); // No retained matching snapshot.
+        state.revision = u64::MAX;
+        assert!(state.retire().is_err());
+        assert!(state.selected.is_none());
+        assert!(state.epoch.is_none());
+    }
+
+    #[test]
+    fn pinned_profiles_request_all_repeating_blocks_and_output_slot() {
+        for (name, expected, filename) in [
+            ("generator", 33, "Qwen3.5-4B-Q4_K_M.gguf"),
+            ("bge", 25, "bge-m3-Q4_K_M.gguf"),
+            ("qwen_embedding", 29, "Qwen3-Embedding-0.6B-Q8_0.gguf"),
+            ("reranker", 25, "bge-reranker-v2-m3-Q4_K_M.gguf"),
+        ] {
+            let (_, actual_file, actual_layers) = model_profile(name).unwrap();
+            assert_eq!((actual_file, actual_layers), (filename, expected));
+        }
+        assert!(model_profile("999").is_err());
+    }
 }

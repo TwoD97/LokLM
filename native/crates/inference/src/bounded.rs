@@ -1,6 +1,6 @@
 //! Qwen3.5's private phase. This interface deliberately has no detokenizer,
 //! string accumulator, logger or user callback. Only counts leave the phase.
-use crate::{Result, fail};
+use super::{Result, fail};
 use llama_cpp_2::token::LlamaToken;
 use loklm_core::session::Ticket;
 

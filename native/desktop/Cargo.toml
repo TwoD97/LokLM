@@ -7,6 +7,10 @@ description = "LokLM Native Preview"
 
 [features]
 ui-test = []
+default = ["engine-llama"]
+engine-llama = ["loklm-inference/engine-llama"]
+gpu-cuda = ["engine-llama", "loklm-inference/gpu-cuda"]
+gpu-vulkan = ["engine-llama", "loklm-inference/gpu-vulkan"]
 
 [build-dependencies]
 tauri-build = "2"
@@ -15,7 +19,7 @@ tauri-build = "2"
 tauri = "2"
 tauri-plugin-dialog = "2"
 loklm-core = { path = "../crates/core" }
-loklm-inference = { path = "../crates/inference" }
+loklm-inference = { path = "../crates/inference", default-features = false }
 loklm-documents = { path = "../crates/documents" }
 sha2 = "0.10"
 hex = "0.4"

@@ -288,6 +288,10 @@ impl Ui {
         self.busy.set(true);
         self.error.set(String::new());
         let asking = input["action"] == "ask";
+        let gpu_action = matches!(
+            input["action"].as_str(),
+            Some("discover_gpu" | "select_gpu" | "load_model" | "unload_models")
+        );
         if asking {
             self.pending_question
                 .set(input["query"].as_str().unwrap_or("").to_string());
@@ -323,6 +327,19 @@ impl Ui {
             match result {
                 Err(e) => {
                     self.error.set(e);
+                    if gpu_action {
+                        // Discovery/reselection may have retired old models before
+                        // failing. Refresh server state; never leave stale controls.
+                        self.busy.set(true);
+                        if let Ok(status) = request(json!({"action":"status"})).await
+                            && self.generation.get_untracked() == generation
+                        {
+                            self.status.set(status);
+                        }
+                        if self.generation.get_untracked() == generation {
+                            self.busy.set(false);
+                        }
+                    }
                     if asking {
                         self.answer.set(String::new());
                         self.busy.set(true);
@@ -401,7 +418,11 @@ impl Ui {
     fn lock(self) {
         self.generation.update(|n| *n += 1);
         self.clear();
-        self.status.update(|s| s["unlocked"] = json!(false));
+        self.status.update(|s| {
+            s["unlocked"] = json!(false);
+            s["gpu"] = Value::Null;
+            s["models"] = json!({"generator":false,"embedding":false,"reranker":false});
+        });
         self.busy.set(false);
         self.run(json!({"action":"lock"}));
     }
@@ -434,6 +455,16 @@ impl Ui {
                 Err(e) => self.error.set(e),
                 Ok(_) => {
                     self.message.set("Cancelled".into());
+                    self.busy.set(true);
+                    if let Ok(status) = request(json!({"action":"status"})).await
+                        && self.generation.get_untracked() == generation
+                    {
+                        self.status.set(status);
+                    }
+                    if self.generation.get_untracked() != generation {
+                        return;
+                    }
+                    self.busy.set(false);
                     if let Some(id) = workspace {
                         self.run(json!({"action":"refresh_workspace","workspace":id}));
                     }

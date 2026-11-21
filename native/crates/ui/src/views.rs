@@ -128,6 +128,70 @@ fn Chat(ui: Ui) -> impl IntoView {
 }
 
 #[component]
+fn GpuModels(ui: Ui) -> impl IntoView {
+    let available = move || {
+        ui.status.get()["gpu"]["build"]["load_blocker"].is_null()
+            && ui.status.get()["gpu"]["build"]["compiled_gpu_backend"].is_string()
+    };
+    let selected_key = move || {
+        let selected = ui.status.get()["gpu"]["selected"].clone();
+        match (
+            selected["backend"].as_str(),
+            selected["registry_index"].as_u64(),
+        ) {
+            (Some(backend), Some(index)) => format!("{backend}:{index}"),
+            _ => String::new(),
+        }
+    };
+    view! {
+        <h2>"Local models"</h2>
+        <p class="muted">"Choose a GPU, then select your existing LokLM model files. GPU testing is still pending."</p>
+        <Show when=move||!available()><p role="status">"This build has no supported GPU backend. Model loading is unavailable."</p></Show>
+        <button disabled=move||ui.busy.get()||!available() on:click=move|_|ui.run(json!({"action":"discover_gpu","workspace":ui.workspace()}))>"Find GPUs"</button>
+        <label for="gpu-device">"GPU"</label>
+        <select id="gpu-device" disabled=move||ui.busy.get()||!available()||ui.status.get()["gpu"]["inventory_current"]!=true
+            prop:value=selected_key on:change=move|event|{
+                let key=event_target_value(&event);
+                let status=ui.status.get_untracked();
+                let chosen=status["gpu"]["devices"].as_array().and_then(|devices|devices.iter().find(|d|
+                    format!("{}:{}",d["device"]["backend"].as_str().unwrap_or(""),d["device"]["registry_index"].as_u64().unwrap_or(u64::MAX))==key));
+                if let Some(device)=chosen {
+                    ui.run(json!({"action":"select_gpu","workspace":ui.workspace(),"revision":status["gpu"]["revision"],
+                        "backend":device["device"]["backend"],"registry_index":device["device"]["registry_index"]}));
+                }
+            }>
+            <option value="" disabled=true>"Select a GPU"</option>
+            {move||ui.status.get()["gpu"]["devices"].as_array().cloned().unwrap_or_default().into_iter().map(|d|{
+                let value=format!("{}:{}",d["device"]["backend"].as_str().unwrap_or(""),d["device"]["registry_index"].as_u64().unwrap_or(u64::MAX));
+                let label=format!("{} — {}",d["name"].as_str().unwrap_or("GPU"),d["description"].as_str().unwrap_or(""));
+                view!{<option value=value>{label}</option>}
+            }).collect_view()}
+        </select>
+        <p class="muted">{move||{
+            let status=ui.status.get();
+            status["gpu"]["devices"].as_array().and_then(|devices|devices.iter().find(|d|d["device"]==status["gpu"]["selected"]))
+                .map(|d|format!("GPU selected. Memory observed: {:.1} GiB available of {:.1} GiB; not reserved.",
+                    d["free_bytes"].as_u64().unwrap_or(0) as f64/1_073_741_824.0,
+                    d["total_bytes"].as_u64().unwrap_or(0) as f64/1_073_741_824.0))
+                .unwrap_or_else(||"Find GPUs and select one to enable model loading.".into())
+        }}</p>
+        <p class="muted">"Finding GPUs or selecting one unloads current models. Selection resets when you lock or change workspace."</p>
+        <div class="toolbar">{[("generator","Load Qwen3.5-4B"),("bge","Load BGE-M3"),("qwen_embedding","Load Qwen3 embedding"),("reranker","Load BGE reranker")].into_iter().map(|(kind,label)|view!{
+            <button disabled=move||ui.busy.get()||!available()||ui.status.get()["gpu"]["selected"].is_null()
+                on:click=move|_|ui.run(json!({"action":"load_model","kind":kind,"workspace":ui.workspace(),"gpu_revision":ui.status.get_untracked()["gpu"]["revision"]}))>{label}</button>
+        }).collect_view()}
+            <button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()||ui.status.get()["models"]["embedding"]!=true
+                on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button>
+            <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload models"</button>
+        </div>
+        {move||["generator","embedding","reranker"].into_iter().filter_map(|kind|{
+            let report=ui.status.get()["gpu"]["loaded"][kind].clone();
+            report["name"].as_str().map(|name|view!{<p>{format!("{kind}: Model loaded on {name}")}</p>})
+        }).collect_view()}
+    }
+}
+
+#[component]
 fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let theme = RwSignal::new("system".to_string());
@@ -157,7 +221,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
         <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select></div>
         <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select></div>
         <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15)}}))>"Save settings"</button></Show>
-        <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><h2>"Local models"</h2><p class="muted">"CPU · 2 threads. Select your existing LokLM model files. Models unload when the vault locks."</p><div class="toolbar">{[("generator","Load Qwen3.5-4B"),("bge","Load BGE-M3"),("qwen_embedding","Load Qwen3 embedding"),("reranker","Load BGE reranker")].into_iter().map(|(kind,label)|view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"load_model","kind":kind}))>{label}</button>}).collect_view()}<button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload models"</button></div></div>
+        <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
         <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
         </div></div>
     </dialog>}
