@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "status": "incomplete_deadline_with_elapsed_overrun",
+  "supervisor_status": {
+    "state": "finished",
+    "started_utc": "2026-11-21T16:55:11Z",
+    "time_limit_seconds": 900,
+    "free_memory_floor_bytes": 6442450944,
+    "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+    "argv": [
+      "cargo",
+      "check",
+      "--offline",
+      "--locked",
+      "--no-default-features",
+      "--features",
+      "cuda",
+      "--all-targets",
+      "-j",
+      "1",
+      "-vv"
+    ],
+    "initial_disk_free_bytes": 72838127616,
+    "before": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+      "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+      "audited_build_sources": {
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+      },
+      "adapter_identity": {
+        "commit": "d0ddb34c65e064b37c7fe19b84594e032a0f5e0f",
+        "repository_tree": "57eae40a583d3ee26c0907c870a98295ade0875c",
+        "adapter_tree": "3e15a14b71bbc37e35af28c50d0b7265603dae60"
+      },
+      "adapter_clean": true
+    },
+    "initial_free_bytes": 21699330048,
+    "affinity_mask": 3,
+    "environment_overrides": {
+      "CARGO_TARGET_DIR": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_NET_OFFLINE": "true",
+      "CUDA_HOME": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDA_PATH": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDAFORGE_HOME": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\cudaforge",
+      "CUDAFORGE_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "CUDA_COMPUTE_CAP": "120a",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_NO_LAZY_FETCH": "1",
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "protocol.allow",
+      "GIT_CONFIG_VALUE_0": "never",
+      "NVCC_APPEND_FLAGS": "-Xcompiler=/Zc:preprocessor --verbose"
+    },
+    "pid": 14388,
+    "termination_reason": "deadline",
+    "exit_code": 124,
+    "elapsed_seconds": 974.516,
+    "minimum_free_bytes": 18946404352,
+    "owned_active_processes": 0,
+    "after": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+      "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+      "audited_build_sources": {
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+      },
+      "adapter_identity": {
+        "commit": "d0ddb34c65e064b37c7fe19b84594e032a0f5e0f",
+        "repository_tree": "57eae40a583d3ee26c0907c870a98295ade0875c",
+        "adapter_tree": "3e15a14b71bbc37e35af28c50d0b7265603dae60"
+      },
+      "adapter_clean": true
+    },
+    "host_preprocessor_command_count": 0,
+    "target_bytes": 879445905
+  },
+  "artifacts": {
+    "supervise-with-sourcechecks.py": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\supervise-with-sourcechecks.py",
+      "bytes": 12637,
+      "sha256": "ffe67df2078d6a667535554fafbf8c021706259f0c21587bc1cf1177e2f62e6e"
+    },
+    "launch.cmd": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\launch.cmd",
+      "bytes": 1116,
+      "sha256": "aed11ad6c9e28316d57e0ea937816f7a5e43c3bf653b7d8f0533beae79dc0d8a"
+    },
+    "status.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\status.json",
+      "bytes": 6506,
+      "sha256": "e63296d55fe98d263616728aafac9287687e2cbafb002507c4e791a9100699ef"
+    },
+    "build.log": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\build.log",
+      "bytes": 4620798,
+      "sha256": "222ef8ff64b2dd5eb54330359da8506fca8ff0a12cfa71001f5e0e34427ac235"
+    },
+    "host-command-evidence.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\host-command-evidence.json",
+      "bytes": 127,
+      "sha256": "6c8b46757886f50b695d7b3318b9360a77e8dcbb3c3fe9e5fe62a5d429f00142"
+    },
+    "host-response-evidence.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-attempt1\\host-response-evidence.json",
+      "bytes": 40769,
+      "sha256": "948f9c22cf254500f54b28c2d25b79ada8c92ed812508ba00a2d1d705c2a4b02"
+    }
+  },
+  "native_outputs": [
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\affine.ptx",
+      "bytes": 49003,
+      "sha256": "64a6cfff492b48acd9c493e3cafd0d855e369a7f235ec366fac51045da024635"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\binary.ptx",
+      "bytes": 4376883,
+      "sha256": "97cda34fd5d294350186d24e766b0d2d2c3aeabaa7ba0dfcd0a6c470e61f8f1b"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\cast.ptx",
+      "bytes": 227046,
+      "sha256": "7d1559b83fa55e9a2e83a3011c7852c33b62af9917abd3cb4f443e5dbbd1ae4d"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\conv.ptx",
+      "bytes": 512482,
+      "sha256": "be88f2ac46056849f625089ac502e9d23b7a6a70ec984a889755feff354ef483"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\fill.ptx",
+      "bytes": 44587,
+      "sha256": "ff7088b5f878874f2b5c79fef420bce012027fc30ad1573c122c4951738cde2d"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\indexing.ptx",
+      "bytes": 549634,
+      "sha256": "7319b9320786d1c1d50a6a774ac5a9f905582265b5c65ec35eddd8b58fce0f00"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\mmq_instance_q2_k-73e268ec9814751e.o",
+      "bytes": 4445970,
+      "sha256": "2a77c32abb1997f5db8afb9822bfcfc976cc24415de7610a65d83838a588b916"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\mmq_instance_q3_k-2f85d2bfdac33829.o",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\quantized.ptx",
+      "bytes": 7102041,
+      "sha256": "e569c632f98a2eb1eef384840cbc501e38ac4148760a23c170bb8caa6a0c75eb"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\reduce.ptx",
+      "bytes": 446560,
+      "sha256": "05d7092dc13ccbc4b72498407d4347c452fbf05dd3775be9e0dbed8174a1c32d"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\sort.ptx",
+      "bytes": 51148,
+      "sha256": "3a606fa84d0c5be41a3afe91caa8d110a7b5a53e99d2cead8d80627ac64faeb9"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\ternary.ptx",
+      "bytes": 202315,
+      "sha256": "62951ec8b16d45a934914ba2b6de113050589a2f2b47e21f4a2fa63824fca464"
+    },
+    {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\candle-kernels-bcc6343448d2c94b\\out\\unary.ptx",
+      "bytes": 1043877,
+      "sha256": "639bf8396cd1691713ee7c15c432b5373ea5de0e1b7caf6fb43614537dd10a74"
+    }
+  ],
+  "timing_deviation": {
+    "requested_seconds": 900,
+    "observed_seconds": 974.516,
+    "overrun_seconds": 74.516,
+    "last_nominal_tool_wait_seconds": 60,
+    "last_reported_tool_wait_seconds": 614.9826137,
+    "cause": "not established; no hard-bound compliance claim"
+  },
+  "host_response_evidence_summary": {
+    "method": "Exact normalized response-file path joins, preceding resource expansion within three log lines, explicit /Zc:preprocessor, actual cl.exe @same.res; no environment-only inference",
+    "pair_count": 17,
+    "arch_count": 13,
+    "reduce_source_pair_count": 1
+  },
+  "before_after_identical": true,
+  "sdk_complete": false,
+  "models_devices_test_binaries_executed": false,
+  "retry_performed": false,
+  "host_response_evidence_sample": {
+    "reduce_pair": {
+      "resource_line_number": 12691,
+      "resource_expansion": "[candle-kernels 0.11.1] #$ resource file C:\\Users\\denys\\AppData\\Local\\Temp/tmpxft_000062b0_00000000-9.res: [-D__CUDA_ARCH__=1200 -D__CUDA_ARCH_FEAT_SM120_ALL -D__CUDA_ARCH_SPECIFIC__=1200 -D__CUDA_ARCH_FAMILY_SPECIFIC__=1200 -D__CUDA_ARCH_LIST__=1200 -nologo -E -TP  -DCUDA_DOUBLE_MATH_FUNCTIONS -EHsc -D__CUDACC__ -D__NVCC__ -D__CUDACC_RELAXED_CONSTEXPR__  /Zc:preprocessor -O2 \"-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include\" \"-IC:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin/../include/cccl\"      -D__CUDACC_VER_MAJOR__=13 -D__CUDACC_VER_MINOR__=3 -D__CUDACC_VER_BUILD__=33 -D__CUDA_API_VER_MAJOR__=13 -D__CUDA_API_VER_MINOR__=3 -DCUDA_API_PER_THREAD_DEFAULT_STREAM=1 -D__NVCC_DIAG_PRAGMA_SUPPORT__=1 -D__CUDACC_DEVICE_ATOMIC_BUILTINS__=1 -FI \"cuda_runtime.h\" \"C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\src\\reduce.cu\" ]",
+      "host_line_number": 12692,
+      "host_command": "[candle-kernels 0.11.1] #$ cl.exe /std:c++17 @\"C:\\Users\\denys\\AppData\\Local\\Temp/tmpxft_000062b0_00000000-9.res\" > \"C:/Users/denys/AppData/Local/Temp/tmpxft_000062b0_00000000-8_reduce.cpp1.ii\" ",
+      "response_file_path": "C:\\Users\\denys\\AppData\\Local\\Temp/tmpxft_000062b0_00000000-9.res",
+      "matching_path_verified": true
+    },
+    "reduce_compute_command": {
+      "line_number": 12695,
+      "command": "[candle-kernels 0.11.1] #$ \"\"%CICC_PATH%\\cicc\" --ms_c++17 --static-host-stub --device-hidden-visibility --microsoft_version=1944 --msvc_target_version=1944 --compiler_bindir \"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.44.35207/bin/HostX64/x64/../../../../../../..\" --sdk_dir \"C:/Program Files (x86)/Windows Kits/10/\" --display_error_number --orig_src_file_name \"src/reduce.cu\" --orig_src_path_name \"C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\src\\reduce.cu\" --allow_managed --relaxed_constexpr  -arch compute_120a -m64 --no-version-ident -ftz=0 -prec_div=1 -prec_sqrt=1 -fmad=1 --include_file_name \"tmpxft_000062b0_00000000-4_reduce.fatbin.c\"  -tused --gen_module_id_file --module_id_file_name \"C:/Users/denys/AppData/Local/Temp/tmpxft_000062b0_00000000-5_reduce.module_id\"  \"C:/Users/denys/AppData/Local/Temp/tmpxft_000062b0_00000000-8_reduce.cpp1.ii\" --simt-only -o \"C:/Users/denys/AppData/Local/LokLM-build-cache/mistral-fb4cdc3-sm120a/target-sdk-20261121-attempt1/debug/build/candle-kernels-bcc6343448d2c94b/out/reduce.ptx\"\""
+    }
+  }
+}
