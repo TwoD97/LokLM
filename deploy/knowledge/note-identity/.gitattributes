@@ -1,0 +1,2 @@
+# Preserve the byte-hashed source and parser-provenance records across platforms.
+* -text
