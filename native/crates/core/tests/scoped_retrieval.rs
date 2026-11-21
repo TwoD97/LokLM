@@ -24,7 +24,12 @@ fn selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen() {
             .unwrap();
         let chunk = store.document_page(id, 0, None, &ticket).unwrap().chunks[0].chunk_id;
         store
-            .put_vector(chunk, &fingerprint, &query, &ticket)
+            .put_vector_for_input(
+                &store.embedding_input(chunk, &ticket).unwrap(),
+                &fingerprint,
+                &query,
+                &ticket,
+            )
             .unwrap();
     }
     let selected = store
@@ -44,7 +49,12 @@ fn selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen() {
     weaker[0] = 0.6;
     weaker[1] = 0.8;
     store
-        .put_vector(chunk, &fingerprint, &weaker, &ticket)
+        .put_vector_for_input(
+            &store.embedding_input(chunk, &ticket).unwrap(),
+            &fingerprint,
+            &weaker,
+            &ticket,
+        )
         .unwrap();
 
     // Reproduce the previous post-limit filter starvation using existing APIs.
@@ -137,7 +147,12 @@ fn unrelated_missing_vectors_do_not_block_an_indexed_document_selection() {
     let mut vector = vec![0.; EMBEDDING_DIM];
     vector[0] = 1.;
     store
-        .put_vector(pending[0].chunk_id, &fingerprint, &vector, &ticket)
+        .put_vector_for_input(
+            &store.embedding_input(pending[0].chunk_id, &ticket).unwrap(),
+            &fingerprint,
+            &vector,
+            &ticket,
+        )
         .unwrap();
     assert!(
         store

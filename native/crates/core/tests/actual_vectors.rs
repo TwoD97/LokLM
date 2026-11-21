@@ -34,8 +34,21 @@ fn actual_qwen_vectors_retrieve_correct_original_sources_after_reopen() {
         let pending = store.pending_vectors(fingerprint, 1, &t).unwrap();
         assert_eq!(pending.len(), 1);
         let vector: Vec<f32> = serde_json::from_value(row["vector"].clone()).unwrap();
+        assert_eq!(
+            store
+                .embedding_input(pending[0].chunk_id, &t)
+                .unwrap()
+                .model_text()
+                .unwrap(),
+            row["text"].as_str().unwrap()
+        );
         store
-            .put_vector(pending[0].chunk_id, fingerprint, &vector, &t)
+            .put_vector_for_input(
+                &store.embedding_input(pending[0].chunk_id, &t).unwrap(),
+                fingerprint,
+                &vector,
+                &t,
+            )
             .unwrap();
     }
     drop(store);

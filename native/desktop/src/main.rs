@@ -483,14 +483,16 @@ impl Runtime {
                                 }
                                 ticket.check()?;
                                 let title = path.file_name().unwrap_or_default().to_string_lossy();
-                                if extension == "html" {
+                                let document_id = if extension == "html" {
                                     use sha2::{Digest, Sha256};
                                     let parsed =
                                         loklm_documents::parse_html_isolated(&bytes, &ticket)?;
                                     // Original parser treats HTML as inert plain text on
                                     // logical page 1. Hash original bytes, not lossy UTF-8.
-                                    let chunks =
-                                        loklm_core::chunking::chunk_pages(&[(1, parsed.text)]);
+                                    let chunks = loklm_core::chunking::chunk_pages_checked(
+                                        &[(1, parsed.text)],
+                                        &ticket,
+                                    )?;
                                     live.store.as_mut().unwrap().import_chunks(
                                         &path.to_string_lossy(),
                                         &title,
@@ -499,11 +501,14 @@ impl Runtime {
                                         &hex::encode(Sha256::digest(&bytes)),
                                         &chunks,
                                         &ticket,
-                                    )?;
+                                    )?
                                 } else if extension == "pdf" {
                                     use sha2::{Digest, Sha256};
                                     let parsed = loklm_documents::parse_isolated(&bytes, &ticket)?;
-                                    let chunks = loklm_core::chunking::chunk_pages(&parsed.pages);
+                                    let chunks = loklm_core::chunking::chunk_pages_checked(
+                                        &parsed.pages,
+                                        &ticket,
+                                    )?;
                                     live.store.as_mut().unwrap().import_chunks(
                                         &path.to_string_lossy(),
                                         &title,
@@ -512,7 +517,7 @@ impl Runtime {
                                         &hex::encode(Sha256::digest(&bytes)),
                                         &chunks,
                                         &ticket,
-                                    )?;
+                                    )?
                                 } else if extension == "docx" {
                                     use sha2::{Digest, Sha256};
                                     let parsed =
@@ -525,23 +530,31 @@ impl Runtime {
                                             text: s.text,
                                         })
                                         .collect::<Vec<_>>();
-                                    let chunks =
-                                        loklm_core::chunking::chunk_markdown_sections(&sections);
+                                    let chunks = loklm_core::chunking::chunk_sections_checked(
+                                        &sections, &ticket,
+                                    )?;
                                     live.store.as_mut().unwrap().import_chunks(
                                         &path.to_string_lossy(), &title,
                                         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                                         bytes.len(), &hex::encode(Sha256::digest(&bytes)), &chunks, &ticket,
-                                    )?;
+                                    )?
                                 } else {
-                                    let text = std::str::from_utf8(&bytes).map_err(|_| {
-                                        Error::Invalid("Source must be UTF-8".into())
-                                    })?;
-                                    live.store.as_mut().unwrap().import_text(
+                                    live.store.as_mut().unwrap().import_text_bytes(
                                         &path.to_string_lossy(),
                                         &title,
-                                        text,
+                                        &bytes,
                                         &ticket,
-                                    )?;
+                                    )?
+                                };
+                                if let Some(message) = live
+                                    .store
+                                    .as_ref()
+                                    .unwrap()
+                                    .document_embedding_limitation(document_id, &ticket)?
+                                {
+                                    return Ok(
+                                        json!({"documents":live.store.as_ref().unwrap().list(&ticket)?,"message":message}),
+                                    );
                                 }
                             }
                             Ok(json!({"documents":live.store.as_ref().unwrap().list(&ticket)?}))
@@ -630,6 +643,7 @@ impl Runtime {
                                 .as_mut()
                                 .ok_or(Error::Invalid("Select a workspace".into()))?;
                             store.initialize_native_index(&ticket)?;
+                            store.preflight_pending_inputs(&fingerprint, &ticket)?;
                             let mut count = 0;
                             loop {
                                 let pending = store.pending_vectors(&fingerprint, 8, &ticket)?;
@@ -637,9 +651,11 @@ impl Runtime {
                                     break;
                                 }
                                 for chunk in pending {
-                                    let vector = model.embed(&chunk.text, false, false, &ticket)?;
-                                    store.put_vector(
-                                        chunk.chunk_id,
+                                    let input = store.embedding_input(chunk.chunk_id, &ticket)?;
+                                    let vector =
+                                        model.embed(&input.model_text()?, false, false, &ticket)?;
+                                    store.put_vector_for_input(
+                                        &input,
                                         &fingerprint,
                                         &vector,
                                         &ticket,

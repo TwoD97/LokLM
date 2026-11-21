@@ -28,7 +28,12 @@ fn index_is_scoped_versioned_encrypted_and_resumable() {
     let mut vector = vec![0f32; EMBEDDING_DIM];
     vector[0] = 1.;
     store
-        .put_vector(pending[0].chunk_id, &fingerprint, &vector, &t)
+        .put_vector_for_input(
+            &store.embedding_input(pending[0].chunk_id, &t).unwrap(),
+            &fingerprint,
+            &vector,
+            &t,
+        )
         .unwrap();
     let mut second = vec![0f32; EMBEDDING_DIM];
     second[1] = 1.;
@@ -36,14 +41,24 @@ fn index_is_scoped_versioned_encrypted_and_resumable() {
     cancel.cancel();
     assert!(
         store
-            .put_vector(pending[1].chunk_id, &fingerprint, &second, &cancel)
+            .put_vector_for_input(
+                &store.embedding_input(pending[1].chunk_id, &t).unwrap(),
+                &fingerprint,
+                &second,
+                &cancel
+            )
             .is_err()
     );
     drop(store);
     let mut store = Store::open(&path, &[34; 32], false).unwrap();
     assert_eq!(store.pending_vectors(&fingerprint, 8, &t).unwrap().len(), 1);
     store
-        .put_vector(pending[1].chunk_id, &fingerprint, &second, &t)
+        .put_vector_for_input(
+            &store.embedding_input(pending[1].chunk_id, &t).unwrap(),
+            &fingerprint,
+            &second,
+            &t,
+        )
         .unwrap();
     assert!(
         store

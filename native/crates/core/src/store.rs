@@ -38,10 +38,141 @@ pub struct SourceHit {
     pub score: f64,
 }
 
+type ProvenanceRow = (String, Vec<u8>, String, usize, usize);
+const PROVENANCE_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS native_chunk_provenance_v1 (
+    chunk_id INTEGER PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE,
+    chunker_version TEXT NOT NULL, pre_storage_utf16 BLOB NOT NULL,
+    input_sha256 TEXT NOT NULL, nul_removed INTEGER NOT NULL,
+    unpaired_surrogates_replaced INTEGER NOT NULL);";
+const FRESH_IDENTITY: &str = "pending:bundled:bge-m3:original-document-utf16-sqlite-v2";
+const LEGACY_INPUT_VERSION: &str = "legacy-stored-text-v1";
+/// Immutable snapshot; only Store can construct one. Text conversion is explicit
+/// and cannot replace isolated UTF-16 halves or discard NUL for a model call.
+#[derive(Clone, Debug)]
+pub struct EmbeddingInput {
+    owner: std::sync::Arc<()>,
+    chunk_id: i64,
+    version: String,
+    units: Vec<u16>,
+    digest: String,
+    stored_text: String,
+}
+impl EmbeddingInput {
+    pub fn chunk_id(&self) -> i64 {
+        self.chunk_id
+    }
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+    pub fn utf16(&self) -> &[u16] {
+        &self.units
+    }
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+    pub fn model_text(&self) -> Result<String> {
+        if self.units.contains(&0) {
+            return Err(Error::Unsupported("Embedding input contains NUL; lexical search and source reading remain available; tokenizer equivalence is pending".into()));
+        }
+        String::from_utf16(&self.units).map_err(|_| Error::Unsupported("Embedding input contains isolated UTF-16 units; lexical search and source reading remain available; tokenizer equivalence is pending".into()))
+    }
+}
+fn input_digest(version: &str, units: &[u16]) -> String {
+    let mut hash = Sha256::new();
+    hash.update(b"loklm-document-embedding-input\0");
+    hash.update(version.as_bytes());
+    hash.update([0]);
+    for unit in units {
+        hash.update(unit.to_le_bytes());
+    }
+    hex::encode(hash.finalize())
+}
+fn validate_shape(
+    db: &Connection,
+    table: &str,
+    columns: &[(&str, &str, i64, i64)],
+    foreign_keys: &[(&str, &str, &str)],
+) -> Result<()> {
+    let mut st = db.prepare(&format!("PRAGMA table_info({table})"))?;
+    let actual = st
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, i64>(3)?,
+                r.get::<_, i64>(5)?,
+            ))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    if actual.len() != columns.len()
+        || actual
+            .iter()
+            .zip(columns)
+            .any(|(a, b)| a.0 != b.0 || a.1 != b.1 || a.2 != b.2 || a.3 != b.3)
+    {
+        return Err(Error::Unsupported(
+            "Unknown or partial native provenance schema".into(),
+        ));
+    }
+    let mut st = db.prepare(&format!("PRAGMA foreign_key_list({table})"))?;
+    let actual = st
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, String>(6)?,
+            ))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    if actual.len() != foreign_keys.len()
+        || actual
+            .iter()
+            .zip(foreign_keys)
+            .any(|(a, b)| a.0 != b.0 || a.1 != b.1 || a.2 != b.2 || a.3 != "CASCADE")
+    {
+        return Err(Error::Unsupported(
+            "Native provenance cascade constraints are missing".into(),
+        ));
+    }
+    Ok(())
+}
+fn validate_provenance_schema(db: &Connection) -> Result<()> {
+    validate_shape(
+        db,
+        "native_chunk_provenance_v1",
+        &[
+            ("chunk_id", "INTEGER", 0, 1),
+            ("chunker_version", "TEXT", 1, 0),
+            ("pre_storage_utf16", "BLOB", 1, 0),
+            ("input_sha256", "TEXT", 1, 0),
+            ("nul_removed", "INTEGER", 1, 0),
+            ("unpaired_surrogates_replaced", "INTEGER", 1, 0),
+        ],
+        &[("chunks", "chunk_id", "id")],
+    )
+}
+fn validate_vector_input_schema(db: &Connection) -> Result<()> {
+    validate_shape(
+        db,
+        "native_vector_inputs_v1",
+        &[
+            ("chunk_id", "INTEGER", 1, 1),
+            ("fingerprint", "TEXT", 1, 2),
+            ("input_sha256", "TEXT", 1, 0),
+        ],
+        &[
+            ("native_vectors_v1", "chunk_id", "chunk_id"),
+            ("native_vectors_v1", "fingerprint", "fingerprint"),
+        ],
+    )
+}
+
 /// One connection belongs to one workspace. IDs from another connection never
 /// authorize access. SQLCipher is required; plain SQLite is a hard failure.
 pub struct Store {
     pub(crate) db: Connection,
+    input_owner: std::sync::Arc<()>,
 }
 
 fn document_scope(ids: &[i64]) -> Result<Option<String>> {
@@ -64,9 +195,110 @@ impl Store {
     /// and legacy embedder identities are never rewritten or discarded.
     pub fn initialize_native_index(&self, ticket: &Ticket) -> Result<()> {
         ticket.check()?;
-        self.db.execute_batch("CREATE TABLE IF NOT EXISTS native_vectors_v1 (chunk_id INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL, content_sha256 TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY(chunk_id,fingerprint));")?;
+        let tx = self.db.unchecked_transaction()?;
+        tx.execute_batch(PROVENANCE_SCHEMA)?;
+        validate_provenance_schema(&tx)?;
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS native_vectors_v1 (chunk_id INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL, content_sha256 TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY(chunk_id,fingerprint));
+            CREATE TABLE IF NOT EXISTS native_vector_inputs_v1 (chunk_id INTEGER NOT NULL, fingerprint TEXT NOT NULL, input_sha256 TEXT NOT NULL, PRIMARY KEY(chunk_id,fingerprint), FOREIGN KEY(chunk_id,fingerprint) REFERENCES native_vectors_v1(chunk_id,fingerprint) ON DELETE CASCADE);")?;
+        validate_vector_input_schema(&tx)?;
+        ticket.check()?;
+        tx.commit()?;
         ticket.check()
     }
+    pub fn embedding_input(&self, chunk: i64, ticket: &Ticket) -> Result<EmbeddingInput> {
+        ticket.check()?;
+        let (text, identity): (String, Option<String>) = self.db.query_row(
+            "SELECT text,embedder_identity FROM chunks WHERE id=?1",
+            [chunk],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        if text.len() > 32 * 1024 {
+            return Err(Error::Invalid(
+                "Embedding input exceeds bounded conversion".into(),
+            ));
+        }
+        let exists: bool = self.db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_chunk_provenance_v1')", [], |r| r.get(0))?;
+        let provenance: Option<ProvenanceRow> = if exists {
+            validate_provenance_schema(&self.db)?;
+            self.db.query_row("SELECT chunker_version,pre_storage_utf16,input_sha256,nul_removed,unpaired_surrogates_replaced FROM native_chunk_provenance_v1 WHERE chunk_id=?1 AND length(pre_storage_utf16)<=4000", [chunk], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?
+        } else {
+            None
+        };
+        let (version, units, digest) =
+            if let Some((version, bytes, digest, nul, unpaired)) = provenance {
+                if version != crate::chunking::CHUNKER_VERSION || bytes.len() % 2 != 0 {
+                    return Err(Error::Unsupported(
+                        "Unknown or damaged document chunk provenance".into(),
+                    ));
+                }
+                let units: Vec<_> = bytes
+                    .chunks_exact(2)
+                    .map(|b| u16::from_le_bytes([b[0], b[1]]))
+                    .collect();
+                let (stored, changes) = crate::chunking::storage_text(&units);
+                if stored != text
+                    || input_digest(&version, &units) != digest
+                    || changes.nul_removed != nul
+                    || changes.unpaired_surrogates_replaced != unpaired
+                {
+                    return Err(Error::Invalid(
+                        "Document input provenance is damaged".into(),
+                    ));
+                }
+                (version, units, digest)
+            } else {
+                if identity.as_deref() == Some(FRESH_IDENTITY) {
+                    return Err(Error::Invalid(
+                        "New document chunk is missing its input provenance".into(),
+                    ));
+                }
+                let units: Vec<_> = text.encode_utf16().collect();
+                let digest = input_digest(LEGACY_INPUT_VERSION, &units);
+                (LEGACY_INPUT_VERSION.to_owned(), units, digest)
+            };
+        ticket.check()?;
+        Ok(EmbeddingInput {
+            owner: self.input_owner.clone(),
+            chunk_id: chunk,
+            version,
+            units,
+            digest,
+            stored_text: text,
+        })
+    }
+    pub fn document_embedding_limitation(
+        &self,
+        document: i64,
+        ticket: &Ticket,
+    ) -> Result<Option<String>> {
+        ticket.check()?;
+        let exists:bool=self.db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_chunk_provenance_v1')",[],|r|r.get(0))?;
+        if !exists {
+            return Ok(None);
+        }
+        let affected:i64=self.db.query_row("SELECT count(*) FROM native_chunk_provenance_v1 p JOIN chunks c ON c.id=p.chunk_id WHERE c.document_id=?1 AND (p.nul_removed>0 OR p.unpaired_surrogates_replaced>0)",[document],|r|r.get(0))?;
+        ticket.check()?;
+        Ok((affected>0).then(||format!("Imported for lexical search and source reading. {affected} passages preserve NUL or isolated UTF-16 units; embedding is unavailable until tokenizer equivalence is validated.")))
+    }
+    /// Full pending-set preflight before any inference or vector write. Bounded
+    /// by the same 50,000-chunk preview ceiling as dense retrieval.
+    pub fn preflight_pending_inputs(&self, fingerprint: &str, ticket: &Ticket) -> Result<()> {
+        ticket.check()?;
+        let mut st = self.db.prepare("SELECT c.id FROM chunks c LEFT JOIN native_vectors_v1 v ON v.chunk_id=c.id AND v.fingerprint=?1 WHERE v.chunk_id IS NULL ORDER BY c.id LIMIT 50001")?;
+        let ids = st
+            .query_map([fingerprint], |r| r.get::<_, i64>(0))?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        if ids.len() > 50000 {
+            return Err(Error::Unsupported(
+                "Pending embedding preflight exceeds 50000 chunks".into(),
+            ));
+        }
+        for id in ids {
+            self.embedding_input(id, ticket)?.model_text()?;
+        }
+        ticket.check()
+    }
+
     pub fn pending_vectors(
         &self,
         fingerprint: &str,
@@ -101,18 +333,50 @@ impl Store {
         vector: &[f32],
         ticket: &Ticket,
     ) -> Result<()> {
+        let input = self.embedding_input(chunk, ticket)?;
+        if input.version != LEGACY_INPUT_VERSION {
+            return Err(Error::Invalid(
+                "Fresh chunk vectors require an explicit embedding input snapshot".into(),
+            ));
+        }
+        self.put_vector_for_input(&input, fingerprint, vector, ticket)
+    }
+    pub fn put_vector_for_input(
+        &mut self,
+        input: &EmbeddingInput,
+        fingerprint: &str,
+        vector: &[f32],
+        ticket: &Ticket,
+    ) -> Result<()> {
         ticket.check()?;
+        let tx = self.db.unchecked_transaction()?;
+        if !std::sync::Arc::ptr_eq(&self.input_owner, &input.owner) {
+            return Err(Error::Invalid(
+                "Embedding snapshot belongs to another workspace connection".into(),
+            ));
+        }
+        let current = self.embedding_input(input.chunk_id, ticket)?;
+        if current.digest != input.digest
+            || current.version != input.version
+            || current.stored_text != input.stored_text
+        {
+            return Err(Error::Invalid(
+                "Embedding input changed; late vector discarded".into(),
+            ));
+        }
+        input.model_text()?;
+        let chunk = input.chunk_id;
         if fingerprint.len() != 64 || !fingerprint.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(Error::Invalid("Invalid embedding fingerprint".into()));
         }
         let mut normalized = vector.to_vec();
         crate::models::normalize(&mut normalized, crate::models::EMBEDDING_DIM)?;
         let bytes: Vec<u8> = normalized.iter().flat_map(|v| v.to_le_bytes()).collect();
-        let tx = self.db.transaction()?;
         let text: String =
             tx.query_row("SELECT text FROM chunks WHERE id=?1", [chunk], |r| r.get(0))?;
         let hash = hex::encode(Sha256::digest(text.as_bytes()));
         tx.execute("INSERT INTO native_vectors_v1(chunk_id,fingerprint,content_sha256,vector) VALUES(?1,?2,?3,?4) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET content_sha256=excluded.content_sha256,vector=excluded.vector",params![chunk,fingerprint,hash,bytes])?;
+        tx.execute("INSERT INTO native_vector_inputs_v1(chunk_id,fingerprint,input_sha256) VALUES(?1,?2,?3) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET input_sha256=excluded.input_sha256", params![chunk,fingerprint,input.digest])?;
         ticket.check()?;
         tx.commit()?;
         ticket.check()
@@ -151,7 +415,7 @@ impl Store {
                 "Native preview exact scan is limited to 50000 chunks".into(),
             ));
         }
-        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))")?;
+        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text,p.input_sha256,i.input_sha256,c.embedder_identity FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id LEFT JOIN native_chunk_provenance_v1 p ON p.chunk_id=c.id LEFT JOIN native_vector_inputs_v1 i ON i.chunk_id=v.chunk_id AND i.fingerprint=v.fingerprint WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))")?;
         let mut rows = st.query(params![fingerprint, scope])?;
         let mut hits = Vec::new();
         while let Some(r) = rows.next()? {
@@ -159,6 +423,18 @@ impl Store {
             let bytes: Vec<u8> = r.get(1)?;
             let hash: String = r.get(2)?;
             let text: String = r.get(3)?;
+            let provenance: Option<String> = r.get(4)?;
+            let binding: Option<String> = r.get(5)?;
+            let identity: Option<String> = r.get(6)?;
+            if provenance
+                .as_ref()
+                .is_some_and(|p| binding.as_ref() != Some(p))
+                || (identity.as_deref() == Some(FRESH_IDENTITY) && provenance.is_none())
+            {
+                return Err(Error::Invalid(
+                    "Derived index input provenance is missing or stale".into(),
+                ));
+            }
             if hash != hex::encode(Sha256::digest(text.as_bytes())) {
                 return Err(Error::Invalid(
                     "Derived index is stale; reindex is required".into(),
@@ -221,7 +497,10 @@ impl Store {
         if create {
             db.execute_batch(include_str!("schema.sql"))?;
         }
-        Ok(Self { db })
+        Ok(Self {
+            db,
+            input_owner: std::sync::Arc::new(()),
+        })
     }
     pub fn list(&self, ticket: &Ticket) -> Result<Vec<Document>> {
         ticket.check()?;
@@ -251,25 +530,42 @@ impl Store {
         text: &str,
         ticket: &Ticket,
     ) -> Result<i64> {
+        self.import_text_bytes(path, title, text.as_bytes(), ticket)
+    }
+    /// Node-compatible UTF-8 decoding; provenance hashes original bytes, not decoded text.
+    pub fn import_text_bytes(
+        &mut self,
+        path: &str,
+        title: &str,
+        bytes: &[u8],
+        ticket: &Ticket,
+    ) -> Result<i64> {
         ticket.check()?;
-        if text.len() > 16 * 1024 * 1024 || text.trim().is_empty() {
-            return Err(Error::Invalid(
-                "Empty document or larger than 16 MiB".into(),
-            ));
+        if bytes.len() > 16 * 1024 * 1024 {
+            return Err(Error::Invalid("Document larger than 16 MiB".into()));
         }
-        let hash = hex::encode(Sha256::digest(text.as_bytes()));
-        let chunks =
-            if path.to_lowercase().ends_with(".md") || path.to_lowercase().ends_with(".markdown") {
-                crate::chunking::chunk_markdown(text)
-            } else {
-                crate::chunking::chunk_pages(&[(1, text.to_string())])
-            };
+        let text = String::from_utf8_lossy(bytes);
+        let markdown =
+            path.to_lowercase().ends_with(".md") || path.to_lowercase().ends_with(".markdown");
+        let chunks = if markdown {
+            crate::chunking::chunk_markdown_checked(&text, ticket)?
+        } else {
+            crate::chunking::chunk_pages_checked(
+                &[(1, text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())],
+                ticket,
+            )?
+        };
+        ticket.check()?;
         self.import_chunks(
             path,
             title,
-            "text/plain",
-            text.len(),
-            &hash,
+            if markdown {
+                "text/markdown"
+            } else {
+                "text/plain"
+            },
+            bytes.len(),
+            &hex::encode(Sha256::digest(bytes)),
             &chunks,
             ticket,
         )
@@ -293,11 +589,27 @@ impl Store {
             || byte_size > 16 * 1024 * 1024
             || chunks.is_empty()
             || chunks.len() > 50000
-            || chunks.iter().map(|c| c.text.len()).sum::<usize>() > 32 * 1024 * 1024
             || chunks
                 .iter()
-                .enumerate()
-                .any(|(i, c)| c.ordinal != i || c.text.trim().is_empty())
+                .map(|c| {
+                    c.text.len()
+                        + c.pre_storage_utf16.len() * 2
+                        + c.heading_path
+                            .as_ref()
+                            .map_or(0, |h| h.iter().map(String::len).sum())
+                })
+                .sum::<usize>()
+                > 32 * 1024 * 1024
+            || chunks.iter().enumerate().any(|(i, c)| {
+                c.ordinal != i
+                    || c.pre_storage_utf16.is_empty()
+                    || c.pre_storage_utf16.len() > 2000
+                    || c.heading_path.as_ref().is_some_and(|h| {
+                        h.iter().map(|s| s.encode_utf16().count()).sum::<usize>() > 4096
+                    })
+                    || crate::chunking::storage_text(&c.pre_storage_utf16)
+                        != (c.text.clone(), c.storage_changes.clone())
+            })
         {
             return Err(Error::Invalid(
                 "Invalid parsed source or chunk budget".into(),
@@ -318,11 +630,20 @@ impl Store {
             return Err(Error::Invalid("Source changed; previous revision and citations are preserved. Revision import is not available yet".into()));
         }
         let tx = self.db.transaction()?;
+        tx.execute_batch(PROVENANCE_SCHEMA)?;
+        validate_provenance_schema(&tx)?;
         tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash) VALUES(?1,?2,?3,?4,'ready',?5,?6)", params![title,path,mime_type,byte_size as i64,chunks.len() as i64,hash])?;
         let id = tx.last_insert_rowid();
         for c in chunks {
             ticket.check()?;
-            tx.execute("INSERT INTO chunks(document_id,ordinal,text,token_count,page_from,page_to,heading_path,embedder_identity) VALUES(?1,?2,?3,?4,?5,?6,?7,'pending:bundled:bge-m3')", params![id,c.ordinal,c.text,(c.text.chars().count() as f64 / 4.0).ceil() as i64,c.page_from,c.page_to,serde_json::to_string(&c.heading_path)?])?;
+            tx.execute("INSERT INTO chunks(document_id,ordinal,text,token_count,page_from,page_to,heading_path,embedder_identity) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)", params![id,c.ordinal,c.text,(c.pre_storage_utf16.len() as f64 / 3.5).ceil() as i64,c.page_from,c.page_to,c.heading_path.as_ref().map(serde_json::to_string).transpose()?,FRESH_IDENTITY])?;
+            let chunk_id = tx.last_insert_rowid();
+            let units: Vec<u8> = c
+                .pre_storage_utf16
+                .iter()
+                .flat_map(|u| u.to_le_bytes())
+                .collect();
+            tx.execute("INSERT INTO native_chunk_provenance_v1(chunk_id,chunker_version,pre_storage_utf16,input_sha256,nul_removed,unpaired_surrogates_replaced) VALUES(?1,?2,?3,?4,?5,?6)", params![chunk_id,crate::chunking::CHUNKER_VERSION,units,input_digest(crate::chunking::CHUNKER_VERSION,&c.pre_storage_utf16),c.storage_changes.nul_removed,c.storage_changes.unpaired_surrogates_replaced])?;
         }
         ticket.check()?;
         tx.commit()?;

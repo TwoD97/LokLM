@@ -1,8 +1,7 @@
-//! Port of documents/chunker.ts and markdownParser.ts at 4651557.
-//! Budgets use Unicode scalar values instead of JS UTF-16 code units; version
-//! this change so existing indexes are never silently mixed with fresh chunks.
+//! Original document chunking in UTF-16 units, including isolated surrogate halves.
+//! Stored text follows the captured WorkspaceDb boundary; fresh input stays lossless.
 use serde::{Deserialize, Serialize};
-pub const CHUNKER_VERSION: &str = "loklm-rust-scalar-v1";
+pub const CHUNKER_VERSION: &str = "original-document-utf16-sqlite-v2";
 const MAX: usize = 2000;
 const OVERLAP: usize = 200;
 const SEPARATORS: [&str; 9] = ["\n\n\n", "\n\n", "\n", ". ", "! ", "? ", "; ", ", ", " "];
@@ -10,6 +9,8 @@ const SEPARATORS: [&str; 9] = ["\n\n\n", "\n\n", "\n", ". ", "! ", "? ", "; ", "
 pub struct DocumentChunk {
     pub ordinal: usize,
     pub text: String,
+    pub pre_storage_utf16: Vec<u16>,
+    pub storage_changes: StorageChanges,
     pub page_from: Option<u32>,
     pub page_to: Option<u32>,
     pub heading_path: Option<Vec<String>>,
@@ -20,87 +21,131 @@ pub struct MarkdownSection {
     pub text: String,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct StorageChanges {
+    pub nul_removed: usize,
+    pub unpaired_surrogates_replaced: usize,
+}
+/// ECMAScript WhiteSpace and LineTerminator (not Rust's Unicode White_Space).
+fn js_space(c: char) -> bool {
+    matches!(c, '\u{0009}'..='\u{000d}' | '\u{0020}' | '\u{00a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
+}
+fn trim(s: &str) -> &str {
+    s.trim_matches(js_space)
+}
+fn trim_units(s: &[u16]) -> &[u16] {
+    let space = |u: &u16| char::from_u32(u32::from(*u)).is_some_and(js_space);
+    let start = s.iter().position(|u| !space(u)).unwrap_or(s.len());
+    let end = s.iter().rposition(|u| !space(u)).map_or(start, |i| i + 1);
+    &s[start..end]
+}
+pub fn storage_text(units: &[u16]) -> (String, StorageChanges) {
+    let filtered: Vec<_> = units.iter().copied().filter(|u| *u != 0).collect();
+    let unpaired = char::decode_utf16(filtered.iter().copied())
+        .filter(Result::is_err)
+        .count();
+    (
+        String::from_utf16_lossy(&filtered),
+        StorageChanges {
+            nul_removed: units.len() - filtered.len(),
+            unpaired_surrogates_replaced: unpaired,
+        },
+    )
+}
+fn chunk(
+    ordinal: usize,
+    units: Vec<u16>,
+    page: Option<u32>,
+    heading_path: Option<Vec<String>>,
+) -> DocumentChunk {
+    let (text, storage_changes) = storage_text(&units);
+    DocumentChunk {
+        ordinal,
+        text,
+        pre_storage_utf16: units,
+        storage_changes,
+        page_from: page,
+        page_to: page,
+        heading_path,
+    }
+}
 pub fn chunk_pages(pages: &[(u32, String)]) -> Vec<DocumentChunk> {
     let mut result = vec![];
     for (page, text) in pages {
-        for piece in overlap(split(text, MAX, 0), MAX) {
-            if !piece.trim().is_empty() {
-                result.push(DocumentChunk {
-                    ordinal: result.len(),
-                    text: piece.trim().into(),
-                    page_from: Some(*page),
-                    page_to: Some(*page),
-                    heading_path: None,
-                });
+        for piece in overlap(split(&text.encode_utf16().collect::<Vec<_>>(), MAX, 0), MAX) {
+            let piece = trim_units(&piece);
+            if !piece.is_empty() {
+                result.push(chunk(result.len(), piece.to_vec(), Some(*page), None));
             }
         }
     }
     result
 }
 fn len(s: &str) -> usize {
-    s.chars().count()
+    s.encode_utf16().count()
 }
-fn split(s: &str, max: usize, sep_index: usize) -> Vec<String> {
-    if len(s) <= max {
-        return vec![s.into()];
+fn split(s: &[u16], max: usize, sep_index: usize) -> Vec<Vec<u16>> {
+    if s.len() <= max {
+        return vec![s.to_vec()];
     }
     if sep_index == SEPARATORS.len() {
-        return s
-            .chars()
-            .collect::<Vec<_>>()
-            .chunks(max)
-            .map(|c| c.iter().collect())
-            .collect();
+        return s.chunks(max).map(<[u16]>::to_vec).collect();
     }
-    let sep = SEPARATORS[sep_index];
-    let parts = s.split(sep).collect::<Vec<_>>();
-    if parts.len() == 1 {
+    let sep: Vec<_> = SEPARATORS[sep_index].encode_utf16().collect();
+    let mut parts = vec![];
+    let mut start = 0;
+    while let Some(i) = s[start..].windows(sep.len()).position(|w| w == sep) {
+        parts.push(&s[start..start + i]);
+        start += i + sep.len();
+    }
+    if parts.is_empty() {
         return split(s, max, sep_index + 1);
     }
-    let parts = parts
-        .iter()
-        .flat_map(|p| split(p, max, sep_index + 1))
-        .collect::<Vec<_>>();
+    parts.push(&s[start..]);
     let mut out = vec![];
-    let mut buf = String::new();
-    for p in parts {
-        let candidate = if buf.is_empty() {
-            p.clone()
-        } else {
-            format!("{buf}{sep}{p}")
-        };
-        if len(&candidate) <= max {
-            buf = candidate
+    let mut buf: Vec<u16> = vec![];
+    for p in parts.into_iter().flat_map(|p| split(p, max, sep_index + 1)) {
+        let mut candidate = buf.clone();
+        if !buf.is_empty() {
+            candidate.extend_from_slice(&sep);
+        }
+        candidate.extend_from_slice(&p);
+        if candidate.len() <= max {
+            buf = candidate;
         } else {
             if !buf.is_empty() {
-                out.push(buf)
-            };
+                out.push(buf);
+            }
             buf = p;
         }
     }
     if !buf.is_empty() {
-        out.push(buf)
+        out.push(buf);
     }
     out
 }
-fn overlap(pieces: Vec<String>, max: usize) -> Vec<String> {
-    let mut out: Vec<String> = vec![];
+fn overlap(pieces: Vec<Vec<u16>>, max: usize) -> Vec<Vec<u16>> {
+    let mut out: Vec<Vec<u16>> = vec![];
     for mut p in pieces {
-        if let Some(prev) = out.last() {
-            let tail = prev
-                .chars()
-                .skip(len(prev).saturating_sub(OVERLAP))
-                .collect::<String>();
-            let sep = if tail.ends_with(' ') { "" } else { " " };
-            if len(&p) + len(&tail) + sep.len() <= max {
-                p = format!("{tail}{sep}{p}");
+        if let Some(prev) = out.last().filter(|p| !p.is_empty()) {
+            let tail = &prev[prev.len().saturating_sub(OVERLAP)..];
+            let sep: &[u16] = if tail.ends_with(&[32]) { &[] } else { &[32] };
+            if p.len() + tail.len() + sep.len() <= max {
+                p = [tail, sep, &p].concat();
             }
         }
         out.push(p);
     }
     out
 }
+fn js_regex_line(line: &str) -> Option<&str> {
+    let line = line
+        .strip_suffix(['\r', '\u{2028}', '\u{2029}'])
+        .unwrap_or(line);
+    (!line.contains(['\r', '\u{2028}', '\u{2029}'])).then_some(line)
+}
 fn fence(line: &str) -> Option<(char, usize, &str)> {
+    let line = js_regex_line(line)?;
     let trimmed = line.trim_start_matches(' ');
     if line.len() - trimmed.len() > 3 {
         return None;
@@ -117,15 +162,20 @@ fn fence(line: &str) -> Option<(char, usize, &str)> {
     }
 }
 pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
-    let normalized = raw.trim_start_matches('\u{feff}').replace("\r\n", "\n");
-    let text = if let Some(rest) = normalized.strip_prefix("---\n") {
-        rest.find("\n---\n")
-            .map(|i| &rest[i + 5..])
-            .unwrap_or(&normalized)
-    } else {
-        &normalized
-    };
-    let lines = text.lines().collect::<Vec<_>>();
+    parse_markdown_inner(raw, None).expect("unbounded reference parser")
+}
+fn parse_markdown_inner(
+    raw: &str,
+    ticket: Option<&crate::session::Ticket>,
+) -> crate::Result<Vec<MarkdownSection>> {
+    // Only one leading BOM; closing frontmatter permits EOF or a same-line suffix.
+    let raw = raw.strip_prefix('\u{feff}').unwrap_or(raw);
+    let frontmatter = regex::Regex::new(r"^---\r?\n([\s\S]*?)\r?\n---\r?\n?").unwrap();
+    let raw = frontmatter.find(raw).map_or(raw, |m| &raw[m.end()..]);
+    let normalized = raw.replace("\r\n", "\n");
+    let lines = normalized.split('\n').collect::<Vec<_>>();
+    let atx = regex::Regex::new(r"^(#{1,6})[\t ]+(.+?)[\t ]*$").unwrap();
+    let closing = regex::Regex::new(r"[\t ]+#+$").unwrap();
     let mut out = vec![];
     let mut stack: Vec<(usize, String)> = vec![];
     let mut body = vec![];
@@ -133,7 +183,7 @@ pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
     let mut i = 0;
     let flush =
         |out: &mut Vec<MarkdownSection>, body: &mut Vec<&str>, stack: &[(usize, String)]| {
-            let text = body.join("\n").trim().to_string();
+            let text = trim(&body.join("\n")).to_string();
             body.clear();
             if !text.is_empty() {
                 out.push(MarkdownSection {
@@ -143,10 +193,18 @@ pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
             }
         };
     while i < lines.len() {
+        if let Some(t) = ticket {
+            t.check()?;
+            if out.len() > 8192 {
+                return Err(crate::Error::Invalid(
+                    "Markdown section budget exceeded".into(),
+                ));
+            }
+        }
         let line = lines[i];
         if let Some((c, n, tail)) = fence(line) {
             if let Some((open, count)) = active {
-                if c == open && n >= count && tail.trim().is_empty() {
+                if c == open && n >= count && tail.chars().all(|c| c == ' ' || c == '\t') {
                     active = None;
                 }
             } else if c != '`' || !tail.contains('`') {
@@ -161,24 +219,20 @@ pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
             i += 1;
             continue;
         }
-        let n = line.chars().take_while(|c| *c == '#').count();
         let mut heading = None;
-        if (1..=6).contains(&n) && line[n..].starts_with([' ', '\t']) {
-            let title = line[n..].trim();
-            let stripped = title.trim_end_matches('#');
-            let title = if stripped.ends_with([' ', '\t']) {
-                stripped.trim()
-            } else {
-                title
-            };
-            heading = Some((n, title.to_string()));
-        } else if !line.trim().is_empty() && i + 1 < lines.len() {
-            let next = lines[i + 1].trim_end();
-            if !next.is_empty() && next.chars().all(|c| c == '=') {
-                heading = Some((1, line.trim().into()));
+        // JS dot excludes CR, LF, LS and PS, unlike Rust regex's default dot.
+        if let Some(captures) = js_regex_line(line).and_then(|line| atx.captures(line)) {
+            let title = closing.replace(&captures[2], "");
+            heading = Some((captures[1].len(), trim(&title).to_owned()));
+        } else if !trim(line).is_empty() && i + 1 < lines.len() {
+            let next = lines[i + 1];
+            let underline = next.trim_end_matches(js_space);
+            if !underline.is_empty() && underline.chars().all(|c| c == '=') {
+                heading = Some((1, trim(line).into()));
                 i += 1;
-            } else if next.len() >= 3 && next.chars().all(|c| c == '-') {
-                heading = Some((2, line.trim().into()));
+            } else if !underline.is_empty() && len(next) >= 3 && underline.chars().all(|c| c == '-')
+            {
+                heading = Some((2, trim(line).into()));
                 i += 1;
             }
         }
@@ -187,6 +241,13 @@ pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
             while stack.last().is_some_and(|(n, _)| *n >= level) {
                 stack.pop();
             }
+            if ticket.is_some()
+                && stack.iter().map(|(_, s)| len(s)).sum::<usize>() + len(&title) > 4096
+            {
+                return Err(crate::Error::Invalid(
+                    "Markdown heading provenance exceeds 4096 UTF-16 units".into(),
+                ));
+            }
             stack.push((level, title));
         } else {
             body.push(line);
@@ -194,7 +255,7 @@ pub fn parse_markdown(raw: &str) -> Vec<MarkdownSection> {
         i += 1;
     }
     flush(&mut out, &mut body, &stack);
-    out
+    Ok(out)
 }
 pub fn chunk_markdown(raw: &str) -> Vec<DocumentChunk> {
     chunk_markdown_sections(&parse_markdown(raw))
@@ -205,50 +266,145 @@ pub fn chunk_markdown_sections(sections: &[MarkdownSection]) -> Vec<DocumentChun
         let prefix = section
             .heading_path
             .last()
-            .filter(|s| len(s) + 4 <= MAX / 2)
+            .filter(|s| !s.is_empty() && len(s) + 4 <= MAX / 2)
             .map(|s| format!("# {s}\n\n"))
             .unwrap_or_default();
-        let body = section.text.trim();
+        let body = trim(&section.text);
         if body.is_empty() {
             continue;
         }
         let full = format!("{prefix}{body}");
         let pieces = if len(&full) <= MAX {
-            vec![full]
+            vec![full.encode_utf16().collect()]
         } else {
-            let mut pieces = split_markdown_body(body, MAX - len(&prefix));
-            if let Some(first) = pieces.first_mut() {
-                *first = format!("{prefix}{first}");
-            }
-            pieces
+            split_markdown_body(body, MAX - len(&prefix))
+                .into_iter()
+                .enumerate()
+                .filter_map(|(i, p)| {
+                    let p = trim_units(&p);
+                    if p.is_empty() {
+                        return None;
+                    }
+                    let mut text: Vec<u16> = if i == 0 {
+                        prefix.encode_utf16().collect()
+                    } else {
+                        vec![]
+                    };
+                    text.extend_from_slice(p);
+                    Some(text)
+                })
+                .collect()
         };
-        for text in pieces {
-            out.push(DocumentChunk {
-                ordinal: out.len(),
-                text,
-                page_from: None,
-                page_to: None,
-                heading_path: if section.heading_path.is_empty() {
+        for units in pieces {
+            out.push(chunk(
+                out.len(),
+                units,
+                None,
+                if section.heading_path.is_empty() {
                     None
                 } else {
                     Some(section.heading_path.clone())
                 },
-            });
+            ));
         }
     }
     out
+}
+/// Production admission is bounded separately from the pure original fixture APIs.
+/// No previously persisted chunks are passed through these entry points.
+pub fn chunk_pages_checked(
+    pages: &[(u32, String)],
+    ticket: &crate::session::Ticket,
+) -> crate::Result<Vec<DocumentChunk>> {
+    ticket.check()?;
+    if pages.len() > 50000 || pages.iter().map(|(_, s)| s.len()).sum::<usize>() > 16 * 1024 * 1024 {
+        return Err(crate::Error::Invalid(
+            "Parsed page input budget exceeded".into(),
+        ));
+    }
+    let mut out = vec![];
+    let mut bytes = 0;
+    for page in pages {
+        ticket.check()?;
+        append_bounded(
+            &mut out,
+            chunk_pages(std::slice::from_ref(page)),
+            &mut bytes,
+        )?;
+    }
+    ticket.check()?;
+    Ok(out)
+}
+pub fn chunk_markdown_checked(
+    raw: &str,
+    ticket: &crate::session::Ticket,
+) -> crate::Result<Vec<DocumentChunk>> {
+    ticket.check()?;
+    if raw.len() > 16 * 1024 * 1024 {
+        return Err(crate::Error::Invalid(
+            "Markdown input budget exceeded".into(),
+        ));
+    }
+    chunk_sections_checked(&parse_markdown_inner(raw, Some(ticket))?, ticket)
+}
+pub fn chunk_sections_checked(
+    sections: &[MarkdownSection],
+    ticket: &crate::session::Ticket,
+) -> crate::Result<Vec<DocumentChunk>> {
+    ticket.check()?;
+    if sections.len() > 8192
+        || sections.iter().map(|s| s.text.len()).sum::<usize>() > 16 * 1024 * 1024
+        || sections
+            .iter()
+            .any(|s| s.heading_path.iter().map(|h| len(h)).sum::<usize>() > 4096)
+    {
+        return Err(crate::Error::Invalid(
+            "Section input or heading provenance budget exceeded".into(),
+        ));
+    }
+    let mut out = vec![];
+    let mut bytes = 0;
+    for section in sections {
+        ticket.check()?;
+        append_bounded(
+            &mut out,
+            chunk_markdown_sections(std::slice::from_ref(section)),
+            &mut bytes,
+        )?;
+    }
+    ticket.check()?;
+    Ok(out)
+}
+fn append_bounded(
+    out: &mut Vec<DocumentChunk>,
+    chunks: Vec<DocumentChunk>,
+    bytes: &mut usize,
+) -> crate::Result<()> {
+    for mut c in chunks {
+        *bytes += c.text.len()
+            + c.pre_storage_utf16.len() * 2
+            + c.heading_path
+                .as_ref()
+                .map_or(0, |h| h.iter().map(String::len).sum());
+        if out.len() >= 50000 || *bytes > 32 * 1024 * 1024 {
+            return Err(crate::Error::Invalid("Chunk output budget exceeded".into()));
+        }
+        c.ordinal = out.len();
+        out.push(c);
+    }
+    Ok(())
 }
 fn cells(line: &str) -> Option<Vec<String>> {
     if line.starts_with("    ") || line.starts_with('\t') {
         return None;
     }
-    let line = line.trim();
+    let line = trim(line);
     let mut cells = vec![];
     let mut start = 0;
     let mut escaped = false;
     for (i, c) in line.char_indices() {
         if c == '|' && !escaped {
-            cells.push(line[start..i].trim().to_string());
+            cells.push(trim(&line[start..i]).to_string());
             start = i + 1;
         }
         escaped = c == '\\' && !escaped;
@@ -256,7 +412,7 @@ fn cells(line: &str) -> Option<Vec<String>> {
     if cells.is_empty() {
         return None;
     }
-    cells.push(line[start..].trim().into());
+    cells.push(trim(&line[start..]).into());
     if line.starts_with('|') {
         cells.remove(0);
     }
@@ -265,16 +421,20 @@ fn cells(line: &str) -> Option<Vec<String>> {
     }
     Some(cells)
 }
-fn split_markdown_body(body: &str, max: usize) -> Vec<String> {
-    let lines = body.lines().collect::<Vec<_>>();
+fn split_markdown_body(body: &str, max: usize) -> Vec<Vec<u16>> {
+    let normalized = body.replace("\r\n", "\n");
+    let lines = normalized.split('\n').collect::<Vec<_>>();
     let mut out = vec![];
     let mut prose = vec![];
     let mut active = None;
     let mut i = 0;
-    let flush = |prose: &mut Vec<&str>, out: &mut Vec<String>| {
+    let flush = |prose: &mut Vec<&str>, out: &mut Vec<Vec<u16>>| {
         let text = prose.join("\n");
-        if !text.trim().is_empty() {
-            out.extend(overlap(split(text.trim(), max, 0), max));
+        if !trim(&text).is_empty() {
+            out.extend(overlap(
+                split(&trim(&text).encode_utf16().collect::<Vec<_>>(), max, 0),
+                max,
+            ));
         }
         prose.clear();
     };
@@ -283,7 +443,7 @@ fn split_markdown_body(body: &str, max: usize) -> Vec<String> {
         if let Some((c, n, tail)) = fence(line) {
             match active {
                 None => active = Some((c, n)),
-                Some((o, count)) if o == c && n >= count && tail.trim().is_empty() => active = None,
+                Some((o, count)) if o == c && n >= count && trim(tail).is_empty() => active = None,
                 _ => {}
             }
             prose.push(line);
@@ -297,7 +457,8 @@ fn split_markdown_body(body: &str, max: usize) -> Vec<String> {
                 !h.is_empty()
                     && h.len() == d.len()
                     && d.iter().all(|s| {
-                        let s = s.trim_matches(':');
+                        let s = s.strip_prefix(':').unwrap_or(s);
+                        let s = s.strip_suffix(':').unwrap_or(s);
                         s.len() >= 3 && s.chars().all(|c| c == '-')
                     })
             });
@@ -316,19 +477,23 @@ fn split_markdown_body(body: &str, max: usize) -> Vec<String> {
         }
         let head = table[..2].join("\n");
         if len(&head) > max || table[2..].iter().any(|r| len(&head) + 1 + len(r) > max) {
-            out.extend(split(&table.join("\n"), max, 0));
+            out.extend(split(
+                &table.join("\n").encode_utf16().collect::<Vec<_>>(),
+                max,
+                0,
+            ));
             continue;
         }
         let mut fragment = head.clone();
         for row in &table[2..] {
             if len(&fragment) + 1 + len(row) > max {
-                out.push(fragment);
+                out.push(fragment.encode_utf16().collect());
                 fragment = head.clone();
             }
             fragment.push('\n');
             fragment.push_str(row);
         }
-        out.push(fragment);
+        out.push(fragment.encode_utf16().collect());
     }
     flush(&mut prose, &mut out);
     out

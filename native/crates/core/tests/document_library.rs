@@ -61,10 +61,22 @@ fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_origin
     let fingerprint = "b".repeat(64);
     let mut vector = vec![0.; EMBEDDING_DIM];
     vector[0] = 1.;
-    store.put_vector(anchor, &fingerprint, &vector, &t).unwrap();
+    store
+        .put_vector_for_input(
+            &store.embedding_input(anchor, &t).unwrap(),
+            &fingerprint,
+            &vector,
+            &t,
+        )
+        .unwrap();
     let retained_chunk = store.document_page(other, 0, None, &t).unwrap().chunks[0].chunk_id;
     store
-        .put_vector(retained_chunk, &fingerprint, &vector, &t)
+        .put_vector_for_input(
+            &store.embedding_input(retained_chunk, &t).unwrap(),
+            &fingerprint,
+            &vector,
+            &t,
+        )
         .unwrap();
     store.remove_document(id, &t).unwrap();
     store.remove_document(id, &t).unwrap();
