@@ -1,0 +1,43 @@
+{
+  "baseCommit": "1855df7da52008e19587726d78f159d35aad10f8",
+  "scope": "synthetic lifecycle admission only; no actual composed CLI execution",
+  "hostNode": "v24.17.0",
+  "focused": {
+    "command": "node --test --test-concurrency=1 --test-timeout=5000 --test-name-pattern='normal-return suspended settings|unconfigured normal-return settings|missing, throwing or nonboolean lifecycle|unreported suspension|preview consent cannot initialize|suspension during asynchronous note|suspension while opening|unsuspended getter is necessary' deploy/knowledge/note-owner/runtime.test.mjs",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 105.4191,
+    "exitCode": 0
+  },
+  "combined": {
+    "command": "node --test --test-concurrency=1 --test-timeout=5000 deploy/knowledge/note-owner/owner.test.mjs deploy/knowledge/note-owner/runtime.test.mjs deploy/knowledge/note-owner/socket.test.mjs",
+    "passed": 78,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 387.4538,
+    "exitCode": 0
+  },
+  "productionFilesChanged": [
+    "deploy/knowledge/note-owner/runtime.mjs"
+  ],
+  "sourceSha256": {
+    "deploy/knowledge/note-owner/runtime.mjs": "33ec0ed222df6069c44ce34fedce604e3b078c4ea73ad3142b681c11c31b93a3",
+    "deploy/knowledge/note-owner/runtime.test.mjs": "d248fffaa708718ca8cd676511033baeb0d715ceb8c83fdebf10a9f20192c244",
+    "deploy/knowledge/note-owner/settings-boundary.mjs": "f03b1778b510576db58a1b34658d967cd937b06307d00d4dbc9dde1aea25f267",
+    "deploy/knowledge/note-owner/mapper.mjs": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+    "deploy/knowledge/note-owner/owner.test.mjs": "0256e88c14f2f4442bfbbc2503da1a58eb9fcfe20206f66c83f9eccba5fbbc6e",
+    "deploy/knowledge/note-owner/socket.test.mjs": "8f21b6edaf1c2d8911a74f9e36038c6e25a287ec94cedc9e53fc8e1704eaae2b"
+  },
+  "cachedUpstreamSha256": {
+    "base/AppLifecycleService.js": "b26cc8361721997a5be13170e9528f6e81a375218c4479ae8ea3e58c0258a011",
+    "base/ControlService.js": "4917f69e4bd7579a2072beb66efe21354931f89085305da9725c3b04aa4f3801",
+    "lib/HandlerUtils.js": "287eadc83ef6c99d20096f1610f12781be4f51397ed8da2d2c382df8fab980b7"
+  },
+  "limitations": [
+    "authoritative unsuspended/configured flag is necessary admission evidence, not aggregate handler-success proof",
+    "already admitted/dispatched native effects are not atomically preempted by flag changes",
+    "real composed CLI/lifecycle acceptance remains separate"
+  ],
+  "emptyInventoryRace": "Final raw.info and raw.id suspension each refused by existing inventory active check; attach never publishes active; no writes"
+}

@@ -20,7 +20,7 @@ const clone = value => structuredClone(value);
 function fixture() {
   let saved, sequence = 0;
   const docs = new Map(), disk = new Map(), events = [], changes = [];
-  const f = { docs, disk, events, settings: { writeDocumentsIfConflicted: false }, reflect: true, headAdvance: false };
+  const f = { docs, disk, events, settings: { writeDocumentsIfConflicted: false, isConfigured: true }, suspended: false, reflect: true, headAdvance: false };
   const raw = {
     async id() { return 'synthetic-db'; },
     async info() { return { update_seq: sequence }; },
@@ -54,6 +54,7 @@ function fixture() {
   const fileHandler = { async dbToStorage(p, info, force) { assert.equal(info, p); assert.equal(force, false); events.push(['reflect', saved?.pending[0]?.status]);
     if (f.reflect) disk.set(p, Buffer.from(docs.get(`doc:${p}`).bytes)); if (f.headAdvance) docs.get(`doc:${p}`)._rev = '3-cccc'; return true; } };
   const services = { database: { localDatabase }, path: { async path2id(p) { return `doc:${p}`; } }, setting: { currentSettings: () => f.settings } };
+  services.appLifecycle = { isSuspended() { assert.equal(this, services.appLifecycle); return f.suspended || !f.settings.isConfigured; } };
   const modules = { databaseFileAccess: fileAccess, fileHandler };
   const args = { policy: { enabled: true, authorityId: AUTH, futureArrivals: true }, services, modules, vaultAccess, parseFilePath: p => p, headerValidator: validator, vaultRoot: ROOT };
   const mapper = createServiceMapper({ fileAccess, localDatabase, pathService: services.path, parseFilePath: p => p,
@@ -318,4 +319,93 @@ test('terminal private-listener failure drains a pending enrollment and permanen
   release(); await Promise.all([running, failure]); assert.equal(c.status.externalFailure, 'control_listener_failed');
   await c.resume(); assert.equal(c.status.status, 'paused'); f.add('Next.md'); await assert.rejects(c.tick(), coded('owner_not_active'));
   assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1); assert.equal(f.state().pending[0].status, 'uncertain'); await c.close();
+});
+test('normal-return suspended settings do not reopen enrollment and genuine later resume opens once', async () => {
+  const f = fixture(), c = await initialized(f);
+  const control = { async applySettings() { f.suspended = true; if (f.services.appLifecycle.isSuspended()) return; assert.fail('unreachable resume handlers'); } };
+  const restore = installSettingsBoundary(control, c), writes = f.events.length;
+  assert.equal(await control.applySettings(), undefined); assert.equal(c.status.status, 'paused');
+  assert.equal(c.status.lastError, 'lifecycle_not_ready'); assert.equal(f.events.length, writes);
+  await assert.rejects(c.preview(), coded('lifecycle_not_ready')); await assert.rejects(c.tick(), coded('owner_not_active'));
+  f.suspended = false;
+  let opens = 0; const get = f.raw.get; f.raw.get = async (...args) => { opens++; return get(...args); };
+  await c.resume(); await c.resume(); assert.equal(opens, 1); assert.equal(c.status.status, 'active');
+  f.add('AfterResume.md'); await c.tick(); assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1);
+  restore(); await c.close();
+});
+test('unconfigured normal-return settings stay paused although explicit suspension flag is false', async () => {
+  const f = fixture(), c = await initialized(f), marker = {};
+  const control = { async applySettings() { f.settings.isConfigured = false; if (f.services.appLifecycle.isSuspended()) return marker; assert.fail('unreachable'); } };
+  const restore = installSettingsBoundary(control, c); assert.equal(await control.applySettings(), marker);
+  assert.equal(f.suspended, false); assert.equal(c.status.status, 'paused');
+  f.add('Unconfigured.md'); await assert.rejects(c.tick(), coded('owner_not_active')); assert.equal(f.events.some(e => e[0] === 'note_write'), false);
+  f.settings.isConfigured = true; await c.resume(); assert.equal(c.status.status, 'active'); restore(); await c.close();
+});
+test('missing, throwing or nonboolean lifecycle getter cannot resume or create a preview', async () => {
+  for (const mode of ['service_missing', 'getter_missing', 'throw', 'nonboolean']) {
+    const f = fixture(), c = await initialized(f), writes = f.events.length;
+    if (mode === 'service_missing') delete f.services.appLifecycle;
+    if (mode === 'getter_missing') delete f.services.appLifecycle.isSuspended;
+    if (mode === 'throw') f.services.appLifecycle.isSuspended = () => { throw new Error('synthetic hidden lifecycle detail'); };
+    if (mode === 'nonboolean') f.services.appLifecycle.isSuspended = () => 0;
+    assert.equal((await c.resume()).status, 'paused'); assert.equal(f.events.length, writes);
+    await assert.rejects(c.preview(), coded('lifecycle_not_ready')); await assert.rejects(c.tick(), coded('owner_not_active'));
+    assert.equal(JSON.stringify(c.status).includes('synthetic hidden'), false); await c.close();
+  }
+});
+test('unreported suspension invalidates current admission and cannot preserve a paused old queue', async () => {
+  const f = fixture(), c = await initialized(f); f.add('New.md'); const writes = f.events.length;
+  f.suspended = true; // No lifecycle callback was delivered.
+  await assert.rejects(c.tick(), coded('owner_not_active')); assert.equal(f.events.length, writes);
+  await c.resume(); assert.equal(c.status.status, 'paused');
+  f.suspended = false; await c.resume(); await c.tick();
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1); await c.close();
+});
+test('preview consent cannot initialize after lifecycle suspension, without any state/note write', async () => {
+  const f = fixture(), c = createOwnerController(f.args); await c.resume();
+  const preview = await c.preview(); f.suspended = true;
+  await assert.rejects(c.initialize({ consentDigest: preview.consentDigest }), coded('initialization_snapshot_changed'));
+  assert.equal(f.state(), undefined); assert.equal(f.events.length, 0); await c.close();
+});
+test('suspension during asynchronous note inspection rejects its result before checkpoint or note commit', async () => {
+  const f = fixture(), c = await initialized(f); f.add('New.md'); const writes = f.events.length;
+  const fetch = f.args.modules.databaseFileAccess.fetch;
+  f.args.modules.databaseFileAccess.fetch = async (...args) => { const result = await fetch(...args); f.suspended = true; return result; };
+  await assert.rejects(c.tick(), coded('owner_retired'));
+  assert.equal(f.events.length, writes); assert.equal(f.state().pending.length, 0); assert.equal(f.state().checkpoint, 0);
+  await c.resume(); assert.equal(c.status.status, 'paused'); await c.close();
+});
+test('suspension while opening or previewing is observed after the awaited source operation', async () => {
+  const f = fixture(), c = await initialized(f); await c.pause();
+  const get = f.raw.get; f.raw.get = async (...args) => { const value = await get(...args); f.suspended = true; return value; };
+  assert.equal((await c.resume()).status, 'paused'); await c.close();
+  for (const method of ['info', 'id']) {
+    const empty = fixture(), resumed = await initialized(empty); await resumed.pause();
+    const writes = empty.events.length;
+    let snapshotRead = false;
+    const allDocs = empty.raw.allDocs;
+    empty.raw.allDocs = async (...args) => { const value = await allDocs(...args); snapshotRead = true; return value; };
+    const original = empty.raw[method];
+    empty.raw[method] = async (...args) => { const value = await original(...args); if (snapshotRead) empty.suspended = true; return value; };
+    assert.equal((await resumed.resume()).status, 'paused');
+    assert.equal(resumed.status.lastError, 'lifecycle_not_ready'); assert.equal(resumed.status.inventory, null);
+    assert.equal(empty.events.length, writes); await assert.rejects(resumed.tick(), coded('owner_not_active'));
+    await resumed.close();
+  }
+  const g = fixture(), fresh = createOwnerController(g.args); await fresh.resume();
+  const all = g.raw.allDocs; let calls = 0; g.raw.allDocs = async (...args) => { const value = await all(...args); if (++calls === 2) g.suspended = true; return value; };
+  await assert.rejects(fresh.preview(), coded('owner_retired')); assert.equal(g.state(), undefined); await fresh.close();
+});
+test('unsuspended getter is necessary admission evidence, not proof ignored resumed handlers succeeded', async () => {
+  const f = fixture(), c = await initialized(f), marker = {}; let first = 0, later = 0;
+  const control = { async applySettings() {
+    f.suspended = false;
+    const handlers = [async () => { first++; return false; }, async () => { later++; return true; }];
+    for (const handler of handlers) { if (await handler() === false) break; }
+    // Pinned ControlService ignores this aggregate result and returns normally.
+    return marker;
+  } };
+  const restore = installSettingsBoundary(control, c); assert.equal(await control.applySettings(), marker);
+  assert.equal(first, 1); assert.equal(later, 0); assert.equal(c.status.status, 'active');
+  assert.equal(f.events.some(e => e[0] === 'note_write'), false); restore(); await c.close();
 });

@@ -10,6 +10,8 @@ Lifecycle generation is captured when a serial operation is queued. Suspension i
 
 This wrapper is necessary because cached commonlib `ControlService.applySettings` ignores a false return from its bail-on-failure suspension aggregate. A late handler alone can be skipped. Before-unload uses the sequential settled aggregate; database close follows the unload aggregate. The owner drains when its handler is reached, not before all earlier registered handlers. Source hashes are recorded in `runtime-validation.json`. These are source-reviewed contracts plus synthetic barriers, not a real CLI lifecycle execution claim.
 
+The later [lifecycle admission correction](LIFECYCLE_ADMISSION.md) additionally requires the bound `isSuspended()` getter to return exactly false; that upstream getter includes configuration readiness. Normal settings return while suspended/unconfigured drains and remains paused. This necessary flag check does not prove that ignored resumed-handler aggregates all succeeded. Its 78-test snapshot is separate from the earlier frozen reports.
+
 ## Inventory and publication
 
 `inventory.mjs` takes one metadata-only bounded `allDocs` snapshot, reads selected current note revisions, and checks the final physical DB/sequence again. Bounds are 100,000 metadata rows, 64 MiB total source and 4 MiB per admitted note. Existing UUIDs, including historical notes excluded from mutation, enter a transient readonly inventory. Duplicate UUIDs block admission. Durable owner identities remain authoritative during positive-tombstone rename transfer. No historical body is rewritten by inventory.

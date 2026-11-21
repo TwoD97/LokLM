@@ -24,8 +24,13 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
   let settingsFailed = false;
   let externalFailure = null;
   controllers.add(services);
-  const current = () => active && !closed && boundGeneration === generation && getLocal() === local && local?.localDatabase === raw && local.isReady === true;
-  function bind() { if (externalFailure) refuse(externalFailure); if (settingsHolds.size || settingsFailed) refuse('settings_suspended'); local = getLocal(); raw = local?.localDatabase; if (local?.isReady !== true || !raw || ['id', 'info', 'allDocs', 'get', 'put', 'changes'].some(k => typeof raw[k] !== 'function')) refuse('database_unavailable'); active = true; boundGeneration = generation; }
+  function lifecycleAllowsAdmission() {
+    // Pinned getter includes !currentSettings().isConfigured and requires its receiver.
+    try { return typeof services.appLifecycle?.isSuspended === 'function' && services.appLifecycle.isSuspended() === false; }
+    catch { return false; }
+  }
+  const current = () => active && !closed && boundGeneration === generation && lifecycleAllowsAdmission() && getLocal() === local && local?.localDatabase === raw && local.isReady === true;
+  function bind() { if (!lifecycleAllowsAdmission()) refuse('lifecycle_not_ready'); if (externalFailure) refuse(externalFailure); if (settingsHolds.size || settingsFailed) refuse('settings_suspended'); local = getLocal(); raw = local?.localDatabase; if (local?.isReady !== true || !raw || ['id', 'info', 'allDocs', 'get', 'put', 'changes'].some(k => typeof raw[k] !== 'function')) refuse('database_unavailable'); active = true; boundGeneration = generation; }
   function serial(operation, retire = false) {
     const admitted = generation;
     const task = tail.then(async () => { if (closed) refuse('owner_retired'); if (!retire && admitted !== generation) refuse('owner_lifecycle_changed'); return operation(); });
@@ -67,6 +72,11 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
     if (state) await state.close();
     queue = state = mapper = null;
   }
+  async function retireForLifecycle() {
+    generation++; active = false;
+    await drain(); // Internal drain: never enqueue/await controller.pause from this serial lane.
+    status = 'paused'; lastError = 'lifecycle_not_ready';
+  }
   const controller = {
     get status() {
       const report = state?.diagnostics ?? { pending: 0, reviews: 0, counts: {}, reasons: {} };
@@ -78,11 +88,13 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
         readiness: 'requires_current_mirror_and_rust_reconciliation' };
     },
     resume() { return serial(async () => {
+      if (!lifecycleAllowsAdmission()) { await retireForLifecycle(); return controller.status; }
       if (settingsHolds.size || settingsFailed || externalFailure) { status = 'paused'; return controller.status; }
       if (queue) return controller.status;
       bind();
       try { await attach(await OwnerState.open(raw, { authorityId: policy.authorityId, enabled: true })); }
       catch (error) {
+        if (!lifecycleAllowsAdmission()) { await retireForLifecycle(); return controller.status; }
         await drain();
         status = error?.status === 404 ? 'initialization_required' : 'review_required';
         lastError = error?.status === 404 ? 'owner_state_missing' : safeCode(error);
@@ -94,6 +106,7 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
       if (state || queue) refuse('owner_already_initialized');
       bind(); await refresh();
       const activation = await previewActivation(raw, policy.authorityId, policy.futureArrivals);
+      if (!current()) refuse('owner_retired');
       if (activation.baseline.sequence !== inventory.sequence) refuse('inventory_changed');
       preview = { activation, deployment: { vaultRoot } };
       return { consentDigest: reviewDigest(preview), baselineSequence: activation.baseline.sequence,
