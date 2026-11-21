@@ -1,0 +1,330 @@
+"""Explicitly opt-in, disposable CouchDB authorization probe; no production access.
+
+--self-test runs pure helper tests only. --run requires an admitted Docker slot.
+The existing exact image must already be available; never builds or pulls.
+"""
+import argparse
+import base64
+from datetime import datetime, timezone
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import tempfile
+import time
+import unittest
+import uuid
+
+
+IMAGE = 'sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9'
+DOCKER_HOST = 'unix:///var/run/docker.sock'
+LABEL = 'org.loklm.authorization-fixture'
+MAX_RESPONSE = 65536
+ADMIN = 'fixture-admin'
+MEMBER = 'loklm-sync'
+DATABASE = 'loklm-knowledge'
+POLICY = {'admins': {'names': [ADMIN], 'roles': []},
+          'members': {'names': [MEMBER], 'roles': []}}
+EMPTY_POLICY = {'admins': {'names': [], 'roles': []},
+                'members': {'names': [], 'roles': []}}
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def clean_environment(environment):
+    return {key: value for key, value in environment.items()
+            if not key.startswith(('DOCKER_', 'COMPOSE_', 'COUCHDB_', 'LOKLM_'))}
+
+
+def redact(value, sensitive, limit=2048):
+    text = str(value)
+    # Include raw generated passwords, credentials and their Basic encodings.
+    # Redact before truncation, including common JSON escape representations.
+    for secret in sorted(set(sensitive), key=len, reverse=True):
+        if secret:
+            text = text.replace(secret, '[redacted]')
+            text = text.replace(json.dumps(secret)[1:-1], '[redacted]')
+    text = re.sub(r'(?i)(authorization\s*[:=]\s*)([^\r\n]+)', r'\1[redacted]', text)
+    text = ''.join(char for char in text if char in '\n\t' or ord(char) >= 32)
+    return text[:limit]
+
+
+def error_summary(payload, sensitive):
+    if not isinstance(payload, dict):
+        return {}
+    return {key: redact(payload[key], sensitive) for key in ('error', 'reason')
+            if isinstance(payload.get(key), str)}
+
+
+def denied_policy_check(status, before, after):
+    return status in (401, 403) and before == POLICY and after == before
+
+
+def inspect_port(info, fixture):
+    if info.get('Image') != IMAGE or info.get('Config', {}).get('Labels', {}).get(LABEL) != fixture:
+        raise ValueError('Unexpected fixture identity')
+    ports = info.get('NetworkSettings', {}).get('Ports', {})
+    bindings = ports.get('5984/tcp')
+    if set(ports) != {'5984/tcp'} or not isinstance(bindings, list) or len(bindings) != 1:
+        raise ValueError('Unexpected published ports')
+    binding = bindings[0]
+    if binding.get('HostIp') != '127.0.0.1' or not str(binding.get('HostPort', '')).isdigit():
+        raise ValueError('Non-loopback fixture binding')
+    port = int(binding['HostPort'])
+    if not 1 <= port <= 65535:
+        raise ValueError('Invalid fixture port')
+    return port
+
+
+def owned_identity(info, fixture, name, kind):
+    if kind == 'container':
+        return (info.get('Name') == '/' + name
+                and info.get('Config', {}).get('Labels', {}).get(LABEL) == fixture)
+    return info.get('Name') == name and info.get('Labels', {}).get(LABEL) == fixture
+
+
+def run_probe(output):
+    if os.name != 'posix':
+        raise ValueError('Run the Docker probe in Linux/WSL using the local Unix socket')
+    # Reserve a fresh report before starting anything; never overwrite evidence.
+    output = output.resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('x', encoding='utf8') as stream:
+        stream.write('{"state":"started","runtime_accepted":false}\n')
+    output.chmod(0o600)
+    fixture = 'loklm-auth-' + uuid.uuid4().hex
+    names = {kind: fixture + '-' + kind for kind in ('container', 'network', 'volume')}
+    environment = clean_environment(os.environ)
+    report = {'fixture': fixture, 'image_id': IMAGE, 'started_utc': datetime.now(timezone.utc).isoformat(),
+              'runtime_accepted': False, 'checks': [], 'requests': [], 'cleanup': {},
+              'models_loaded': False, 'production_accessed': False,
+              'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    passwords = {ADMIN: secrets.token_urlsafe(40), MEMBER: secrets.token_urlsafe(40)}
+    wrong_password = secrets.token_urlsafe(40)
+    sensitive = [*passwords.values(), wrong_password]
+    for user, password in [*passwords.items(), (MEMBER, wrong_password)]:
+        credentials = user + ':' + password
+        sensitive.extend([credentials, base64.b64encode(credentials.encode()).decode()])
+    stage = 'image verification'
+    container_id = None
+    logs_since = None
+    attempted = set()
+    deadline = time.monotonic() + 240
+    cleaning = False
+
+    def remaining(maximum):
+        if cleaning:
+            return min(maximum, 20)
+        value = min(maximum, deadline - time.monotonic())
+        if value <= 0:
+            raise TimeoutError('Fixture execution deadline reached')
+        return value
+
+    def docker(*args, timeout=30, check=True):
+        result = subprocess.run(['docker', '--host', DOCKER_HOST, *args], capture_output=True,
+                                env=environment, timeout=remaining(timeout))
+        if check and result.returncode:
+            raise RuntimeError('Disposable Docker command failed; raw output withheld')
+        return result
+
+    def check(label, passed):
+        report['checks'].append({'case': label, 'passed': bool(passed)})
+
+    def request(label, method, path, user=None, password=None, data=None, record=True):
+        headers = {'Content-Type': 'application/json', 'Accept': 'application/json'}
+        if user:
+            credentials = user + ':' + (password if password is not None else passwords[user])
+            headers['Authorization'] = 'Basic ' + base64.b64encode(credentials.encode()).decode()
+        connection = http.client.HTTPConnection('127.0.0.1', port, timeout=remaining(5))
+        try:
+            connection.request(method, path, json.dumps(data) if data is not None else None, headers)
+            response = connection.getresponse()
+            raw = response.read(MAX_RESPONSE + 1)
+            if len(raw) > MAX_RESPONSE:
+                raise ValueError('Fixture response exceeded bound')
+            try:
+                payload = json.loads(raw)
+            except (ValueError, UnicodeError):
+                payload = None
+            if record:
+                report['requests'].append({'case': label, 'method': method, 'path': path,
+                    'status': response.status,
+                    'request_id': redact(response.getheader('X-Couch-Request-ID', ''), sensitive, 128),
+                    **error_summary(payload, sensitive)})
+            return response.status, payload
+        finally:
+            connection.close()
+
+    try:
+        inspected = json.loads(docker('image', 'inspect', IMAGE).stdout)
+        if len(inspected) != 1 or inspected[0].get('Id') != IMAGE:
+            raise ValueError('Exact local image is unavailable')
+        with tempfile.TemporaryDirectory(prefix=fixture + '-') as private:
+            envfile = Path(private) / 'synthetic.env'
+            envfile.write_text('COUCHDB_USER=' + ADMIN + '\nCOUCHDB_PASSWORD=' + passwords[ADMIN] + '\n', encoding='utf8')
+            envfile.chmod(0o600)
+            stage = 'resource creation'
+            attempted.add('network')
+            docker('network', 'create', '--internal', '--label', LABEL + '=' + fixture, names['network'])
+            attempted.add('volume')
+            docker('volume', 'create', '--label', LABEL + '=' + fixture, names['volume'])
+            attempted.add('container')
+            result = docker('run', '--detach', '--pull', 'never', '--name', names['container'],
+                            '--label', LABEL + '=' + fixture, '--network', names['network'],
+                            '--publish', '127.0.0.1::5984', '--cpus', '1', '--memory', '1g',
+                            '--pids-limit', '256', '--env-file', str(envfile),
+                            '--mount', 'type=volume,source=' + names['volume'] + ',target=/opt/couchdb/data', IMAGE)
+            container_id = result.stdout.decode().strip()
+            info = json.loads(docker('container', 'inspect', container_id).stdout)[0]
+            port = inspect_port(info, fixture)
+            check('exact pinned image and only ephemeral loopback port', True)
+            stage = 'readiness'
+            ready_deadline = min(deadline, time.monotonic() + 60)
+            while True:
+                try:
+                    if request('readiness', 'GET', '/_up', record=False)[0] == 200:
+                        break
+                except (OSError, http.client.HTTPException):
+                    pass
+                if time.monotonic() >= ready_deadline:
+                    raise TimeoutError('Disposable CouchDB did not become ready')
+                time.sleep(.5)
+            stage = 'fresh database setup'
+            if request('users database', 'PUT', '/_users', ADMIN)[0] not in (201, 202, 412):
+                raise RuntimeError('User database initialization failed')
+            if request('synthetic member', 'PUT', '/_users/org.couchdb.user:' + MEMBER, ADMIN,
+                       data={'name': MEMBER, 'password': passwords[MEMBER], 'roles': [], 'type': 'user'})[0] not in (201, 202):
+                raise RuntimeError('Synthetic member initialization failed')
+            if request('fresh database', 'PUT', '/' + DATABASE, ADMIN)[0] not in (201, 202):
+                raise RuntimeError('Fresh database initialization failed')
+            policy_path = '/' + DATABASE + '/_security'
+            if request('initial exact policy', 'PUT', policy_path, ADMIN, data=POLICY)[0] != 200:
+                raise RuntimeError('Initial policy failed')
+            status, before = request('baseline policy', 'GET', policy_path, ADMIN)
+            if status != 200 or before != POLICY:
+                raise RuntimeError('Baseline policy mismatch')
+            report['baseline_policy_sha256'] = digest(before)
+            check('member can read database', request('member positive read', 'GET', '/' + DATABASE, MEMBER)[0] == 200)
+            logs_since = datetime.now(timezone.utc).isoformat()
+            stage = 'authorization matrix'
+            for label, user, password in [('anonymous', None, None), ('wrong credentials', MEMBER, wrong_password),
+                                          ('authenticated non-admin', MEMBER, None)]:
+                status, _ = request(label + ' policy write', 'PUT', policy_path, user, password, EMPTY_POLICY)
+                after_status, after = request(label + ' policy after', 'GET', policy_path, ADMIN)
+                check(label + ' denied with 401/403 and exact policy preserved',
+                      after_status == 200 and denied_policy_check(status, before, after))
+                report['requests'][-2]['policy_unchanged'] = after_status == 200 and after == before
+                # Do not build subsequent controls on an unexpectedly changed boundary.
+                if after_status != 200 or after != before:
+                    raise RuntimeError('Denied-write policy invariant failed')
+            admin_status, _ = request('administrator positive write', 'PUT', policy_path, ADMIN, data=before)
+            final_status, final = request('administrator policy after', 'GET', policy_path, ADMIN)
+            check('administrator can write original valid policy', admin_status == 200)
+            check('administrator control preserves exact policy', final_status == 200 and final == before)
+            report['final_policy_sha256'] = digest(final)
+            report['runtime_accepted'] = all(row['passed'] for row in report['checks'])
+    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.SubprocessError, http.client.HTTPException) as error:
+        report['failure'] = {'stage': stage, 'type': type(error).__name__}
+        report['runtime_accepted'] = False
+    finally:
+        cleaning = True
+        # Logs are restricted to this unique synthetic container and request window.
+        # Never collect logs/inspect environment from unrelated services.
+        if container_id and logs_since:
+            try:
+                logs = docker('logs', '--since', logs_since, '--tail', '120', container_id, check=False)
+                report['scoped_logs'] = {'command_succeeded': logs.returncode == 0,
+                    'since': logs_since, 'tail_limit': 120,
+                    'text': redact((logs.stdout + logs.stderr).decode('utf8', errors='replace'), sensitive, 16000)}
+            except (OSError, subprocess.SubprocessError):
+                report['scoped_logs'] = {'available': False}
+        for kind in ('container', 'volume', 'network'):
+            if kind not in attempted:
+                continue
+            name = names[kind]
+            try:
+                inspection = docker(kind, 'inspect', name, check=False)
+                if inspection.returncode:
+                    # A daemon error is not proof of cleanup or absence.
+                    report['cleanup'][kind] = 'absence_unverified'
+                    continue
+                info = json.loads(inspection.stdout)[0]
+                if not owned_identity(info, fixture, name, kind):
+                    report['cleanup'][kind] = 'identity_mismatch_not_removed'
+                    continue
+                args = ['container', 'rm', '--force', info['Id']] if kind == 'container' else [kind, 'rm', name]
+                removed = docker(*args, check=False)
+                report['cleanup'][kind] = 'removed' if removed.returncode == 0 else 'removal_failed'
+            except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError):
+                report['cleanup'][kind] = 'cleanup_unverified'
+        report['cleanup_complete'] = all(value == 'removed' for value in report['cleanup'].values())
+        report['finished_utc'] = datetime.now(timezone.utc).isoformat()
+        report['runtime_accepted'] = report['runtime_accepted'] and report['cleanup_complete']
+        output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf8')
+    print(json.dumps({'report': str(output), 'runtime_accepted': report['runtime_accepted'],
+                      'checks_passed': sum(row['passed'] for row in report['checks']),
+                      'checks_total': len(report['checks']), 'cleanup_complete': report['cleanup_complete']}))
+    return 0 if report['runtime_accepted'] else 1
+
+
+class HelperTests(unittest.TestCase):
+    def test_redaction_precedes_truncation_and_excludes_payload(self):
+        secret = 'synthetic-long-password'
+        value = error_summary({'error': 'forbidden', 'reason': secret + ' denied', 'password': secret}, [secret])
+        self.assertEqual(value, {'error': 'forbidden', 'reason': '[redacted] denied'})
+        self.assertNotIn(secret, redact('Authorization: Basic dangerous\n' + secret, [secret], 100))
+        self.assertNotIn('dangerous', redact('Authorization: Basic dangerous', [], 100))
+
+    def test_500_is_never_an_authorization_pass(self):
+        for status in (200, 400, 404, 500, 503):
+            self.assertFalse(denied_policy_check(status, POLICY, POLICY))
+        for status in (401, 403):
+            self.assertTrue(denied_policy_check(status, POLICY, POLICY))
+            self.assertFalse(denied_policy_check(status, POLICY, EMPTY_POLICY))
+
+    def test_exact_loopback_image_and_label(self):
+        info = {'Image': IMAGE, 'Config': {'Labels': {LABEL: 'test'}},
+                'NetworkSettings': {'Ports': {'5984/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '31415'}]}}}
+        self.assertEqual(inspect_port(info, 'test'), 31415)
+        for host in ('0.0.0.0', '::', '192.168.0.2'):
+            changed = json.loads(json.dumps(info))
+            changed['NetworkSettings']['Ports']['5984/tcp'][0]['HostIp'] = host
+            with self.assertRaises(ValueError):
+                inspect_port(changed, 'test')
+        with self.assertRaises(ValueError):
+            inspect_port(info, 'other')
+
+    def test_cleanup_never_accepts_only_a_matching_name(self):
+        self.assertFalse(owned_identity({'Name': '/test'}, 'fixture', 'test', 'container'))
+        self.assertTrue(owned_identity({'Name': '/test', 'Config': {'Labels': {LABEL: 'fixture'}}}, 'fixture', 'test', 'container'))
+        self.assertFalse(owned_identity({'Name': 'test', 'Labels': {LABEL: 'other'}}, 'fixture', 'test', 'volume'))
+        self.assertTrue(owned_identity({'Name': 'test', 'Labels': {LABEL: 'fixture'}}, 'fixture', 'test', 'volume'))
+
+    def test_deployment_environment_is_not_inherited(self):
+        self.assertEqual(clean_environment({'PATH': '/bin', 'DOCKER_HOST': 'remote', 'DOCKER_CONTEXT': 'personal',
+                                           'COMPOSE_FILE': 'production', 'COUCHDB_PASSWORD': 'private', 'LOKLM_X': 'value'}), {'PATH': '/bin'})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--self-test', action='store_true')
+    action.add_argument('--run', action='store_true')
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    if args.self_test:
+        result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(HelperTests))
+        return 0 if result.wasSuccessful() else 1
+    if not args.output:
+        parser.error('--run requires a fresh --output path')
+    return run_probe(args.output)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
