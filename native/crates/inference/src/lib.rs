@@ -4,6 +4,7 @@
 #[cfg(all(feature = "gpu-cuda", feature = "gpu-vulkan"))]
 compile_error!("Select exactly one llama GPU backend: gpu-cuda or gpu-vulkan");
 
+pub mod capabilities;
 pub mod gpu_policy;
 #[cfg(feature = "engine-llama")]
 mod gpu_runtime_policy;

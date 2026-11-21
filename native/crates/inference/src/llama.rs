@@ -464,6 +464,36 @@ impl Model {
         &self.gpu.report
     }
 
+    /// Counts-only load diagnostics for this model, not proof of a later request.
+    /// Never opens a path, initializes a device or includes user input.
+    pub fn capability_report(&self, ticket: &Ticket) -> Result<serde_json::Value> {
+        ticket.check()?;
+        let report = self.gpu_load_report();
+        let budget = report.budget();
+        let result = serde_json::json!({
+            "version": crate::capabilities::CAPABILITY_REPORT_VERSION,
+            "build": crate::capabilities::build_capabilities(),
+            "model_loaded": true,
+            "model_sha256": self.kind.sha(),
+            "supported_operations": crate::capabilities::model_operations(self.kind),
+            "load_observation": {
+                "backend": report.backend(),
+                "device_ordinal": report.request().device.ordinal,
+                "requested_layers": report.request().requested_layers,
+                "allocated_weight_bytes": report.allocated_weight_bytes(),
+                "logical_weight_bytes": report.logical_weight_bytes(),
+                "weight_regions": report.weight_regions(),
+                "budget": {"model_bytes": budget.model_bytes, "context_bytes": budget.context_bytes,
+                    "workspace_bytes": budget.workspace_bytes, "reserve_bytes": budget.reserve_bytes},
+                "numeric_identity": report.numeric_identity(),
+                "file_transport": report.file_transport()
+            },
+            "execution_proof": "required_per_request_not_asserted_by_this_report"
+        });
+        ticket.check()?;
+        Ok(result)
+    }
+
     pub fn load_on_gpu(
         path: &Path,
         kind: ModelKind,
