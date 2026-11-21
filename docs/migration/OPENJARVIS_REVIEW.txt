@@ -1,5 +1,15 @@
 OpenJarvis ideas reviewed for LokLM and Macro, 2026-11-21
 
+Adoption update (after the review below): the inference worktree now exposes
+build/model capability reports (f2028a52; 26 default/6 no-default tests and strict
+Clippy). This worktree adds offline performance/retrieval reporters and actual
+synthetic encrypted-store captures (4936fe16, b1ae29aa; eight reporter tests and
+nine retrieval cases). See BENCHMARK_REPORTS.txt. Macro has a turn-local repeat/
+cycle guard with separate explicit polling allowance; see its design/tool-loop-
+guard.txt. These source changes do not imply GPU runtime or learned-quality
+acceptance, nor import OpenJarvis framework dependencies. The recommendations
+below retain the rationale and initial review context.
+
 Primary references inspected:
 https://open-jarvis.github.io/OpenJarvis/architecture/engine/
 https://open-jarvis.github.io/OpenJarvis/architecture/memory/
