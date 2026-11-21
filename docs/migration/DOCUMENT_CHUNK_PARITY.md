@@ -33,7 +33,7 @@ split surrogate halves. Original fresh embedding input can differ from stored
 text on these boundaries; do not silently substitute one for the other or claim
 model-tokenizer parity from this capture.
 
-## Code-only repair checkpoint (validation pending)
+## Implemented repair and bounded validation
 
 The prepared core implementation uses original UTF-16 units for split/overlap,
 ECMAScript trimming and original Markdown frontmatter/heading/fence/table rules.

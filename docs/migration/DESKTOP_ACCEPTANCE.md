@@ -4,6 +4,28 @@ Base: `a90cc25`, branch `TwoD97/loklm-rust-release`. This ledger separates code
 from exercised workflows. Earlier evidence retains its original artifact/source
 identity; it does not certify a newly built executable. This is not full parity.
 
+## Latest validated checkpoints — 2026-11-21
+
+The newest normal executable is the common-only GPU-settings candidate,
+SHA256 `49757ea7cf303729d92d847aa45b997e4d20ca1871ba6cc20f9d66a7b8d564cc`,
+16,503,296 bytes, built from application source `554e91d4`. It is preserved in
+the separate short target recorded by
+[its manifest](evidence/windows-gpu-common-executable-20261121.json).
+Five real native UI phases passed for unavailable-backend controls, rejected
+missing/stale selection requests, workspace preservation and lock/reunlock.
+Both screenshots were inspected. This common-only build intentionally cannot
+load a model; no GPU discovery or inference was exercised. See
+[the integration evidence](GPU_DESKTOP_INTEGRATION_20261121.md).
+
+Earlier accepted functionality is still separately attributed to its tested
+source and binary: [Copy and regeneration](MESSAGE_ACTIONS.md),
+[47-case original document chunking and import provenance](DOCUMENT_CHUNK_PARITY.md),
+and [retrieval scope before candidate limits](SCOPED_RETRIEVAL.txt).
+The latest Settings harness did not rerun every historical workflow. It must
+not be used to certify full parity or all earlier workflows on the new binary.
+The tables below retain their historical milestones; the remaining-gates table
+reflects these newer bounded results.
+
 ## Current binding engine and UI gates
 
 The coordinator relayed user confirmation on 2026-11-19: separate llama.cpp and
@@ -244,15 +266,15 @@ does not fix the separate general Markdown/page scalar-vs-UTF-16 gap above.
 | Area | Implemented/tested before this milestone | Still missing or unverified |
 |---|---|---|
 | Vault/session | v6 create/unlock/recovery, encrypted original DB, lock/cancel/restart | Legacy v4/v5 conversion; full copy-first user migration |
-| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures; HTML original-source tests and native integration pass | Rich PDF/DOCX, OCR, codebase import; broader parser and UTF-16 chunking equivalence |
+| Import | UTF-8/Markdown, limited PDF/DOCX, atomic failures; HTML original-source integration; 47 original UTF-16/Markdown chunking cases and versioned import/native readback pass | Rich PDF/DOCX, OCR, codebase import; broader parser equivalence, unsupported-unit tokenizer equivalence and real OS picker acceptance |
 | Library | Import/search, this reader/removal slice | Refresh/replacement/folder sync, library filters, tags/folders/pinning and bulk actions |
 | Sources | Indexed provenance, citation identities and this browser | Verified original PDF rendering, code-line navigation, generated-document viewer and rich formatting |
-| Retrieval/answers | Native CPU embedding/reranker/basic streaming answer, pure compatibility fixtures; checked runtime wiring passes synthetic provider tests | Actual checked model acceptance, full routing/retrieval parity and production vector adapter |
-| Conversations | Encrypted history/storage and normal no-model UI acceptance pass | Full message actions/edit/regenerate, scope editor/pins, generated multi-turn acceptance |
+| Retrieval/answers | Historical CPU model evidence; checked runtime synthetic tests; selected-document scopes before limits and digest-bound new vector inputs pass core tests | Actual GPU checked/model acceptance, full routing/retrieval parity and actual new vector-adapter execution |
+| Conversations | Encrypted history/storage, guarded latest-turn regeneration and completed-assistant Copy pass normal no-model UI tests | Other message actions/edit, actual OS clipboard permission, scope editor/pins, generated multi-turn acceptance |
 | Settings | Encrypted theme/security supported subset passes core and normal UI/restart/five-minute idle tests | Locale/auto answer-language, avatar, full model/resource settings and other timer-duration/active-generation acceptance |
 | Productivity | Pure source/calculation helper ports | Translation, summarization, quiz, writing, calendar, notes, tasks/organizer workflows |
 | Voice | None in Rust desktop | Transcription, diarization, recording, alignment; microphone acceptance needs coordination |
-| Model lifecycle | Explicit hash-checked CPU load/unload with RAM admission | Download/installer flows, full resource planner, user-visible residency/recovery management |
+| Model lifecycle | Historical CPU evidence preserved; explicit GPU-selection/session ownership and fail-closed common-only desktop pass CPU and native UI checks | CUDA/second-engine build/link, real discovery/load/execution/cancel proof, download/installer flows, full resource planner and residency/recovery management |
 | Packaging/performance | Integrated normal workflow proof; packaging preparation owned separately; limited locked-shell comparison | Installer install/uninstall/clean-host acceptance, license review and matched complete-process active/cold/warm measurements |
 
 Desktop owner retains checked-QA routing and integration. Independent scoped
