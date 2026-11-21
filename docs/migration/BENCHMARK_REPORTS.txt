@@ -1,0 +1,68 @@
+Identity-bound benchmark and retrieval reports, 2026-11-21
+
+Ideas adapted from official OpenJarvis documentation, without code/dependency import:
+https://open-jarvis.github.io/OpenJarvis/user-guide/benchmarks/
+https://open-jarvis.github.io/OpenJarvis/architecture/memory/
+
+native/scripts/benchmark_report.py consumes explicit local JSON only. It starts
+no service, hardware collector or model. Input is capped at 8 MiB and 10,000
+samples, rejects unknown fields/nonfinite timings/duplicate sample IDs, and
+writes a new output file without overwriting the input or existing reports.
+Each result binds its complete input hash and reporter-source SHA256.
+
+Performance input has version=1 and runs; each run has identity, installed_bytes
+and samples. Exact examples are in evidence/openjarvis/performance-synthetic-input.json.
+Identity binds engine/backend/model/executable/UI/corpus/index/source/operation
+and synthetic versus measured data. Source revision is an immutable hash.
+Cold/warm groups never merge; changed identities never merge. Reports contain
+case coverage, outcome counts, nearest-rank p50/p95/max for all elapsed samples
+and separately successful samples, first-response timing, optional whole-process
+tree RAM and device VRAM, installed bytes and aggregate measured decode rate.
+Missing readings stay null with an explicit measured sample count. Device VRAM
+can include other processes. No hardware measurement or automatic winner is
+inferred by this offline reporter. Sample elapsed time includes the whole
+operation; decode_ms/tokens must refer to the same measured decode interval.
+Collected timings must exclude/report instrumentation consistently before any
+UI-framework or engine comparison. Current performance example is invented
+synthetic arithmetic input, not an application speed/footprint claim.
+
+Retrieval input has version=1, identity, k and cases. References contain chunk_id,
+document_id and page_from/page_to (both may be null if unknown). Reported metrics
+separate document recall, passage recall, reciprocal rank, known source/page
+accuracy, no-hit correctness, duplicate ranks and any out-of-scope hit. Errors
+and unsupported positive cases stay in the denominator as zero recall. Duplicate
+hits consume ranks. Unknown expected pages are excluded from page accuracy,
+never counted as correct. No answer-generation quality is inferred.
+
+The actual encrypted-store capture example runs lexical, synthetic-vector dense
+and existing weighted-RRF hybrid retrieval, without changing fusion or indexes.
+Each has three cases: selected-document starvation despite 24 stronger global
+candidates, missing scope without widening, and removed source without widening.
+All nine pass with exact source/page references, no scope leaks or duplicates.
+Vectors are deliberately synthetic; this validates plumbing and scope contracts,
+not embedding quality. Temporary encrypted stores are automatically removed.
+
+Validation: eight reporter tests pass, including failures/missing readings,
+identity separation, invalid numbers, duplicate inputs, unknown pages and scope
+leaks beyond k. The actual Rust capture passes strict example Clippy. Exact
+input/output captures are in evidence/openjarvis; existing accepted app binaries
+and frozen evaluation/training files are unchanged.
+
+Manual testing
+1. Run python -m unittest discover -s native/scripts -p test_benchmark_report.py -v.
+2. Run python native/scripts/benchmark_report.py performance
+   docs/migration/evidence/openjarvis/performance-synthetic-input.json
+   --output <new-output.json>. Expect distinct cold/warm groups, a timeout in
+   outcomes, missing VRAM as null, and no automatic winning configuration.
+3. Build the actual store capture with Cargo jobs=2:
+   cargo build --offline --locked --release --manifest-path native/Cargo.toml
+     -p loklm-core --example retrieval_report -j 2
+   Run native/target/release/examples/retrieval_report.exe <exact-source-hash>
+   lexical > <new-input.json>; repeat dense/hybrid. The source hash must identify
+   the built source, not an arbitrary label. No personal vault or model is used.
+4. Run python native/scripts/benchmark_report.py retrieval <new-input.json>
+   --output <new-report.json>. Expect all three cases, recall/source-page/no-hit
+   scores 1, zero scope violations/duplicates. Compare saved original capture.
+5. In a COPY of the input, add an out-of-scope hit beyond k or change a page.
+   Expect a scope violation/page mismatch. Mark a positive case error and expect
+   lower mean recall; never remove it to make the report pass.

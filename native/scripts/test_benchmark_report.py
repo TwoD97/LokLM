@@ -109,6 +109,15 @@ class ReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 retrieval_report(data)
 
+    def test_unknown_pages_do_not_become_perfect_page_accuracy(self):
+        data = retrieval()
+        for row in data['cases'][0]['expected'] + data['cases'][0]['hits']:
+            row.update(page_from=None, page_to=None)
+        result = retrieval_report(data)
+        self.assertEqual(result['mean_passage_recall_at_k'], 1)
+        self.assertIsNone(result['source_page_accuracy'])
+        self.assertEqual(result['cases'][0]['source_page_checked'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()

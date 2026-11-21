@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "reporter_sha256": "d8275faffd9531da24f958f8867c38f0631e82d995f88170439e1a86c43a4342",
+  "input_sha256": "bdce19a208b2794f9e084733d7c151ab898ceb140727b1956c2a5384d376686a",
+  "kind": "performance",
+  "percentile_method": "nearest_rank",
+  "groups": [
+    {
+      "identity": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executable_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ui_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "corpus_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "engine": "llama.cpp",
+        "backend": "synthetic",
+        "source_revision": "4936fe162a0f3bc4f703464999d68ed65f74158b",
+        "index_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation": "generate",
+        "data_kind": "synthetic"
+      },
+      "identity_sha256": "bc61fa9c1d1b7d3e7464e0d5ac921374d03ed6dc1bbc954b7fca0fd194305321",
+      "phase": "cold",
+      "installed_bytes": 5000,
+      "samples": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "case_counts": {
+        "case-1": 1
+      },
+      "elapsed_all_ms": {
+        "n": 1,
+        "p50": 900,
+        "p95": 900,
+        "max": 900
+      },
+      "elapsed_success_ms": {
+        "n": 1,
+        "p50": 900,
+        "p95": 900,
+        "max": 900
+      },
+      "first_response_success_ms": {
+        "n": 1,
+        "p50": 820,
+        "p95": 820,
+        "max": 820
+      },
+      "process_tree_peak_bytes": {
+        "n": 1,
+        "p50": 2000,
+        "p95": 2000,
+        "max": 2000
+      },
+      "device_vram_peak_bytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "decode_samples": 1,
+      "decode_tokens_per_second": 100.0
+    },
+    {
+      "identity": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executable_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ui_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "corpus_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "engine": "llama.cpp",
+        "backend": "synthetic",
+        "source_revision": "4936fe162a0f3bc4f703464999d68ed65f74158b",
+        "index_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation": "generate",
+        "data_kind": "synthetic"
+      },
+      "identity_sha256": "bc61fa9c1d1b7d3e7464e0d5ac921374d03ed6dc1bbc954b7fca0fd194305321",
+      "phase": "warm",
+      "installed_bytes": 5000,
+      "samples": 2,
+      "outcomes": {
+        "ok": 1,
+        "timeout": 1
+      },
+      "case_counts": {
+        "case-1": 2
+      },
+      "elapsed_all_ms": {
+        "n": 2,
+        "p50": 100,
+        "p95": 1000,
+        "max": 1000
+      },
+      "elapsed_success_ms": {
+        "n": 1,
+        "p50": 100,
+        "p95": 100,
+        "max": 100
+      },
+      "first_response_success_ms": {
+        "n": 1,
+        "p50": 20,
+        "p95": 20,
+        "max": 20
+      },
+      "process_tree_peak_bytes": {
+        "n": 1,
+        "p50": 2000,
+        "p95": 2000,
+        "max": 2000
+      },
+      "device_vram_peak_bytes": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "decode_samples": 1,
+      "decode_tokens_per_second": 100.0
+    }
+  ],
+  "measurement_scope": "Supplied whole-process-tree RAM and selected-device VRAM peaks; device VRAM may include other processes. Missing readings are null.",
+  "comparison_policy": "No automatic winner. Match identities, case coverage and collection method; cold/warm and failed samples remain separate."
+}

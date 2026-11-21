@@ -1,0 +1,17 @@
+{
+  "scope": "Offline reporter and actual synthetic encrypted-store captures; no model or hardware performance measurement",
+  "files": {
+    "retrieval-lexical-input.json": "126db96fa413b3316f9d507a8a7e55a7ff37f36ec4e05a161016626f3b2c29ff",
+    "retrieval-lexical-report-v1.json": "5b1000c23bdf8a2dee3b67cf8db659466a4007edf94d9cde3fea4476c8dee2be",
+    "retrieval-dense-input.json": "f8058ce8441ba9c2a014dd150b0c82a3ba857c2cbbc6d97e0f5ec4f5bc0bf885",
+    "retrieval-dense-report-v1.json": "6820fdbb562bc051e2d02dd0c1e3c15b46609a48da5ea55eff69da49eebc2805",
+    "retrieval-hybrid-input.json": "0022a480d43e4ebd1cee2b82428b0e6ebeeea03ab40cfdc751e7110c09f22607",
+    "retrieval-hybrid-report-v1.json": "085fa3ecb66459bf4639de141e877f6450e95967675f2d0b675e7fea6175e444",
+    "performance-synthetic-input.json": "f6bc4fa344128f215cc505a6eeb906e0938b2851b26b10c5c233274a557540ff",
+    "performance-synthetic-report-v1.json": "b463018970a7d9f9227e90cb1d6051d5104c6d700955a90ce9e171b36e40c329"
+  },
+  "reporter_tests": 8,
+  "retrieval_cases": 9,
+  "capture_executable_sha256": "f5034c081d0b1b267b236a6e16be68e9d68668deb6bf014f32966d8c1a8d5a7c",
+  "strict_example_clippy": true
+}

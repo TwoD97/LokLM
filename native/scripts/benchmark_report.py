@@ -123,7 +123,8 @@ def performance_report(document):
             'decode_samples': len(decoding),
             'decode_tokens_per_second': sum(r['decode_tokens'] for r in decoding) / seconds if seconds else None,
         })
-    return {'version': VERSION, 'input_sha256': digest(document), 'kind': 'performance',
+    return {'version': VERSION, 'reporter_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            'input_sha256': digest(document), 'kind': 'performance',
             'percentile_method': 'nearest_rank', 'groups': reports,
             'measurement_scope': 'Supplied whole-process-tree RAM and selected-device VRAM peaks; '
                                  'device VRAM may include other processes. Missing readings are null.',
@@ -135,9 +136,11 @@ def reference(value):
     exact(value, 'chunk_id document_id page_from page_to')
     label(value['chunk_id'])
     label(value['document_id'])
-    number(value['page_from'], integer=True)
-    number(value['page_to'], integer=True)
-    if value['page_from'] < 1 or value['page_to'] < value['page_from']:
+    number(value['page_from'], integer=True, optional=True)
+    number(value['page_to'], integer=True, optional=True)
+    if (value['page_from'] is None) != (value['page_to'] is None):
+        raise ValueError('Incomplete page range')
+    if value['page_from'] is not None and (value['page_from'] < 1 or value['page_to'] < value['page_from']):
         raise ValueError('Invalid page range')
     return value
 
@@ -171,8 +174,10 @@ def retrieval_report(document):
         duplicates = len(hits) - len({v['chunk_id'] for v in hits})
         top = hits[:k] if row['status'] == 'ok' else []
         found = {v['chunk_id'] for v in top} & expected.keys()
-        source_matches = sum(expected[v['chunk_id']] == v for v in top if v['chunk_id'] in expected)
-        source_count = sum(v['chunk_id'] in expected for v in top)
+        source_hits = [v for v in top if v['chunk_id'] in expected
+                       and expected[v['chunk_id']]['page_from'] is not None]
+        source_matches = sum(expected[v['chunk_id']] == v for v in source_hits)
+        source_count = len(source_hits)
         expected_docs = {v['document_id'] for v in truth}
         found_docs = {v['document_id'] for v in top} & expected_docs
         reciprocal = next((1 / (i + 1) for i, v in enumerate(top) if v['chunk_id'] in expected), 0)
@@ -187,7 +192,9 @@ def retrieval_report(document):
     positives = [r for r in reports if r['passage_recall_at_k'] is not None]
     empty = [r for r in reports if r['no_hit_correct'] is not None]
     checked = sum(r['source_page_checked'] for r in reports)
-    return {'version': VERSION, 'kind': 'retrieval', 'input_sha256': digest(document), 'identity': context,
+    return {'version': VERSION, 'kind': 'retrieval',
+            'reporter_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            'input_sha256': digest(document), 'identity': context,
             'k': k, 'cases': reports, 'outcomes': dict(Counter(r['status'] for r in reports)),
             'positive_cases': len(positives), 'no_hit_cases': len(empty),
             'mean_passage_recall_at_k': sum(r['passage_recall_at_k'] for r in positives) / len(positives) if positives else None,

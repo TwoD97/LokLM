@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "identity": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "executable_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ui_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "corpus_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "engine": "llama.cpp",
+        "backend": "synthetic",
+        "source_revision": "4936fe162a0f3bc4f703464999d68ed65f74158b",
+        "index_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "operation": "generate",
+        "data_kind": "synthetic"
+      },
+      "installed_bytes": 5000,
+      "samples": [
+        {
+          "sample_id": "one",
+          "case_id": "case-1",
+          "phase": "warm",
+          "status": "ok",
+          "elapsed_ms": 100,
+          "first_response_ms": 20,
+          "decode_ms": 80,
+          "decode_tokens": 8,
+          "process_tree_peak_bytes": 2000,
+          "device_vram_peak_bytes": null
+        },
+        {
+          "sample_id": "cold",
+          "case_id": "case-1",
+          "phase": "cold",
+          "status": "ok",
+          "elapsed_ms": 900,
+          "first_response_ms": 820,
+          "decode_ms": 80,
+          "decode_tokens": 8,
+          "process_tree_peak_bytes": 2000,
+          "device_vram_peak_bytes": null
+        },
+        {
+          "sample_id": "timeout",
+          "case_id": "case-1",
+          "phase": "warm",
+          "status": "timeout",
+          "elapsed_ms": 1000,
+          "first_response_ms": null,
+          "decode_ms": null,
+          "decode_tokens": null,
+          "process_tree_peak_bytes": null,
+          "device_vram_peak_bytes": null
+        }
+      ]
+    }
+  ]
+}

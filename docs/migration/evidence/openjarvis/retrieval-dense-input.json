@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "case_id": "scoped-candidate-starvation",
+      "expected": [
+        {
+          "chunk_id": "25",
+          "document_id": "25",
+          "page_from": 1,
+          "page_to": 1
+        }
+      ],
+      "hits": [
+        {
+          "chunk_id": "25",
+          "document_id": "25",
+          "page_from": 1,
+          "page_to": 1
+        }
+      ],
+      "scope": [
+        "25"
+      ],
+      "status": "ok"
+    },
+    {
+      "case_id": "missing-scope-no-widening",
+      "expected": [],
+      "hits": [],
+      "scope": [
+        "999999"
+      ],
+      "status": "ok"
+    },
+    {
+      "case_id": "removed-source-no-widening",
+      "expected": [],
+      "hits": [],
+      "scope": [
+        "25"
+      ],
+      "status": "ok"
+    }
+  ],
+  "identity": {
+    "corpus_sha256": "f91a6c58f7d7ffba75ebabc9ded5a4edc9123e50db6637b3118bceb2b2d5b600",
+    "data_kind": "synthetic",
+    "index_fingerprint": "efa8c25af6a860fcb0d8761797df86d3521e473e13a104d46d2f15d2a6147f36",
+    "method": "dense",
+    "source_revision": "4936fe162a0f3bc4f703464999d68ed65f74158b"
+  },
+  "k": 16,
+  "version": 1
+}

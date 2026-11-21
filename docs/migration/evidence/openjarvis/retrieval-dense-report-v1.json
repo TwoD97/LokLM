@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "retrieval",
+  "reporter_sha256": "d8275faffd9531da24f958f8867c38f0631e82d995f88170439e1a86c43a4342",
+  "input_sha256": "c8a0eb8c0caaa556e6e6d234b040ef7e7d8b0a1151a99f14fcb06ce2d4770406",
+  "identity": {
+    "corpus_sha256": "f91a6c58f7d7ffba75ebabc9ded5a4edc9123e50db6637b3118bceb2b2d5b600",
+    "data_kind": "synthetic",
+    "index_fingerprint": "efa8c25af6a860fcb0d8761797df86d3521e473e13a104d46d2f15d2a6147f36",
+    "method": "dense",
+    "source_revision": "4936fe162a0f3bc4f703464999d68ed65f74158b"
+  },
+  "k": 16,
+  "cases": [
+    {
+      "case_id": "scoped-candidate-starvation",
+      "status": "ok",
+      "passage_recall_at_k": 1.0,
+      "document_recall_at_k": 1.0,
+      "reciprocal_rank_at_k": 1.0,
+      "source_page_matches": 1,
+      "source_page_checked": 1,
+      "no_hit_correct": null,
+      "scope_violations": 0,
+      "duplicate_hits": 0
+    },
+    {
+      "case_id": "missing-scope-no-widening",
+      "status": "ok",
+      "passage_recall_at_k": null,
+      "document_recall_at_k": null,
+      "reciprocal_rank_at_k": null,
+      "source_page_matches": 0,
+      "source_page_checked": 0,
+      "no_hit_correct": true,
+      "scope_violations": 0,
+      "duplicate_hits": 0
+    },
+    {
+      "case_id": "removed-source-no-widening",
+      "status": "ok",
+      "passage_recall_at_k": null,
+      "document_recall_at_k": null,
+      "reciprocal_rank_at_k": null,
+      "source_page_matches": 0,
+      "source_page_checked": 0,
+      "no_hit_correct": true,
+      "scope_violations": 0,
+      "duplicate_hits": 0
+    }
+  ],
+  "outcomes": {
+    "ok": 3
+  },
+  "positive_cases": 1,
+  "no_hit_cases": 2,
+  "mean_passage_recall_at_k": 1.0,
+  "mean_document_recall_at_k": 1.0,
+  "mean_reciprocal_rank_at_k": 1.0,
+  "source_page_accuracy": 1.0,
+  "no_hit_accuracy": 1.0,
+  "scope_violations": 0,
+  "duplicate_hits": 0,
+  "limitations": "Scores supplied retrieval results only; no answer, model-quality or latency claim. Errors/unsupported positive cases count as zero recall. Duplicate hits consume ranks."
+}
