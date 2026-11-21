@@ -5,3 +5,5 @@
 /provenance/yaml-baseline-test-failure.txt -text
 /provenance/yaml-*.txt -text
 /provenance/yaml-observations.json -text
+/SOURCE_CACHE_VERIFICATION_20261121.md -text
+/provenance/source-cache-verification-20261121.json -text
