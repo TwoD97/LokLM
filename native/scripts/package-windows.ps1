@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$BuildManifest,
+    [string]$LicenseInventoryManifest,
     [switch]$Bundle
 )
 
@@ -13,6 +14,7 @@ $desktopRoot = Join-Path $nativeRoot 'desktop'
 $executable = Join-Path $nativeRoot 'target/release/loklm-native.exe'
 $baseConfig = Join-Path $desktopRoot 'tauri.conf.json'
 $installerConfig = Join-Path $desktopRoot 'tauri.installer.conf.json'
+. (Join-Path $PSScriptRoot 'package-license-input.ps1')
 $manifestPath = (Resolve-Path -LiteralPath $BuildManifest).Path
 $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
 if ($manifest.normalExecutable -ne $true) { throw 'Only an admitted normal executable can be packaged.' }
@@ -38,29 +40,33 @@ foreach ($property in $overlay.PSObject.Properties.Name) {
     if ($property -notin @('$schema', 'bundle')) { throw 'Installer overlay may only change bundle settings.' }
 }
 if ($overlay.bundle.windows.nsis.installMode -ne 'currentUser') { throw 'Candidate must install per user.' }
+if ($config.build.PSObject.Properties['beforeBundleCommand'] -and $config.build.beforeBundleCommand) {
+    throw 'Bundle-only packaging must not execute a beforeBundleCommand hook.'
+}
+foreach ($name in @('tauri.windows.conf.json', 'tauri.windows.conf.json5', 'tauri.windows.conf.toml', 'Tauri.windows.toml')) {
+    if (Test-Path -LiteralPath (Join-Path $desktopRoot $name)) {
+        throw 'A platform configuration must be separately admitted before packaging.'
+    }
+}
+$lockInput = @($manifest.trackedInputs | Where-Object { $_.path -eq 'native/Cargo.lock' })
+if ($lockInput.Count -ne 1) { throw 'Admitted build must have exactly one lockfile hash.' }
+if (-not $LicenseInventoryManifest) {
+    $LicenseInventoryManifest = Join-Path $nativeRoot 'artifacts/license-inventory/manifest.json'
+}
+$licenseInput = Resolve-PackageLicenseInput -NativeRoot $nativeRoot `
+    -InventoryManifest $LicenseInventoryManifest -ExpectedLockHash $lockInput[0].sha256
+$inventory = $licenseInput.Manifest
+$dependencyResource = @($overlay.bundle.resources.PSObject.Properties | Where-Object { $_.Value -eq 'licenses/dependencies/' })
+if ($dependencyResource.Count -ne 1) { throw 'Installer must have exactly one dependency-notice resource.' }
+$overlay.bundle.resources.PSObject.Properties.Remove($dependencyResource[0].Name)
+$overlay.bundle.resources | Add-Member -NotePropertyName $licenseInput.Resource -NotePropertyValue 'licenses/dependencies/'
 foreach ($resource in $overlay.bundle.resources.PSObject.Properties.Name) {
     if (-not (Test-Path -LiteralPath (Join-Path $desktopRoot $resource))) {
         throw "Missing distribution notice: $resource"
     }
 }
-$inventoryPath = Join-Path $nativeRoot 'artifacts/license-inventory/manifest.json'
-$inventory = Get-Content -Raw -LiteralPath $inventoryPath | ConvertFrom-Json
-$lockInput = @($manifest.trackedInputs | Where-Object { $_.path -eq 'native/Cargo.lock' })
-if ($lockInput.Count -ne 1 -or $inventory.cargoLockSha256 -ne $lockInput[0].sha256) {
-    throw 'Dependency inventory does not match the admitted build lockfile.'
-}
-$inventoryRoot = Split-Path -Parent $inventoryPath
-foreach ($package in $inventory.packages) {
-    foreach ($entry in $package.texts) {
-        $textPath = [IO.Path]::GetFullPath((Join-Path $inventoryRoot $entry.path))
-        if (-not $textPath.StartsWith($inventoryRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-            throw 'Inventory contains a path outside the license directory.'
-        }
-        if ((Get-FileHash -LiteralPath $textPath -Algorithm SHA256).Hash -ne $entry.sha256) {
-            throw 'Collected dependency notice changed after inventory.'
-        }
-    }
-}
+$effectiveConfig = $overlay | ConvertTo-Json -Depth 20 -Compress
+$effectiveConfigHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($effectiveConfig))).ToLowerInvariant()
 $report = [ordered]@{
     schema = 1
     validationPassed = $true
@@ -76,7 +82,10 @@ $report = [ordered]@{
     fullDependencyLicenseInventoryReviewed = $false
     licensePackageCount = $inventory.packageCount
     missingLicenseTextCount = @($inventory.missingText).Count
-    licenseInventorySha256 = (Get-FileHash -LiteralPath $inventoryPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    licenseInventorySha256 = $licenseInput.Sha256
+    licenseInventoryManifest = $licenseInput.Path
+    dependencyResource = $licenseInput.Resource
+    effectiveInstallerConfigSha256 = $effectiveConfigHash
 }
 if (-not $Bundle) { $report | ConvertTo-Json -Depth 6; return }
 
@@ -90,7 +99,7 @@ try {
     $startedUtc = [DateTime]::UtcNow
     Push-Location $desktopRoot
     try {
-        & $cargo tauri bundle --ci --no-sign --bundles nsis --config $installerConfig
+        & $cargo tauri bundle --ci --no-sign --bundles nsis --config $effectiveConfig
         if ($LASTEXITCODE -ne 0) { throw "Tauri bundler failed with exit $LASTEXITCODE." }
     } finally { Pop-Location }
     if ((Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant() -ne $binaryHash) {

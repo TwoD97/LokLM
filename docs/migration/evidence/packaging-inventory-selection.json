@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "scope": "Validation-only selection of an existing inventory for an admitted normal binary; no bundler or application executed.",
+  "normalExecutableSha256": "f6cbf044ab597cf00abae276ef240fd34c257ddd12c791056ca266180214b84f",
+  "buildManifest": "docs/migration/evidence/windows-copy-executable.json",
+  "buildManifestSha256": "0923ece73540fcb38402866409119c13cf30a45e36b7c4c42ac0554420c2a0c5",
+  "sourceHashes": {
+    "native/scripts/package-windows.ps1": "8b00e926ff07bf3be765d67642d60e4bfa118513ba03316f3db597857af070a8",
+    "native/scripts/package-license-input.ps1": "6c4b32a3b81abe6e5527bc2c8f5fa9226ae00fca8c0a7772c8c555ebcb96fa71",
+    "native/scripts/test-package-license-input.ps1": "92f9eb97839b14525b1ffd10112804973ac70d9ccbabc4bb70115d31403101f2"
+  },
+  "tests": {
+    "command": "pwsh -NoProfile -File native/scripts/test-package-license-input.ps1",
+    "passed": 9,
+    "exitCode": 0,
+    "builds": 0,
+    "downloads": 0,
+    "applicationLaunches": 0
+  },
+  "validationRuns": [
+    {
+      "inventoryManifest": "native/artifacts/license-inventory-copy-f6cbf044/manifest.json",
+      "sha256": "e23ccaa80730bdd15f99bb11f75ba3405da24f5ac190b4a7ad73ce3d8929e918",
+      "cargoLockSha256": "bcde6b33ee0e9d82ee1d92e61e1b30854d0fa6cdeb5012be05e263eef72159d8",
+      "packageCount": 435,
+      "missingTextCount": 41,
+      "exitCode": 0,
+      "bundled": false,
+      "effectiveInstallerConfigSha256": "efe75c919c4dd3205b9df362884add74d87457612e83d401c885d494100c2585",
+      "command": "pwsh -NoProfile -File native/scripts/package-windows.ps1 -BuildManifest docs/migration/evidence/windows-copy-executable.json -LicenseInventoryManifest native/artifacts/license-inventory-copy-f6cbf044/manifest.json"
+    },
+    {
+      "inventoryManifest": "native/artifacts/license-inventory/manifest.json",
+      "sha256": "ccecf02a4b0386357b75c45719b8338e0bcb51787b21ac674c78f947f5023a60",
+      "cargoLockSha256": "bcde6b33ee0e9d82ee1d92e61e1b30854d0fa6cdeb5012be05e263eef72159d8",
+      "packageCount": 435,
+      "missingTextCount": 41,
+      "exitCode": 0,
+      "bundled": false,
+      "effectiveInstallerConfigSha256": "ac320001c4b4dabb6ea943daed33f354a25a93f72a547b3f4b366a9a4e361a2b",
+      "command": "pwsh -NoProfile -File native/scripts/package-windows.ps1 -BuildManifest docs/migration/evidence/windows-copy-executable.json"
+    }
+  ],
+  "packagingInvoked": false,
+  "installerTested": false,
+  "reviewedForDistribution": false,
+  "limits": [
+    "41 packages still lack collected notice text.",
+    "No actual NSIS generation or JSON argument integration with the bundler has run.",
+    "The different-lock rejection is a synthetic regression; both actual inventory lock hashes match the admitted binary."
+  ]
+}

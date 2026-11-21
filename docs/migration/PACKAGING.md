@@ -91,6 +91,39 @@ present. Previously frozen inventories are retained unchanged; regenerate the
 inventory for each newly admitted dependency graph. Supplemental upstream
 notices still require their explicit provenance review.
 
+An inventory can now remain in its original versioned directory. Supply
+`-LicenseInventoryManifest native/artifacts/CHOSEN-INVENTORY/manifest.json`
+when validating or bundling. It must be in a direct child of `native/artifacts`,
+match the admitted build's lockfile and contain exactly its manifest and recorded
+notice files. Changed sizes/hashes, duplicate destinations, path escapes,
+alternate streams, reparse points and unmanifested files are rejected. The
+selected directory replaces the dependency-resource entry in an in-memory
+installer overlay; the checked-in configuration and old inventories are unchanged.
+The report records the effective overlay hash and chosen inventory path/hash.
+Tauri 2.11.2's actual `bundle --help` confirms that `--config` accepts JSON text.
+No actual bundler invocation is claimed by this preparation.
+
+The Copy candidate `f6cbf044` passed validation with the freshly collected
+`license-inventory-copy-f6cbf044` directory (435 packages, 41 unresolved notices).
+The historical default inventory is retained and also passes: its recorded
+lockfile matches this candidate. Its manifest hash differs from the newly
+collected inventory, so both identities are recorded separately. An intentionally
+different lockfile is rejected by the isolated regression test. Details are in
+[evidence/packaging-inventory-selection.json](evidence/packaging-inventory-selection.json).
+The command `pwsh -NoProfile -File native/scripts/test-package-license-input.ps1`
+passed nine isolated checks without Cargo, downloads or application launch.
+Bundle-only packaging also rejects a `beforeBundleCommand` hook or an unreviewed
+Windows platform configuration, since the actual CLI can otherwise run hooks or
+merge additional configuration during bundling.
+
+On 2026-11-21 the same nine offline checks passed again, with all three script
+hashes still matching the recorded inventory-selection evidence. The Copy
+candidate results above remain historical. The newly integrated GPU dependency
+graph needs a fresh notice inventory and an accepted normal executable. The
+packager currently admits only the default `native/target/release` layout;
+support for the planned isolated GPU candidate target directory is still a
+packaging integration gate, as are actual NSIS generation and installation.
+
 The offline regression command is `python native/scripts/test_collect_licenses.py`.
 Its seven checks include a complete synthetic inventory with a first-party
 member, a vendored notice and a missing vendored notice; the last must remain
@@ -101,10 +134,11 @@ From the repository root, validate without compilation or packaging:
 
 ```powershell
 pwsh -File native/scripts/package-windows.ps1 `
-  -BuildManifest docs/migration/evidence/windows-history-executable.json
+  -BuildManifest docs/migration/evidence/windows-copy-executable.json `
+  -LicenseInventoryManifest native/artifacts/license-inventory-copy-f6cbf044/manifest.json
 ```
 
-The historical history manifest is an example, not an instruction to accept an
+The historical Copy manifest is an example, not an instruction to accept an
 outdated hash. Select the manifest of the actual accepted candidate. A changed
 executable or base configuration is rejected. The inventory must match the
 admitted lockfile and every copied notice must still match its recorded hash.
@@ -115,11 +149,12 @@ Once the packaging resource slot is available:
 
 ```powershell
 pwsh -File native/scripts/package-windows.ps1 `
-  -BuildManifest docs/migration/evidence/CURRENT-NORMAL-executable.json -Bundle
+  -BuildManifest docs/migration/evidence/CURRENT-NORMAL-executable.json `
+  -LicenseInventoryManifest native/artifacts/CHOSEN-INVENTORY/manifest.json -Bundle
 ```
 
-This runs `cargo tauri bundle --ci --no-sign --bundles nsis --config
-tauri.installer.conf.json` in `native/desktop`; it does not run a compiler,
+This runs `cargo tauri bundle --ci --no-sign --bundles nsis --config <JSON>`
+with the validated effective installer overlay in `native/desktop`; it does not run a compiler,
 install the result, launch the app or access a vault. The installed Tauri CLI
 must support these flags (preparation used 2.11.2). First packaging may download
 NSIS tooling. The script rejects a changed binary after bundling, requires one
@@ -138,6 +173,9 @@ has not changed. The six offline tests check the rejection rules automatically.
 1. On an isolated Windows account/VM, record the installer and admitted binary
    SHA256. Leave the original Electron installation and vault untouched. Use a
    fresh synthetic vault directory, not a personal vault.
+   Before bundling, validate the selected inventory and check its reported path,
+   hash and dependency-resource entry. An old inventory with another lockfile
+   must fail. The validator does not overwrite either inventory.
 2. Run the installer in German, then separately English. It should offer only
    the native preview identity and install per user. Verify installation path,
    Start Menu entry and uninstall metadata are distinct from Electron. Do not
