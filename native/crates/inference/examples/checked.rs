@@ -153,6 +153,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         requested_layers: args[3].parse()?,
     };
     let model = Model::load_on_gpu(Path::new(&args[1]), ModelKind::Qwen4B, request, &ticket)?;
+    // Retain this immutable load snapshot before the later cancel/lock checks
+    // revoke their Tickets; it does not assert current or full-layer execution.
+    let load_capabilities = model.capability_report(&ticket)?;
+    let observed_device_name = model.gpu_load_report().device_name().to_owned();
     let mut results = Vec::new();
     for language in [Language::En, Language::De] {
         let context =
@@ -232,7 +236,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert!(matches!(result, Err(loklm_core::Error::Revoked)));
     println!(
         "{}",
-        json!({"synthetic":true,"cpu_threads":2,"gpu_layers":0,"results":results,
+        json!({"synthetic":true,"cpu_threads":2,
+        "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false},
+        "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,"results":results,
         "basic_stream_matches_final":true,"basic_answer":basic,
         "cancelled":true,"cancel_elapsed_ms":cancel_elapsed_ms,
         "lock_revoked":true,"lock_elapsed_ms":started.elapsed().as_millis(),

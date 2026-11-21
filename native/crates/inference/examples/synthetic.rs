@@ -35,6 +35,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         requested_layers: args[3].parse()?,
     };
     let model = Model::load_on_gpu(std::path::Path::new(&args[1]), kind, request, &ticket)?;
+    // Captured while this load's Ticket is current. Placement is not an
+    // achieved-layer count or proof that an operation has executed yet.
+    let load_capabilities = model.capability_report(&ticket)?;
+    let observed_device_name = model.gpu_load_report().device_name().to_owned();
     if args[0] == "rerank" {
         let documents = vec![
             "Berlin is the capital of Germany.".to_string(),
@@ -47,7 +51,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         println!(
             "{}",
-            serde_json::json!({"scores":scores,"documents":documents,"model_sha256":kind.sha(),"runtime":loklm_inference::RUNTIME_ID})
+            serde_json::json!({"scores":scores,"documents":documents,"model_sha256":kind.sha(),"runtime":loklm_inference::RUNTIME_ID,
+                "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,
+                "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false}})
         );
     } else if args[0] == "embedding" {
         let a = model.embed(
@@ -59,7 +65,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let b = model.embed("What is the capital of Germany?", true, false, &ticket)?;
         println!(
             "{}",
-            serde_json::json!({"dimension":a.len(),"norm":a.iter().map(|f|f*f).sum::<f32>().sqrt(),"query_cosine":a.iter().zip(&b).map(|(a,b)|a*b).sum::<f32>(),"fingerprint":model.embedding_fingerprint(false)?})
+            serde_json::json!({"dimension":a.len(),"norm":a.iter().map(|f|f*f).sum::<f32>().sqrt(),"query_cosine":a.iter().zip(&b).map(|(a,b)|a*b).sum::<f32>(),"fingerprint":model.embedding_fingerprint(false)?,
+                "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,
+                "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false}})
         );
     } else {
         let hit=qa::Passage{document_id:7,chunk_id:11,document_title:"Synthetic library".into(),text:"The synthetic library access code is ALPHA-47. Der synthetische Bibliothekscode lautet ALPHA-47.".into(),heading_path:Some(vec!["Access".into()]),page_from:None,page_to:None,language:None,origin:None};
@@ -84,7 +92,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         println!(
             "{}",
-            serde_json::json!({"question":question,"supplied":[hit],"answer":answer,"citations":citations,"stream_chunks":chunks,"runtime":loklm_inference::RUNTIME_ID,"model_sha256":kind.sha(),"synthetic":true})
+            serde_json::json!({"question":question,"supplied":[hit],"answer":answer,"citations":citations,"stream_chunks":chunks,"runtime":loklm_inference::RUNTIME_ID,"model_sha256":kind.sha(),"synthetic":true,
+                "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,
+                "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false}})
         );
     }
     Ok(())

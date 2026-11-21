@@ -79,6 +79,70 @@ impl GpuLoadReport {
 // controlled by this gate. Current free-memory checks are never a reservation.
 static GPU_GATE: Mutex<()> = Mutex::new(());
 
+pub(crate) fn enumerate_registered_gpu_devices(
+    ticket: &Ticket,
+    expected: gpu_policy::GpuBackend,
+) -> Result<Vec<crate::gpu_devices::GpuDeviceInfo>> {
+    use crate::gpu_devices::{MAX_DEVICES, ObservedDevice, snapshot};
+    use llama_cpp_2::{LlamaBackendDeviceType, list_llama_ggml_backend_devices};
+    let _gate = acquire(&GPU_GATE, ticket)?;
+    let backend = finish_native(backend(), ticket, "GPU discovery initialization failed")?;
+    let expected_name = match expected {
+        gpu_policy::GpuBackend::Cuda => "CUDA",
+        gpu_policy::GpuBackend::Vulkan => "Vulkan",
+    };
+    // The existing wrapper allocates its registry list before these publication
+    // bounds. Do not claim that native enumeration itself is allocation-bounded.
+    let devices = list_llama_ggml_backend_devices();
+    ticket.check()?;
+    if devices.len() > MAX_DEVICES {
+        return Err(fail("GPU registry exceeds supported bounds"));
+    }
+    let mut result = Vec::new();
+    for device in devices {
+        ticket.check()?;
+        if device.backend != expected_name
+            || !matches!(
+                device.device_type,
+                LlamaBackendDeviceType::Gpu | LlamaBackendDeviceType::IntegratedGpu
+            )
+        {
+            continue;
+        }
+        let bound = finish_native(
+            RegisteredGpu::bind(backend, device.index, expected_name),
+            ticket,
+            "Registered GPU identity is unavailable",
+        )?;
+        let memory = finish_native(
+            bound.current(),
+            ticket,
+            "GPU memory observation is unavailable",
+        )?;
+        let ordinal = u32::try_from(bound.index())
+            .map_err(|_| fail("GPU registry index exceeds supported bounds"))?;
+        let observation = snapshot(ObservedDevice {
+            id: gpu_policy::DeviceId {
+                backend: expected,
+                ordinal,
+            },
+            name: bound.name(),
+            description: bound.description(),
+            hardware_id: bound.hardware_id(),
+            integrated: bound.is_integrated(),
+            free_bytes: memory.free,
+            total_bytes: memory.total,
+        })?;
+        ticket.check()?;
+        result.push(observation);
+    }
+    ticket.check()?;
+    if result.is_empty() {
+        return Err(fail("No registered GPU matches the compiled backend"));
+    }
+    Ok(result)
+}
+
 pub(super) fn acquire<'a, T>(mutex: &'a Mutex<T>, ticket: &Ticket) -> Result<MutexGuard<'a, T>> {
     loop {
         ticket.check()?;
