@@ -1,9 +1,11 @@
 # Explicit GPU desktop integration — source checkpoint
 
-This is a code-only integration on release HEAD
-`39fb50426502d3602a0271a79a31c6d3b681ff72`. No Cargo command, model/backend/device
-initialization, UI harness or CUDA build was run for this integration. Formatting,
-JavaScript syntax and whitespace checks are the current validation only. Existing
+This integration was authored on release HEAD
+`39fb50426502d3602a0271a79a31c6d3b681ff72` and committed unvalidated as `554e91d4`.
+Its first granted CPU validation stopped at a CMake CRT probe failure before tests
+ran; a separately approved environment-only retry passed all queued CPU/WASM
+checks without source repairs, as recorded below. No model/backend/device
+initialization, UI harness or CUDA build was run for this integration. Existing
 accepted executables, manifests and screenshots remain historical evidence.
 
 ## Imported source and dependency boundary
@@ -104,12 +106,13 @@ the exact pinned file and refuses requests above dry.n_layer()+1. These profile
 requests are not proof of full GPU execution; native input-layer handling and
 host work still exist. No silent reduction or retry on CPU was added.
 
-## Prepared checks, not executed
+## CPU checks and prepared UI acceptance
 
 Six desktop test groups cover parser input types/missing revisions, stale
 inventory/epoch/workspace, wrong or duplicate backend/index membership, lock and
 reselection retirement, missing selection/revision overflow and fixed profiles.
-They have not compiled. A newly prepared
+All six groups passed within the nine desktop tests on the approved retry below.
+A newly prepared
 `native/scripts/normal-gpu-settings.mjs` tests a real default/common-only normal
 binary and isolated copied synthetic vault. It refuses to proceed unless the
 binary's own build report has no GPU backend. It tests unavailable UI controls,
@@ -118,16 +121,78 @@ retirement, navigation, lock/reunlock and original fixture preservation. It does
 not inject successful GPU inventory or claim hardware acceptance. A result file
 is written only after graceful owned-process closure.
 
-Next scheduled compilation should include desktop tests, strict native Clippy,
-WASM UI checks/build and a new normal manifest before running the no-model harness.
+Next scheduled work still needs the WASM bundle, a normal candidate build and a
+new manifest before running the no-model harness; CPU tests and WASM Clippy alone
+do not produce accepted UI artifacts.
 Real CUDA build/link, flagged discovery, pinned-model generation/checked/embed/
 rerank, cancellation and GPU proof remain separate gates. Do not reuse the older
 CPU executable or partial CUDA artifacts as acceptance of this integration.
 The root-maintained [next GPU checkpoint](NEXT_GPU_ACCEPTANCE_20261121.md) records
 the cross-tree scheduling and historical build boundaries separately.
 
-Root approved the following **queued, unrun** initial 10-minute CPU2 scope after
-explicit resource transfer. Use release `native/target` in debug mode only, with
+### First CPU validation: stopped at configuration failure
+
+The explicit CPU2 transfer ran the first default test command under a 600-second
+supervisor. Source was `554e91d4`; checkout `1cffd6d9` adds only the root's checkpoint
+document, verified before admission. Cargo PID 1872/tool session 17062 exited 101
+after 90.03 seconds (supervisor 90.157 seconds), with zero tests executed. All
+later no-default/Clippy/WASM commands were skipped. CPU2 was released immediately;
+no repair or retry occurred under that grant.
+
+The fresh native CMake compiler probe chose `Configuration=Debug` and actual
+`CL /MDd` despite generic CFLAGS containing `-MD`. The unchanged forced
+`model_file_crt.h` correctly rejected it with C1189: dynamic non-debug application
+CRT is required. The proposed environment-only retry adds
+`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL`, already accepted/forwarded by the
+existing build policy. Actual probe commands must confirm `/MD` before accepting
+that correction; no guard, source or cache was weakened or deleted.
+
+Evidence is preserved under
+`native/artifacts/gpu-integration-cpu-554e91d4/{status.json,default-tests.log}`.
+All captured production/Cargo/UI/lock hashes and three historical executable
+hashes match before/after. The owned Cargo process was terminal and absent on
+the subsequent read-only check. This is a configuration failure, not a failed
+Rust unit test or accepted integration build.
+
+### Environment-only retry: CPU/WASM checks passed
+
+Root approved one new 600-second window with only
+`CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` added. Source/guard/dependencies were
+unchanged and no cache was deleted. Actual new C and C++ ABI probe command lines
+contain `/MD` and the forced FILE CRT header; both succeeded. The cache records
+MultiThreadedDLL. Configuration evidence and hashes are retained separately from
+the original failed `/MDd` attempt.
+
+Tool session 57573 completed successfully in 446.484 seconds. All commands exited,
+all recorded Cargo PIDs were absent on the read-only final check, and CPU2 was
+released before documentation. Results:
+
+| Check | Result | Supervised duration |
+| --- | --- | ---: |
+| Default inference/desktop/observation tests | 31 + 9 + 8 passed; 1 compile-fail doctest passed | 168.157 s |
+| No-default inference tests | 11 passed | 10.015 s |
+| Strict all-target Clippy, default three packages | exit 0 | 172.125 s |
+| Strict all-target Clippy, no-default inference | exit 0 | 10.000 s |
+| Strict all-target WASM UI Clippy | exit 0 | 86.031 s |
+
+No Rust fixes were needed. Existing dependency `cc::Tool::env` and disabled-Mtmd
+warnings remain; owned `-D warnings` checks do not certify a warning-free vendor
+crate. No normal executable, Trunk bundle, CUDA feature, device query, model or
+native UI was run. `native/target/release/loklm-native.exe` and both recorded
+historical document-chunk executables are byte-identical before/after, as are
+all captured production/Cargo/UI/lock inputs.
+
+Evidence:
+`native/artifacts/gpu-integration-cpu-554e91d4-attempt2/status.json`, per-command
+logs and `validation-summary.json` (actual ABI command lines and CMake hashes).
+The source commit remains `554e91d4`; admitted checkout `1cffd6d9` added only the
+root checkpoint document. Terminal checkout `d86126f4` additionally contains the
+root's packaging-only commit. The exact path delta is recorded, and neither
+checkout change altered any compiled input. The earlier failure is preserved.
+
+Root approved and executed the following 10-minute CPU2 scope after explicit
+resource transfer, with the CRT environment correction above. It used release
+`native/target` in debug mode only, with
 `CARGO_BUILD_JOBS=2`, no CUDA features, and process-local
 `LIBCLANG_PATH=C:/Users/denys/orca/workspaces/LokLM/loklm-tauri-rust/native/scratch/tools/libclang/libclang-18.1.1.data/platlib/clang/native`:
 
