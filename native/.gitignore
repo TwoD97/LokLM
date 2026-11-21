@@ -1,5 +1,7 @@
 /target/
 /target-wasm/
+# Retained failed long-path candidate; evidence lives under artifacts.
+/target-gpu-integration-release-20261121/
 /dist/
 /artifacts/
 /scratch/
