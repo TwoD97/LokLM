@@ -91,6 +91,19 @@ present. Previously frozen inventories are retained unchanged; regenerate the
 inventory for each newly admitted dependency graph. Supplemental upstream
 notices still require their explicit provenance review.
 
+The current common-only GPU-integration source has a separate cached inventory
+at `native/artifacts/license-inventory-gpu-common-20261121/manifest.json`.
+It binds lockfile `236f7b8b...`, contains 435 packages and 3,533,602 notice bytes,
+and retains 40 missing-text entries. Both patched llama packages use their own
+third-party notices. The inventory selector verified every listed file and the
+lock binding; this does not resolve the missing notices or approve distribution.
+Exact hashes and commands are in
+[the inventory record](evidence/packaging-gpu-common-inventory-20261121.json).
+This inventory does not cover a future CUDA-feature build or its redistributed
+native libraries. The new desktop candidate uses an isolated short output path;
+the current packager's default-target restriction still requires a separate
+implementation and validation before that candidate can be bundled.
+
 An inventory can now remain in its original versioned directory. Supply
 `-LicenseInventoryManifest native/artifacts/CHOSEN-INVENTORY/manifest.json`
 when validating or bundling. It must be in a direct child of `native/artifacts`,
