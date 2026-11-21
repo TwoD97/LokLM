@@ -12,7 +12,7 @@ Why this boundary is required: pinned `ControlService.applySettings` awaits `onS
 
 Before the existing upstream CLI build, copy this patch directory into the builder and run `python3 <patch>/apply.py /src --check`, then its explicit apply command. Preserve the existing upstream lock/npm build. After build, copy `note-owner/` and `note-identity/` as sibling runtime directories under `/app/`, including `yaml-provenance.json`; keep their ESM files unbundled and use the existing verified `/app/node_modules/yaml`. Copy only production modules/provenance rather than tests/reports if reducing the image footprint. No Dockerfile/Compose edits are included here.
 
-The two proposed Dockerfile insertions are therefore (1) patch COPY/apply between upstream checkout/npm dependency preparation and CLI compilation, and (2) runtime module COPY in the final stage. They must be reviewed alongside the private-channel implementation before an opt-in operator service is usable. Defaults remain unchanged. The private socket is a proposal in [PRIVATE_CONTROL_PLAN.md](PRIVATE_CONTROL_PLAN.md), not a live endpoint.
+The two proposed Dockerfile insertions are therefore (1) patch COPY/apply between upstream checkout/npm dependency preparation and CLI compilation, and (2) runtime module COPY in the final stage. They must be reviewed with the private-channel implementation before an opt-in operator service is usable. Defaults remain unchanged. The private socket implementation now has isolated transport acceptance in [ACTUAL_SOCKET_ACCEPTANCE.md](../note-owner/ACTUAL_SOCKET_ACCEPTANCE.md); it is not a deployed owner endpoint or actual CLI/PouchDB proof.
 
 ## Manual testing
 

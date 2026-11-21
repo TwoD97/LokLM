@@ -1,5 +1,7 @@
 # Private owner control — separate source milestone
 
+The subsequent isolated Linux transport fixture passed eight actual tests on Node22.23.5/libuv1.51.0. Its earlier failed fixture assumption and unchanged production source are preserved in [ACTUAL_SOCKET_ACCEPTANCE.md](ACTUAL_SOCKET_ACCEPTANCE.md). This does not upgrade the separate CLI/PouchDB/peer gates below.
+
 The fixed Linux endpoint is `/run/loklm-note-owner/control.sock`. Importing the modules or preparing the daemon host does not listen, touch the filesystem, initialize state or create a timer. Only the explicit enabled-owner `host.start()` invokes transport startup, after the per-instance settings boundary is installed. No Dockerfile, Compose or default policy has changed.
 
 The owner still uses its original database handle. The client imports no database and connects only to that fixed socket. Authentication is the owned `0700` parent and `0600` socket; root and the sidecar UID are trusted. Ancestors may be root-owned `0755`, but symlinks, non-directories, untrusted ownership and group/other write permissions are refused. There is no claimed portable per-connection peer-UID protocol.
@@ -8,7 +10,7 @@ The server buffers a maximum 65,536 bytes until EOF, requires exactly one final 
 
 Close retires transport admission immediately and returns a shared in-flight promise. Started controller effects finish even if the client disappeared. The daemon retires its controller and socket together; closure during an unfinished socket startup waits for that startup handle to close, preventing a late listener leak. Any listener-level `error` is conservatively treated as terminal for this owner host: enrollment is paused permanently until explicit restart, bounded fault status remains visible, and no automatic rebind is attempted. This is a product policy, not a claim that every possible Node server error is natively fatal.
 
-Node/libuv performs native pathname unlink on close. No manual unlink, private native-handle manipulation or inode-guarded cleanup claim is made. The reviewed libuv path unlinks the stored pathname; same-UID/root path replacement remains a trusted-namespace limitation. Exact deployed Node22/libuv identity and actual socket behavior await the isolated cached-image fixture. [Node 22 IPC documentation](https://nodejs.org/docs/latest-v22.x/api/net.html#identifying-paths-for-ipc-connections), [libuv v1.51.0 source reviewed](https://github.com/libuv/libuv/blob/v1.51.0/src/unix/pipe.c#L167-L180).
+Node/libuv performs native pathname unlink on close. No manual unlink, private native-handle manipulation or inode-guarded cleanup claim is made. The reviewed libuv path unlinks the stored pathname; same-UID/root path replacement remains a trusted-namespace limitation. The isolated cached-image fixture now verifies Node22.23.5/libuv1.51.0 and ordinary native socket cleanup, not malicious same-UID replacement. [Node 22 IPC documentation](https://nodejs.org/docs/latest-v22.x/api/net.html#identifying-paths-for-ipc-connections), [libuv v1.51.0 source reviewed](https://github.com/libuv/libuv/blob/v1.51.0/src/unix/pipe.c#L167-L180).
 
 ## Proposed deployment edges — still not applied
 
