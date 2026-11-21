@@ -1,0 +1,115 @@
+{
+  "fixture": "loklm-auth-92a59352e16e4b3a92dfdd929a40d10c",
+  "image_id": "sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b",
+  "started_utc": "2026-11-21T14:29:31.806958+00:00",
+  "runtime_accepted": false,
+  "checks": [
+    {
+      "case": "packaged production BEAM and config verified before startup",
+      "passed": true
+    },
+    {
+      "case": "exact pinned image and only ephemeral loopback port",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "case": "users database",
+      "method": "PUT",
+      "path": "/_users",
+      "status": 412,
+      "request_id": "aa76c0906d",
+      "error": "file_exists",
+      "reason": "The database could not be created, the file already exists."
+    },
+    {
+      "case": "synthetic member",
+      "method": "PUT",
+      "path": "/_users/org.couchdb.user:loklm-sync",
+      "status": 201,
+      "request_id": "973fcbbf81"
+    },
+    {
+      "case": "fresh database",
+      "method": "PUT",
+      "path": "/loklm-knowledge",
+      "status": 201,
+      "request_id": "e630adadc0"
+    },
+    {
+      "case": "initial exact policy",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "3dd7d576dc"
+    },
+    {
+      "case": "baseline policy",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "d1c91ac0e8"
+    }
+  ],
+  "cleanup": {
+    "container": "removed",
+    "volume": "removed",
+    "network": "removed"
+  },
+  "models_loaded": false,
+  "production_accessed": false,
+  "script_sha256": "8daa7d359d313af25f71f21716342e99ad61f0a2c835380981693ed2295b4b15",
+  "candidate_beam_sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+  "candidate_source_sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac",
+  "compiler_report_sha256": "1fbd71597f6ccd9b1050f58bb0e00b7991ddf6d0a952c01e289ebf3f24961e7d",
+  "original_image_unchanged": true,
+  "upstream_http_eunit_run": false,
+  "verified_packaged_files": [
+    {
+      "path": "/opt/couchdb/lib/fabric-3.5.0/ebin/fabric_db_meta.beam",
+      "sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+      "uid": 5984,
+      "gid": 5984,
+      "mode": "0o644"
+    },
+    {
+      "path": "/opt/couchdb/etc/local.d/loklm.ini",
+      "sha256": "9e48b0ef51abde3797976951b45e295528b25ecea752283ebd6f55232f74da50",
+      "uid": 5984,
+      "gid": 5984,
+      "mode": "0o644"
+    }
+  ],
+  "beam_overlay_used": false,
+  "startup": {
+    "status": "running",
+    "exit_code": 0,
+    "ports": {
+      "4369/tcp": null,
+      "5984/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "32768"
+        }
+      ],
+      "9100/tcp": null
+    },
+    "requested_ports": {
+      "5984/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": ""
+        }
+      ]
+    }
+  },
+  "scoped_logs": {
+    "command_succeeded": true,
+    "since": "2026-11-21T14:29:31.806958+00:00",
+    "tail_limit": 120,
+    "text": "[info] 2026-11-21T14:29:34.713457Z nonode@nohost <0.236.0> -------- Preflight check: Checking For Monsters\n\n[info] 2026-11-21T14:29:34.714872Z nonode@nohost <0.236.0> -------- Preflight check: Asserting Admin Account\n\n[info] 2026-11-21T14:29:34.717392Z nonode@nohost <0.236.0> -------- Apache CouchDB 3.5.0 is starting.\n\n[info] 2026-11-21T14:29:34.717453Z nonode@nohost <0.237.0> -------- Starting couch_sup\n[info] 2026-11-21T14:29:34.790160Z nonode@nohost <0.236.0> -------- Apache CouchDB has started. Time to relax.\n\n[notice] 2026-11-21T14:29:34.797942Z nonode@nohost <0.317.0> -------- rexi_server : started servers\n[notice] 2026-11-21T14:29:34.799348Z nonode@nohost <0.321.0> -------- rexi_buffer : started servers\n[warning] 2026-11-21T14:29:34.874481Z nonode@nohost <0.329.0> -------- creating missing database: _nodes\n[info] 2026-11-21T14:29:34.874531Z nonode@nohost <0.330.0> -------- open_result error {not_found,no_db_file} for _nodes\n[warning] 2026-11-21T14:29:34.971595Z nonode@nohost <0.349.0> -------- creating missing database: _dbs\n[warning] 2026-11-21T14:29:34.971633Z nonode@nohost <0.348.0> -------- creating missing database: _dbs\n[info] 2026-11-21T14:29:34.971655Z nonode@nohost <0.350.0> -------- open_result error {not_found,no_db_file} for _dbs\n[notice] 2026-11-21T14:29:34.982370Z nonode@nohost <0.363.0> -------- mem3_reshard_dbdoc start init()\n[notice] 2026-11-21T14:29:34.986051Z nonode@nohost <0.365.0> -------- mem3_reshard start init()\n[notice] 2026-11-21T14:29:34.986133Z nonode@nohost <0.366.0> -------- mem3_reshard db monitor <0.366.0> starting\n[notice] 2026-11-21T14:29:34.989006Z nonode@nohost <0.365.0> -------- mem3_reshard starting reloading jobs\n[notice] 2026-11-21T14:29:34.989039Z nonode@nohost <0.365.0> -------- mem3_reshard finished reloading jobs\n[info] 2026-11-21T14:29:35.067647Z nonode@nohost <0.372.0> -------- Apache CouchDB has started. Time to relax.\n\n[info] 2026-11-21T14:29:35.067775Z nonode@nohost <0.372.0> -------- Apache CouchDB has started on http://any:5984/\n[notice] 2026-11-21T14:29:35.072902Z nonode@nohost <0.412.0> -------- chttpd_auth_cache changes listener died because the _users database does not exist. Create the database to silence this notice.\n[error] 2026-11-21T14:29:35.073311Z nonode@nohost emulator -------- Error in process <0.413.0> with exit value:\n{database_does_not_exist,[{mem3_shards,load_shards_from_db,[<<\"_users\">>],[{file,\"src/mem3_shards.erl\"},{line,445}]},{mem3_shards,load_shards_from_disk,1,[{file,\"src/mem3_shards.erl\"},{line,420}]},{mem3_shards,load_shards_from_disk,2,[{file,\"src/mem3_shards.erl\"},{line,449}]},{mem3_shards,for_docid,3,[{file,\"src/mem3_shards.erl\"},{line,100}]},{fabric_doc_open,go,3,[{file,\"src/fabric_doc_open.erl\"},{line,38}]},{chttpd_auth_cache,ensure_auth_ddoc_exists,2,[{file,\"src/chttpd_auth_cache.erl\"},{line,210}]},{chttpd_auth_cache,listen_for_changes,1,[{file,\"src/chttpd_auth_cache.erl\"},{line,156}]}]}\n\n[error] 2026-11-21T14:29:35.073405Z nonode@nohost emulator -------- Error in process <0.413.0> with exit value:\n{database_does_not_exist,[{mem3_shards,load_shards_from_db,[<<\"_users\">>],[{file,\"src/mem3_shards.erl\"},{line,445}]},{mem3_shards,load_shards_from_disk,1,[{file,\"src/mem3_shards.erl\"},{line,420}]},{mem3_shards,load_shards_from_disk,2,[{file,\"src/mem3_shards.erl\"},{line,449}]},{mem3_shards,for_docid,3,[{file,\"src/mem3_shards.erl\"},{line,100}]},{fabric_doc_open,go,3,[{file,\"src/fabric_doc_open.erl\"},{line,38}]},{chttpd_auth_cache,ensure_auth_ddoc_exists,2,[{file,\"src/chttpd_auth_cache.erl\"},{line,210}]},{chttpd_auth_cache,listen_for_changes,1,[{file,\"src/chttpd_auth_cache.erl\"},{line,156}]}]}\n\n[notice] 2026-11-21T14:29:35.105139Z nonode@nohost <0.453.0> -------- Missing system database _users\n[notice] 2026-11-21T14:29:35.272048Z nonode@nohost <0.118.0> -------- config: [admins] fixture-admin set to '****' for reason nil\n[notice] 2026-11-21T14:29:35.283398Z nonode@nohost <0.380.0> 662ba73d19 127.0.0.1:32768 172.18.0.1 undefined GET /_up 200 ok 105\n[notice] 2026-11-21T14:29:35.304090Z nonode@nohost <0.118.0> -------- config: [couchdb] uuid set to 67ff5a6b56c912f6ce01eebdc5824975 for reason nil\n[error] 2026-11-21T14:29:35.309957Z nonode@nohost <0.512.0> -------- Request to create N=3 DB but only 1 node(s)\n[error] 2026-11-21T14:29:35.373380Z nonode@nohost <0.512.0> -------- Request to create N=3 DB but only 1 node(s)\n[notice] 2026-11-21T14:29:35.694505Z nonode@nohost <0.381.0> aa76c0906d 127.0.0.1:32768 172.18.0.1 fixture-admin PUT /_users 412 ok 410\n[notice] 2026-11-21T14:29:35.994636Z nonode@nohost <0.382.0> 973fcbbf81 127.0.0.1:32768 172.18.0.1 fixture-admin PUT /_users/org.couchdb.user:loklm-sync 201 ok 299\n[error] 2026-11-21T14:29:35.997006Z nonode@nohost <0.383.0> e630adadc0 Request to create N=3 DB but only 1 node(s)\n[notice] 2026-11-21T14:29:36.007124Z nonode@nohost <0.383.0> e630adadc0 127.0.0.1:32768 172.18.0.1 fixture-admin PUT /loklm-knowledge 201 ok 12\n[notice] 2026-11-21T14:29:36.013386Z nonode@nohost <0.384.0> 3dd7d576dc 127.0.0.1:32768 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 5\n[notice] 2026-11-21T14:29:36.014871Z nonode@nohost <0.385.0> d1c91ac0e8 127.0.0.1:32768 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n"
+  },
+  "cleanup_complete": true,
+  "finished_utc": "2026-11-21T14:29:38.181782+00:00"
+}

@@ -1,0 +1,213 @@
+{
+  "image": "sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9",
+  "container_name": "loklm-couchdb-source-5b426896c6944302a2c24fb5ddfa416a",
+  "started": false,
+  "files": [
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases",
+      "size": 0,
+      "type": "5",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/RELEASES",
+      "size": 6665,
+      "type": "0",
+      "present": true,
+      "sha256": "54976b7e7ac61c469fd96eaa42fc8f11ed618f19ddf86067762669503d58b271",
+      "text": "%% coding: utf-8\n[{release,\"couchdb\",[],\"14.2.5.9\",\n          [{kernel,\"9.2.4.7\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/kernel-9.2.4.7\"},\n           {stdlib,\"5.2.3.3\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/stdlib-5.2.3.3\"},\n           {asn1,\"5.2.2\",\n                 \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/asn1-5.2.2\"},\n           {compiler,\"8.4.3.2\",\n                     \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/compiler-8.4.3.2\"},\n           {crypto,\"5.4.2.3\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/crypto-5.4.2.3\"},\n           {inets,\"9.1.0.2\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/inets-9.1.0.2\"},\n           {runtime_tools,\"2.0.1\",\n                          \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/runtime_tools-2.0.1\"},\n           {sasl,\"4.2.1\",\n                 \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/sasl-4.2.1\"},\n           {public_key,\"1.15.1.5\",\n                       \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/public_key-1.15.1.5\"},\n           {ssl,\"11.1.4.8\",\n                \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ssl-11.1.4.8\"},\n           {os_mon,\"2.9.1\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/os_mon-2.9.1\"},\n           {syntax_tools,\"3.1\",\n                         \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/syntax_tools-3.1\"},\n           {xmerl,\"1.3.34.2\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/xmerl-1.3.34.2\"},\n           {b64url,\"3.5.0\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/b64url-3.5.0\"},\n           {exxhash,\"3.5.0\",\n                    \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/exxhash-3.5.0\"},\n           {config,\"3.5.0\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/config-3.5.0\"},\n           {couch_quickjs,\"3.5.0\",\n                          \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_quickjs-3.5.0\"},\n           {couch_epi,\"3.5.0\",\n                      \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_epi-3.5.0\"},\n           {couch_log,\"3.5.0\",\n                      \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_log-3.5.0\"},\n           {couch_stats,\"3.5.0\",\n                        \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_stats-3.5.0\"},\n           {couch_event,\"3.5.0\",\n                        \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_event-3.5.0\"},\n           {couch_dist,\"3.5.0\",\n                       \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_dist-3.5.0\"},\n           {ibrowse,\"4.4.2\",\n                    \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ibrowse-4.4.2\"},\n           {ioq,\"3.5.0\",\n                \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ioq-3.5.0\"},\n           {mochiweb,\"3.2.2\",\n                     \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/mochiweb-3.2.2\"},\n           {couch,\"3.5.0\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch-3.5.0\"},\n           {ets_lru,\"3.5.0\",\n                    \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ets_lru-3.5.0\"},\n           {rexi,\"3.5.0\",\n                 \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/rexi-3.5.0\"},\n           {mem3,\"3.5.0\",\n                 \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/mem3-3.5.0\"},\n           {fabric,\"3.5.0\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/fabric-3.5.0\"},\n           {chttpd,\"3.5.0\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/chttpd-3.5.0\"},\n           {couch_index,\"3.5.0\",\n                        \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_index-3.5.0\"},\n           {couch_mrview,\"3.5.0\",\n                         \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_mrview-3.5.0\"},\n           {couch_replicator,\"3.5.0\",\n                             \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_replicator-3.5.0\"},\n           {couch_peruser,\"3.5.0\",\n                          \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_peruser-3.5.0\"},\n           {custodian,\"3.5.0\",\n                      \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/custodian-3.5.0\"},\n           {ddoc_cache,\"3.5.0\",\n                       \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ddoc_cache-3.5.0\"},\n           {dreyfus,\"3.5.0\",\n                    \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/dreyfus-3.5.0\"},\n           {global_changes,\"3.5.0\",\n                           \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/global_changes-3.5.0\"},\n           {jiffy,\"1.1.2\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/jiffy-1.1.2\"},\n           {jwtf,\"3.5.0\",\n                 \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/jwtf-3.5.0\"},\n           {ken,\"3.5.0\",\n                \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/ken-3.5.0\"},\n           {nouveau,\"3.5.0\",\n                    \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/nouveau-3.5.0\"},\n           {mango,\"3.5.0\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/mango-3.5.0\"},\n           {setup,\"3.5.0\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/setup-3.5.0\"},\n           {smoosh,\"3.5.0\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/smoosh-3.5.0\"},\n           {snappy,\"1.0.5\",\n                   \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/snappy-1.0.5\"},\n           {weatherreport,\"3.5.0\",\n                          \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/weatherreport-3.5.0\"},\n           {couch_prometheus,\"3.5.0\",\n                             \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_prometheus-3.5.0\"},\n           {couch_scanner,\"3.5.0\",\n                          \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/couch_scanner-3.5.0\"},\n           {recon,\"2.5.6\",\n                  \"/home/jenkins/couchdb/apache-couchdb-3.5.0/rel/couchdb/lib/recon-2.5.6\"}],\n          permanent}].\n"
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/couchdb.boot",
+      "size": 60999,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/couchdb.rel",
+      "size": 1612,
+      "type": "0",
+      "present": true,
+      "sha256": "04dfa98ec2e376bb761fc5cbb533aa32a2b08b0738f3f755837a51a3c90e7768",
+      "text": "%% coding: utf-8\n{release,{\"couchdb\",[]},\n         {erts,\"14.2.5.9\"},\n         [{kernel,\"9.2.4.7\"},\n          {stdlib,\"5.2.3.3\"},\n          {asn1,\"5.2.2\"},\n          {compiler,\"8.4.3.2\"},\n          {crypto,\"5.4.2.3\"},\n          {inets,\"9.1.0.2\"},\n          {runtime_tools,\"2.0.1\"},\n          {sasl,\"4.2.1\"},\n          {public_key,\"1.15.1.5\"},\n          {ssl,\"11.1.4.8\"},\n          {os_mon,\"2.9.1\"},\n          {syntax_tools,\"3.1\"},\n          {xmerl,\"1.3.34.2\"},\n          {b64url,\"3.5.0\"},\n          {exxhash,\"3.5.0\"},\n          {config,\"3.5.0\"},\n          {couch_quickjs,\"3.5.0\"},\n          {couch_epi,\"3.5.0\"},\n          {couch_log,\"3.5.0\"},\n          {couch_stats,\"3.5.0\"},\n          {couch_event,\"3.5.0\"},\n          {couch_dist,\"3.5.0\"},\n          {ibrowse,\"4.4.2\"},\n          {ioq,\"3.5.0\"},\n          {mochiweb,\"3.2.2\"},\n          {couch,\"3.5.0\"},\n          {ets_lru,\"3.5.0\"},\n          {rexi,\"3.5.0\"},\n          {mem3,\"3.5.0\"},\n          {fabric,\"3.5.0\"},\n          {chttpd,\"3.5.0\"},\n          {couch_index,\"3.5.0\"},\n          {couch_mrview,\"3.5.0\"},\n          {couch_replicator,\"3.5.0\"},\n          {couch_peruser,\"3.5.0\"},\n          {custodian,\"3.5.0\"},\n          {ddoc_cache,\"3.5.0\"},\n          {dreyfus,\"3.5.0\"},\n          {global_changes,\"3.5.0\"},\n          {jiffy,\"1.1.2\"},\n          {jwtf,\"3.5.0\"},\n          {ken,\"3.5.0\"},\n          {nouveau,\"3.5.0\"},\n          {mango,\"3.5.0\"},\n          {setup,\"3.5.0\"},\n          {smoosh,\"3.5.0\"},\n          {snappy,\"1.0.5\"},\n          {weatherreport,\"3.5.0\"},\n          {couch_prometheus,\"3.5.0\"},\n          {couch_scanner,\"3.5.0\"},\n          {recon,\"2.5.6\"}]}.\n\n"
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/couchdb.script",
+      "size": 85529,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/start_clean.boot",
+      "size": 57920,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/start_clean.rel",
+      "size": 1861,
+      "type": "0",
+      "present": true,
+      "sha256": "ddb070f51d02858e3ef1eeb46f5004d2dc07b9e1646ea298ade9c82a2677fe11",
+      "text": "%% coding: utf-8\n{release,{\"start_clean\",[]},\n         {erts,\"14.2.5.9\"},\n         [{kernel,\"9.2.4.7\"},\n          {stdlib,\"5.2.3.3\"},\n          {asn1,\"5.2.2\",load},\n          {b64url,\"3.5.0\",load},\n          {config,\"3.5.0\",load},\n          {crypto,\"5.4.2.3\",load},\n          {public_key,\"1.15.1.5\",load},\n          {ssl,\"11.1.4.8\",load},\n          {couch_dist,\"3.5.0\",load},\n          {couch_epi,\"3.5.0\",load},\n          {couch_log,\"3.5.0\",load},\n          {couch_event,\"3.5.0\",load},\n          {couch_quickjs,\"3.5.0\",load},\n          {couch_stats,\"3.5.0\",load},\n          {exxhash,\"3.5.0\",load},\n          {ibrowse,\"4.4.2\",load},\n          {inets,\"9.1.0.2\",load},\n          {ioq,\"3.5.0\",load},\n          {compiler,\"8.4.3.2\",load},\n          {syntax_tools,\"3.1\",load},\n          {xmerl,\"1.3.34.2\",load},\n          {mochiweb,\"3.2.2\",load},\n          {sasl,\"4.2.1\",load},\n          {os_mon,\"2.9.1\",load},\n          {couch,\"3.5.0\",load},\n          {ets_lru,\"3.5.0\",load},\n          {rexi,\"3.5.0\",load},\n          {mem3,\"3.5.0\",load},\n          {fabric,\"3.5.0\",load},\n          {chttpd,\"3.5.0\",load},\n          {couch_index,\"3.5.0\",load},\n          {couch_mrview,\"3.5.0\",load},\n          {couch_peruser,\"3.5.0\",load},\n          {couch_prometheus,\"3.5.0\",load},\n          {couch_replicator,\"3.5.0\",load},\n          {couch_scanner,\"3.5.0\",load},\n          {custodian,\"3.5.0\",load},\n          {ddoc_cache,\"3.5.0\",load},\n          {dreyfus,\"3.5.0\",load},\n          {global_changes,\"3.5.0\",load},\n          {jiffy,\"1.1.2\",load},\n          {jwtf,\"3.5.0\",load},\n          {ken,\"3.5.0\",load},\n          {nouveau,\"3.5.0\",load},\n          {mango,\"3.5.0\",load},\n          {recon,\"2.5.6\",load},\n          {runtime_tools,\"2.0.1\",load},\n          {setup,\"3.5.0\",load},\n          {smoosh,\"3.5.0\",load},\n          {snappy,\"1.0.5\",load},\n          {weatherreport,\"3.5.0\",load}]}.\n\n"
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/start_clean.script",
+      "size": 82586,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/start_erl.data",
+      "size": 10,
+      "type": "0",
+      "present": true,
+      "sha256": "436fc671c755af558333452cad85e2c5c30c87cb8fcd0b0ac55e243d57ff6ae8",
+      "text": "14.2.5.9 \n"
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/sys.config",
+      "size": 547,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/releases",
+      "member": "releases/vm.args",
+      "size": 542,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/bin/erl",
+      "present": false
+    },
+    {
+      "path": "/opt/couchdb/VERSION",
+      "present": false
+    },
+    {
+      "path": "/opt/couchdb/lib/compiler-8.4.3.2/ebin/compiler.app",
+      "member": "compiler.app",
+      "size": 2265,
+      "type": "0",
+      "present": true,
+      "sha256": "cc1ff3d3dda9757671d1ea5c7d6ec2126a7bb43ea678c30e9e168df0c617d851",
+      "text": "% This is an -*- erlang -*- file.\n%% %CopyrightBegin%\n%%\n%% Copyright Ericsson AB 1997-2023. All Rights Reserved.\n%%\n%% Licensed under the Apache License, Version 2.0 (the \"License\");\n%% you may not use this file except in compliance with the License.\n%% You may obtain a copy of the License at\n%%\n%%     http://www.apache.org/licenses/LICENSE-2.0\n%%\n%% Unless required by applicable law or agreed to in writing, software\n%% distributed under the License is distributed on an \"AS IS\" BASIS,\n%% WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n%% See the License for the specific language governing permissions and\n%% limitations under the License.\n%%\n%% %CopyrightEnd%\n\n{application, compiler,\n [{description, \"ERTS  CXC 138 10\"},\n  {vsn, \"8.4.3.2\"},\n  {modules, [\n\t     beam_a,\n\t     beam_asm,\n             beam_bounds,\n\t     beam_block,\n             beam_call_types,\n\t     beam_clean,\n\t     beam_dict,\n\t     beam_digraph,\n\t     beam_disasm,\n\t     beam_flatten,\n\t     beam_jump,\n             beam_kernel_to_ssa,\n\t     beam_listing,\n\t     beam_opcodes,\n             beam_ssa,\n             beam_ssa_alias,\n             beam_ssa_bc_size,\n             beam_ssa_bool,\n             beam_ssa_bsm,\n             beam_ssa_check,\n             beam_ssa_codegen,\n             beam_ssa_dead,\n             beam_ssa_lint,\n             beam_ssa_opt,\n             beam_ssa_pp,\n             beam_ssa_pre_codegen,\n             beam_ssa_private_append,\n             beam_ssa_recv,\n             beam_ssa_share,\n             beam_ssa_throw,\n             beam_ssa_type,\n\t     beam_trim,\n             beam_types,\n\t     beam_utils,\n\t     beam_validator,\n\t     beam_z,\n\t     cerl,\n\t     cerl_clauses,\n\t     cerl_inline,\n\t     cerl_trees,\n\t     compile,\n\t     core_scan,\n\t     core_lint,\n\t     core_parse,\n\t     core_pp,\n\t     core_lib,\n\t     erl_bifs,\n\t     rec_env,\n\t     sys_core_alias,\n\t     sys_core_bsm,\n\t     sys_core_fold,\n\t     sys_core_fold_lists,\n\t     sys_core_inline,\n\t     sys_core_prepare,\n\t     sys_messages,\n\t     sys_pre_attributes,\n\t     v3_core,\n\t     v3_kernel,\n\t     v3_kernel_pp\n\t    ]},\n  {registered, []},\n  {applications, [kernel, stdlib]},\n  {env, []},\n  {runtime_dependencies, [\"stdlib-5.0\",\"kernel-8.4\",\"erts-13.0\",\n\t\t\t  \"crypto-5.1\"]}]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/compiler-8.4.3.2/ebin/compile.beam",
+      "member": "compile.beam",
+      "size": 96504,
+      "type": "0",
+      "present": true
+    },
+    {
+      "path": "/opt/couchdb/lib/stdlib-5.2.3.3/ebin/stdlib.app",
+      "member": "stdlib.app",
+      "size": 2564,
+      "type": "0",
+      "present": true,
+      "sha256": "8a62f7b82dce1e55468b6fd3db685ac4d5caca427e47a0a961f0b87a0103d100",
+      "text": "%% This is an -*- erlang -*- file.\n%% \n%% %CopyrightBegin%\n%%\n%% Copyright Ericsson AB 1996-2023. All Rights Reserved.\n%%\n%% Licensed under the Apache License, Version 2.0 (the \"License\");\n%% you may not use this file except in compliance with the License.\n%% You may obtain a copy of the License at\n%%\n%%     http://www.apache.org/licenses/LICENSE-2.0\n%%\n%% Unless required by applicable law or agreed to in writing, software\n%% distributed under the License is distributed on an \"AS IS\" BASIS,\n%% WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n%% See the License for the specific language governing permissions and\n%% limitations under the License.\n%%\n%% %CopyrightEnd%\n%%\n{application, stdlib,\n [{description, \"ERTS  CXC 138 10\"},\n  {vsn, \"5.2.3.3\"},\n  {modules, [argparse,\n\t     array,\n\t     base64,\n\t     beam_lib,\n\t     binary,\n\t     c,\n\t     calendar,\n\t     dets,\n             dets_server,\n\t     dets_sup,\n\t     dets_utils,\n\t     dets_v9,\n\t     dict,\n\t     digraph,\n\t     digraph_utils,\n\t     edlin,\n\t     edlin_key,\n\t     edlin_context,\n\t     edlin_expand,\n\t     edlin_type_suggestion,\n\t     epp,\n\t     eval_bits,\n             erl_abstract_code,\n             erl_anno,\n\t     erl_bits,\n\t     erl_compile,\n\t     erl_error,\n\t     erl_eval,\n             erl_expand_records,\n             erl_features,\n\t     erl_internal,\n\t     erl_lint,\n\t     erl_parse,\n\t     erl_posix_msg,\n\t     erl_pp,\n\t     erl_scan,\n\t     erl_stdlib_errors,\n\t     erl_tar,\n\t     error_logger_file_h,\n\t     error_logger_tty_h,\n\t     escript,\n\t     ets,\n\t     file_sorter,\n\t     filelib,\n\t     filename,\n\t     gb_trees,\n\t     gb_sets,\n\t     gen,\n\t     gen_event,\n\t     gen_fsm,\n\t     gen_server,\n\t     gen_statem,\n\t     io,\n\t     io_lib,\n\t     io_lib_format,\n\t     io_lib_fread,\n\t     io_lib_pretty,\n\t     lists,\n\t     log_mf_h,\n\t     maps,\n\t     math,\n\t     ms_transform,\n\t     orddict,\n\t     ordsets,\n\t     otp_internal,\n\t     peer,\n\t     pool,\n\t     proc_lib,\n\t     proplists,\n             qlc,\n             qlc_pt,\n\t     queue,\n\t     rand,\n\t     random,\n\t     re,\n\t     sets,\n\t     shell,\n\t     shell_default,\n\t     shell_docs,\n\t     slave,\n\t     sofs,\n\t     string,\n\t     supervisor,\n\t     supervisor_bridge,\n\t     sys,\n\t     timer,\n\t     unicode,\n             unicode_util,\n\t     uri_string,\n\t     win32reg,\n\t     zip]},\n  {registered,[timer_server,rsh_starter,take_over_monitor,pool_master,\n               dets]},\n  {applications, [kernel]},\n  {env, []},\n  {runtime_dependencies, [\"sasl-3.0\",\"kernel-9.0\",\"erts-13.1\",\"crypto-4.5\",\n\t\t\t  \"compiler-5.0\"]}\n]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/kernel-9.2.4.7/ebin/kernel.app",
+      "member": "kernel.app",
+      "size": 3966,
+      "type": "0",
+      "present": true,
+      "sha256": "0faf929a9bd14d18f4043e8c7f3aa312227331493fe79f0c0f20e496b7b4ea2d",
+      "text": "%%\n%% %CopyrightBegin%\n%% \n%% Copyright Ericsson AB 1996-2024. All Rights Reserved.\n%% \n%% Licensed under the Apache License, Version 2.0 (the \"License\");\n%% you may not use this file except in compliance with the License.\n%% You may obtain a copy of the License at\n%%\n%%     http://www.apache.org/licenses/LICENSE-2.0\n%%\n%% Unless required by applicable law or agreed to in writing, software\n%% distributed under the License is distributed on an \"AS IS\" BASIS,\n%% WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n%% See the License for the specific language governing permissions and\n%% limitations under the License.\n%% \n%% %CopyrightEnd%\n%%\n%% This is an -*- erlang -*- file.\n%%\n{application, kernel,\n [\n  {description, \"ERTS  CXC 138 10\"},\n  {vsn, \"9.2.4.7\"},\n  {modules, [application,\n\t     application_controller,\n\t     application_master,\n\t     application_starter,\n\t     auth,\n\t     code,\n\t     code_server,\n\t     dist_util,\n\t     erl_boot_server,\n\t     erl_compile_server,\n\t     erl_distribution,\n             erl_erts_errors,\n\t     erl_reply,\n             erl_kernel_errors,\n             erl_signal_handler,\n\t     erpc,\n\t     error_handler,\n\t     error_logger,\n\t     file,\n             file_server,\n             file_io_server,\n\t     global,\n\t     global_group,\n\t     global_search,\n\t     group,\n\t     group_history,\n\t     heart,\n\t     inet6_tcp,\n\t     inet6_tcp_dist,\n\t     inet6_udp,\n\t     inet6_sctp,\n\t     inet_config,\n             inet_epmd_dist,\n             inet_epmd_socket,\n\t     inet_hosts,\n\t     inet_gethost_native,\n\t     inet_tcp_dist,\n\t     kernel,\n\t     kernel_config,\n\t     kernel_refc,\n\t     local_tcp,\n\t     local_udp,\n             logger,\n             logger_backend,\n             logger_config,\n             logger_disk_log_h,\n             logger_filters,\n             logger_formatter,\n             logger_h_common,\n             logger_handler_watcher,\n             logger_olp,\n             logger_proxy,\n             logger_server,\n             logger_simple_h,\n             logger_std_h,\n             logger_sup,\n\t     net,\n\t     net_adm,\n\t     net_kernel,\n\t     os,\n\t     ram_file,\n\t     rpc,\n\t     user_drv,\n\t     user_sup,\n             prim_tty,\n             disk_log,\n             disk_log_1,\n             disk_log_server,\n             disk_log_sup,\n             dist_ac,\n             erl_ddll,\n             erl_epmd,\n\t     erts_debug,\n             gen_tcp,\n\t     gen_tcp_socket,\n             gen_udp,\n\t     gen_udp_socket,\n\t     gen_sctp,\n             inet,\n             inet_db,\n             inet_dns,\n             inet_parse,\n             inet_res,\n             inet_tcp,\n             inet_udp,\n\t     inet_sctp,\n             pg,\n             pg2,\n             raw_file_io,\n             raw_file_io_compressed,\n             raw_file_io_deflate,\n             raw_file_io_delayed,\n             raw_file_io_inflate,\n             raw_file_io_list,\n\t     seq_trace,\n             socket,\n\t     standard_error,\n\t     wrap_log_reader]},\n  {registered, [application_controller,\n\t\terl_reply,\n\t\tauth,\n\t\tboot_server,\n\t\tcode_server,\n\t\tdisk_log_server,\n\t\tdisk_log_sup,\n\t\terl_prim_loader,\n\t\terror_logger,\n\t\tfile_server_2,\n\t\tfixtable_server,\n\t\tglobal_group,\n\t\tglobal_name_server,\n\t\theart,\n\t\tinit,\n\t\tkernel_config,\n\t\tkernel_refc,\n\t\tkernel_sup,\n                logger,\n                logger_handler_watcher,\n                logger_sup,\n\t\tnet_kernel,\n\t\tnet_sup,\n\t\trex,\n\t\tuser,\n\t        os_server,\n                ddll_server,\n                erl_epmd,\n                inet_db,\n                pg]},\n  {applications, []},\n  {env, [{logger_level, notice},\n         {logger_sasl_compatible, false},\n         {net_tickintensity, 4},\n         {net_ticktime, 60},\n         {prevent_overlapping_partitions, true},\n         {shell_docs_ansi,auto},\n         {shell_history_drop,[]}\n        ]},\n  {mod, {kernel, []}},\n  {runtime_dependencies, [\"erts-14.0\", \"stdlib-5.0\",\n                          \"sasl-3.0\", \"crypto-5.0\"]}\n  ]\n}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/syntax_tools-3.1/ebin/syntax_tools.app",
+      "member": "syntax_tools.app",
+      "size": 454,
+      "type": "0",
+      "present": true,
+      "sha256": "8694f9db04249d2c913d32fe3cf578d358737d9ce00d1ce09f185758146b8668",
+      "text": "% This is an -*- erlang -*- file.\n\n{application, syntax_tools,\n [{description, \"Syntax tools\"},\n  {vsn, \"3.1\"},\n  {modules, [epp_dodger,\n\t     erl_comment_scan,\n\t     erl_prettypr,\n\t     erl_recomment,\n\t     erl_syntax,\n\t     erl_syntax_lib,\n             merl,\n             merl_transform,\n\t     prettypr]},\n  {registered,[]},\n  {applications, [stdlib]},\n  {env, []},\n  {runtime_dependencies,\n   [\"compiler-7.0\",\"erts-9.0\",\"kernel-5.0\",\"stdlib-4.0\"]}]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/couch-3.5.0/ebin/couch.app",
+      "member": "couch.app",
+      "size": 3839,
+      "type": "0",
+      "present": true,
+      "sha256": "7646b9ab146385572fb1a6ebf18aea0c4ae90d90d5e1f51fd0cd39204124e40d",
+      "text": "{application,couch,\n    [{description,\"Apache CouchDB\"},\n     {vsn,\"3.5.0\"},\n     {registered,\n         [couch_db_update,couch_db_update_notifier_sup,couch_httpd,\n          couch_primary_services,couch_proc_manager,couch_secondary_services,\n          couch_server,couch_sup,couch_task_status]},\n     {mod,{couch_app,[]}},\n     {applications,\n         [kernel,stdlib,crypto,sasl,inets,ssl,os_mon,ibrowse,mochiweb,\n          couch_epi,exxhash,config,b64url,couch_log,couch_event,ioq,\n          couch_stats,couch_dist,couch_quickjs]},\n     {env,\n         [{httpd_global_handlers,\n              [{\"/\",\n                \"{couch_httpd_misc_handlers, handle_welcome_req, <<\\\"Welcome\\\">>}\"},\n               {\"favicon.ico\",\n                \"{couch_httpd_misc_handlers, handle_favicon_req, \\\"{{prefix}}/share/www\\\"}\"},\n               {\"_utils\",\n                \"{couch_httpd_misc_handlers, handle_utils_dir_req, \\\"{{prefix}}/share/www\\\"}\"},\n               {\"_all_dbs\",\"{couch_httpd_misc_handlers, handle_all_dbs_req}\"},\n               {\"_active_tasks\",\n                \"{couch_httpd_misc_handlers, handle_task_status_req}\"},\n               {\"_config\",\"{couch_httpd_misc_handlers, handle_config_req}\"},\n               {\"_replicate\",\"{couch_replicator_httpd, handle_req}\"},\n               {\"_uuids\",\"{couch_httpd_misc_handlers, handle_uuids_req}\"},\n               {\"_stats\",\"{couch_stats_httpd, handle_stats_req}\"},\n               {\"_session\",\"{couch_httpd_auth, handle_session_req}\"}]},\n          {httpd_db_handlers,\n              [{\"_all_docs\",\"{couch_mrview_http, handle_all_docs_req}\"},\n               {\"_local_docs\",\"{couch_mrview_http, handle_local_docs_req}\"},\n               {\"_design_docs\",\"{couch_mrview_http, handle_design_docs_req}\"},\n               {\"_changes\",\"{couch_httpd_db, handle_db_changes_req}\"},\n               {\"_compact\",\"{couch_httpd_db, handle_compact_req}\"},\n               {\"_design\",\"{couch_httpd_db, handle_design_req}\"},\n               {\"_temp_view\",\"{couch_mrview_http, handle_temp_view_req}\"},\n               {\"_view_cleanup\",\"{couch_mrview_http, handle_cleanup_req}\"}]},\n          {httpd_design_handlers,\n              [{\"_compact\",\"{couch_mrview_http, handle_compact_req}\"},\n               {\"_info\",\"{couch_mrview_http, handle_info_req}\"},\n               {\"_list\",\"{couch_mrview_show, handle_view_list_req}\"},\n               {\"_rewrite\",\"{couch_httpd_rewrite, handle_rewrite_req}\"},\n               {\"_show\",\"{couch_mrview_show, handle_doc_show_req}\"},\n               {\"_update\",\"{couch_mrview_show, handle_doc_update_req}\"},\n               {\"_view\",\"{couch_mrview_http, handle_view_req}\"}]}]},\n     {modules,\n         [couch,couch_app,couch_att,couch_auth_cache,couch_auth_lockout,\n          couch_base32,couch_bt_engine,couch_bt_engine_compactor,\n          couch_bt_engine_header,couch_bt_engine_stream,couch_btree,\n          couch_cfile,couch_changes,couch_compress,couch_db,couch_db_engine,\n          couch_db_epi,couch_db_plugin,couch_db_split,couch_db_updater,\n          couch_debug,couch_disk_monitor,couch_doc,couch_ejson_compare,\n          couch_ejson_size,couch_emsort,couch_event_sup,couch_file,\n          couch_flags,couch_flags_config,couch_hash,couch_hotp,couch_httpd,\n          couch_httpd_auth,couch_httpd_db,couch_httpd_handlers,\n          couch_httpd_misc_handlers,couch_httpd_multipart,couch_httpd_rewrite,\n          couch_httpd_vhost,couch_hyper,couch_key_tree,couch_lru,\n          couch_multidb_changes,couch_native_process,couch_os_process,\n          couch_partition,couch_password_hasher,couch_passwords,\n          couch_passwords_cache,couch_primary_sup,couch_proc_manager,\n          couch_query_servers,couch_secondary_sup,couch_server,couch_stream,\n          couch_sup,couch_task_status,couch_totp,couch_users_db,couch_util,\n          couch_uuids,couch_work_queue,test_request,test_util]}]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/couch-3.5.0/include/couch_db.hrl",
+      "member": "couch_db.hrl",
+      "size": 4838,
+      "type": "0",
+      "present": true,
+      "sha256": "bb6b2d5d2887d45ffd1f68fff78772d0372d492e4e53d4083b594c206ee71dd5",
+      "text": "% Licensed under the Apache License, Version 2.0 (the \"License\"); you may not\n% use this file except in compliance with the License. You may obtain a copy of\n% the License at\n%\n%   http://www.apache.org/licenses/LICENSE-2.0\n%\n% Unless required by applicable law or agreed to in writing, software\n% distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT\n% WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the\n% License for the specific language governing permissions and limitations under\n% the License.\n\n-define(LOCAL_DOC_PREFIX, \"_local/\").\n-define(DESIGN_DOC_PREFIX0, \"_design\").\n-define(DESIGN_DOC_PREFIX, \"_design/\").\n-define(DEFAULT_COMPRESSION, snappy).\n\n-define(DEFAULT_HASH_ALGORITHM, sha256).\n\n-define(MIN_STR, <<\"\">>).\n-define(MAX_STR, <<255>>). % illegal utf string\n\n-define(REWRITE_COUNT, couch_rewrite_count).\n\n-define(JSON_ENCODE(V), couch_util:json_encode(V)).\n-define(JSON_DECODE(V), couch_util:json_decode(V)).\n-define(JSON_DECODE(V, O), couch_util:json_decode(V, O)).\n\n-define(IS_OLD_RECORD(V, R), (tuple_size(V) /= tuple_size(R))).\n\n-define(b2l(V), binary_to_list(V)).\n-define(l2b(V), list_to_binary(V)).\n-define(i2b(V), couch_util:integer_to_boolean(V)).\n-define(b2i(V), couch_util:boolean_to_integer(V)).\n-define(term_to_bin(T), term_to_binary(T, [{minor_version, 1}])).\n-define(term_to_bin(T, O), term_to_binary(T, O ++ [{minor_version, 1}])).\n-define(term_size(T), erlang:external_size(T, [{minor_version, 1}])).\n\n-define(DEFAULT_ATTACHMENT_CONTENT_TYPE, <<\"application/octet-stream\">>).\n\n-define(ADMIN_USER, #user_ctx{roles=[<<\"_admin\">>]}).\n-define(ADMIN_CTX, {user_ctx, ?ADMIN_USER}).\n\n-define(SYSTEM_DATABASES, [\n    <<\"_dbs\">>,\n    <<\"_global_changes\">>,\n    <<\"_metadata\">>,\n    <<\"_nodes\">>,\n    <<\"_replicator\">>,\n    <<\"_users\">>\n]).\n\n-define(INTERACTIVE_EDIT, interactive_edit).\n-define(REPLICATED_CHANGES, replicated_changes).\n\n-type branch() :: {Key::term(), Value::term(), Tree::term()}.\n-type path() :: {Start::pos_integer(), branch()}.\n-type update_type() :: replicated_changes | interactive_edit.\n\n-record(rev_info, {\n    rev,\n    seq = 0,\n    deleted = false,\n    body_sp = nil % stream pointer\n}).\n\n-record(doc_info, {\n    id = <<\"\">>,\n    high_seq = 0,\n    revs = [] % rev_info\n}).\n\n-record(size_info, {\n    active = 0,\n    external = 0\n}).\n\n-record(full_doc_info, {\n    id = <<\"\">>,\n    update_seq = 0,\n    deleted = false,\n    rev_tree = [],\n    sizes = #size_info{}\n}).\n\n-record(httpd, {\n    mochi_req,\n    peer,\n    method,\n    requested_path_parts,\n    path_parts,\n    db_url_handlers,\n    user_ctx,\n    req_body = undefined,\n    design_url_handlers,\n    auth,\n    default_fun,\n    url_handlers,\n    authentication_handlers = [],\n    absolute_uri,\n    auth_module,\n    begin_ts,\n    original_method,\n    nonce,\n    cors_config,\n    xframe_config,\n    qs\n}).\n\n\n-record(doc, {\n    id = <<\"\">>,\n    revs = {0, []},\n\n    % the json body object.\n    body = {[]},\n\n    % Atts can be a binary when a storage engine\n    % returns attachment info blob in compressed\n    % form.\n    atts = [] :: [couch_att:att()] | binary(), % attachments\n\n    deleted = false,\n\n    % key/value tuple of meta information, provided when using special options:\n    % couch_db:open_doc(Db, Id, Options).\n    meta = []\n}).\n\n\n-record(user_ctx, {\n    name=null,\n    roles=[],\n    handler\n}).\n\n-record(view_fold_helper_funs, {\n    reduce_count,\n    passed_end,\n    start_response,\n    send_row\n}).\n\n-record(reduce_fold_helper_funs, {\n    start_response,\n    send_row\n}).\n\n-record(extern_resp_args, {\n    code = 200,\n    stop = false,\n    data = <<>>,\n    ctype = \"application/json\",\n    headers = [],\n    json = nil\n}).\n\n-record(index_header, {\n    seq=0,\n    purge_seq=0,\n    id_btree_state=nil,\n    view_states=nil\n}).\n\n% small value used in revision trees to indicate the revision isn't stored\n-define(REV_MISSING, []).\n\n-record(changes_args, {\n    feed = \"normal\",\n    dir = fwd,\n    since = 0,\n    limit = 1000000000000000,\n    style = main_only,\n    heartbeat,\n    timeout,\n    filter = \"\",\n    filter_fun,\n    filter_args = [],\n    include_docs = false,\n    doc_options = [],\n    conflicts = false,\n    db_open_options = []\n}).\n\n-record(btree, {\n    fd,\n    root,\n    extract_kv,\n    assemble_kv,\n    less,\n    reduce = nil,\n    compression = ?DEFAULT_COMPRESSION\n}).\n\n-record(proc, {\n    pid,\n    lang,\n    client,\n    db_key,\n    ddoc_keys = #{},\n    prompt_fun,\n    set_timeout_fun,\n    stop_fun,\n    threshold_ts,\n    last_use_ts\n}).\n\n-record(leaf,  {\n    deleted,\n    ptr,\n    seq,\n    sizes = #size_info{},\n    atts = []\n}).\n\n-record (fabric_changes_acc, {\n    db,\n    seq,\n    args,\n    options,\n    pending,\n    epochs\n}).\n\n-type doc() :: #doc{}.\n-type ddoc() :: #doc{}.\n-type user_ctx() :: #user_ctx{}.\n-type sec_props() :: [tuple()].\n-type sec_obj() :: {sec_props()}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/fabric-3.5.0/ebin/fabric.app",
+      "member": "fabric.app",
+      "size": 1090,
+      "type": "0",
+      "present": true,
+      "sha256": "f268afb57763a0aebc8f91ffc31db58800be66b1a0be1495760bec1913ee98ea",
+      "text": "{application,fabric,\n             [{description,\"Routing and proxying layer for CouchDB cluster\"},\n              {vsn,\"3.5.0\"},\n              {registered,[]},\n              {applications,[kernel,stdlib,config,couch,rexi,mem3,couch_log,\n                             couch_stats]},\n              {modules,[fabric,fabric_bench,fabric_db_create,fabric_db_delete,\n                        fabric_db_doc_count,fabric_db_info,fabric_db_meta,\n                        fabric_db_partition_info,fabric_db_purged_infos,\n                        fabric_db_update_listener,fabric_db_uuids,\n                        fabric_design_doc_count,fabric_dict,fabric_doc_atts,\n                        fabric_doc_missing_revs,fabric_doc_open,\n                        fabric_doc_open_revs,fabric_doc_purge,\n                        fabric_doc_update,fabric_group_info,fabric_open_revs,\n                        fabric_ring,fabric_rpc,fabric_streams,fabric_util,\n                        fabric_view,fabric_view_all_docs,fabric_view_changes,\n                        fabric_view_map,fabric_view_reduce,fabric_view_row]}]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/fabric-3.5.0/include/fabric.hrl",
+      "member": "fabric.hrl",
+      "size": 1198,
+      "type": "0",
+      "present": true,
+      "sha256": "c630a4ceaf42240478d8cf9e00b8e346fb7cf9dc2e09faa4fdbfe43a12a45a0f",
+      "text": "% Licensed under the Apache License, Version 2.0 (the \"License\"); you may not\n% use this file except in compliance with the License. You may obtain a copy of\n% the License at\n%\n%   http://www.apache.org/licenses/LICENSE-2.0\n%\n% Unless required by applicable law or agreed to in writing, software\n% distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT\n% WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the\n% License for the specific language governing permissions and limitations under\n% the License.\n\n-record(collector, {\n    db_name=nil,\n    query_args,\n    callback,\n    counters,\n    buffer_size,\n    blocked = [],\n    total_rows = 0,\n    offset = 0,\n    rows = [],\n    skip,\n    limit,\n    keys,\n    os_proc,\n    reducer,\n    collation,\n    lang,\n    sorted,\n    user_acc,\n    update_seq\n}).\n\n-record(view_row, {key, id, value, doc, worker}).\n\n-type row_property_key() :: id | key | value | doc | worker.\n-type row_properties() :: [{row_property_key(), any()}].\n\n-type view_row_map() ::\n\t#{\n\t  id => term(),\n\t  key => term(),\n\t  value => term(),\n\t  doc => term(),\n\t  worker => term()\n\t }.\n\n-type view_row() :: #view_row{} | {view_row, view_row_map()}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/mem3-3.5.0/ebin/mem3.app",
+      "member": "mem3.app",
+      "size": 1219,
+      "type": "0",
+      "present": true,
+      "sha256": "786cc03effdd3688f2ddb63302a8670a9815067b90d94817bc2ef567cb7b633e",
+      "text": "{application,mem3,\n             [{description,\"CouchDB Cluster Membership\"},\n              {vsn,\"3.5.0\"},\n              {mod,{mem3_app,[]}},\n              {registered,[mem3_events,mem3_nodes,mem3_shards,mem3_sync,\n                           mem3_sync_nodes,mem3_reshard,mem3_sup]},\n              {applications,[kernel,stdlib,config,sasl,crypto,mochiweb,\n                             couch_epi,couch,rexi,couch_log,couch_event,\n                             couch_stats,ioq]},\n              {modules,[mem3,mem3_app,mem3_bdu,mem3_cluster,mem3_distribution,\n                        mem3_epi,mem3_hash,mem3_httpd,mem3_httpd_handlers,\n                        mem3_nodes,mem3_plugin_couch_db,mem3_rep,mem3_reshard,\n                        mem3_reshard_api,mem3_reshard_dbdoc,\n                        mem3_reshard_httpd,mem3_reshard_index,\n                        mem3_reshard_job,mem3_reshard_job_sup,\n                        mem3_reshard_store,mem3_reshard_sup,\n                        mem3_reshard_validate,mem3_rpc,mem3_seeds,mem3_shards,\n                        mem3_sup,mem3_sync,mem3_sync_event,\n                        mem3_sync_event_listener,mem3_sync_nodes,\n                        mem3_sync_security,mem3_util]}]}.\n"
+    },
+    {
+      "path": "/opt/couchdb/lib/mem3-3.5.0/include/mem3.hrl",
+      "member": "mem3.hrl",
+      "size": 1985,
+      "type": "0",
+      "present": true,
+      "sha256": "c8b53352d1ba611e7dc506a53b89bccc9212293233c8a67f1f92bdda01eb8863",
+      "text": "% Licensed under the Apache License, Version 2.0 (the \"License\"); you may not\n% use this file except in compliance with the License. You may obtain a copy of\n% the License at\n%\n%   http://www.apache.org/licenses/LICENSE-2.0\n%\n% Unless required by applicable law or agreed to in writing, software\n% distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT\n% WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the\n% License for the specific language governing permissions and limitations under\n% the License.\n\n\n% The last element in the ring\n-define(RING_END, 2 bsl 31 - 1).\n\n\n% type specification hacked to suppress dialyzer warning re: match spec\n-record(shard, {\n    name :: binary() | '_' | 'undefined',\n    node :: node() | '_' | 'undefined',\n    dbname :: binary() | 'undefined',\n    range :: [non_neg_integer() | '$1' | '$2'] | '_' | 'undefined',\n    ref :: reference() | '_' | 'undefined',\n    opts :: list() | 'undefined'\n}).\n\n%% Do not reference outside of mem3.\n-record(ordered_shard, {\n    name :: binary() | '_',\n    node :: node() | '_',\n    dbname :: binary(),\n    range :: [non_neg_integer() | '$1' | '$2'] | '_',\n    ref :: reference() | 'undefined' | '_',\n    order :: non_neg_integer() | 'undefined' | '_',\n    opts :: list()\n}).\n\n%% types\n-type join_type() :: init | join | replace | leave.\n-type join_order() :: non_neg_integer().\n-type options() :: list().\n-type mem_node() :: {join_order(), node(), options()}.\n-type mem_node_list() :: [mem_node()].\n-type arg_options() :: {test, boolean()}.\n-type args() :: [] | [arg_options()].\n-type test() :: undefined | node().\n-type epoch() :: float().\n-type clock() :: {node(), epoch()}.\n-type vector_clock() :: [clock()].\n-type ping_node() :: node() | nil.\n-type gossip_fun() :: call | cast.\n\n-type part() :: #shard{}.\n-type fullmap() :: [part()].\n-type ref_part_map() :: {reference(), part()}.\n-type tref() :: reference().\n-type np() :: {node(), part()}.\n-type beg_acc() :: [integer()].\n"
+    },
+    {
+      "path": "/usr/local/lib/erlang/releases/RELEASES",
+      "present": false
+    },
+    {
+      "path": "/usr/lib/erlang/releases/RELEASES",
+      "present": false
+    }
+  ],
+  "cleanup": "owned_stopped_container_removed",
+  "builds": 0,
+  "architecture": "amd64",
+  "os": "linux",
+  "apps_not_in_release_metadata": [
+    "eunit"
+  ],
+  "status": "inspection_complete"
+}

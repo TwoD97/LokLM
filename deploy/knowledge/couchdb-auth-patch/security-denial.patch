@@ -1,0 +1,192 @@
+--- a/src/fabric/src/fabric_db_meta.erl
++++ b/src/fabric/src/fabric_db_meta.erl
+@@ -26,7 +26,8 @@
+ -record(acc, {
+     workers,
+     finished,
+-    num_workers
++    num_workers,
++    security_denials = []
+ }).
+ 
+ set_revs_limit(DbName, Limit, Options) ->
+@@ -84,11 +85,8 @@
+         num_workers = length(Workers)
+     },
+     try fabric_util:recv(Workers, #shard.ref, Handler, Acc) of
+-        {ok, #acc{finished = Finished}} ->
+-            case check_sec_set(length(Workers), Finished) of
+-                ok -> ok;
+-                Error -> Error
+-            end;
++        {ok, Result} ->
++            security_set_result(Result);
+         {timeout, #acc{workers = DefunctWorkers}} ->
+             fabric_util:log_timeout(DefunctWorkers, "set_security"),
+             {error, timeout};
+@@ -113,7 +111,8 @@
+ handle_set_message(Error, W, Acc) ->
+     Dst = {W#shard.node, W#shard.name},
+     couch_log:error("Failed to set security object on ~p :: ~p", [Dst, Error]),
+-    NewAcc = Acc#acc{workers = (Acc#acc.workers -- [W])},
++    Denials = record_security_denial(Error, W, Acc#acc.security_denials),
++    NewAcc = Acc#acc{workers = (Acc#acc.workers -- [W]), security_denials = Denials},
+     maybe_finish_set(NewAcc).
+ 
+ maybe_finish_set(#acc{workers = []} = Acc) ->
+@@ -123,6 +122,33 @@
+         ok -> {stop, Acc};
+         _ -> {ok, Acc}
+     end.
++
++% Preserve a unanimous authorization denial, not a missing or mixed quorum.
++% Count each worker once; duplicate replies cannot manufacture unanimity.
++record_security_denial({Kind, Reason} = Error, W, Denials) when
++    (Kind =:= forbidden orelse Kind =:= unauthorized), is_binary(Reason)
++->
++    lists:keystore(W, 1, Denials, {W, Error});
++record_security_denial(_, _, Denials) ->
++    Denials.
++
++security_set_result(#acc{num_workers = N, finished = Finished} = Acc) ->
++    case check_sec_set(N, Finished) of
++        {error, no_majority} = Error ->
++            unanimous_security_denial(Acc, Error);
++        Result ->
++            Result
++    end.
++
++unanimous_security_denial(#acc{num_workers = N, finished = [], security_denials = Ds}, Error) when
++    N > 0, length(Ds) =:= N
++->
++    case lists:usort([D || {_, D} <- Ds]) of
++        [Denial] -> Denial;
++        _ -> Error
++    end;
++unanimous_security_denial(_, Error) ->
++    Error.
+ 
+ check_sec_set(NumWorkers, SetWorkers) ->
+     try
+@@ -198,3 +224,52 @@
+     {stop, Acc};
+ maybe_finish_get(Acc) ->
+     {ok, Acc}.
++
++-ifdef(TEST).
++-include_lib("eunit/include/eunit.hrl").
++
++security_denial_result_test_() ->
++    Forbidden = {forbidden, <<"You are not a db or server admin.">>},
++    Unauthorized = {unauthorized, <<"Authentication required.">>},
++    Full = #shard{range = [0, 16#ffffffff]},
++    Partial = #shard{range = [0, 100]},
++    [
++        ?_assertEqual(Forbidden, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = [{a, Forbidden}, {b, Forbidden}]
++        })),
++        ?_assertEqual(Unauthorized, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = [{a, Unauthorized}, {b, Unauthorized}]
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = [{a, Forbidden}]
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = [{a, Forbidden}, {b, Unauthorized}]
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = [
++                {a, Forbidden}, {b, {forbidden, <<"Different denial">>}}
++            ]
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 2, finished = [Full], security_denials = [{b, Forbidden}]
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 2, finished = [], security_denials = []
++        })),
++        ?_assertEqual({error, no_majority}, security_set_result(#acc{
++            num_workers = 0, finished = [], security_denials = []
++        })),
++        ?_assertEqual(ok, security_set_result(#acc{
++            num_workers = 1, finished = [Full], security_denials = []
++        })),
++        ?_assertEqual({error, no_ring}, security_set_result(#acc{
++            num_workers = 1, finished = [Partial], security_denials = []
++        })),
++        ?_assertEqual([{a, Forbidden}], record_security_denial(
++            Forbidden, a, record_security_denial(Forbidden, a, [])
++        )),
++        ?_assertEqual([], record_security_denial({error, timeout}, a, [])),
++        ?_assertEqual([], record_security_denial({bad_request, <<"Invalid roles">>}, a, []))
++    ].
++-endif.
+--- a/src/chttpd/test/eunit/chttpd_security_tests.erl
++++ b/src/chttpd/test/eunit/chttpd_security_tests.erl
+@@ -120,7 +120,12 @@
+                     fun should_disallow_db_member_purge/1,
+                     fun should_allow_admin_purged_infos_limit/1,
+                     fun should_disallow_anonymous_purged_infos_limit/1,
+-                    fun should_disallow_db_member_purged_infos_limit/1
++                    fun should_disallow_db_member_purged_infos_limit/1,
++                    fun should_deny_member_security_update/1,
++                    fun should_deny_anonymous_security_update/1,
++                    fun should_allow_server_admin_security_update/1,
++                    fun should_allow_named_db_admin_security_update/1,
++                    fun should_allow_role_db_admin_security_update/1
+                 ]
+             }
+         }
+@@ -519,3 +524,52 @@
+             ResultJson
+         )
+     ].
++
++security_read(Url) ->
++    {ok, 200, _, Body} = test_request:get(Url ++ "/_security", [?AUTH]),
++    ?JSON_DECODE(Body).
++
++security_update_body(Url) ->
++    {Props} = security_read(Url),
++    jiffy:encode({lists:keystore(<<"loklm_regression">>, 1, Props,
++        {<<"loklm_regression">>, true})}).
++
++should_deny_member_security_update([Url, _]) ->
++    ?_test(begin
++        Before = security_read(Url),
++        {ok, 403, _, Body} = test_request:put(Url ++ "/_security",
++            [?CONTENT_JSON, ?TEST_MEMBER_AUTH], security_update_body(Url)),
++        {Error} = ?JSON_DECODE(Body),
++        ?assertEqual(<<"forbidden">>, couch_util:get_value(<<"error">>, Error)),
++        ?assertEqual(Before, security_read(Url))
++    end).
++
++should_deny_anonymous_security_update([Url, _]) ->
++    ?_test(begin
++        Before = security_read(Url),
++        {ok, 401, _, _} = test_request:put(Url ++ "/_security",
++            [?CONTENT_JSON], security_update_body(Url)),
++        ?assertEqual(Before, security_read(Url))
++    end).
++
++security_update_succeeds(Url, Auth) ->
++    Body = security_update_body(Url),
++    {ok, 200, _, _} = test_request:put(Url ++ "/_security", [?CONTENT_JSON, Auth], Body),
++    ?assertEqual(?JSON_DECODE(Body), security_read(Url)).
++
++should_allow_server_admin_security_update([Url, _]) ->
++    ?_test(security_update_succeeds(Url, ?AUTH)).
++
++should_allow_role_db_admin_security_update([Url, _]) ->
++    ?_test(security_update_succeeds(Url, ?TEST_ADMIN_AUTH)).
++
++should_allow_named_db_admin_security_update([Url, _]) ->
++    ?_test(begin
++        {Props} = security_read(Url),
++        Named = {lists:keystore(<<"admins">>, 1, Props, {<<"admins">>, {[
++            {<<"names">>, [<<?TEST_ADMIN>>]}, {<<"roles">>, []}
++        ]}})},
++        {ok, 200, _, _} = test_request:put(Url ++ "/_security",
++            [?CONTENT_JSON, ?AUTH], jiffy:encode(Named)),
++        security_update_succeeds(Url, ?TEST_ADMIN_AUTH)
++    end).

@@ -1,0 +1,7 @@
+{
+  "stage": "packaged HTTP baseline-policy report",
+  "error": "TypeError: generated fixture loop variable digest shadowed original digest() helper",
+  "related_report": "packaged-http-001.json",
+  "correction": "Rename only local packaged-file digest variable to file_digest; production source and assertions unchanged",
+  "cleanup": "Original finally removed the owned container/volume/network; retained report records cleanup"
+}

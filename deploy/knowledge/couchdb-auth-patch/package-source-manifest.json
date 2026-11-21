@@ -1,0 +1,74 @@
+{
+  "base": "couchdb:3.5.0@sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b",
+  "config_sha256": "9e48b0ef51abde3797976951b45e295528b25ecea752283ebd6f55232f74da50",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "sha256": "ac1771824f98780735b7f7bca30700b2e1f9f9dc24355c682a2294a026bba0c5",
+      "bytes": 114
+    },
+    {
+      "path": "checksums.sha256",
+      "sha256": "39f97d0afd257f9204fee4ae19b3448f10cf1de550902749b07d291faf851750",
+      "bytes": 461
+    },
+    {
+      "path": "compile.eval",
+      "sha256": "1db345ee9fabf190fa857e08d5433fbb30bb27a4f2dcd7b8f4a9cd726f3a2973",
+      "bytes": 870
+    },
+    {
+      "path": "compose.candidate.yaml",
+      "sha256": "e8830c7b903e66b99230b1bc835904ceab4b9fbda5524583495465bee6d3035b",
+      "bytes": 376
+    },
+    {
+      "path": "couchdb.ini",
+      "sha256": "9e48b0ef51abde3797976951b45e295528b25ecea752283ebd6f55232f74da50",
+      "bytes": 402
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "bbf1582434778cd42ef679d1877efe88479ea3717e9643796741e0b2ba8f3c97",
+      "bytes": 1522
+    },
+    {
+      "path": "licenses/LICENSE-CouchDB",
+      "sha256": "72dfae157734ac942e07679666c7aaf225340b2daa6cea456d08a955321411f7",
+      "bytes": 110679
+    },
+    {
+      "path": "licenses/MODIFICATIONS.txt",
+      "sha256": "1cd70fa0dcf59605be767bcdada7fda25001c92ccee4d32312fcc3462d367083",
+      "bytes": 767
+    },
+    {
+      "path": "licenses/NOTICE-CouchDB",
+      "sha256": "84ecf8a3b82f00e52a7858dfbf7e61eed8d997b062b17c623ecfd10b4522caf5",
+      "bytes": 4668
+    },
+    {
+      "path": "licenses/patch-manifest.json",
+      "sha256": "c56e5b2f8f0b88452b9546fcd08813a5c365500117b2af0d29d0326ad9383d4e",
+      "bytes": 751
+    },
+    {
+      "path": "licenses/security-denial.patch",
+      "sha256": "7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d",
+      "bytes": 7691
+    },
+    {
+      "path": "licenses/source-pin.json",
+      "sha256": "db16375edf7fdaaddb9cae3facbb52decebd337546ce3a0f1b236ea94752624b",
+      "bytes": 856
+    },
+    {
+      "path": "src/fabric_db_meta.erl",
+      "sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac",
+      "bytes": 10080
+    }
+  ],
+  "build_executed": false,
+  "candidate_image_id": null,
+  "candidate_repository_digest": null
+}
