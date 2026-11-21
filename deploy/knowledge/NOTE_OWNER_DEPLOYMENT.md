@@ -180,3 +180,39 @@ unproved by this configuration check.
    and no stale reactivation after unload. Confirm private socket cleanup and
    no second database owner. Inspect new/retained note bytes on both peers and
    Rust readiness separately before declaring end-to-end acceptance.
+
+## Cached build-stage preflight, 21 November 2026
+
+[Separate preflight evidence](evidence/note-owner-build-preflight-20261121.json)
+records two unsuccessful attempts against source `dcf5b184`. The eight passing
+source checks and five actual synthetic Compose configuration cases above remain
+separate evidence; neither attempt establishes a compiler-stage or owner image.
+
+The first attempt began at 17:45:08 UTC under the default WSL user and stopped
+at Docker socket permission denial in 0.966 seconds, before build invocation.
+`docker buildx inspect default` returned 0 despite reporting an error; image
+history returned 1. Exit status alone was therefore insufficient. The original
+report is retained with its hash in the committed evidence.
+
+The retry used the authorized root WSL context and targeted only the original
+`build` stage, with `--network=none --pull=false` and a 120-second total bound.
+Its tool response became unavailable at context handoff. On recovery its new
+evidence directory was empty: no live session ID, build log or supervisor report
+was available. Actual build start, progress, bound enforcement and completion
+cannot be established. The recovered process inventory showed no owned build or
+supervisor; no retry followed, and the resource slot was released.
+
+Read-only recovery observations at 17:48:31 UTC recorded WSL boot ID
+`eeab3750-4638-4151-a38a-d8f99099c730`, Docker daemon ID
+`dd68784e-3017-4c12-b5a6-e15883000b0a`, and dockerd start time 18:48:13 local
+(Europe/Berlin, 17:48:13 UTC). Existing HA container
+`06a7ef96aa418db0f12d50f73a8807778dbeead81c1a182e409ac0866ce512f5`
+reported `StartedAt=2026-11-21T17:48:16.040821359Z` and `RestartCount=0`.
+The cause of this startup/interruption is unproven. The unchanged container ID
+and zero restart count do **not** establish unchanged uptime. No service or
+container mutation was performed after these observations.
+
+The next build gate still needs a fresh supervised attempt with retained
+precheck, live-process and terminal evidence. Actual tsc/Vite, fixed-module image
+contents and synthetic two-peer owner behavior remain open. This appendix was
+written from retained files only, without further WSL/Docker queries or retries.
