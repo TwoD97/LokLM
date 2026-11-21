@@ -71,7 +71,8 @@ def inspect_port(info, fixture):
         raise ValueError('Unexpected fixture identity')
     ports = info.get('NetworkSettings', {}).get('Ports', {})
     bindings = ports.get('5984/tcp')
-    if set(ports) != {'5984/tcp'} or not isinstance(bindings, list) or len(bindings) != 1:
+    published = {key for key, value in ports.items() if value}
+    if published != {'5984/tcp'} or not isinstance(bindings, list) or len(bindings) != 1:
         raise ValueError('Unexpected published ports')
     binding = bindings[0]
     if binding.get('HostIp') != '127.0.0.1' or not str(binding.get('HostPort', '')).isdigit():
@@ -171,7 +172,10 @@ def run_probe(output):
             envfile.chmod(0o600)
             stage = 'resource creation'
             attempted.add('network')
-            docker('network', 'create', '--internal', '--label', LABEL + '=' + fixture, names['network'])
+            # A dedicated bridge permits an ephemeral loopback publication;
+            # Docker suppresses published ports on internal-only networks.
+            # This fixture performs no requests outside its own loopback endpoint.
+            docker('network', 'create', '--label', LABEL + '=' + fixture, names['network'])
             attempted.add('volume')
             docker('volume', 'create', '--label', LABEL + '=' + fixture, names['volume'])
             attempted.add('container')
@@ -181,7 +185,14 @@ def run_probe(output):
                             '--pids-limit', '256', '--env-file', str(envfile),
                             '--mount', 'type=volume,source=' + names['volume'] + ',target=/opt/couchdb/data', IMAGE)
             container_id = result.stdout.decode().strip()
+            logs_since = report['started_utc']
             info = json.loads(docker('container', 'inspect', container_id).stdout)[0]
+            report['startup'] = {
+                'status': info.get('State', {}).get('Status'),
+                'exit_code': info.get('State', {}).get('ExitCode'),
+                'ports': info.get('NetworkSettings', {}).get('Ports'),
+                'requested_ports': info.get('HostConfig', {}).get('PortBindings'),
+            }
             port = inspect_port(info, fixture)
             check('exact pinned image and only ephemeral loopback port', True)
             stage = 'readiness'
@@ -211,7 +222,6 @@ def run_probe(output):
                 raise RuntimeError('Baseline policy mismatch')
             report['baseline_policy_sha256'] = digest(before)
             check('member can read database', request('member positive read', 'GET', '/' + DATABASE, MEMBER)[0] == 200)
-            logs_since = datetime.now(timezone.utc).isoformat()
             stage = 'authorization matrix'
             for label, user, password in [('anonymous', None, None), ('wrong credentials', MEMBER, wrong_password),
                                           ('authenticated non-admin', MEMBER, None)]:
@@ -230,7 +240,8 @@ def run_probe(output):
             report['final_policy_sha256'] = digest(final)
             report['runtime_accepted'] = all(row['passed'] for row in report['checks'])
     except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.SubprocessError, http.client.HTTPException) as error:
-        report['failure'] = {'stage': stage, 'type': type(error).__name__}
+        report['failure'] = {'stage': stage, 'type': type(error).__name__,
+                             'reason': redact(str(error), sensitive)}
         report['runtime_accepted'] = False
     finally:
         cleaning = True
@@ -292,6 +303,14 @@ class HelperTests(unittest.TestCase):
         info = {'Image': IMAGE, 'Config': {'Labels': {LABEL: 'test'}},
                 'NetworkSettings': {'Ports': {'5984/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '31415'}]}}}
         self.assertEqual(inspect_port(info, 'test'), 31415)
+        # CouchDB exposes cluster ports in image metadata without publishing them.
+        info['NetworkSettings']['Ports']['4369/tcp'] = None
+        info['NetworkSettings']['Ports']['9100/tcp'] = None
+        self.assertEqual(inspect_port(info, 'test'), 31415)
+        extra = json.loads(json.dumps(info))
+        extra['NetworkSettings']['Ports']['4369/tcp'] = [{'HostIp': '127.0.0.1', 'HostPort': '31416'}]
+        with self.assertRaises(ValueError):
+            inspect_port(extra, 'test')
         for host in ('0.0.0.0', '::', '192.168.0.2'):
             changed = json.loads(json.dumps(info))
             changed['NetworkSettings']['Ports']['5984/tcp'][0]['HostIp'] = host

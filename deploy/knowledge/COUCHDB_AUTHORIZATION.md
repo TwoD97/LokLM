@@ -1,9 +1,10 @@
 # Direct CouchDB authorization reproducer
 
-This is a **prepared, unexecuted runtime probe** for the non-admin `_security`
+This is an **executed runtime probe** for the non-admin `_security`
 HTTP 500 recorded in `evidence/gateway-closure.json`. It does not change the
 gateway, production configuration, CouchDB image or established data. Five pure
-helper tests pass; they do not prove CouchDB behavior or cleanup against Docker.
+helper tests pass. The 2026-11-21 actual fixture passed six of seven behavior
+checks and verified cleanup, but reproduced the authenticated non-admin HTTP 500.
 
 The gateway fixture currently proves that Nginx blocks this route with 404 and
 that the backend policy is unchanged. This separate probe exercises CouchDB
@@ -29,9 +30,31 @@ from prior acceptance, not a fresh upstream authenticity claim.
 
 Each invocation generates unique container/network/volume names and an ownership
 label, synthetic administrator/member credentials, and a private temporary env
-file. The container uses one CPU, 1 GiB RAM, 256 PIDs, an internal network and one
+file. The container uses one CPU, 1 GiB RAM, 256 PIDs, a dedicated bridge network and one
 Docker-assigned ephemeral port on **127.0.0.1**. It has a new named data volume.
 No LiveSync, knowledge service, model, GPU or TLS gateway starts.
+
+The fixture bridge is not marked `--internal`: this Docker environment suppresses
+the required host port on an internal network. Only this disposable fixture uses
+that bridge; the production network is unchanged. The inspected published port
+must be loopback-only. Null, unpublished image-declared cluster ports are allowed.
+
+## Actual result, 2026-11-21
+
+`reports/couchdb-authorization-20261121-005.json` has SHA256
+`998eb5eb544cfde5953e3b346d37e9460fccc5b2e6b68da3ff343b435c364d4d`.
+The exact-image fixture exited 1, passed 6/7 checks and removed its container,
+network and volume. Member reads and administrator policy writes succeeded.
+Anonymous/wrong credentials returned 401. Authenticated non-admin PUT returned
+500 with `error: error`, `reason: no_majority`; every policy readback was unchanged.
+The request-window logs show both shards rejecting that request as forbidden
+because the user is not a database/server administrator. The endpoint therefore
+masked an authorization denial; this result does not demonstrate a quorum outage.
+It remains a failed status-contract check, not an authorization acceptance pass.
+
+Reports 001–004 preserve setup failures (Docker socket access and fixture port
+inspection/publication). They were not relabeled as behavioral results. No
+production policy, image, data, privileges or gateway status mapping was changed.
 
 Only exact name-and-label matched resources are removed in `finally`; the
 container is removed by its inspected ID. There is no prune, project-wide down,
@@ -97,4 +120,4 @@ not measurements of actual runtime.
 
 Actual Unraid/device networking and Obsidian UI access are unnecessary for this
 backend diagnosis. They remain separate acceptance gates after the local defect
-is understood. No runtime result is claimed by this preparation document.
+is resolved. The actual failure above remains an open backend acceptance gate.
