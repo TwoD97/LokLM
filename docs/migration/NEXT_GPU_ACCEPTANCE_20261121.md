@@ -1,6 +1,6 @@
 # Next Windows CUDA acceptance gate — 2026-11-21
 
-## Updated checkpoint: source integration, before desktop compiler acceptance
+## Updated checkpoint: common-only desktop accepted, CUDA gates remain open
 
 The original planning snapshot below is retained as history. Its named source
 HEAD, uncommitted-example status and Macro resource reservation are superseded;
@@ -15,11 +15,21 @@ flag before backend initialization. These are CPU checks, not actual discovery.
 
 The release integration imports those exact tracked inference files, narrowly
 adds the vendor workspace/lock edges, and connects explicit GPU discovery and
-selection to `load_on_gpu`. Its desktop/UI edits are currently source-only and
-await their own compiler and no-model UI checks. Old accepted executables remain
-separate. A default/common-only build must refuse model loading rather than
-silently return to CPU inference. The Mistral adapter is not wired into this
-desktop; engine isolation and a usable second build remain open.
+selection to `load_on_gpu`. Its compiler, strict owned-code Clippy and five actual
+no-model Settings phases now pass for normal executable `49757ea7…b564cc`.
+See [the exact integrated source/build/UI evidence](GPU_DESKTOP_INTEGRATION_20261121.md)
+and [full executable manifest](evidence/windows-gpu-common-executable-20261121.json).
+This common-only executable refuses model loading; it does not establish actual
+GPU discovery or inference. Old accepted executables remain separate. The
+Mistral adapter is not wired into this desktop; a usable second build remains open.
+
+The inference worktree subsequently added explicit Qwen3 embedding diagnostic
+mode `embedding-qwen` in commit `6f7b2493`, separately from BGE `embedding`.
+Its common-only example check and strict example Clippy passed, with no model
+execution. That example-only follow-up is not yet imported into the release
+tree; the historical example hashes below remain historical. The next CUDA
+build must record the actual current source and include this mode before
+claiming both supported embedding paths have been exercised.
 
 The llama CUDA attempt 4 used the isolated target
 `loklm-tauri-rust/native/target-cuda-sm120-20261121` and stopped at its 900-second
@@ -34,8 +44,9 @@ to validation of the new discovery or desktop code.
 
 Next gates are sequential, with bounded supervised resource ownership:
 
-1. Compile/test the integrated desktop and inference against the release tree's
-   current core, then strict UI WASM checking and a separate candidate build.
+1. Preserve the accepted common-only integration baseline. Repeat its applicable
+   compiler/UI gates when changing the integrated application or engine source;
+   the current evidence does not need an identical rebuild merely to continue.
 2. Complete the CUDA build and linked-artifact/CRT audit for the admitted source.
 3. Explicitly enumerate the real device, select its ephemeral registry identity,
    and load the pinned model through the same-handle path. Verify actual
