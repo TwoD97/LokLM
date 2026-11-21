@@ -18,8 +18,19 @@ and the [configuration reference](https://v2.tauri.app/reference/config/#nsiscon
 Complete the desktop owner's normal build and acceptance first. Obtain its
 `windows-*-executable.json` manifest with `normalExecutable: true`, exact binary
 hash/size, source commit and `trackedInputs` including `tauri.conf.json`. The
-manifest must refer to `native/target/release/loklm-native.exe`. Do not bundle
-while another build can replace that executable. Unset `CARGO_TARGET_DIR`.
+manifest may refer to `native/target/release/loklm-native.exe`, or to an absolute
+normal `release/loklm-native.exe` under the owned local-appdata `LokLM-build-cache`
+with `externalTaskLocalTarget: true`. Both require exact admitted bytes/hash.
+Do not bundle while another build can replace the admitted executable. Neither
+path is overwritten: bundling copies it into a fresh staging target below that
+cache. Validation alone creates no stage and runs no Cargo/Tauri command.
+This packaging path admits common-only binaries. A non-null
+`compiledGpuBackend` or declared GPU feature is rejected until GPU runtime DLLs,
+redistributable notices, resource mapping and Tauri feature/config forwarding
+have their own admitted policy. External manifests must explicitly record a
+null backend and features; legacy manifests without these fields are supported
+only at the historical default normal path. An executable hash alone does not
+establish a distributable CUDA/Vulkan package.
 
 First collect the cached normal/build dependency license texts for Windows
 desktop and WASM UI. This command is offline and never loads models or builds:
@@ -132,10 +143,10 @@ merge additional configuration during bundling.
 On 2026-11-21 the same nine offline checks passed again, with all three script
 hashes still matching the recorded inventory-selection evidence. The Copy
 candidate results above remain historical. The newly integrated GPU dependency
-graph needs a fresh notice inventory and an accepted normal executable. The
-packager currently admits only the default `native/target/release` layout;
-support for the planned isolated GPU candidate target directory is still a
-packaging integration gate, as are actual NSIS generation and installation.
+graph subsequently received its matched inventory and accepted normal executable
+`49757ea7...`, documented below. The default-target-only restriction was removed
+by the isolated staging slice; actual NSIS generation and installation remain
+pending. Earlier default-path validator results remain historical evidence.
 
 The offline regression command is `python native/scripts/test_collect_licenses.py`.
 Its seven checks include a complete synthetic inventory with a first-party
@@ -147,12 +158,11 @@ From the repository root, validate without compilation or packaging:
 
 ```powershell
 pwsh -File native/scripts/package-windows.ps1 `
-  -BuildManifest docs/migration/evidence/windows-copy-executable.json `
-  -LicenseInventoryManifest native/artifacts/license-inventory-copy-f6cbf044/manifest.json
+  -BuildManifest docs/migration/evidence/windows-gpu-common-executable-20261121.json `
+  -LicenseInventoryManifest native/artifacts/license-inventory-gpu-common-20261121/manifest.json
 ```
 
-The historical Copy manifest is an example, not an instruction to accept an
-outdated hash. Select the manifest of the actual accepted candidate. A changed
+Select the manifest of the actual accepted candidate. A changed
 executable or base configuration is rejected. The inventory must match the
 admitted lockfile and every copied notice must still match its recorded hash.
 The manifest is supplied build
@@ -166,14 +176,77 @@ pwsh -File native/scripts/package-windows.ps1 `
   -LicenseInventoryManifest native/artifacts/CHOSEN-INVENTORY/manifest.json -Bundle
 ```
 
-This runs `cargo tauri bundle --ci --no-sign --bundles nsis --config <JSON>`
+This runs `cargo tauri bundle --ci --no-sign --bundles nsis --target x86_64-pc-windows-msvc --config <JSON>`
 with the validated effective installer overlay in `native/desktop`; it does not run a compiler,
 install the result, launch the app or access a vault. The installed Tauri CLI
 must support these flags (preparation used 2.11.2). First packaging may download
-NSIS tooling. The script rejects a changed binary after bundling, requires one
-new installer, and writes its size/hash plus input manifest/config hashes under
-ignored `native/artifacts`. A second packager cannot share its lock. Inspect the
+NSIS tooling. The script rejects changed source/bundle/notice/binary inputs after
+bundling, requires one new installer, and writes its size/hash plus input
+manifest/config hashes inside the fresh task-local stage. A second packager
+cannot share its lock under ignored `native/artifacts`. Inspect the
 owner before removing a leftover lock; the script never removes an existing one.
+
+## Explicit target staging
+
+Tauri CLI 2.11.2 obtains Cargo's target directory through metadata, then appends
+the selected target triple and release profile. Its CLI target takes precedence
+over configured `build.target`; see the pinned
+[Rust interface](https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.11.2/crates/tauri-cli/src/interface/rust.rs)
+(`RustAppSettings::new`, `get_cargo_metadata`, `get_target_dir`) and
+[bundle option forwarding](https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.11.2/crates/tauri-cli/src/bundle.rs).
+An environment target directory alone is insufficient to identify the binary.
+
+The packager therefore stages only the exact admitted executable at
+`<fresh-cache-stage>/x86_64-pc-windows-msvc/release/loklm-native.exe`, supplies
+that triple explicitly to the CLI, and temporarily sets `CARGO_TARGET_DIR` to
+the stage and `CARGO_BUILD_TARGET` to the same triple. Offline Cargo metadata and
+two jobs are scoped to this invocation too. All four environment variables are
+restored on success or failure, including absence. The original default target,
+accepted short build target and every prior stage remain untouched. Existing
+stage paths, outside-cache sources, alternate streams, reparse ancestors,
+changed hashes/lengths and non-normal manifests are rejected.
+
+Every admitted tracked source and current bundle hash is checked before
+packaging. Existing manifests without `bundleHashes` retain default-path
+compatibility but explicitly report `legacyBundleAdmission: true`; their current
+bundle still gets a before/after snapshot, without inventing historical bundle
+admission. Both workspace/desktop Cargo manifests, lock, configuration, package
+helpers, selected notice manifest and distribution notices are also snapshotted.
+After the bundler returns or throws, the packager checks the complete set again,
+including added bundle files, source/staged executable hashes and notice contents.
+This matters because Tauri's `Rust::new` can rewrite desktop `Cargo.toml` during
+bundle-only initialization. A rewrite rejects the candidate and is preserved
+for review; the script does not silently restore source or accept changed bytes.
+
+Each fresh stage receives `admission.json`, then an installer report on success
+or `failed-report.json` on failure. A failed stage is retained. These checks are
+pre/post integrity checks, not a claim of protection against an adversarial
+concurrent filesystem writer or proof of installed-executable contents.
+
+The new offline fixture command is:
+
+```powershell
+pwsh -NoProfile -File native/scripts/test-package-target-input.ps1
+```
+
+It passed 27 checks: default/external admission, GPU backend/feature refusal,
+missing external backend metadata, wrong sizes/hashes/flags/paths,
+live and dangling reparse points, fresh exact-layout staging, existing stage
+rejection, conflicting inherited target variables, explicit CLI triple,
+success/failure environment restoration, admitted Cargo rewrite, extra bundle
+files, legacy pre/post mutation and original executable preservation. The
+unchanged notice selector passed its nine checks. Fixtures invoke no bundler,
+Cargo, compiler, installer, network or application. Actual `49757ea7...`
+validation reports 2,188 checked inputs, 435 notice packages and 40 unresolved
+license texts; no installer or distribution acceptance follows from that result.
+The validation-only report is retained at
+`native/artifacts/packaging-external-target-validation-20261121.json` (SHA256
+`d75372641358d613be8b00d0a7b5bb8f100ddd07a4901b788c95716ea1e3710f`).
+After the final common-only metadata guard was added, direct admission of the
+same actual executable passed again; the 27 fixtures include that guard's
+failure paths. No bundle/Tauri/Cargo/compiler invocation was performed in this
+staging implementation slice. Real metadata target selection, NSIS output,
+runtime DLL inclusion and installed-binary verification remain separate gates.
 
 ## Manual testing
 
@@ -183,26 +256,37 @@ URL. Verify its notice hash. Check the two dirty publications and the unsupporte
 workspace syntax remain unresolved, and that the previously admitted inventory
 has not changed. The six offline tests check the rejection rules automatically.
 
-1. On an isolated Windows account/VM, record the installer and admitted binary
+1. Run both `test-package-target-input.ps1` and
+   `test-package-license-input.ps1` with `pwsh -NoProfile -File`. Expect 27 and
+   nine passes without external commands. Run the validation-only example above;
+   expect the admitted external executable and explicit x64 target, with
+   `bundled: false`, and no new stage. A wrong binary/notice/source/bundle hash,
+   existing stage or reparse path must fail. In a separately authorized bundle
+   window, preserve and set conflicting `CARGO_TARGET_DIR`/`CARGO_BUILD_TARGET`
+   values, then invoke `-Bundle`; verify the admission report and produced
+   binary path use the fresh stage plus explicit x64 triple, and that both
+   variables are restored afterward. Retain failures and check source/Cargo
+   manifests remain unchanged before accepting any installer.
+2. On an isolated Windows account/VM, record the installer and admitted binary
    SHA256. Leave the original Electron installation and vault untouched. Use a
    fresh synthetic vault directory, not a personal vault.
    Before bundling, validate the selected inventory and check its reported path,
    hash and dependency-resource entry. An old inventory with another lockfile
    must fail. The validator does not overwrite either inventory.
-2. Run the installer in German, then separately English. It should offer only
+3. Run the installer in German, then separately English. It should offer only
    the native preview identity and install per user. Verify installation path,
    Start Menu entry and uninstall metadata are distinct from Electron. Do not
    approve replacing the original app if the displayed identity differs.
-3. Verify the installed `loklm-native.exe` hash equals the admitted normal hash,
+4. Verify the installed `loklm-native.exe` hash equals the admitted normal hash,
    and that `licenses` contains every configured notice. Launch with
    `LOKLM_NATIVE_DATA_DIR` pointing to the synthetic directory. Exercise create,
    unlock, import, source navigation, history, settings, lock and restart using
    the desktop acceptance guide; record any missing-runtime failure.
-4. Repeat on a clean machine without WebView2, with network available: verify
+5. Repeat on a clean machine without WebView2, with network available: verify
    the bootstrapper installs the required runtime and the app launches. With
    network blocked, failure must be explicit and must not alter the original
    app or synthetic vault. This path has not yet been exercised.
-5. Close the preview, uninstall only **LokLM Native Preview**, and verify the
+6. Close the preview, uninstall only **LokLM Native Preview**, and verify the
    original Electron executable/data and synthetic vault bytes remain intact.
    Leave any upstream uninstaller option to delete application data unchecked;
    default-directory data deletion behavior also needs an isolated fixture.
@@ -237,8 +321,10 @@ or VM. Verify the original Electron identity and data remain unchanged throughou
 The merged configuration passed the official `tauri-cli-v2.11.2`
 `crates/tauri-cli/schema.json` (SHA256
 `629adb16db48fff1b71d76195340f00bd8059c091d19eb1c27cd7aea54335af6`).
-PowerShell parsing passed. Three executed negative checks rejected a test-feature
-manifest, an alternate executable path and an invalid hash before packaging.
+Historical PowerShell parsing passed. Three then-executed negative checks
+rejected a test-feature manifest, an alternate executable path and an invalid
+hash before packaging. The alternate-path rule is now superseded only for an
+explicit admitted external task-local normal executable as described above.
 The positive admitted-binary check passed for the integrated normal executable
 SHA256 `12eb3251673013cf2b41472c79e9a69391841c330019d35cff71262c03da6811`;
 that executable's UI acceptance remains separately owned by the desktop worker.
