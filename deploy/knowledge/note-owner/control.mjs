@@ -21,6 +21,14 @@ export async function dispatchOwnerControl(controller, encoded) {
     fields(request, ['action', 'consentDigest'], ['historicalApprovals', 'historicalConsentDigest']);
     const { action, ...args } = request; return controller.initialize(args);
   }
+  if (request?.action === 'historical_preview') {
+    fields(request, ['action', 'paths']);
+    return controller.previewHistorical({ paths: request.paths });
+  }
+  if (request?.action === 'historical_approve') {
+    fields(request, ['action', 'consentDigest']);
+    return controller.approveHistorical({ consentDigest: request.consentDigest });
+  }
   if (request?.action === 'review_action') {
     fields(request, ['action', 'review']);
     const required = { dismiss: ['kind', 'id', 'digest'], clear: ['kind', 'id', 'revision', 'digest'],

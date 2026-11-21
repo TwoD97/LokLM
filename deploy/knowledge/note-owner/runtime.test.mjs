@@ -409,3 +409,102 @@ test('unsuspended getter is necessary admission evidence, not proof ignored resu
   assert.equal(first, 1); assert.equal(later, 0); assert.equal(c.status.status, 'active');
   assert.equal(f.events.some(e => e[0] === 'note_write'), false); restore(); await c.close();
 });
+
+test('later historical consent queues only selected exact notes without changing the original baseline', async () => {
+  const f = fixture(); f.add('Old.md'); f.add('Untouched.md'); const c = await initialized(f);
+  const baseline = f.state().baseline, checkpoint = f.state().checkpoint, writes = f.events.length;
+  const review = await dispatchOwnerControl(c, JSON.stringify({ action: 'historical_preview', paths: ['Old.md'] }));
+  assert.equal(f.events.length, writes); assert.equal(review.purpose, 'enroll_selected_historical_notes');
+  assert.equal(review.proposals.length, 1); assert.equal(review.proposals[0].path, 'Old.md');
+  assert.equal(JSON.stringify(review).includes('# New note'), false);
+  await assert.rejects(c.approveHistorical({ consentDigest: '0'.repeat(64) }), coded('historical_consent_mismatch'));
+  assert.equal(f.events.length, writes);
+  await dispatchOwnerControl(c, JSON.stringify({ action: 'historical_approve', consentDigest: review.consentDigest }));
+  assert.deepEqual(f.state().baseline, baseline); assert.equal(f.state().checkpoint, checkpoint);
+  assert.equal(f.state().pending[0].origin, 'historical'); assert.equal(f.state().pending[0].status, 'queued');
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 0);
+  await assert.rejects(c.approveHistorical({ consentDigest: review.consentDigest }), coded('historical_consent_mismatch'));
+  await c.tick(); assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1);
+  assert.match(f.docs.get('doc:Old.md').bytes.toString(), /loklm_id:/);
+  assert.equal(f.docs.get('doc:Untouched.md').bytes.toString(), '# New note\n');
+  await assert.rejects(c.previewHistorical({ paths: ['Old.md'] }), coded('historical_note_already_managed'));
+  await c.close();
+  const reopened = createOwnerController(f.args); await reopened.resume();
+  assert.deepEqual(f.state().baseline, baseline); await reopened.tick();
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1); await reopened.close();
+});
+
+test('historical approval rechecks every revision and byte hash before atomically queuing the batch', async () => {
+  for (const change of ['revision', 'bytes']) {
+    const f = fixture(); f.add('A.md'); f.add('B.md'); const c = await initialized(f);
+    const review = await c.previewHistorical({ paths: ['B.md', 'A.md'] }), writes = f.events.length;
+    assert.deepEqual(review.proposals.map(p => p.path), ['A.md', 'B.md']);
+    if (change === 'revision') f.docs.get('doc:B.md')._rev = '2-bbbb';
+    else f.docs.get('doc:B.md').bytes = Buffer.from('# Changed bytes\n');
+    await assert.rejects(c.approveHistorical({ consentDigest: review.consentDigest }));
+    assert.equal(f.events.length, writes); assert.equal(f.state().pending.length, 0);
+    await assert.rejects(c.approveHistorical({ consentDigest: review.consentDigest }), coded('historical_consent_mismatch'));
+    await c.close();
+  }
+});
+
+test('historical selections cannot adopt arrivals, duplicate paths or bypass private control fields', async () => {
+  const f = fixture(); f.add('Old.md'); const c = await initialized(f); f.add('New.md');
+  const writes = f.events.length;
+  for (const paths of [[], Array(17).fill('Old.md'), ['Old.md', 'Old.md'], ['../Old.md'], ['New.md']]) {
+    await assert.rejects(c.previewHistorical({ paths }));
+  }
+  for (const request of [
+    { action: 'historical_preview', paths: ['Old.md'], force: true },
+    { action: 'historical_approve', consentDigest: '0'.repeat(64), proposals: [] },
+  ]) await assert.rejects(dispatchOwnerControl(c, JSON.stringify(request)), coded('invalid_control_request'));
+  assert.equal(f.events.length, writes); await c.close();
+});
+
+test('pause or suspension retires historical consent, including the final database identity await', async () => {
+  const f = fixture(); f.add('Old.md'); const c = await initialized(f);
+  const first = await c.previewHistorical({ paths: ['Old.md'] }); await c.pause(); await c.resume();
+  await assert.rejects(c.approveHistorical({ consentDigest: first.consentDigest }), coded('historical_consent_mismatch'));
+  const next = await c.previewHistorical({ paths: ['Old.md'] }), writes = f.events.length;
+  const id = f.raw.id; let calls = 0;
+  // Two identity reads bound refresh; the third is the state CAS preflight.
+  f.raw.id = async () => { const result = await id(); if (++calls === 3) f.suspended = true; return result; };
+  await assert.rejects(c.approveHistorical({ consentDigest: next.consentDigest }), coded('owner_retired'));
+  assert.equal(calls, 3); assert.equal(f.events.length, writes); assert.equal(f.state().pending.length, 0);
+  await c.close();
+});
+
+test('explicit historical enrollment works with future arrivals disabled and never broadens to later edits', async () => {
+  const f = fixture(); f.args.policy.futureArrivals = false;
+  const old = f.add('Old.md'); const c = await initialized(f);
+  old._rev = '2-bbbb'; old.bytes = Buffer.from('# Edited historical note\n');
+  const review = await c.previewHistorical({ paths: ['Old.md'] }); assert.equal(review.proposals[0].revision, '2-bbbb');
+  const baseline = f.state().baseline, activation = f.state().activationDigest;
+  await c.approveHistorical({ consentDigest: review.consentDigest });
+  const approved = structuredClone(f.state().pending[0].proposal);
+  old._rev = '3-cccc'; old.bytes = Buffer.from('# Later unapproved edit\n'); f.add('Future.md');
+  await c.tick();
+  assert.equal(f.state().pending[0].status, 'blocked'); assert.deepEqual(f.state().pending[0].proposal, approved);
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 0);
+  assert.equal(f.docs.get('doc:Future.md').bytes.toString(), '# New note\n');
+  assert.equal(f.state().futureArrivals, false); assert.deepEqual(f.state().baseline, baseline);
+  assert.equal(f.state().activationDigest, activation); await c.close();
+});
+
+test('historical source changes after final inspection cannot silently adopt latest bytes', async () => {
+  const f = fixture(); const a = f.add('A.md'); f.add('B.md'); const c = await initialized(f);
+  const review = await c.previewHistorical({ paths: ['A.md', 'B.md'] });
+  const id = f.raw.id; let calls = 0;
+  f.raw.id = async () => {
+    const result = await id();
+    // Final state-commit preflight happens after all selected note inspections.
+    if (++calls === 3) { a._rev = '2-bbbb'; a.bytes = Buffer.from('# Unapproved revision\n'); }
+    return result;
+  };
+  await c.approveHistorical({ consentDigest: review.consentDigest }); assert.equal(calls, 3);
+  assert.deepEqual(f.state().pending[0].proposal, review.proposals[0]);
+  await c.tick(); assert.equal(f.state().pending[0].status, 'blocked');
+  assert.deepEqual(f.state().pending[0].proposal, review.proposals[0]);
+  assert.equal(f.state().pending[1].status, 'queued');
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 0); await c.close();
+});

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { createServiceMapper, refuse, boundedString } from './mapper.mjs';
+import { createServiceMapper, refuse, boundedString, notePath } from './mapper.mjs';
 import { OwnerState, previewActivation, reviewDigest, STATE_LIMITS } from './state.mjs';
 import { EnrollmentQueue } from './queue.mjs';
 import { inventoryIdentities, inventoryIdentityView } from './inventory.mjs';
@@ -16,7 +16,7 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
   if (!path.isAbsolute(vaultRoot) || path.resolve(vaultRoot) !== vaultRoot) refuse('invalid_vault_binding');
   if (controllers.has(services)) refuse('duplicate_local_owner');
   const getLocal = () => services.database.localDatabase;
-  let local, raw, state, mapper, queue, inventory, preview;
+  let local, raw, state, mapper, queue, inventory, preview, historicalPreview;
   let active = false, closed = false, status = 'stopped', lastError = null, inventoryReview = null, tail = Promise.resolve();
   let generation = 0, boundGeneration = -1;
   let closePromise = null;
@@ -67,7 +67,7 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
     status = 'active'; lastError = null;
   }
   async function drain() {
-    active = false; inventory = null; preview = null;
+    active = false; inventory = null; preview = null; historicalPreview = null;
     if (queue) await queue.close();
     if (state) await state.close();
     queue = state = mapper = null;
@@ -129,6 +129,40 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
           historicalApprovals, historicalConsentDigest, deployment: approved.deployment, enabled: true });
         await attach(opened);
       } catch (error) { await drain(); status = 'review_required'; throw error; }
+      return controller.status;
+    }); },
+    previewHistorical({ paths }) { return serial(async () => {
+      historicalPreview = null;
+      if (!state || !queue || !current()) refuse('owner_not_active');
+      if (!Array.isArray(paths) || !paths.length || paths.length > STATE_LIMITS.historicalBatch) refuse('invalid_historical_selection');
+      const selectedPaths = paths.map(notePath).sort();
+      if (new Set(selectedPaths).size !== selectedPaths.length) refuse('duplicate_historical_selection');
+      await refresh();
+      const selected = [];
+      for (const path of selectedPaths) {
+        const id = boundedString(await services.path.path2id(path));
+        if (!current()) refuse('owner_retired');
+        const head = await mapper.readHead(path);
+        if (head.deleted || head.conflicts.length) refuse('changed_or_conflicted');
+        const actual = await mapper.inspectChange({ id, changes: [{ rev: head.revision }] });
+        if (!actual || actual.review || actual.path !== path) refuse('historical_approval_mismatch');
+        selected.push(actual);
+      }
+      if (!current()) refuse('owner_retired');
+      historicalPreview = state.previewHistorical(selected);
+      return structuredClone(historicalPreview);
+    }); },
+    approveHistorical({ consentDigest }) { return serial(async () => {
+      if (!state || !queue || !current()) refuse('owner_not_active');
+      if (!historicalPreview || consentDigest !== historicalPreview.consentDigest) refuse('historical_consent_mismatch');
+      const approved = historicalPreview; historicalPreview = null;
+      await refresh();
+      for (const item of approved.proposals) {
+        const actual = await mapper.inspectChange({ id: item.id, changes: [{ rev: item.revision }] });
+        if (!actual || actual.review || reviewDigest(actual) !== reviewDigest(item)) refuse('historical_approval_mismatch');
+      }
+      if (!current()) refuse('owner_retired');
+      await state.enqueueHistorical(approved.proposals, consentDigest, current);
       return controller.status;
     }); },
     tick() { return serial(async () => {

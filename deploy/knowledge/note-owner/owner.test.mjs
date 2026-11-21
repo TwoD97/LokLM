@@ -45,6 +45,76 @@ async function activate(raw, historicalApprovals = [], futureArrivals = true) {
   const preview = await previewActivation(raw, AUTH, futureArrivals);
   return OwnerState.activate(raw, { preview, consentDigest: preview.digest, historicalApprovals, historicalConsentDigest: digest(historicalApprovals), enabled: true });
 }
+
+test('historical batches are bounded atomic additions with binding-specific consent and no re-baseline', async () => {
+  const selected = Array.from({ length: 65 }, (_, n) => ({ id: `old:${n}`, path: `Old${n}.md`, revision: '2-bbbb', sha256: '1'.repeat(64) }));
+  const raw = fakeRaw(selected.map(p => ({ id: p.id, revision: '1-aaaa' }))), state = await activate(raw);
+  const baseline = state.snapshot.baseline, checkpoint = state.snapshot.checkpoint;
+  await assert.rejects(state.enqueueHistorical(selected.slice(0, 17), 'x', () => true));
+  assert.throws(() => state.previewHistorical([selected[0], selected[0]]), coded('duplicate_historical_selection'));
+  assert.throws(() => state.previewHistorical([{ ...selected[0], id: 'new:1' }]), coded('not_historical'));
+  const review = state.previewHistorical(selected.slice(0, 16));
+  await assert.rejects(state.enqueueHistorical(review.proposals, '0'.repeat(64), () => true), coded('historical_consent_mismatch'));
+  assert.equal(raw.puts.length, 1);
+  for (let offset = 0; offset < 64; offset += 16) {
+    const batch = state.previewHistorical(selected.slice(offset, offset + 16));
+    await state.enqueueHistorical(batch.proposals, batch.consentDigest, () => true);
+  }
+  const puts = raw.puts.length;
+  await assert.rejects(state.enqueueHistorical([selected[64]], 'x', () => true), coded('owner_state_capacity'));
+  assert.equal(raw.puts.length, puts); assert.equal(state.snapshot.pending.length, 64);
+  assert.deepEqual(state.snapshot.baseline, baseline); assert.equal(state.snapshot.checkpoint, checkpoint);
+  await assert.rejects(state.enqueueHistorical(review.proposals, review.consentDigest, () => true), coded('historical_note_already_managed'));
+  await state.close();
+  const reopened = await OwnerState.open(raw, { authorityId: AUTH, enabled: true });
+  assert.equal(reopened.snapshot.pending.length, 64); assert.deepEqual(reopened.snapshot.baseline, baseline); await reopened.close();
+});
+
+test('historical consent cannot cross physical bindings or retry an unconfirmed state write', async () => {
+  const p = { id: 'old:1', path: 'Old.md', revision: '1-aaaa', sha256: '1'.repeat(64) };
+  async function bound(raw, authority = AUTH, vaultRoot = '/same-vault') {
+    const preview = await previewActivation(raw, authority, true);
+    return OwnerState.activate(raw, { preview, consentDigest: preview.digest, enabled: true, deployment: { vaultRoot } });
+  }
+  const raw = fakeRaw([p]), first = await bound(raw), review = first.previewHistorical([p]);
+  for (const changed of ['database', 'authority', 'activation', 'vault']) {
+    const otherRaw = fakeRaw(changed === 'activation' ? [p, { id: 'other-old', revision: '1-aaaa' }] : [p]);
+    if (changed === 'database') otherRaw.databaseId = 'physical-db-two';
+    const other = await bound(otherRaw, changed === 'authority' ? ID : AUTH, changed === 'vault' ? '/other-vault' : '/same-vault');
+    await assert.rejects(other.enqueueHistorical([p], review.consentDigest, () => true), coded('historical_consent_mismatch'));
+    assert.equal(otherRaw.puts.length, 1); await other.close();
+  }
+  raw.failPut = () => true;
+  await assert.rejects(first.enqueueHistorical([p], review.consentDigest, () => true), coded('owner_state_write_unconfirmed'));
+  assert.equal(first.diagnostics.faulted, true); assert.equal(first.snapshot.pending.length, 0);
+  const attempted = raw.puts.length;
+  await assert.rejects(first.enqueueHistorical([p], review.consentDigest, () => true), coded('owner_state_retired'));
+  assert.equal(raw.puts.length, attempted); await first.close();
+});
+
+test('historical capacity and existing review/retirement guards reject the entire selected batch', async () => {
+  const selected = Array.from({ length: 65 }, (_, n) => ({ id: `old:${n}`, path: `Old${n}.md`, revision: '1-aaaa', sha256: '1'.repeat(64) }));
+  const raw = fakeRaw(selected), state = await activate(raw);
+  for (let offset = 0; offset < 63; offset += 16) {
+    const preview = state.previewHistorical(selected.slice(offset, Math.min(63, offset + 16)));
+    await state.enqueueHistorical(preview.proposals, preview.consentDigest, () => true);
+  }
+  const writes = raw.puts.length;
+  await assert.rejects(state.enqueueHistorical(selected.slice(63), 'x', () => true), coded('owner_state_capacity'));
+  assert.equal(state.snapshot.pending.length, 63); assert.equal(raw.puts.length, writes); await state.close();
+  for (const managed of ['reviews', 'retiredOwners']) {
+    const otherRaw = fakeRaw(selected.slice(0, 2)), opened = await activate(otherRaw); await opened.close();
+    otherRaw.corrupt(value => {
+      value[managed].push(managed === 'reviews'
+        ? { id: selected[1].id, revision: '1-aaaa', reason: 'operator_dismissed', disposition: 'dismissed' }
+        : { ...selected[1], identity: ID });
+      return value;
+    });
+    const reopened = await OwnerState.open(otherRaw, { authorityId: AUTH, enabled: true });
+    await assert.rejects(reopened.enqueueHistorical(selected.slice(0, 2), 'x', () => true), coded('historical_note_already_managed'));
+    assert.equal(otherRaw.puts.length, 1); assert.equal(reopened.snapshot.pending.length, 0); await reopened.close();
+  }
+});
 function serviceFixture(identityState = { knownIdentity: async () => null, identityOwner: async () => null }) {
   let body = Buffer.from('# Ordinary new note\nSynthetic text.\n');
   let current = '1-aaaa';

@@ -26,7 +26,7 @@ The runtime does not declare full readiness from an empty queue or a local ackno
 
 ## Bounded operator surface
 
-`control.mjs` is a pure 64-KiB request dispatcher with fixed actions and no force/arbitrary-path execution fields. Review is paged at at most 16 pending and 16 review entries. [PRIVATE_CONTROL_PLAN.md](../note-owner-cli-patch/PRIVATE_CONTROL_PLAN.md) records the private socket candidate and its explicit native-cleanup limitation. Only the disposable synthetic-dispatch listener has run; no owner daemon listener has been deployed. Initial historical approvals are supported; a later historical batch-preview/approval API for an already initialized owner remains a separate required usability slice.
+`control.mjs` is a pure 64-KiB request dispatcher with fixed actions and no force/arbitrary-path execution fields. Review is paged at at most 16 pending and 16 review entries. [PRIVATE_CONTROL_PLAN.md](../note-owner-cli-patch/PRIVATE_CONTROL_PLAN.md) records the private socket candidate and its explicit native-cleanup limitation. Only the disposable synthetic-dispatch listener has run; no owner daemon listener has been deployed. Initial historical approvals and later bounded historical previews/approvals are supported in the source controller. See [HISTORICAL_ENROLLMENT.md](HISTORICAL_ENROLLMENT.md) for the separate private actions, exact consent and race boundaries. Their actual compiled CLI execution remains pending.
 
 ## Validation and limits
 

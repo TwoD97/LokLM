@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { boundedString, notePath, noteRevision, refuse } from './mapper.mjs';
 
 export const STATE_ID = '_local/loklm-note-owner-v1';
-export const STATE_LIMITS = Object.freeze({ baseline: 100000, pending: 64, reviews: 256, identities: 100000, bytes: 16 * 1024 * 1024, page: 32 });
+export const STATE_LIMITS = Object.freeze({ baseline: 100000, pending: 64, reviews: 256, identities: 100000, bytes: 16 * 1024 * 1024, page: 32, historicalBatch: 16 });
 const leases = new WeakSet();
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const clone = value => structuredClone(value);
@@ -67,6 +67,24 @@ export function validateState(state) {
   return state;
 }
 
+function historicalReview(state, proposed) {
+  rows(proposed, STATE_LIMITS.historicalBatch);
+  if (!proposed.length) refuse('historical_batch_empty');
+  proposed.forEach(proposal);
+  if (new Set(proposed.map(p => p.id)).size !== proposed.length || new Set(proposed.map(p => p.path)).size !== proposed.length) refuse('duplicate_historical_selection');
+  const baseline = new Set(state.baseline.documents.map(row => row.id));
+  for (const item of proposed) {
+    if (!baseline.has(item.id)) refuse('not_historical');
+    if (state.pending.some(row => row.proposal.id === item.id) || state.identities.some(row => row.id === item.id)
+        || state.reviews.some(row => row.id === item.id) || state.retiredOwners.some(row => row.id === item.id)) refuse('historical_note_already_managed');
+  }
+  if (state.pending.length + proposed.length > STATE_LIMITS.pending) refuse('owner_state_capacity');
+  const review = { version: 1, purpose: 'enroll_selected_historical_notes', authorityId: state.authorityId,
+    databaseId: state.databaseId, activationDigest: state.activationDigest,
+    deployment: clone(state.deployment ?? null), proposals: clone(proposed) };
+  return { ...review, consentDigest: hash(review) };
+}
+
 /** One bounded allDocs view: no paginated moving baseline, no note contents. */
 export async function previewActivation(raw, authorityId, futureArrivals) {
   uuid(authorityId);
@@ -125,6 +143,22 @@ export class OwnerState {
     } catch (error) { leases.delete(raw); throw error; }
   }
   get snapshot() { return clone(this.#state); }
+  previewHistorical(proposed) {
+    if (this.#closed || this.#faulted) refuse('owner_state_retired');
+    return historicalReview(this.#state, proposed);
+  }
+  async enqueueHistorical(proposed, consentDigest, isCurrent) {
+    if (typeof isCurrent !== 'function') refuse('invalid_owner_services');
+    const selected = clone(proposed);
+    return this.#mutate(state => {
+      // Recheck after #mutate's awaited physical database identity read, directly
+      // before the atomic state write. Dispatched writes still require draining.
+      if (isCurrent() !== true) refuse('owner_retired');
+      const review = historicalReview(state, selected);
+      if (review.consentDigest !== consentDigest) refuse('historical_consent_mismatch');
+      state.pending.push(...selected.map(p => ({ proposal: clone(p), origin: 'historical', status: 'queued' })));
+    });
+  }
   get diagnostics() {
     const counts = {};
     for (const row of this.#state.pending) counts[row.status] = (counts[row.status] ?? 0) + 1;
