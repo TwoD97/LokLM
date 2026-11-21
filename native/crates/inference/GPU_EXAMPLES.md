@@ -1,5 +1,7 @@
 # Explicit GPU example reporting
 
+Current compile result: [CUDA attempt 5 succeeded](CUDA_BUILD_20261121.md) at source `6f7b2493`; all four examples linked. Device, DLL-resolution and model acceptance remain unrun. Historical results below retain their original scope.
+
 ## Current source follow-up: explicit Qwen3 embedding mode
 
 `synthetic embedding-qwen <explicit-pinned-GGUF> <registry-index> <layers>`
