@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": "Cached notice collection for the default/common-only Windows desktop and WASM dependency closure",
+  "sourceCheckout": "a6a18718dee902239573e8fef56fe0b4af2f1470",
+  "cargoLockSha256": "236f7b8bb93a08abe407de189db77e049088ca054fc06cdfdde82016961adc21",
+  "inventory": "native/artifacts/license-inventory-gpu-common-20261121/manifest.json",
+  "inventorySha256": "c9c4ba621bc6b318d579f57d19a0eb06ee89db49c2392e1e6fc83b38e4401c28",
+  "packageCount": 435,
+  "copiedBytes": 3533602,
+  "missingLicenseTextCount": 40,
+  "collectorCompletedWithMissingText": true,
+  "inventorySelectorValidationPassed": true,
+  "vendoredNotices": [
+    { "name": "llama-cpp-2", "version": "0.1.161", "provenance": "third-party-path", "textCount": 2 },
+    { "name": "llama-cpp-sys-2", "version": "0.1.161", "provenance": "third-party-path", "textCount": 8 }
+  ],
+  "reviewedForDistribution": false,
+  "bundled": false,
+  "cudaDependencyInventory": false,
+  "commands": [
+    "python -B native/scripts/collect-licenses.py --output native/artifacts/license-inventory-gpu-common-20261121",
+    "Resolve-PackageLicenseInput -NativeRoot <release>/native -InventoryManifest native/artifacts/license-inventory-gpu-common-20261121/manifest.json -ExpectedLockHash 236f7b8bb93a08abe407de189db77e049088ca054fc06cdfdde82016961adc21"
+  ],
+  "limitations": [
+    "The collector reports missing text; this is not a successful complete-license gate.",
+    "Selector validation checks inventory integrity, not legal completeness or distribution approval.",
+    "No compiler, download, executable, installer or model was launched by these commands.",
+    "A CUDA-feature candidate requires its own dependency and redistributed-native-library inventory.",
+    "The packager still requires the default target path; isolated candidate target selection remains open."
+  ]
+}
