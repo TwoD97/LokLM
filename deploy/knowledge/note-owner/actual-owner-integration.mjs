@@ -13,7 +13,7 @@ const original = Buffer.from('\ufeff---\r\ntags: [fixture, ordinary]\r\nproperti
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const phase = process.argv[2];
-const allowed = ['seed', 'disabled', 'initialize', 'create', 'restart', 'peer'];
+const allowed = ['seed', 'disabled', 'initialize', 'create', 'restart', 'peer', 'historical', 'historical-peer'];
 const report = { phase, checks: [], scope: 'actual external CLI/socket/filesystem only', node: process.version, uv: process.versions.uv };
 const deadline = Date.now() + 40000;
 function check(condition, label) { assert.ok(condition, label); report.checks.push(label); }
@@ -57,6 +57,12 @@ function inspectEnrolled(bytes) {
   assert.ok(Buffer.concat([bytes.subarray(0, offset), bytes.subarray(offset + line.length)]).equals(original), 'only one UUID line inserted; every original byte preserved');
   return { identity: match[1], sourceSha256: hash(original), enrolledSha256: hash(bytes), sourceBytes: original.length, enrolledBytes: bytes.length };
 }
+function inspectHistorical(bytes) {
+  const match = /^---\nloklm_id: ([0-9a-f-]{36})\n---\n/.exec(bytes.toString('utf8'));
+  assert.ok(match && uuid.test(match[1]), 'canonical historical UUID header');
+  assert.ok(bytes.subarray(Buffer.byteLength(match[0])).equals(historical), 'historical enrollment preserves every original byte');
+  return { identity: match[1], sourceSha256: hash(historical), enrolledSha256: hash(bytes), sourceBytes: historical.length, enrolledBytes: bytes.length };
+}
 async function observe(file, kind) {
   if (await absent(file)) return { bytes: null, diagnostic: { kind, reason: 'not_present' } };
   let bytes;
@@ -87,6 +93,18 @@ async function main() {
     check(await absent(SOCKET), 'disabled daemon exposes no owner socket at observation');
     await historyUnchanged();
     check(await absent(`${ROOT}/initialized.json`), 'fixture has not requested initialization'); return;
+  }
+  if (phase === 'historical-peer') {
+    assert.equal(process.env.LOKLM_NOTE_OWNER_ENABLED, '0');
+    const older = await receipt('historical-enrolled'), enrolled = await receipt('enrolled');
+    await waitFor(async () => {
+      const a = await observe(`${VAULT}/${HISTORY}`, 'history'), b = await observe(`${VAULT}/${NOTE}`, 'note');
+      report.lastObservation = [a.diagnostic, b.diagnostic];
+      return a.bytes && b.bytes && hash(a.bytes) === older.enrolledSha256 && hash(b.bytes) === enrolled.enrolledSha256;
+    }, 'disabled peer has both exact explicitly enrolled files');
+    check(inspectHistorical(await regular(`${VAULT}/${HISTORY}`)).identity === older.identity, 'peer keeps approved historical identity');
+    check(inspectEnrolled(await regular(`${VAULT}/${NOTE}`)).identity === enrolled.identity, 'new-note identity remains unchanged');
+    assert.notEqual(older.identity, enrolled.identity); return;
   }
   if (phase === 'peer') {
     const enrolled = await receipt('enrolled');
@@ -155,12 +173,43 @@ async function main() {
     await historyUnchanged(); return;
   }
   const enrolled = await receipt('enrolled');
+  if (phase === 'historical') {
+    const restarted = await receipt('restarted');
+    assert.equal(restarted.identity, enrolled.identity);
+    check(await absent(`${ROOT}/historical-enrolled.json`), 'historical phase has not already completed');
+    await historyUnchanged();
+    const preview = await request({ action: 'historical_preview', paths: [HISTORY] });
+    assert.equal(preview.purpose, 'enroll_selected_historical_notes');
+    assert.equal(preview.proposals.length, 1); assert.equal(preview.proposals[0].path, HISTORY);
+    assert.equal(preview.proposals[0].sha256, hash(historical));
+    await historyUnchanged();
+    // Persist reviewed metadata before the single mutating call; never replay after an uncertain response.
+    await save('historical-approved-proposal', preview);
+    await request({ action: 'historical_approve', consentDigest: preview.consentDigest });
+    const bytes = await waitFor(async () => {
+      const observed = await observe(`${VAULT}/${HISTORY}`, 'history'); report.lastObservation = observed.diagnostic;
+      if (!observed.bytes) return false;
+      try { inspectHistorical(observed.bytes); }
+      catch (error) { if (error.code !== 'ERR_ASSERTION') throw error; return false; }
+      return observed.bytes;
+    }, 'explicit historical consent yields exact UUID-only insertion');
+    const older = inspectHistorical(bytes); assert.notEqual(older.identity, enrolled.identity);
+    await waitFor(async () => {
+      const value = await request({ action: 'status' });
+      assert.equal(value.status, 'active'); assert.equal(value.faulted, false); assert.equal(value.reviews, 0);
+      return value.pending === 0;
+    }, 'historical owner work settles without review');
+    check((await regular(`${VAULT}/${HISTORY}`)).equals(bytes), 'historical bytes remain exact after settlement');
+    check(inspectEnrolled(await regular(`${VAULT}/${NOTE}`)).identity === enrolled.identity, 'existing enrolled note untouched');
+    await save('historical-enrolled', { ...older, consentDigest: preview.consentDigest }); return;
+  }
   assert.ok(status.checkpoint >= enrolled.checkpoint, 'restart checkpoint does not regress');
   await request({ action: 'preview' }, 'owner_already_initialized');
   check(inspectEnrolled(await regular(`${VAULT}/${NOTE}`)).identity === enrolled.identity, 'restart keeps exact enrolled note and generated ID');
   await historyUnchanged();
   report.checks.push('restart resumes existing initialization; no new consent or baseline adoption observed');
   report.baselineIdentityDirectlyObserved = false;
+  await save('restarted', { identity: enrolled.identity, checkpoint: status.checkpoint });
 }
 
 await main().then(() => {

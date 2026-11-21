@@ -22,7 +22,7 @@ Actions already implemented in the pure dispatcher:
 4. `review`: at most 16 pending rows and 16 review rows per page, plus at most one inventory issue; paths, revisions, content hashes and review digests only. Unknown target identities fail admission and identify a bounded reason/path here; non-target exclusions follow the existing target policy.
 5. `review_action`: `dismiss`, `clear`, `retry`, or `reflect`, each bound to the current row digest; retry also binds fresh exact revision/content metadata. No automatic retry of uncertain note writes.
 
-Historical approvals currently accompany explicit initial activation. A separate later historical-preview/approval batch command is still needed for an already initialized authority; do not substitute `retry` for arbitrary historical enrollment or initialize again. A settings-application error deliberately leaves the controller paused; explicit repair/restart is required, not an automatic success retry.
+Historical approvals can accompany initial activation. The later `historical_preview` and `historical_approve` actions now support one to sixteen explicitly selected original-baseline notes with current revision/hash consent; see [HISTORICAL_ENROLLMENT.md](../note-owner/HISTORICAL_ENROLLMENT.md). Do not substitute `retry` for arbitrary historical enrollment or initialize again. Their source-dispatch tests pass; actual compiled daemon execution remains pending. A settings-application error deliberately leaves the controller paused; explicit repair/restart is required, not an automatic success retry.
 
 ## Required channel tests before deployment
 
