@@ -1,6 +1,6 @@
 # Exact next CLI integration boundary — review before applying
 
-No patch in this document has been applied. Scope would be a new note-owner integration patch, a narrow pinned CLI hook, runtime module copies in `LiveSync.Dockerfile`, an opt-in operator policy/control surface, and actual encrypted fixture changes. The authentication patch directory remains separate. No default vault enrollment is proposed.
+The runtime/controller and exact isolated hook candidate now exist; neither has been applied to the CLI or an image. See [RUNTIME_INTEGRATION.md](RUNTIME_INTEGRATION.md) and [the hook candidate](../note-owner-cli-patch/README.md). Dockerfile/Compose/defaults remain untouched. The private operator channel and actual encrypted fixture remain pending. The authentication patch directory is separate.
 
 ## Startup and retirement anchors
 
@@ -14,7 +14,7 @@ The proposed hook opens the reviewed policy/state after that successful initial 
 
 The upstream CLI bundles to `dist/index.cjs`. Do not blindly bundle the isolated `.mjs` files: their verified parser loader uses `import.meta.url` and adjacent provenance files. Copy `note-owner/` and `note-identity/` as runtime ESM directories under `/app/`, preserving their relative imports and manifests. A small CLI shim should dynamically import a fixed deployment-owned module path computed relative to the actual CLI installation, never an arbitrary path supplied by a request. It passes existing services, the upstream `parseFilePath` function and explicit owner lifetime hooks. Runtime YAML root is the existing `/app/node_modules/yaml`, hash-checked before parsing. No new package/version/network dependency is needed.
 
-Production candidates for review are: (1) a new `note-owner/runtime.mjs` lifecycle/controller, (2) a small pinned daemon hook/shim, (3) Dockerfile COPY/apply edges, and (4) one operator policy schema plus authenticated same-owner review/status command channel. None exists yet. Avoid a second process opening the database merely to preview/review work.
+Implemented for review are `runtime.mjs`, `inventory.mjs`, `mirror.mjs`, `control.mjs`, `settings-boundary.mjs`, `daemon.mjs`, durable mirror state, and the isolated `note-owner-cli-patch` shim/applicator. Proposed COPY/apply edges and the private same-owner socket remain unimplemented. Avoid a second process opening the database merely to preview/review work.
 
 Policy must explicitly identify the configured authority, selected owned vault and “newly arriving document IDs after activation baseline.” Disabled is the default. First initialization is a distinct operator-approved action invoking `previewActivation`/`activate`, not an automatic fallback when restart cannot open state. Historical mutation uses separate exact-revision/hash approval batches. Subsequent daemon starts use `open` only. A missing state file/document or copied/mismatched owner is a repair/reapproval condition, not permission to adopt today's notes as a new baseline.
 
@@ -24,7 +24,7 @@ The cached `ServiceDatabaseFileAccessBase` emits `EVENT_FILE_SAVED` without path
 
 The candidate is the existing generic protected `fileHandler.dbToStorage(path, path, false)`, after verifying the expected head is current and unconflicted. Assert the configured `writeDocumentsIfConflicted` setting is false. This route selects the current revision under the upstream document lock and preserves its unsynced-storage protections, but it can return true for a policy skip. Therefore, afterwards read the actual mirrored bytes through the owning storage service, compare the planned hash/UUID exactly, and recheck the clean expected database head. A newer edit, unresolved conflict, skip, deletion or mismatched bytes remains reflection-pending/unconfirmed; no force retry. The future controller must persist this additional publication state before it reports ready.
 
-Inspect the exact storage read API and expected current-file provenance contract before implementing that gate. Confirm behavior against actual pinned services and then the encrypted fixture. Source inspection does not prove that a direct local database enrollment reflects itself or that either peer receives it.
+The source-reviewed implementation binds the actual owning `FileAccessCLI` and calls its inherited `vaultReadBinary` rather than Markdown's text-decoding `readFileAuto`. Synthetic tests cover exact bytes, changing stat/head, skipped reflection and durable pending state. The actual pinned services/filesystem and encrypted fixture remain necessary; source inspection and doubles do not prove local reflection or peer delivery.
 
 ## Initial identity inventory and readiness
 

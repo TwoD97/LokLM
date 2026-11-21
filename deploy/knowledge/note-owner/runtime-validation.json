@@ -1,0 +1,58 @@
+{
+  "scope": "synthetic runtime and pinned hook source tests; no daemon/image/real PouchDB/filesystem/peer proof",
+  "nodeCommand": "node --test --test-concurrency=1 --test-timeout=5000 deploy/knowledge/note-owner/owner.test.mjs deploy/knowledge/note-owner/runtime.test.mjs",
+  "node": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 282.1947,
+    "exitCode": 0
+  },
+  "patchCommand": "LOKLM_NOTE_OWNER_SOURCE_CACHE=<approved pinned source cache> python -B deploy/knowledge/note-owner-cli-patch/test_apply.py",
+  "patch": {
+    "passed": 3,
+    "failed": 0,
+    "durationSeconds": 0.043,
+    "exitCode": 0
+  },
+  "syntax": "node --check all note-owner mjs passed",
+  "whitespace": "git diff --check passed",
+  "sourceSha256": {
+    "deploy/knowledge/note-owner/state.mjs": "3f84cde0100f986d2c48ba42a336e11c29c8e253e9868f8945617c5d5a8167cf",
+    "deploy/knowledge/note-owner/queue.mjs": "581fd2f9cb94cb60fc1d2a62c9096c09425c1a86987bcb66b85f442f8c4b5673",
+    "deploy/knowledge/note-owner/inventory.mjs": "27162fddc886af43d3c0fdf03ab53ff2b5ec9867dfee8ecc8c7061553c1e5ee0",
+    "deploy/knowledge/note-owner/mirror.mjs": "32e309e50da95f4a614f2d619b44f1a439dcc6f53cbce7c6e86682713c674cff",
+    "deploy/knowledge/note-owner/runtime.mjs": "862f8d06f36a78467170662d3e05edb646c5996d840e991712d9292a6c616c66",
+    "deploy/knowledge/note-owner/control.mjs": "a6bae10f12a8282f37a2d26e62b8d178cb23ddefb9353ba738e6b1ae49793700",
+    "deploy/knowledge/note-owner/daemon.mjs": "e64bb85e0777fd68d63168243de4462822f5a20b272af23b040f78151ed9194f",
+    "deploy/knowledge/note-owner/settings-boundary.mjs": "f03b1778b510576db58a1b34658d967cd937b06307d00d4dbc9dde1aea25f267",
+    "deploy/knowledge/note-owner/runtime.test.mjs": "b381015b108e424504fe1ee5898392b62fb6ac3db8f7043ea9a3cdb7eca5f647",
+    "deploy/knowledge/note-owner/owner.test.mjs": "0256e88c14f2f4442bfbbc2503da1a58eb9fcfe20206f66c83f9eccba5fbbc6e",
+    "deploy/knowledge/note-owner/mapper.mjs": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+    "deploy/knowledge/note-owner-cli-patch/NoteOwner.ts": "b8ab0fdd2683c5d7b17b467575d02a489f20d627b7a0fc128c83a6164d28c34a",
+    "deploy/knowledge/note-owner-cli-patch/apply.py": "5b6c1d85d0d05ffaeff36756b6ee48cebd8372363958927b941dd2525fb79742",
+    "deploy/knowledge/note-owner-cli-patch/test_apply.py": "07cf843aa7bf5773967a93f1184a9bc5e68ef03c94ee0c8c55722aa44efef872"
+  },
+  "cachedCommonlibSha256": {
+    "dist/services/base/ControlService.js": "4917f69e4bd7579a2072beb66efe21354931f89085305da9725c3b04aa4f3801",
+    "dist/services/base/AppLifecycleService.js": "b26cc8361721997a5be13170e9528f6e81a375218c4479ae8ea3e58c0258a011",
+    "dist/services/lib/HandlerUtils.js": "287eadc83ef6c99d20096f1610f12781be4f51397ed8da2d2c382df8fab980b7",
+    "dist/serviceModules/FileAccessBase.js": "0c301ef55960b1fc168319fb74d48fe76406aec43baf9dd1e654384f812bb3ce",
+    "dist/serviceModules/FileAccessBase.d.ts": "1a4da5709c637e09e3e34f71e7ff63c42bfc87369b095372479e7abe9295d007",
+    "dist/serviceModules/ServiceFileAccessBase.js": "4a55ad988abaef3dc320465d8b02cf25fb983e63c1ffa5e88c2455221f103c97",
+    "dist/serviceModules/ServiceFileHandlerBase/reflection.js": "872d882efe4b2100bbe8439d97d2dc7a5f6bb95a7d02764953772c98e6791384",
+    "dist/platform/pathComparison.js": "24f100edbf8fa9dee7de0134c25f97457cac4016142bb35b679abc72c4c6f729",
+    "dist/platform/storagePath.js": "db984babc0319d6afe1ca2d236a1adc13a4106c04716ce6530536ea57b93bfb3",
+    "dist/pouchdb/LiveSyncLocalDB.d.ts": "a035f29fb3ba241b82ec7f5b34d753925f558945e61fa2381dfe279d5ca23eb9"
+  },
+  "actualServiceMapperSha256": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+  "openGates": [
+    "TypeScript shim and actual CLI build",
+    "private socket implementation/acceptance",
+    "actual PouchDB snapshot/changefeed",
+    "actual binary filesystem reflection and read-race allocation bound",
+    "encrypted two-peer ordinary new note without preseed UUID",
+    "Rust reconciliation and readiness",
+    "later historical batch approval for initialized authority"
+  ]
+}

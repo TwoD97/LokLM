@@ -21,8 +21,8 @@ export function proposal(row) {
 }
 function intent(row) { keys(row, ['identity', 'plannedSha256']); uuid(row.identity); digest(row.plannedSha256); }
 function pending(row) {
-  keys(row, ['proposal', 'origin', 'status'], ['intent', 'reason', 'transfer']); proposal(row.proposal);
-  if (!['historical', 'arrival', 'reviewed'].includes(row.origin) || !['queued', 'intent', 'uncertain', 'blocked', 'transfer'].includes(row.status)) refuse('invalid_owner_state');
+  keys(row, ['proposal', 'origin', 'status'], ['intent', 'reason', 'transfer', 'mirror']); proposal(row.proposal);
+  if (!['historical', 'arrival', 'reviewed'].includes(row.origin) || !['queued', 'intent', 'uncertain', 'blocked', 'transfer', 'mirror'].includes(row.status)) refuse('invalid_owner_state');
   if (row.intent !== undefined) intent(row.intent);
   if (['intent', 'uncertain'].includes(row.status) && !row.intent) refuse('invalid_owner_state');
   if (row.reason !== undefined && (typeof row.reason !== 'string' || !/^[a-z_]{1,64}$/.test(row.reason))) refuse('invalid_owner_state');
@@ -31,6 +31,11 @@ function pending(row) {
     if (!row.intent) refuse('invalid_owner_state');
   }
   if (row.status === 'transfer' && !row.transfer) refuse('invalid_owner_state');
+  if (row.mirror !== undefined) {
+    acknowledgement(row.mirror);
+    if (!row.intent || row.mirror.id !== row.proposal.id || row.mirror.path !== row.proposal.path || row.mirror.identity !== row.intent.identity || row.mirror.sha256 !== row.intent.plannedSha256) refuse('invalid_owner_state');
+  }
+  if (row.status === 'mirror' && !row.mirror) refuse('invalid_owner_state');
 }
 function review(row) {
   keys(row, ['id', 'revision', 'reason', 'disposition'], ['proposal', 'intent']); boundedString(row.id); noteRevision(row.revision);
@@ -42,10 +47,11 @@ function acknowledgement(row) {
   keys(row, ['id', 'path', 'identity', 'revision', 'sha256']); boundedString(row.id); notePath(row.path); uuid(row.identity); noteRevision(row.revision); digest(row.sha256);
 }
 export function validateState(state) {
-  keys(state, ['_id', 'version', 'authorityId', 'databaseId', 'activationDigest', 'futureArrivals', 'baseline', 'checkpoint', 'pending', 'reviews', 'identities', 'retiredOwners'], ['_rev']);
+  keys(state, ['_id', 'version', 'authorityId', 'databaseId', 'activationDigest', 'futureArrivals', 'baseline', 'checkpoint', 'pending', 'reviews', 'identities', 'retiredOwners'], ['_rev', 'deployment']);
   if (state._id !== STATE_ID || state.version !== 1 || typeof state.futureArrivals !== 'boolean') refuse('invalid_owner_state');
   if (state._rev !== undefined && !/^0-[1-9][0-9]{0,15}$/.test(state._rev)) refuse('invalid_owner_state');
   uuid(state.authorityId); boundedString(state.databaseId); digest(state.activationDigest);
+  if (state.deployment !== undefined) { keys(state.deployment, ['vaultRoot']); boundedString(state.deployment.vaultRoot); }
   keys(state.baseline, ['sequence', 'documents']); seq(state.baseline.sequence); seq(state.checkpoint);
   if (state.activationDigest !== hash({ authorityId: state.authorityId, databaseId: state.databaseId, futureArrivals: state.futureArrivals, baseline: state.baseline })) refuse('activation_state_changed');
   if (state.checkpoint < state.baseline.sequence) refuse('invalid_owner_state');
@@ -85,7 +91,7 @@ export async function previewActivation(raw, authorityId, futureArrivals) {
 export class OwnerState {
   #raw; #state; #tail = Promise.resolve(); #faulted = false; #closed = false;
   constructor(raw, state) { this.#raw = raw; this.#state = validateState(state); }
-  static async activate(raw, { preview, consentDigest, historicalApprovals = [], historicalConsentDigest, enabled }) {
+  static async activate(raw, { preview, consentDigest, historicalApprovals = [], historicalConsentDigest, enabled, deployment }) {
     if (enabled !== true) refuse('enrollment_disabled');
     if (!preview || consentDigest !== preview.digest || hash({ authorityId: preview.authorityId, databaseId: preview.databaseId, futureArrivals: preview.futureArrivals, baseline: preview.baseline }) !== preview.digest) refuse('consent_mismatch');
     rows(historicalApprovals, STATE_LIMITS.pending);
@@ -97,6 +103,7 @@ export class OwnerState {
     try { await raw.get(STATE_ID); refuse('owner_state_exists'); }
     catch (error) { if (error?.status !== 404) throw error; }
     const state = validateState({ _id: STATE_ID, version: 1, authorityId: preview.authorityId, databaseId: preview.databaseId, activationDigest: preview.digest, futureArrivals: preview.futureArrivals, baseline: clone(preview.baseline), checkpoint: preview.baseline.sequence, pending: historicalApprovals.map(p => ({ proposal: clone(p), origin: 'historical', status: 'queued' })), reviews: [], identities: [], retiredOwners: [] });
+    if (deployment !== undefined) { state.deployment = clone(deployment); validateState(state); }
     const result = await raw.put(clone(state));
     if (result?.ok !== true || result.id !== STATE_ID) refuse('owner_state_write_unconfirmed', true);
     state._rev = result.rev;
@@ -189,11 +196,28 @@ export class OwnerState {
     if (result.id !== id) refuse('wrong_document');
     return this.#mutate(state => {
       const row = state.pending.find(p => p.proposal.id === id);
-      if (!row?.intent || !['intent', 'uncertain'].includes(row.status) || row.proposal.path !== result.path || row.intent.identity !== result.identity || row.intent.plannedSha256 !== result.sha256) refuse('acknowledgement_mismatch');
+      if (!row?.intent || !['intent', 'uncertain', 'mirror'].includes(row.status) || row.proposal.path !== result.path || row.intent.identity !== result.identity || row.intent.plannedSha256 !== result.sha256 || (row.mirror && hash(row.mirror) !== hash(result))) refuse('acknowledgement_mismatch');
       const old = state.identities.find(i => i.id === id);
       if (old && (old.identity !== result.identity || old.path !== result.path)) refuse('identity_changed');
       if (!old) state.identities.push(clone(result));
       state.pending = state.pending.filter(p => p.proposal.id !== id);
+    });
+  }
+  async markMirror(id, result) {
+    acknowledgement(result);
+    return this.#mutate(state => {
+      const row = state.pending.find(p => p.proposal.id === id);
+      if (!row?.intent || !['intent', 'uncertain'].includes(row.status) || result.id !== id || result.path !== row.proposal.path || result.identity !== row.intent.identity || result.sha256 !== row.intent.plannedSha256) refuse('acknowledgement_mismatch');
+      row.status = 'mirror'; row.mirror = clone(result); delete row.reason;
+    });
+  }
+  async mirrorUnconfirmed(id) {
+    const current = this.#state.pending.find(p => p.proposal.id === id);
+    if (current && ['mirror', 'transfer'].includes(current.status) && current.reason === 'mirror_unconfirmed') return;
+    return this.#mutate(state => {
+      const row = state.pending.find(p => p.proposal.id === id);
+      if (!row || !['mirror', 'transfer'].includes(row.status)) refuse('missing_mirror_intent');
+      row.reason = 'mirror_unconfirmed';
     });
   }
   async beginTransfer(id, result, oldOwner, oldRevision) {
@@ -219,7 +243,7 @@ export class OwnerState {
   async dismissPending(id, expectedDigest) {
     return this.#mutate(state => {
       const row = state.pending.find(p => p.proposal.id === id);
-      if (!row || !['blocked', 'uncertain', 'intent', 'transfer'].includes(row.status) || hash(row) !== expectedDigest) refuse('review_changed');
+      if (!row || !['blocked', 'uncertain', 'intent', 'transfer', 'mirror'].includes(row.status) || hash(row) !== expectedDigest) refuse('review_changed');
       const record = { id, revision: row.proposal.revision, reason: 'operator_dismissed', disposition: 'dismissed', proposal: clone(row.proposal) };
       if (row.intent) record.intent = clone(row.intent);
       state.reviews.push(record); state.pending = state.pending.filter(p => p.proposal.id !== id);

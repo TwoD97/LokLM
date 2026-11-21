@@ -1,16 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { enrollBytes, enrollNote, sha256 } from '../note-identity/identity.mjs';
 import { noteRevision, boundedString, refuse } from './mapper.mjs';
-import { STATE_LIMITS } from './state.mjs';
+import { STATE_LIMITS, reviewDigest } from './state.mjs';
 
 const runners = new WeakSet();
 /** Explicitly pumped finite changes pages; lifecycle scheduling belongs to the future CLI patch. */
 export class EnrollmentQueue {
-  #raw; #state; #mapper; #validator; #uuid; #closed = false; #tail = Promise.resolve(); #feed = null;
-  constructor({ rawDatabase, state, mapper, headerValidator, uuid = randomUUID }) {
+  #raw; #state; #mapper; #validator; #uuid; #mirror; #recoveryIndex = 0; #closed = false; #tail = Promise.resolve(); #feed = null;
+  constructor({ rawDatabase, state, mapper, headerValidator, uuid = randomUUID, mirror = null }) {
     if (typeof headerValidator !== 'function' || typeof rawDatabase?.changes !== 'function' || typeof mapper?.inspectChange !== 'function' || runners.has(state)) refuse('invalid_queue_owner');
     runners.add(state);
     this.#raw = rawDatabase; this.#state = state; this.#mapper = mapper; this.#validator = headerValidator; this.#uuid = uuid;
+    if (mirror !== null && typeof mirror !== 'function') refuse('invalid_mirror');
+    this.#mirror = mirror;
   }
   #serial(operation) {
     const task = this.#tail.then(async () => { if (this.#closed) refuse('queue_retired'); return operation(); });
@@ -31,6 +33,7 @@ export class EnrollmentQueue {
       const known = new Set(state.identities.map(row => row.id));
       const dismissed = new Set(state.reviews.filter(row => row.disposition === 'dismissed').map(row => row.id));
       const retired = new Set(state.retiredOwners.map(row => row.id));
+      const pending = new Map(state.pending.map(row => [row.proposal.id, row]));
       const arrivals = [];
       const reviews = [];
       let sequence = state.checkpoint;
@@ -42,6 +45,13 @@ export class EnrollmentQueue {
         noteRevision(change.changes[0]?.rev);
         if (retired.has(id) && change.deleted !== true) {
           reviews.push({ id, revision: change.changes[0].rev, reason: 'retired_owner_changed', disposition: 'excluded' });
+          continue;
+        }
+        const work = pending.get(id);
+        if (work && (work.status !== 'queued' || work.origin !== 'arrival')) {
+          const expected = work.mirror?.revision ?? work.transfer?.newRevision ?? work.proposal.revision;
+          if (change.changes[0].rev !== expected || change.deleted === true) reviews.push({ id, revision: change.changes[0].rev, reason: 'pending_document_changed', disposition: 'excluded' });
+          // Existing durable work/review owns this document; never replace an intent.
           continue;
         }
         if (baseline.has(id) || known.has(id) || dismissed.has(id) || !state.futureArrivals) continue;
@@ -85,16 +95,18 @@ export class EnrollmentQueue {
         return { outcome: error?.writeMayHaveSucceeded === true ? 'uncertain' : 'blocked' };
       }
       // A failed acknowledgement is deliberately not caught/retried; durable intent survives.
-      await this.#state.acknowledge(p.id, { id: p.id, path: p.path, identity: result.identity, revision: result.revision, sha256: result.enrolledSha256 });
+      const receipt = { id: p.id, path: p.path, identity: result.identity, revision: result.revision, sha256: result.enrolledSha256 };
+      if (!await this.#finish(receipt, true)) return { outcome: 'mirror_pending' };
       return { outcome: result.outcome };
     });
   }
   recoverOne() {
     return this.#serial(async () => {
-      const transfer = this.#state.snapshot.pending.find(row => row.status === 'transfer');
-      if (transfer) return this.#verifyTransfer(transfer);
-      const work = this.#state.snapshot.pending.find(row => ['intent', 'uncertain'].includes(row.status));
+      const candidates = this.#state.snapshot.pending.filter(row => ['mirror', 'transfer', 'intent', 'uncertain'].includes(row.status));
+      const work = candidates.length ? candidates[this.#recoveryIndex++ % candidates.length] : null;
       if (!work) return { outcome: 'idle' };
+      if (work.status === 'mirror') return { outcome: await this.#confirmMirror(work.mirror, false) ? 'mirror_confirmed' : 'mirror_pending' };
+      if (work.status === 'transfer') return this.#verifyTransfer(work);
       const p = work.proposal;
       let acknowledgement;
       try {
@@ -111,7 +123,7 @@ export class EnrollmentQueue {
         await this.#state.block(p.id, 'recovery_requires_review');
         return { outcome: 'blocked' };
       }
-      await this.#state.acknowledge(p.id, acknowledgement);
+      if (!await this.#finish(acknowledgement, false)) return { outcome: 'mirror_pending' };
       return { outcome: 'recovered_matching_current_revision' };
     });
   }
@@ -129,9 +141,9 @@ export class EnrollmentQueue {
       await this.#state.block(p.id, 'rename_transfer_requires_review');
       return { outcome: 'blocked' };
     }
-    return this.#verifyTransfer(this.#state.snapshot.pending.find(row => row.proposal.id === p.id));
+    return this.#verifyTransfer(this.#state.snapshot.pending.find(row => row.proposal.id === p.id), true);
   }
-  async #verifyTransfer(work) {
+  async #verifyTransfer(work, reflect = false) {
     try {
       const old = await this.#mapper.readHead(work.transfer.oldPath);
       const current = await this.#mapper.readHead(work.proposal.path);
@@ -146,8 +158,41 @@ export class EnrollmentQueue {
       await this.#state.block(work.proposal.id, 'rename_resurrection_or_conflict');
       return { outcome: 'blocked' };
     }
+    if (this.#mirror) {
+      try {
+        if (await this.#mirror({ id: work.proposal.id, path: work.proposal.path, identity: work.intent.identity, revision: work.transfer.newRevision, sha256: work.intent.plannedSha256 }, { reflect }) !== true) refuse('mirror_unconfirmed');
+        if (this.#closed) refuse('queue_retired');
+      } catch { await this.#state.mirrorUnconfirmed(work.proposal.id); return { outcome: 'mirror_pending' }; }
+      try {
+        const old = await this.#mapper.readHead(work.transfer.oldPath);
+        const current = await this.#mapper.readHead(work.proposal.path);
+        if (!old.deleted || old.conflicts.length || old.revision !== work.transfer.oldRevision || current.deleted || current.conflicts.length || current.revision !== work.transfer.newRevision || this.#closed) refuse('transfer_changed');
+      } catch { await this.#state.block(work.proposal.id, 'rename_resurrection_or_conflict'); return { outcome: 'blocked' }; }
+    }
     await this.#state.confirmTransfer(work.proposal.id);
     return { outcome: 'identity_transferred_without_note_write' };
+  }
+  async #finish(receipt, reflect) {
+    if (!this.#mirror) { await this.#state.acknowledge(receipt.id, receipt); return true; }
+    await this.#state.markMirror(receipt.id, receipt);
+    return this.#confirmMirror(receipt, reflect);
+  }
+  async #confirmMirror(receipt, reflect) {
+    if (!this.#mirror) refuse('mirror_verifier_required');
+    try {
+      if (this.#closed || await this.#mirror(receipt, { reflect }) !== true) refuse('mirror_unconfirmed');
+      if (this.#closed) refuse('queue_retired');
+    } catch { await this.#state.mirrorUnconfirmed(receipt.id); return false; }
+    await this.#state.acknowledge(receipt.id, receipt);
+    return true;
+  }
+  retryMirror(id, expectedWorkDigest) {
+    return this.#serial(async () => {
+      const work = this.#state.snapshot.pending.find(row => row.proposal.id === id);
+      if (!work || reviewDigest(work) !== expectedWorkDigest || !['mirror', 'transfer'].includes(work.status)) refuse('review_changed');
+      if (work.status === 'transfer') return this.#verifyTransfer(work, true);
+      return { outcome: await this.#confirmMirror(work.mirror, true) ? 'mirror_confirmed' : 'mirror_pending' };
+    });
   }
   reviewRetry(id, expectedWorkDigest, proposal, consentDigest) {
     return this.#serial(async () => {
