@@ -23,6 +23,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let kind = match args[0].as_str() {
         "embedding" => ModelKind::BgeM3,
+        "embedding-qwen" => ModelKind::Qwen3Embedding,
         "rerank" => ModelKind::BgeReranker,
         "generation" => ModelKind::Qwen4B,
         _ => return Err("Unknown mode".into()),
@@ -55,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,
                 "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false}})
         );
-    } else if args[0] == "embedding" {
+    } else if matches!(kind, ModelKind::BgeM3 | ModelKind::Qwen3Embedding) {
         let a = model.embed(
             "Berlin ist die Hauptstadt von Deutschland.",
             false,
@@ -63,9 +64,53 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &ticket,
         )?;
         let b = model.embed("What is the capital of Germany?", true, false, &ticket)?;
+        let norm = |vector: &[f32]| {
+            vector
+                .iter()
+                .map(|value| f64::from(*value).powi(2))
+                .sum::<f64>()
+                .sqrt()
+        };
+        for vector in [&a, &b] {
+            if vector.len() != loklm_core::models::EMBEDDING_DIM
+                || vector.iter().any(|value| !value.is_finite())
+                || (norm(vector) - 1.0).abs() > 0.0001
+            {
+                return Err(
+                    "Embedding failed dimension, finite-value or normalization checks".into(),
+                );
+            }
+        }
+        let document_fingerprint = model.embedding_fingerprint(false)?;
+        // Qwen uses a distinct instruction for code queries. Exercise that actual
+        // path as well; a fingerprint by itself is not execution evidence.
+        let code_query = if matches!(kind, ModelKind::Qwen3Embedding) {
+            let vector = model.embed(
+                "Where is the authentication handler defined?",
+                true,
+                true,
+                &ticket,
+            )?;
+            if vector.len() != loklm_core::models::EMBEDDING_DIM
+                || vector.iter().any(|value| !value.is_finite())
+                || (norm(&vector) - 1.0).abs() > 0.0001
+            {
+                return Err("Code-query embedding failed vector checks".into());
+            }
+            let fingerprint = model.embedding_fingerprint(true)?;
+            if fingerprint == document_fingerprint {
+                return Err("Qwen document/code embedding profiles are not separated".into());
+            }
+            Some(
+                serde_json::json!({"dimension":vector.len(),"norm":norm(&vector),"fingerprint":fingerprint}),
+            )
+        } else {
+            None
+        };
         println!(
             "{}",
-            serde_json::json!({"dimension":a.len(),"norm":a.iter().map(|f|f*f).sum::<f32>().sqrt(),"query_cosine":a.iter().zip(&b).map(|(a,b)|a*b).sum::<f32>(),"fingerprint":model.embedding_fingerprint(false)?,
+            serde_json::json!({"mode":args[0],"model_sha256":kind.sha(),"runtime":loklm_inference::RUNTIME_ID,
+                "dimension":a.len(),"norm":norm(&a),"query_norm":norm(&b),"query_cosine":a.iter().zip(&b).map(|(a,b)|a*b).sum::<f32>(),"fingerprint":document_fingerprint,"code_query":code_query,
                 "load_capabilities":load_capabilities,"observed_device_name":observed_device_name,
                 "gpu_layers":{"requested":request.requested_layers,"achieved":null,"full_offload_proven":false}})
         );

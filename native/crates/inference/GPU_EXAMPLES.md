@@ -1,5 +1,44 @@
 # Explicit GPU example reporting
 
+## Current source follow-up: explicit Qwen3 embedding mode
+
+`synthetic embedding-qwen <explicit-pinned-GGUF> <registry-index> <layers>`
+now selects `ModelKind::Qwen3Embedding`. The existing `embedding` mode remains
+BGE-M3. Both modes check passage/query dimensions, finite values and unit norm;
+the Qwen mode also executes the distinct code-query instruction and verifies
+that document/code fingerprints differ. Output identifies the mode and model
+hash. These numerical checks do not establish retrieval quality.
+
+Current `examples/synthetic.rs` SHA256 is
+`9741433c09dc0bb04c364ef1404163e8a3f376f0310c17206afd8309d2e78753`.
+Formatting and whitespace checks pass. Root separately ran the locked/offline
+`cargo check` and `cargo clippy -- -D warnings` commands with `--example synthetic`
+and two jobs: both exited zero (3.93 s and 0.91 s Cargo times). These used the
+existing common-only target and reviewed libclang path. Existing upstream
+`cc::Tool::env` and unused `Mtmd` warnings remain; strict owned-example checking
+does not claim a warning-free vendor build. No executable or model was run.
+No engine, dependency, lock or application source changed. CUDA compilation and
+real embedding output remain unverified for this follow-up. Historical compiler
+results and hashes below retain their original scope.
+
+### Manual testing for the follow-up
+
+1. Run the existing locked/offline example check and strict example Clippy
+   commands below with `--example synthetic` against this source. Record its
+   new source hash separately from the historical CUDA attempts.
+2. After a successful CUDA build and explicit real device selection, invoke
+   `embedding` with the existing pinned BGE-M3 model and `embedding-qwen` with
+   the existing pinned Qwen3 embedding model, sequentially. Expect 1024 finite,
+   normalized values per operation and an explicit matching model hash.
+3. For Qwen, expect a non-null `code_query` report with its own normalized vector
+   and a fingerprint different from the document profile. BGE reports null for
+   that Qwen-only check. Do not accept one model's result as proof for the other.
+4. Wrong model hashes, missing backend, invalid device or inadequate admission
+   must fail through the existing loader without CPU fallback. No model is
+   downloaded or chosen automatically by this example.
+
+## Historical validated reporting snapshot
+
 Correction on top of `f2028a52`, 2026-11-21. No engine, wrapper,
 dependency, Cargo manifest or lock change. Cached default/common CPU-graph
 compilation and strict example Clippy passed; CUDA compilation and all device
