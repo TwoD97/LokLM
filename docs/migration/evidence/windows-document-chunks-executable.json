@@ -1,0 +1,229 @@
+{
+  "sourceCommit": "34958e1c0d6867272108a2b0ba307083020cc880",
+  "recordedUtc": "2026-11-21T10:20:31.154325+00:00",
+  "normal": {
+    "path": "native/artifacts/loklm-native-chunks-normal.exe",
+    "sha256": "2088aed624c6d366913d24a0f5737472552c657338202d66b925e9dce5a2054a",
+    "bytes": 16406016
+  },
+  "uiTest": {
+    "path": "native/artifacts/loklm-native-chunks-ui-test.exe",
+    "sha256": "7198367314375bf630ce7a6aeee500f50da32cbfedad2d06d1205b0c32198d78",
+    "bytes": 16407552
+  },
+  "executable": "native/artifacts/loklm-native-chunks-normal.exe",
+  "sha256": "2088aed624c6d366913d24a0f5737472552c657338202d66b925e9dce5a2054a",
+  "bytes": 16406016,
+  "normalExecutable": true,
+  "jobs": 2,
+  "modelExecution": "none",
+  "gpuAcceptance": false,
+  "installerBuilt": false,
+  "normalUI": "passed: copied synthetic vault, five imported cases, normal reopen/read/search/lock; no model",
+  "checks": {
+    "coreReleaseTests": 55,
+    "originalDocumentCases": 47,
+    "strictCoreNativeClippy": true,
+    "strictWasmClippy": true,
+    "wasmRebuilt": true,
+    "wasmAssetsIdenticalToAcceptedCopyBuild": true,
+    "desktopReleaseTests": 3,
+    "normalParserChecks": 19,
+    "nativeDocumentHarness": true,
+    "readerScreenshotInspected": true
+  },
+  "trackedInputs": [
+    {
+      "path": "native/Cargo.lock",
+      "sha256": "bcde6b33ee0e9d82ee1d92e61e1b30854d0fa6cdeb5012be05e263eef72159d8"
+    },
+    {
+      "path": "native/Cargo.toml",
+      "sha256": "8c1ccfb1f210f0f3317bc6aec75925a18be46aad329b468f824f95a99a52a0c2"
+    },
+    {
+      "path": "native/crates/core/src/chunking.rs",
+      "sha256": "586050c7f531d386cf8dac39d91943e2a574db11d89038a94a02746ba40ad7ed"
+    },
+    {
+      "path": "native/crates/core/src/store.rs",
+      "sha256": "d9e398b96aae23791a4b80533acf8a04b00a4990724547210fc69040d98ff5d6"
+    },
+    {
+      "path": "native/desktop/src/main.rs",
+      "sha256": "a3ae1533b0e7807ae6b9491b3c8bc5516e2155038ba31b07fc484c336c154f8c"
+    },
+    {
+      "path": "native/crates/core/tests/fixtures/original-document-chunks.json",
+      "sha256": "779b092695b9c7c8129d5e6603237a8f7f3e969b831c4ebe4ebba1be7f949b9d"
+    },
+    {
+      "path": "native/scripts/native-document-chunks.mjs",
+      "sha256": "f57155a180125950a56fa63b7928e9d591ed2b1756660f4fb31c0617421c72df"
+    }
+  ],
+  "uiInputs": [
+    {
+      "path": "native/dist/chat-8e7589f9b217458b.css",
+      "sha256": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713"
+    },
+    {
+      "path": "native/dist/index.html",
+      "sha256": "068968682e7ca1e66eef04a3f075160d0f46aaa3ce80a0bab518a076869b8059"
+    },
+    {
+      "path": "native/dist/library-c86bff284cd02238.css",
+      "sha256": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988"
+    },
+    {
+      "path": "native/dist/loklm-ui-50c2d557a226de8f.js",
+      "sha256": "694323bc75381ccba05ac8eb4c568865b57f9918c23a5bb30aa3e4a31c4ea7c8"
+    },
+    {
+      "path": "native/dist/loklm-ui-50c2d557a226de8f_bg.wasm",
+      "sha256": "4246c66f3e021bd92ccfb38555dbb93e5be110a677c6a9c255a723525ab7228e"
+    },
+    {
+      "path": "native/dist/SettingsModal-b425e26d6dc94c1f.css",
+      "sha256": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4"
+    },
+    {
+      "path": "native/dist/shell-e1ae5e6271c1db3b.css",
+      "sha256": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f"
+    },
+    {
+      "path": "native/dist/style-c3b07f922524b9c.css",
+      "sha256": "f52a1cc774c1996b6d3e8a7e6291674bcc336192a7cc6138102f599dc4642c04"
+    },
+    {
+      "path": "native/dist/styles-6f2bfbe1d71e1344.css",
+      "sha256": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6"
+    },
+    {
+      "path": "native/Cargo.lock",
+      "sha256": "bcde6b33ee0e9d82ee1d92e61e1b30854d0fa6cdeb5012be05e263eef72159d8"
+    },
+    {
+      "path": "native/Cargo.toml",
+      "sha256": "8c1ccfb1f210f0f3317bc6aec75925a18be46aad329b468f824f95a99a52a0c2"
+    },
+    {
+      "path": "native/Trunk.toml",
+      "sha256": "78cbc527186d231bb236e1efa31079e177db9606aa503760437755ced3b4c649"
+    },
+    {
+      "path": "native/crates/ui/Cargo.toml",
+      "sha256": "d61d7373e50b74d5cc0d0a12d84aa6c31a82df878282e9e660d6e6d005493102"
+    },
+    {
+      "path": "native/crates/ui/src/answer_parts.rs",
+      "sha256": "74741d24e50b7614f79548714c26dbd71343f7efb44ac866ad5547c650e76de7"
+    },
+    {
+      "path": "native/crates/ui/src/main.rs",
+      "sha256": "95d29cbb9d70692da38e9b841df7f33a81f37c4a179f0faba12b2c8ee3f6be56"
+    },
+    {
+      "path": "native/crates/ui/src/reader.rs",
+      "sha256": "d1484db2301841df9b5d6a7281763fe7ae1deee0d386577f13ad09178fc116ee"
+    },
+    {
+      "path": "native/crates/ui/src/views.rs",
+      "sha256": "dbe587458523c542149b99fa0f9f70203ce4ed357a16188384a997f9c31a907b"
+    },
+    {
+      "path": "native/index.html",
+      "sha256": "7b6c178bee8f3828d838c698ae80ec444307e5060b863a83aa89f5d032fbc9dd"
+    },
+    {
+      "path": "native/style.css",
+      "sha256": "f52a1cc774c1996b6d3e8a7e6291674bcc336192a7cc6138102f599dc4642c04"
+    },
+    {
+      "path": "src/renderer/src/chat/MessageList.copy.test.tsx",
+      "sha256": "9ce554965210e69262245e267b2a9565ecec52d910b125a1e58cc43a881b27b9"
+    },
+    {
+      "path": "src/renderer/src/chat/chat.css",
+      "sha256": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713"
+    },
+    {
+      "path": "src/renderer/src/library/library.css",
+      "sha256": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988"
+    },
+    {
+      "path": "src/renderer/src/settings/SettingsModal.css",
+      "sha256": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4"
+    },
+    {
+      "path": "src/renderer/src/shell/shell.css",
+      "sha256": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f"
+    },
+    {
+      "path": "src/renderer/src/styles.css",
+      "sha256": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6"
+    }
+  ],
+  "frozenCopySha256": "f6cbf044ab597cf00abae276ef240fd34c257ddd12c791056ca266180214b84f",
+  "wasmBindgen": {
+    "version": "0.2.130",
+    "sha256": "7260ba9be5cc80e09d72a61160bc52849327c3fb54b64b5ecddf4cf9fb522b38"
+  },
+  "initialBuildFailures": [
+    "NO_COLOR=1 rejected by trunk; process-only NO_COLOR=true used",
+    "Offline trunk could not find existing wasm-bindgen; exact existing cached CLI added to process PATH, no download"
+  ],
+  "limits": [
+    "GPU loader/vendor changes are not integrated",
+    "OS picker, GPU model, performance, tokenizer equivalence and installer remain separate acceptance"
+  ],
+  "validationHarnessSha256": "c3a29585e9909173778fbca7ef6ab1a656bef2dd99c222219a9cb9b386b61aa9",
+  "evidence": [
+    {
+      "path": "docs/migration/evidence/document-chunk-audit-resume.json",
+      "sha256": "ca8989d25930fb6d844f62e86e2f02df8f82cccc15e5505ab338ac3cb76c5cc2"
+    },
+    {
+      "path": "docs/migration/evidence/document-normal-workers.json",
+      "sha256": "56a4164264123e37b0a62b99a52662b69b1eebeea7a4ebdc798494d5e6a5edee"
+    },
+    {
+      "path": "docs/migration/evidence/native-document-chunks.json",
+      "sha256": "97759c3def6bf5a40f5dd5c7805786b98c104740a1cb5345cf684df0c04ddb6f"
+    },
+    {
+      "path": "docs/migration/evidence/document-chunks-normal-reader.png",
+      "sha256": "cb48f9bf17fa12633232f57a54fa2267080912d3bf099bf84284f5588f6e4cdb"
+    },
+    {
+      "path": "docs/migration/evidence/document-native-selector-failure.log",
+      "sha256": "c399c8ec6d1f0e75950323fb8779e5318f123d3226606eca3f9505be10775b43"
+    }
+  ],
+  "validationLogs": [
+    {
+      "path": "native/artifacts/document-core-resume.log",
+      "sha256": "b4b505aaee5390cedc68454329812bc664921a92ecae6274c24dc9de6d0cbaed"
+    },
+    {
+      "path": "native/artifacts/document-desktop-tests.log",
+      "sha256": "87d70242490afacc8ef3b1c80483a29171f2252e847c9f0f7f79a27d083d636f"
+    },
+    {
+      "path": "native/artifacts/document-native-resume.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "native/artifacts/document-wasm-resume.log",
+      "sha256": "50e65ddc28040236fdc35deae8279053e6c238e84ee4cf35ab77880378c46667"
+    },
+    {
+      "path": "native/artifacts/document-normal-resume.log",
+      "sha256": "2ee2be46366f0f8e02efd5831dc5bb5f0495670689b5fd9c13203c8f3ced889c"
+    },
+    {
+      "path": "native/artifacts/document-ui-test-resume.log",
+      "sha256": "a71443b080af62dc7635005933c48aa005b8521bf7051ff1d91a02192c41d997"
+    }
+  ]
+}

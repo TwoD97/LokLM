@@ -1,0 +1,13 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Lock vault', exact: true })
+
+    at C:\Users\denys\orca\workspaces\LokLM\loklm-rust-release\native\scripts\native-document-chunks.mjs:86:65 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.17.0

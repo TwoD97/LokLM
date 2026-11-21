@@ -1,0 +1,344 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "differences": [],
+      "name": "astral_cut_0",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "astral_cut_1",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "astral_cut_199",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "astral_cut_1999",
+      "original_chunks": 3,
+      "passed": true,
+      "rust_chunks": 3
+    },
+    {
+      "differences": [],
+      "name": "astral_cut_2000",
+      "original_chunks": 3,
+      "passed": true,
+      "rust_chunks": 3
+    },
+    {
+      "differences": [],
+      "name": "astral_cut_3999",
+      "original_chunks": 4,
+      "passed": true,
+      "rust_chunks": 4
+    },
+    {
+      "differences": [],
+      "name": "separator_6",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_7",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_8",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_9",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_10",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_11",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_12",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_13",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "separator_14",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "page_trim_0",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_0",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_1",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_1",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_2",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_2",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_3",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_3",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_4",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_4",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_5",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_5",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_6",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_6",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "page_trim_7",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "markdown_trim_7",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "nul_middle",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "nul_only",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "overlap_astral",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_astral",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_long_heading",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_table",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_wide_table",
+      "original_chunks": 3,
+      "passed": true,
+      "rust_chunks": 3
+    },
+    {
+      "differences": [],
+      "name": "markdown_crlf",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_bom_twice",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "frontmatter_eof",
+      "original_chunks": 0,
+      "passed": true,
+      "rust_chunks": 0
+    },
+    {
+      "differences": [],
+      "name": "frontmatter_no_body_newline",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "setext_one_dash",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "setext_two_dashes",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "fence_unicode_closer",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    },
+    {
+      "differences": [],
+      "name": "empty_heading",
+      "original_chunks": 2,
+      "passed": true,
+      "rust_chunks": 2
+    },
+    {
+      "differences": [],
+      "name": "markdown_trailing_blanks",
+      "original_chunks": 1,
+      "passed": true,
+      "rust_chunks": 1
+    }
+  ],
+  "failed": 0,
+  "kind": "original_document_chunking_diagnostic",
+  "limit": "Lossless UTF16, stored text, token count, sections and citations compared; model tokenization is untested. Exit zero means capture completed, not parity.",
+  "model_loaded": false,
+  "source_hashes": {
+    "src/main/db/sqlite/WorkspaceDb.ts": "4afbb847b593da7af3d5c195f5fde6e01ac26f1cc41b3c0afd971ab072afd6fa",
+    "src/main/services/documents/chunker.ts": "ecfaa5c395e645a5d1cd093f0a2c9a3ce0218f06e05dfdb44aaf480a17d774f7",
+    "src/main/services/documents/markdownParser.ts": "d7c166a2cba1e20966c6ba7343fcb53a8355e15c896b75cf66a4f597426a538e"
+  },
+  "total": 47
+}

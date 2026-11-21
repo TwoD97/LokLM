@@ -1,0 +1,62 @@
+OpenJarvis ideas reviewed for LokLM and Macro, 2026-11-21
+
+Primary references inspected:
+https://open-jarvis.github.io/OpenJarvis/architecture/engine/
+https://open-jarvis.github.io/OpenJarvis/architecture/memory/
+https://open-jarvis.github.io/OpenJarvis/api-reference/openjarvis/agents/loop_guard/
+https://open-jarvis.github.io/OpenJarvis/user-guide/benchmarks/
+
+Useful next adaptations, in priority order
+
+1. Explicit engine capability checks and a local diagnostic report.
+   OpenJarvis exposes engine health, model discovery and hardware-based engine
+   recommendations. LokLM should report each operation separately: generation,
+   checked bounded reasoning, embedding and reranking; model compatibility;
+   registered device; admitted memory; observed placement and execution.
+   A healthy process or loaded GPU library must not stand in for those proofs.
+   Preserve the user's GPU-backed inference requirement, explicit device selection
+   and refusal when unsupported. Do not import automatic CPU/cloud fallback.
+   Existing GPU policy/observation work already implements parts of this boundary;
+   finish its acceptance before adding another discovery abstraction.
+
+2. Retrieval-specific evaluation before whole-answer evaluation.
+   OpenJarvis supports sparse, dense and hybrid RRF retrieval. LokLM ALREADY has
+   deterministic weighted RRF with k=60 in native/crates/core/src/retrieval.rs.
+   Adding another fusion implementation is not useful. Extend the existing frozen
+   evaluation reports to distinguish document recall, passage recall, ranking,
+   source/page correctness and scoped-candidate starvation, then assess answers.
+   Compare fixed corpora and model/index fingerprints; retain no-hit and unsupported
+   input cases. Do not rewrite existing encrypted indexes to tune a benchmark.
+
+3. Repeated-action detection for Macro's tool loop.
+   OpenJarvis LoopGuard tracks repeated calls and alternating cycles, with a
+   separate allowance for polling tools. Macro already caps rounds/calls and
+   requires actual effect receipts. A per-turn repeat/cycle guard could terminate
+   an ineffective retry earlier, while allowing legitimate polling and explicit
+   repeated user requests. Mutations require particular care: never replay a
+   successful write merely to obtain a better response. Do not globally deduplicate
+   user actions or retain hashes of private arguments across turns.
+   This is a proposed separate behavior change, not part of today's LokLM repair.
+
+4. More complete benchmark records.
+   OpenJarvis reports sample/error counts and latency percentiles as well as token
+   throughput. LokLM comparisons should additionally record cold versus warm load,
+   full process-tree RAM, VRAM, first visible response, cancellation latency,
+   installed/runtime bytes and exact model/source/build identity. Compare the same
+   workload and UI; report failures alongside successful timing samples. Never
+   infer UI framework performance from an Electron-versus-Tauri process comparison.
+   Energy measurements need an identified measurement basis and hardware support;
+   no energy or speed claim follows from importing a measurement interface.
+
+Current adoption boundary
+
+Macro already has the first local request-trace/configuration-comparison slice.
+This review adds no framework dependency, training job, engine replacement or
+automatic routing. LokLM resumes at its preserved document-parity and native
+model-file validation checkpoints. Historical successful binaries remain separate
+from uncompiled or interrupted source; full GPU and second-engine acceptance
+remain required before release claims.
+
+Manual review: compare the linked official descriptions with the local APIs named
+above. This is an architecture review, so it has no executable test of its own;
+implementation acceptance remains in each existing subsystem's tests and reports.
