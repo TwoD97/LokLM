@@ -1,8 +1,8 @@
 # Single-owner enrollment state and queue
 
-This isolated directory binds the existing LiveSync service API and implements bounded local ownership state. It is not wired into the daemon. No user vault, actual PouchDB write, encrypted replication or filesystem reflection was exercised by the synthetic owner tests. No production CLI, Dockerfile or default configuration changed.
+This directory binds the existing LiveSync service API and implements bounded local ownership state. The opt-in daemon hook and Docker target now exist as source; the compiled owner image and complete actual owner workflow are still unaccepted. No user vault, actual PouchDB write, encrypted replication or filesystem reflection was exercised by the synthetic owner tests. Default deployment remains disabled; see [NOTE_OWNER_DEPLOYMENT.md](../NOTE_OWNER_DEPLOYMENT.md).
 
-The next code-only controller, inventory, protected mirror verifier, lifecycle/settings boundary and isolated CLI hook now exist; see [RUNTIME_INTEGRATION.md](RUNTIME_INTEGRATION.md). The sections below retain the primitive's database-only evidence separately from those new synthetic runtime tests. The private operator transport and actual encrypted integration remain pending.
+The next code-only controller, inventory, protected mirror verifier, lifecycle/settings boundary and isolated CLI hook now exist; see [RUNTIME_INTEGRATION.md](RUNTIME_INTEGRATION.md). The sections below retain the primitive's database-only evidence separately from those new synthetic runtime tests. The private operator transport has separate actual Linux socket evidence; actual composed CLI and encrypted owner integration remain pending.
 
 ## Implemented boundary
 

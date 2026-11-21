@@ -1,6 +1,6 @@
 # Private operator channel — code candidate, runtime acceptance pending
 
-The next separate slice now implements `socket-policy.mjs`, `socket-protocol.mjs`, `socket-server.mjs` and `control-client.mjs`, bound by the explicit owner daemon start. No listener has been launched and deployment defaults remain unchanged. No second PouchDB process or new secret is introduced. The actual daemon remains unaccepted until the transport, real CLI and encrypted-note fixtures pass.
+The next separate slice now implements `socket-policy.mjs`, `socket-protocol.mjs`, `socket-server.mjs` and `control-client.mjs`, bound by the explicit owner daemon start. The isolated Linux transport fixture has run; the composed CLI owner listener has not been accepted. Deployment defaults remain unchanged. No second PouchDB process or new secret is introduced. The actual daemon remains unaccepted until the transport, real CLI and encrypted-note fixtures pass.
 
 ## Proposed local authority
 

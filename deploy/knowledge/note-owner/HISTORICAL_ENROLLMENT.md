@@ -20,7 +20,7 @@ An initial test incorrectly injected this change on the second identity read, be
 
 ## Rust indexing prerequisite
 
-The current Rust `FilesystemVault::scan` rejects the entire scan when any Markdown note lacks a valid `loklm_id`. It does not silently exclude that note. An existing index is preserved on scan failure. Therefore the real integration fixture must first prove that historical bytes stay untouched through activation, new-note enrollment and restart; then explicitly review and approve its historical fixture note before requiring successful indexing of the whole vault. Do not weaken this scanner invariant to make the fixture pass. An operator who leaves older notes unapproved must see that readiness remains incomplete.
+The current Rust `Vault::scan` rejects the entire scan when any Markdown note lacks a valid `loklm_id`. It does not silently exclude that note. An existing index is preserved on scan failure. Therefore the real integration fixture must first prove that historical bytes stay untouched through activation, new-note enrollment and restart; then explicitly review and approve its historical fixture note before requiring successful indexing of the whole vault. Do not weaken this scanner invariant to make the fixture pass. An operator who leaves older notes unapproved must see that readiness remains incomplete.
 
 ## Manual testing
 
