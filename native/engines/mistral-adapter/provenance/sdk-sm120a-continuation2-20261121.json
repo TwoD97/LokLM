@@ -1,0 +1,1813 @@
+{
+  "scope": "Compiler-only SM120a continuation2; not runtime or full SDK acceptance",
+  "status": {
+    "state": "finished",
+    "started_utc": "2026-11-21T17:49:36Z",
+    "time_limit_seconds": 2700,
+    "free_memory_floor_bytes": 6442450944,
+    "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+    "argv": [
+      "cargo",
+      "check",
+      "--offline",
+      "--locked",
+      "--no-default-features",
+      "--features",
+      "cuda",
+      "--all-targets",
+      "-j",
+      "1",
+      "-vv"
+    ],
+    "partial_target_before": {
+      "manifest_sha256": "fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28",
+      "file_count": 39,
+      "bytes": 109129095,
+      "coverage": "Completed Candle native/PTX outputs, cache, ptx.rs and Cargo Candle fingerprints only; not a duplicate full-target hash inventory",
+      "native_checkpointed": 15,
+      "ptx_checkpointed": 11
+    },
+    "initial_disk_free_bytes": 71908605952,
+    "before": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+      "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+      "audited_build_sources": {
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+      },
+      "adapter_identity": {
+        "commit": "910878c3ed5ca4a533c74db51d6bf1e86c23a6b8",
+        "repository_tree": "5409455d7a26775e9c30b11b0c997e25e964d6e8",
+        "adapter_tree": "f4db7d4843fd085e99e03f00a1028776159af02a"
+      },
+      "adapter_clean": true
+    },
+    "initial_free_bytes": 19834499072,
+    "affinity_mask": 3,
+    "environment_overrides": {
+      "CARGO_TARGET_DIR": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_NET_OFFLINE": "true",
+      "CUDA_HOME": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDA_PATH": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDAFORGE_HOME": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\cudaforge",
+      "CUDAFORGE_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "CUDA_COMPUTE_CAP": "120a",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_NO_LAZY_FETCH": "1",
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "protocol.allow",
+      "GIT_CONFIG_VALUE_0": "never",
+      "NVCC_APPEND_FLAGS": "-Xcompiler=/Zc:preprocessor --verbose"
+    },
+    "pid": 8116,
+    "termination_reason": "deadline",
+    "termination_detected": {
+      "event": "termination_condition_detected",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.266097+00:00",
+      "elapsed_seconds": 2700.0,
+      "reason": "deadline",
+      "active_processes": 8,
+      "free_bytes": 18818916352,
+      "child_exit_code": null
+    },
+    "terminate_job_before": {
+      "event": "before_TerminateJobObject",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.266097+00:00",
+      "elapsed_seconds": 2700.0,
+      "code": 124
+    },
+    "terminate_job_after": {
+      "event": "after_TerminateJobObject",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.266097+00:00",
+      "elapsed_seconds": 2700.0,
+      "result": true
+    },
+    "child_wait_before": {
+      "event": "before_child_wait",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.266097+00:00",
+      "elapsed_seconds": 2700.0
+    },
+    "child_wait_after": {
+      "event": "after_child_wait",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.268234+00:00",
+      "elapsed_seconds": 2700.0,
+      "exit_code": 124
+    },
+    "quiescence_before": {
+      "event": "before_job_quiescence_wait",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.268234+00:00",
+      "elapsed_seconds": 2700.0
+    },
+    "quiescence_after": {
+      "event": "after_job_quiescence_wait",
+      "monotonic_seconds": 79733.078,
+      "utc": "2026-11-21T18:34:37.268234+00:00",
+      "elapsed_seconds": 2700.0,
+      "active_processes": 0
+    },
+    "exit_code": 124,
+    "elapsed_seconds": 2700.0,
+    "minimum_free_bytes": 18588291072,
+    "owned_active_processes": 0,
+    "telemetry_delivery": {
+      "dropped": 0,
+      "errors": 0,
+      "delivered": 330,
+      "pending": 0,
+      "writer_alive": false
+    },
+    "after": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+      "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+      "audited_build_sources": {
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+        "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+        "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+      },
+      "adapter_identity": {
+        "commit": "910878c3ed5ca4a533c74db51d6bf1e86c23a6b8",
+        "repository_tree": "5409455d7a26775e9c30b11b0c997e25e964d6e8",
+        "adapter_tree": "f4db7d4843fd085e99e03f00a1028776159af02a"
+      },
+      "adapter_clean": true
+    },
+    "host_preprocessor_command_count": 0,
+    "target_bytes": 1687309482
+  },
+  "before_after_equal": true,
+  "native_stage_progress": {
+    "before_after_equal": true,
+    "batches": {
+      "mistralrs-quant": {
+        "out": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out",
+        "objects": [
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq-9962ef007a1610fb.o",
+            "bytes": 1041848,
+            "sha256": "17a82ba82101db6db9d9b9c58a791d9fdff4d6e7b7773f642f6393dce7b30010",
+            "mtime_ns": 1795283489068319300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq_gemm-631e3a57890da669.o",
+            "bytes": 1052164,
+            "sha256": "93dcb9cf2734ce77b7641b21af8c73d528f95f3e085f2433a9e922e34ccb4b6c",
+            "mtime_ns": 1795283494901373000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8-1985091c269bb0b.o",
+            "bytes": 170675,
+            "sha256": "cae36369602b8db7d89e4008ae53cd41ad391e57a77c7ae9315084b332491e7f",
+            "mtime_ns": 1795283515453295300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_gemm-127e0adad10486d3.o",
+            "bytes": 104148,
+            "sha256": "4130742aa8b74c6b8c4e85eaf5bb0eb016a9bda944d69c1c4cfc62e9de0613a8",
+            "mtime_ns": 1795283518527876400
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_mma-c8bae90656cba26c.o",
+            "bytes": 145566,
+            "sha256": "407de020a7c6882a3057ea20aaf6ad0ae6ee76a617a2f24effa39b456163261c",
+            "mtime_ns": 1795283521783542300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dequant-d671951b6d12fd3c.o",
+            "bytes": 357722,
+            "sha256": "7f49946afdfe9fde8b6f5b6a65e13cfd2ccabff60025093de010f1c29d99afdd",
+            "mtime_ns": 1795283512500901800
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dynamic_lora-1d57eaf819c06085.o",
+            "bytes": 83479,
+            "sha256": "1d006df80a7a8b32b84dff0bccee01b606e5818f65719c930382151f4463f034",
+            "mtime_ns": 1795283587236988300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\fused_rms_norm_fp8-109d51f0147f8dcb.o",
+            "bytes": 172856,
+            "sha256": "ca5d8c98cb46c49b661901afea382e6872694688c6ff84f842a13fe513765174",
+            "mtime_ns": 1795283524982179100
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gated_mix-fc9fa9f62daa8caa.o",
+            "bytes": 583194,
+            "sha256": "32a3ce1177b1fcac3065835d6f14f5621356e3063509c91d70b89df71744e0df",
+            "mtime_ns": 1795283547747952000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gather_rows-984bcb6680a45ad.o",
+            "bytes": 1644328,
+            "sha256": "8d3d2d597f1a05499c7d1c16fa2f93d7c7c7260aa7fb198141a0ca6711be8702",
+            "mtime_ns": 1795283532162664200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gelu_tanh_and_mul-76267e90abe17cd.o",
+            "bytes": 66854,
+            "sha256": "80cc2a9b56253ffdb84fe253ddd974e1b81d4461c952b60cbf8b133484bf52f9",
+            "mtime_ns": 1795285610356977300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gemv-57e95d8ae893bfa3.o",
+            "bytes": 1925749,
+            "sha256": "5eaa8c77ae5b739b27ce33975ddd2af029a59ede5043ea7835290be634998aab",
+            "mtime_ns": 1795283543385457900
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\grouped_fp8-4b831244eab9ece8.o",
+            "bytes": 3008425,
+            "sha256": "227f480f609bad212e6be6da4ea910d38787230a82697ebe6f12b44597a3e37d",
+            "mtime_ns": 1795285625901448000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq-f1fe6177841ab406.o",
+            "bytes": 183541,
+            "sha256": "3fd4a2574aa5808058473e5787380211450e03b87b759790d38a7de9f5d9e642",
+            "mtime_ns": 1795283566460849500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq_bitpack-f66db89f200c42cf.o",
+            "bytes": 73624,
+            "sha256": "0b070f8ea05ec87cd879eb4c75b943c417ebadb7c04e1eeea9590120014773bc",
+            "mtime_ns": 1795283568727568700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\indexed_moe-1be6921897cb3158.o",
+            "bytes": 880255,
+            "sha256": "357eaa7a896c5b630f8015525fc49c3d929e8d412d38f76aa3b4dfc79fdb16be",
+            "mtime_ns": 1795283575203416500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_conv-672a05d01e4a4634.o",
+            "bytes": 257762,
+            "sha256": "287180e3fd3546fa4391dcd266ea90a916c6469887f773e1d43c7074185e9fc1",
+            "mtime_ns": 1795285674387348500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_spatial_conv-e469078378eb68b4.o",
+            "bytes": 84463,
+            "sha256": "ad493143c6caa6dc7183de51d7ef5048e68de9cc916465e603e049bae86a1336",
+            "mtime_ns": 1795285676965186800
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mapped-bef4493f953b808b.o",
+            "bytes": 27781,
+            "sha256": "b0275da0fe74090d0d407717f9492ea2e39b00bb9b794f130a5df3932a973384",
+            "mtime_ns": 1795283869844695300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_bf16-36f6c4188c3f31bb.o",
+            "bytes": 8792447,
+            "sha256": "a52606ebb9a2c20bc0fa7e8d9e6cce01e15b7bc19c70b4c1f65efe4d645c4f41",
+            "mtime_ns": 1795283660498977500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_f16-53964fe4c4ed8195.o",
+            "bytes": 8213653,
+            "sha256": "5537f6f7aeeb2ac4c1e9a514f54afcd99ed51c56952b05918a8fb8bdc03d4167",
+            "mtime_ns": 1795283718338522500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_gguf_affine_repack-1ba184acfac8ced7.o",
+            "bytes": 658521,
+            "sha256": "c64f8c1f1385196e11bc50a1486d0a2b1cd9d941d7f3802716b438ef49f5c0ce",
+            "mtime_ns": 1795283551790912700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_bf16-5df225bbf198990a.o",
+            "bytes": 5815167,
+            "sha256": "a534d37339d69f95e37bd7394c235ac83b45a80a0b4738b4242b8ae31cf0727a",
+            "mtime_ns": 1795283756653891700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_f16-5afbecbf32f37cdb.o",
+            "bytes": 5595891,
+            "sha256": "6e83aa21449279696380f83b88fa2fa9fadd3674fc3c9e6e7b434973c6ae27f2",
+            "mtime_ns": 1795283794042003500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_bf16-4835aeb5db38b824.o",
+            "bytes": 5352155,
+            "sha256": "808c1794d2eeb06fe49d2bf0d5bcd14651baed89cae624e010b2e4a9aa2d1b3e",
+            "mtime_ns": 1795283829438893000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_f16-494c415c8e039818.o",
+            "bytes": 5154470,
+            "sha256": "3c1b5c6ad772d5b272c944d7033e0f11e373b1c98f1a2a154001c805d08f8fcc",
+            "mtime_ns": 1795283864262290000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_repack-f5b678eccf54b5d6.o",
+            "bytes": 162267,
+            "sha256": "3a0f8ef1995fdec23f9792aa9895df39b02a0f0452b6b9106f58d9be87f2391c",
+            "mtime_ns": 1795283867879891200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q2_k-4b6409d0a5fbd062.o",
+            "bytes": 4563197,
+            "sha256": "c350e723cb651a5de6aad4152d6fb6d9bc630dc42754861a3e989fa488a80dc0",
+            "mtime_ns": 1795283918415879400
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q3_k-b3531caa575c3264.o",
+            "bytes": 4175467,
+            "sha256": "3756827878c9ea3dc5d283a5e2a1ab324adc31401bba878058f3505bc818d023",
+            "mtime_ns": 1795283958387968000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_0-284e17e52a2d819.o",
+            "bytes": 3868398,
+            "sha256": "3bb4b002ea0f36dbfdba90ad5319d0b864ca00162313ce853a415df31b2f9df3",
+            "mtime_ns": 1795283993293953700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_1-b8857d9cedec1184.o",
+            "bytes": 4092907,
+            "sha256": "6dcd0ceb981ec72f3c3ea71bd1dd5c897f34acb8eae8083b47d8d58b443ad8bf",
+            "mtime_ns": 1795284028985546900
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_k-65fe87826831146a.o",
+            "bytes": 4078139,
+            "sha256": "a05e01a2ef8b23bf6b14a3fb2ef95e9f37b8c2c9a9ea7b6db14df463b7944de1",
+            "mtime_ns": 1795285185552908200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_0-7dedc0f01e61e422.o",
+            "bytes": 4071662,
+            "sha256": "bcbfca0866be0e0435d95cb801fbe9c1fddd3bca33b81586c6e421ddbb2dec38",
+            "mtime_ns": 1795285228495967000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_1-eb151c372ec34793.o",
+            "bytes": 4264693,
+            "sha256": "58499b4cc82409120e6f40f4a66740a1a1f9f7c4645ca71383420b4a45fea4f6",
+            "mtime_ns": 1795285270755616500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_k-dd829c253e22f500.o",
+            "bytes": 4133627,
+            "sha256": "a75a046536291b8dffb0e662933a247efc5db46a81e587f224763c9f3b4f3315",
+            "mtime_ns": 1795285310520864300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q6_k-868cd8686172dbc0.o",
+            "bytes": 4243522,
+            "sha256": "1b85ded5926f1a2e122e58d74908062c045a250d98843fb14217aa5f4a51ac5c",
+            "mtime_ns": 1795285358027523900
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q8_0-c2250e5ee23c198a.o",
+            "bytes": 3616916,
+            "sha256": "48e47b13a7d1d933a9cd8a3314a4253c7e8ba8438726fcedb373ad7b6be7d350",
+            "mtime_ns": 1795285396300562600
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_moe_compact-7dbcebe85917a61.o",
+            "bytes": 7496565,
+            "sha256": "85a3e59fe4d605a012a417de727c5406649755c0906b62370a8f654587d11f3a",
+            "mtime_ns": 1795285487450939500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_quantize-a64056664615349a.o",
+            "bytes": 373069,
+            "sha256": "7c03e361f7d807a230fd4b81fbd5b15d3fe22232677d2690bd52dbde5093f74d",
+            "mtime_ns": 1795285490875514100
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_gguf-5d7ad49a06f3e930.o",
+            "bytes": 4657400,
+            "sha256": "808ec8eb98adb4b9ca2a4cd17ef82ac1facb25cd258bb508662cfd15418adc89",
+            "mtime_ns": 1795285603159481400
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_prefetch-f3b2e55b3bd35401.o",
+            "bytes": 839212,
+            "sha256": "e6e919af051f8131d180b53c2b64f18c68515af9479604cbebdfb754d67f7355",
+            "mtime_ns": 1795285607810728400
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_align-d43ea4b3402f0c4e.o",
+            "bytes": 225946,
+            "sha256": "2dbe5d19aa2b927030861bad67e6299cfab722633b53419fdca7a0c9d50a007f",
+            "mtime_ns": 1795285641177567100
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_decode_prefetch-488304fd28e690bd.o",
+            "bytes": 1826757,
+            "sha256": "d4f2cf9ccd5ffce1431065a35db6ac3d1c398ac77a399106a1568a3bfb4dda65",
+            "mtime_ns": 1795283584530709500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_grouped-76bca3ea295349c3.o",
+            "bytes": 841897,
+            "sha256": "f454fdfb86c9f52fc8d998d51522318195fc529ac51df36cbeba6f6ac3538d86",
+            "mtime_ns": 1795285650926654500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm-3a7d21a15f07437b.o",
+            "bytes": 238637,
+            "sha256": "eadb9da1424eb1b732af3c62971beab82bfccd77bb652b1c6a342cb63162b92a",
+            "mtime_ns": 1795285654744775800
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm_wmma-5e93d62f51936c06.o",
+            "bytes": 123772,
+            "sha256": "585b0958dfd6d893f288ba7b78e8fb49c86829f44f8d5601f630251d0d0c2790",
+            "mtime_ns": 1795285657813755700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp8-68a15f026eeae77d.o",
+            "bytes": 346428,
+            "sha256": "c298b3c96fd5664acc87fb7757cf4c7eee292559dda98aa5fd5f3b4b0ba656f3",
+            "mtime_ns": 1795285661175518400
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_decode-85e254a101dde11b.o",
+            "bytes": 116159,
+            "sha256": "4ba10fe74291b25da322abaeb5b6e823831e2cadd190d17894463856ba9397b5",
+            "mtime_ns": 1795285663965637500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_prepare-b204b4d51aa257f8.o",
+            "bytes": 203522,
+            "sha256": "a052bab9637b2ac0702ca5182f8a0f13f6746369f680277080c32ecdfe39a2cb",
+            "mtime_ns": 1795285666923773500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_w4a16-ea520c63fb859979.o",
+            "bytes": 379014,
+            "sha256": "1e1dad8720795788e6ba4cf642b10fb0fa817e2413560088ba710e25f29aac29",
+            "mtime_ns": 1795285671188502200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\ops-605c6316d1cc244d.o",
+            "bytes": 3374094,
+            "sha256": "3f07c74f5dfffd4c74f1260f18912f573a72e18d5b79d25b2128d3701e81ffe2",
+            "mtime_ns": 1795285703020842000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\pack_rows-6d5ae437f8685d67.o",
+            "bytes": 63645,
+            "sha256": "9fb2be13d1ef7e664518d6d0d3b678e7f6a41bb61b992aff5993f2f5940a8c4c",
+            "mtime_ns": 1795283534820159000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\q_gemm-e808b3614c90bcd4.o",
+            "bytes": 1418076,
+            "sha256": "40449a333cea24c3c84d13aa27ba6c4b09bc7d8d01c8e2d53f8fe1e33a0ed9a1",
+            "mtime_ns": 1795283563504454000
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\rotary-7c737173385b0834.o",
+            "bytes": 170810,
+            "sha256": "2073da490fb9310e8e79e83fe4f7e3f8dba58b784ae7611f8bb30d60264ad3b3",
+            "mtime_ns": 1795285708211389200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_afq-a7a4e3311fb8d95.o",
+            "bytes": 3733921,
+            "sha256": "2c25834eaa8ea3dd34172266ba36c400087ee007bf99672e72e78a003810f195",
+            "mtime_ns": 1795285726600361800
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp4-9d70b78c24e6c4de.o",
+            "bytes": 1985446,
+            "sha256": "7128e4949629cfdcef7c654c3420077ac64d2dc6ad3efaea149d6102c29ad207",
+            "mtime_ns": 1795285738745870300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp8-bcef1db3ef7aaaea.o",
+            "bytes": 1256882,
+            "sha256": "9f9e073f51e8a1dbb8a4d151a53b1ea56f01c425a903a6cfe21395f7b61ebcef",
+            "mtime_ns": 1795285746667418700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_moe_lora-59e1d1ae832ed693.o",
+            "bytes": 872741,
+            "sha256": "d58bb03b43ed22ed19f64a6e15217f81012780b7b9504e0a680bd88c0d8b71c0",
+            "mtime_ns": 1795283601377473600
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\scalar_fp8-9b4595745dd139b4.o",
+            "bytes": 80005,
+            "sha256": "7d19cd45632e633c72bb7fa9e04755b8a8c1b677bd5692136996e03a204369d6",
+            "mtime_ns": 1795285749296067700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\sparse_attention_reduce-b55e54efaf92361b.o",
+            "bytes": 57031,
+            "sha256": "d4316c20ae8dfd8c5f29ddd4b065b9210d8309cdc44ac41efb7435117ca6e2e8",
+            "mtime_ns": 1795285705540622200
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\weighted_reduce-f76477c1ac5582cc.o",
+            "bytes": 171502,
+            "sha256": "96cc9dd117f2dad79fde892102ff066b7a635a0b4db9abf765289d2fc68ae351",
+            "mtime_ns": 1795285643965709100
+          }
+        ],
+        "archives": [
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\mistralrsquant.lib",
+            "bytes": 124852584,
+            "sha256": "90c93b3e6b4467d4c045a786e494cb4010bfe5a18d468d2e91209df31164a836"
+          }
+        ],
+        "caches": [
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\.cudaforge_cache.json",
+            "sha256": "1a8069b2c179434629f4a328ce04400446aef6a45c203ab310d6efa92c1e889c",
+            "entries": 61,
+            "records": [
+              {
+                "key": "kernels\\marlin\\marlin_matmul_f16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_f16-494c415c8e039818.o",
+                "record": {
+                  "content_hash": "0c9c8cd0b9821119a503b08d5e55379c4f2aa37504814533d81b908aa145048f",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_f16-494c415c8e039818.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_matmul_f16.cu",
+                "source_sha256": "0c9c8cd0b9821119a503b08d5e55379c4f2aa37504814533d81b908aa145048f",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3c1b5c6ad772d5b272c944d7033e0f11e373b1c98f1a2a154001c805d08f8fcc"
+              },
+              {
+                "key": "kernels\\blockwise_fp8\\blockwise_fp8_gemm.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_gemm-127e0adad10486d3.o",
+                "record": {
+                  "content_hash": "07495a34864f7a802d5ccf3074725cbe0a308ef85fd69344611369bcc70e7d19",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_gemm-127e0adad10486d3.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\blockwise_fp8\\blockwise_fp8_gemm.cu",
+                "source_sha256": "07495a34864f7a802d5ccf3074725cbe0a308ef85fd69344611369bcc70e7d19",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "4130742aa8b74c6b8c4e85eaf5bb0eb016a9bda944d69c1c4cfc62e9de0613a8"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_quantize.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_quantize-a64056664615349a.o",
+                "record": {
+                  "content_hash": "c857ba32de6b1c1251d7adf765b57df44e4080b35c76c5662a3fe36f6e94e942",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_quantize-a64056664615349a.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_quantize.cu",
+                "source_sha256": "c857ba32de6b1c1251d7adf765b57df44e4080b35c76c5662a3fe36f6e94e942",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "7c03e361f7d807a230fd4b81fbd5b15d3fe22232677d2690bd52dbde5093f74d"
+              },
+              {
+                "key": "kernels\\ops\\lfm3_spatial_conv.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_spatial_conv-e469078378eb68b4.o",
+                "record": {
+                  "content_hash": "739cb7c3831041538cd4f6948211e21c4a6173ee5d5cd50a333fd283b5afba57",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_spatial_conv-e469078378eb68b4.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\ops\\lfm3_spatial_conv.cu",
+                "source_sha256": "739cb7c3831041538cd4f6948211e21c4a6173ee5d5cd50a333fd283b5afba57",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "ad493143c6caa6dc7183de51d7ef5048e68de9cc916465e603e049bae86a1336"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q6_k.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q6_k-868cd8686172dbc0.o",
+                "record": {
+                  "content_hash": "84f2952331854a3b62bfdc0d060d2c086f38bb7c6017c17eb16cf72a063f565d",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q6_k-868cd8686172dbc0.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q6_k.cu",
+                "source_sha256": "84f2952331854a3b62bfdc0d060d2c086f38bb7c6017c17eb16cf72a063f565d",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "1b85ded5926f1a2e122e58d74908062c045a250d98843fb14217aa5f4a51ac5c"
+              },
+              {
+                "key": "kernels\\embedding\\gather_rows.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gather_rows-984bcb6680a45ad.o",
+                "record": {
+                  "content_hash": "e84dc2092e2e10e6b58b2007e814b149f133ec31adf55144033101b8aa5c9099",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gather_rows-984bcb6680a45ad.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\embedding\\gather_rows.cu",
+                "source_sha256": "e84dc2092e2e10e6b58b2007e814b149f133ec31adf55144033101b8aa5c9099",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "8d3d2d597f1a05499c7d1c16fa2f93d7c7c7260aa7fb198141a0ca6711be8702"
+              },
+              {
+                "key": "kernels\\nvfp4_decode\\nvfp4_prepare.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_prepare-b204b4d51aa257f8.o",
+                "record": {
+                  "content_hash": "503b551d0b3f33ebf374f2746ff3915d90d7c97c8d002d660e13a03453b0faf8",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_prepare-b204b4d51aa257f8.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\nvfp4_decode\\nvfp4_prepare.cu",
+                "source_sha256": "503b551d0b3f33ebf374f2746ff3915d90d7c97c8d002d660e13a03453b0faf8",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "a052bab9637b2ac0702ca5182f8a0f13f6746369f680277080c32ecdfe39a2cb"
+              },
+              {
+                "key": "kernels\\gptq\\q_gemm.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\q_gemm-e808b3614c90bcd4.o",
+                "record": {
+                  "content_hash": "1f8fe275e1d25d531108c4aee400a1679e41e47c7428264c340d4729d1113795",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\q_gemm-e808b3614c90bcd4.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\gptq\\q_gemm.cu",
+                "source_sha256": "1f8fe275e1d25d531108c4aee400a1679e41e47c7428264c340d4729d1113795",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "40449a333cea24c3c84d13aa27ba6c4b09bc7d8d01c8e2d53f8fe1e33a0ed9a1"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q4_k.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_k-65fe87826831146a.o",
+                "record": {
+                  "content_hash": "cb236355fc58a9d9acaf5a2d84af22783ba0eaeb73431bbb3f43b797aa195c5c",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_k-65fe87826831146a.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q4_k.cu",
+                "source_sha256": "cb236355fc58a9d9acaf5a2d84af22783ba0eaeb73431bbb3f43b797aa195c5c",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "a05e01a2ef8b23bf6b14a3fb2ef95e9f37b8c2c9a9ea7b6db14df463b7944de1"
+              },
+              {
+                "key": "kernels\\scalar_fp8\\scalar_fp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\scalar_fp8-9b4595745dd139b4.o",
+                "record": {
+                  "content_hash": "b8c7d0a02ed9cf7baa33c2d550a80c74bd9ebf3a7978dddb004949f5a7bad7d8",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\scalar_fp8-9b4595745dd139b4.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\scalar_fp8\\scalar_fp8.cu",
+                "source_sha256": "b8c7d0a02ed9cf7baa33c2d550a80c74bd9ebf3a7978dddb004949f5a7bad7d8",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "7d19cd45632e633c72bb7fa9e04755b8a8c1b677bd5692136996e03a204369d6"
+              },
+              {
+                "key": "kernels\\ops\\sparse_attention_reduce.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\sparse_attention_reduce-b55e54efaf92361b.o",
+                "record": {
+                  "content_hash": "728391419f4076a60f35b98a752d10cd40b09848fe51608625730a952a4ec1c7",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\sparse_attention_reduce-b55e54efaf92361b.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\ops\\sparse_attention_reduce.cu",
+                "source_sha256": "728391419f4076a60f35b98a752d10cd40b09848fe51608625730a952a4ec1c7",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "d4316c20ae8dfd8c5f29ddd4b065b9210d8309cdc44ac41efb7435117ca6e2e8"
+              },
+              {
+                "key": "kernels\\hqq\\hqq_bitpack.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq_bitpack-f66db89f200c42cf.o",
+                "record": {
+                  "content_hash": "58c73cdf136ffb3bd9961a7c28a8ad286db9fbd2677a97e0ff7f8b5374737e47",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq_bitpack-f66db89f200c42cf.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\hqq\\hqq_bitpack.cu",
+                "source_sha256": "58c73cdf136ffb3bd9961a7c28a8ad286db9fbd2677a97e0ff7f8b5374737e47",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "0b070f8ea05ec87cd879eb4c75b943c417ebadb7c04e1eeea9590120014773bc"
+              },
+              {
+                "key": "kernels\\moe\\grouped_fp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\grouped_fp8-4b831244eab9ece8.o",
+                "record": {
+                  "content_hash": "1a359a653c7c3ab897eb26701cc41d68c44e6180bde5c4cdecbabb32c4d14a46",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\grouped_fp8-4b831244eab9ece8.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\moe\\grouped_fp8.cu",
+                "source_sha256": "1a359a653c7c3ab897eb26701cc41d68c44e6180bde5c4cdecbabb32c4d14a46",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "227f480f609bad212e6be6da4ea910d38787230a82697ebe6f12b44597a3e37d"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q4_0.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_0-284e17e52a2d819.o",
+                "record": {
+                  "content_hash": "9643232bcc44ba4cf5cdf053977d6fe54cd8cf52ed53736e237266499ada60af",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_0-284e17e52a2d819.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q4_0.cu",
+                "source_sha256": "9643232bcc44ba4cf5cdf053977d6fe54cd8cf52ed53736e237266499ada60af",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3bb4b002ea0f36dbfdba90ad5319d0b864ca00162313ce853a415df31b2f9df3"
+              },
+              {
+                "key": "kernels\\ops\\lfm3_conv.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_conv-672a05d01e4a4634.o",
+                "record": {
+                  "content_hash": "2318da95a4321259add7982b73ef1d49e3ca4bc90e49fd31be10997d2c468c46",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\lfm3_conv-672a05d01e4a4634.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\ops\\lfm3_conv.cu",
+                "source_sha256": "2318da95a4321259add7982b73ef1d49e3ca4bc90e49fd31be10997d2c468c46",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "287180e3fd3546fa4391dcd266ea90a916c6469887f773e1d43c7074185e9fc1"
+              },
+              {
+                "key": "kernels\\moe\\gelu_tanh_and_mul.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gelu_tanh_and_mul-76267e90abe17cd.o",
+                "record": {
+                  "content_hash": "fb2c6baa6cb4f8cad67278123f90c7f55bde2a0b26ec140991ae594b2c50a380",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gelu_tanh_and_mul-76267e90abe17cd.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\moe\\gelu_tanh_and_mul.cu",
+                "source_sha256": "fb2c6baa6cb4f8cad67278123f90c7f55bde2a0b26ec140991ae594b2c50a380",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "80cc2a9b56253ffdb84fe253ddd974e1b81d4461c952b60cbf8b133484bf52f9"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q8_0.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q8_0-c2250e5ee23c198a.o",
+                "record": {
+                  "content_hash": "c475d205696ec32145a4196884e24cf98a702a730a1ee952eb9d25c304166b0e",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q8_0-c2250e5ee23c198a.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q8_0.cu",
+                "source_sha256": "c475d205696ec32145a4196884e24cf98a702a730a1ee952eb9d25c304166b0e",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "48e47b13a7d1d933a9cd8a3314a4253c7e8ba8438726fcedb373ad7b6be7d350"
+              },
+              {
+                "key": "kernels\\blockwise_fp8\\blockwise_fp8_mma.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_mma-c8bae90656cba26c.o",
+                "record": {
+                  "content_hash": "071a02a247f8aa68ca4c511f4877b0ef38292a5b1c73caf442cd797a1c0a245b",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8_mma-c8bae90656cba26c.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\blockwise_fp8\\blockwise_fp8_mma.cu",
+                "source_sha256": "071a02a247f8aa68ca4c511f4877b0ef38292a5b1c73caf442cd797a1c0a245b",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "407de020a7c6882a3057ea20aaf6ad0ae6ee76a617a2f24effa39b456163261c"
+              },
+              {
+                "key": "kernels\\blockwise_fp8\\blockwise_fp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8-1985091c269bb0b.o",
+                "record": {
+                  "content_hash": "c83bc4de2f75ef8f6c9e4621460395a488a26d82c08441669f6c9592426dc34b",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\blockwise_fp8-1985091c269bb0b.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\blockwise_fp8\\blockwise_fp8.cu",
+                "source_sha256": "c83bc4de2f75ef8f6c9e4621460395a488a26d82c08441669f6c9592426dc34b",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "cae36369602b8db7d89e4008ae53cd41ad391e57a77c7ae9315084b332491e7f"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q5_1.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_1-eb151c372ec34793.o",
+                "record": {
+                  "content_hash": "ce0a0c8e4a9b9577e4279c78e5797efbf8827234667bb560aa52dd063a2f1de6",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_1-eb151c372ec34793.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q5_1.cu",
+                "source_sha256": "ce0a0c8e4a9b9577e4279c78e5797efbf8827234667bb560aa52dd063a2f1de6",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "58499b4cc82409120e6f40f4a66740a1a1f9f7c4645ca71383420b4a45fea4f6"
+              },
+              {
+                "key": "kernels\\gguf_affine_packed\\marlin_gguf_affine_repack.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_gguf_affine_repack-1ba184acfac8ced7.o",
+                "record": {
+                  "content_hash": "66345ee8bbed7e3584d0e3bf381c64200ac61b95ce16a49032eaeba9aa17db3b",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_gguf_affine_repack-1ba184acfac8ced7.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\gguf_affine_packed\\marlin_gguf_affine_repack.cu",
+                "source_sha256": "66345ee8bbed7e3584d0e3bf381c64200ac61b95ce16a49032eaeba9aa17db3b",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "c64f8c1f1385196e11bc50a1486d0a2b1cd9d941d7f3802716b438ef49f5c0ce"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q5_0.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_0-7dedc0f01e61e422.o",
+                "record": {
+                  "content_hash": "183ec9e0f3113df43df30e6e74c572a9b8ee1f690b93ea0800938f0ed72f6115",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_0-7dedc0f01e61e422.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q5_0.cu",
+                "source_sha256": "183ec9e0f3113df43df30e6e74c572a9b8ee1f690b93ea0800938f0ed72f6115",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "bcbfca0866be0e0435d95cb801fbe9c1fddd3bca33b81586c6e421ddbb2dec38"
+              },
+              {
+                "key": "kernels\\rotary\\rotary.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\rotary-7c737173385b0834.o",
+                "record": {
+                  "content_hash": "7789d2ef07337c1f87d4dfb94b0d563c7b83171bf7215faab94b917a61a2c9e2",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\rotary-7c737173385b0834.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\rotary\\rotary.cu",
+                "source_sha256": "7789d2ef07337c1f87d4dfb94b0d563c7b83171bf7215faab94b917a61a2c9e2",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "2073da490fb9310e8e79e83fe4f7e3f8dba58b784ae7611f8bb30d60264ad3b3"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_affine_bf16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_bf16-36f6c4188c3f31bb.o",
+                "record": {
+                  "content_hash": "81be6efb3b3cdf684e8f97da0f48ae3c0e45679db457d4320e828b2c1d2cce25",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_bf16-36f6c4188c3f31bb.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_affine_bf16.cu",
+                "source_sha256": "81be6efb3b3cdf684e8f97da0f48ae3c0e45679db457d4320e828b2c1d2cce25",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "a52606ebb9a2c20bc0fa7e8d9e6cce01e15b7bc19c70b4c1f65efe4d645c4f41"
+              },
+              {
+                "key": "kernels\\routed_gemv\\routed_gemv_afq.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_afq-a7a4e3311fb8d95.o",
+                "record": {
+                  "content_hash": "fd99ff7bbeacce974767f158b4b7998ad38a2f5ef8f8778000a29d04b43fa652",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_afq-a7a4e3311fb8d95.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\routed_gemv\\routed_gemv_afq.cu",
+                "source_sha256": "fd99ff7bbeacce974767f158b4b7998ad38a2f5ef8f8778000a29d04b43fa652",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "2c25834eaa8ea3dd34172266ba36c400087ee007bf99672e72e78a003810f195"
+              },
+              {
+                "key": "kernels\\gemv\\gemv.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gemv-57e95d8ae893bfa3.o",
+                "record": {
+                  "content_hash": "b2be1936440116a02eddf160919e67a62409d1366cb008566900f2659b7d93f8",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gemv-57e95d8ae893bfa3.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\gemv\\gemv.cu",
+                "source_sha256": "b2be1936440116a02eddf160919e67a62409d1366cb008566900f2659b7d93f8",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "5eaa8c77ae5b739b27ce33975ddd2af029a59ede5043ea7835290be634998aab"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q4_1.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_1-b8857d9cedec1184.o",
+                "record": {
+                  "content_hash": "ed5eb42f842e6cc7d46547bbcbbd4560f774f8c36624e1d9960f66dbed005176",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q4_1-b8857d9cedec1184.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q4_1.cu",
+                "source_sha256": "ed5eb42f842e6cc7d46547bbcbbd4560f774f8c36624e1d9960f66dbed005176",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "6dcd0ceb981ec72f3c3ea71bd1dd5c897f34acb8eae8083b47d8d58b443ad8bf"
+              },
+              {
+                "key": "kernels\\afq\\afq_gemm.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq_gemm-631e3a57890da669.o",
+                "record": {
+                  "content_hash": "c01b3c6c683a947b6ec07bed3243a100560f9c9b680e6c1a57a57bd147f00a6a",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq_gemm-631e3a57890da669.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\afq\\afq_gemm.cu",
+                "source_sha256": "c01b3c6c683a947b6ec07bed3243a100560f9c9b680e6c1a57a57bd147f00a6a",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "93dcb9cf2734ce77b7641b21af8c73d528f95f3e085f2433a9e922e34ccb4b6c"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_repack.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_repack-f5b678eccf54b5d6.o",
+                "record": {
+                  "content_hash": "659f955946817143c95b34542bbaf835ef6eaa62c50395742efd2bc2e81d2742",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_repack-f5b678eccf54b5d6.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_repack.cu",
+                "source_sha256": "659f955946817143c95b34542bbaf835ef6eaa62c50395742efd2bc2e81d2742",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3a0f8ef1995fdec23f9792aa9895df39b02a0f0452b6b9106f58d9be87f2391c"
+              },
+              {
+                "key": "kernels\\memory\\mapped.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mapped-bef4493f953b808b.o",
+                "record": {
+                  "content_hash": "856c4d751736091ef20084622d0391272ab73cf3d2f6c9760ad8a978fbdcb769",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mapped-bef4493f953b808b.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\memory\\mapped.cu",
+                "source_sha256": "856c4d751736091ef20084622d0391272ab73cf3d2f6c9760ad8a978fbdcb769",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "b0275da0fe74090d0d407717f9492ea2e39b00bb9b794f130a5df3932a973384"
+              },
+              {
+                "key": "kernels\\bitsandbytes\\dequant.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dequant-d671951b6d12fd3c.o",
+                "record": {
+                  "content_hash": "5095a61c20c71413233f8ed64a4d39149cea80195ac1c2b41fd277adb27b7b28",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dequant-d671951b6d12fd3c.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\bitsandbytes\\dequant.cu",
+                "source_sha256": "5095a61c20c71413233f8ed64a4d39149cea80195ac1c2b41fd277adb27b7b28",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "7f49946afdfe9fde8b6f5b6a65e13cfd2ccabff60025093de010f1c29d99afdd"
+              },
+              {
+                "key": "kernels\\hqq\\hqq.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq-f1fe6177841ab406.o",
+                "record": {
+                  "content_hash": "7267b18afc2ef137422c311fc35481701e969482f8100d3fae2c2a6db637bfd4",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\hqq-f1fe6177841ab406.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\hqq\\hqq.cu",
+                "source_sha256": "7267b18afc2ef137422c311fc35481701e969482f8100d3fae2c2a6db637bfd4",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3fd4a2574aa5808058473e5787380211450e03b87b759790d38a7de9f5d9e642"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q2_k.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q2_k-4b6409d0a5fbd062.o",
+                "record": {
+                  "content_hash": "bee8865c0c973e06b554370e9862cadaf16fb2f3c61cc6915ced37bf9a0db61e",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q2_k-4b6409d0a5fbd062.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q2_k.cu",
+                "source_sha256": "bee8865c0c973e06b554370e9862cadaf16fb2f3c61cc6915ced37bf9a0db61e",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "c350e723cb651a5de6aad4152d6fb6d9bc630dc42754861a3e989fa488a80dc0"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q3_k.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q3_k-b3531caa575c3264.o",
+                "record": {
+                  "content_hash": "d0bd945b9212bd1cbd154e2ff3655e31ac97f0f8a99b2681f2064bd9a9798b9c",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q3_k-b3531caa575c3264.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q3_k.cu",
+                "source_sha256": "d0bd945b9212bd1cbd154e2ff3655e31ac97f0f8a99b2681f2064bd9a9798b9c",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3756827878c9ea3dc5d283a5e2a1ab324adc31401bba878058f3505bc818d023"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_moe_compact.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_moe_compact-7dbcebe85917a61.o",
+                "record": {
+                  "content_hash": "a12835f08ddf5e7df63b5a17daebda9594dfdc101986fc0a55f8219460cccaf7",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_moe_compact-7dbcebe85917a61.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_moe_compact.cu",
+                "source_sha256": "a12835f08ddf5e7df63b5a17daebda9594dfdc101986fc0a55f8219460cccaf7",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "85a3e59fe4d605a012a417de727c5406649755c0906b62370a8f654587d11f3a"
+              },
+              {
+                "key": "kernels\\afq\\afq.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq-9962ef007a1610fb.o",
+                "record": {
+                  "content_hash": "4d585ff8162610e876f9651ca3c67b7e5d5c971d23e7b7983df6199b8afa937e",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\afq-9962ef007a1610fb.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\afq\\afq.cu",
+                "source_sha256": "4d585ff8162610e876f9651ca3c67b7e5d5c971d23e7b7983df6199b8afa937e",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "17a82ba82101db6db9d9b9c58a791d9fdff4d6e7b7773f642f6393dce7b30010"
+              },
+              {
+                "key": "kernels\\moe\\weighted_reduce.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\weighted_reduce-f76477c1ac5582cc.o",
+                "record": {
+                  "content_hash": "79b4caf06ed7bed9ffc5281ed5a0a627b5c4d3190e15afdf1fa12bf1506ae1a3",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\weighted_reduce-f76477c1ac5582cc.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\moe\\weighted_reduce.cu",
+                "source_sha256": "79b4caf06ed7bed9ffc5281ed5a0a627b5c4d3190e15afdf1fa12bf1506ae1a3",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "96cc9dd117f2dad79fde892102ff066b7a635a0b4db9abf765289d2fc68ae351"
+              },
+              {
+                "key": "kernels\\indexed_moe\\indexed_moe.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\indexed_moe-1be6921897cb3158.o",
+                "record": {
+                  "content_hash": "e7a0471c05ff7b84574f3bab576f7572ec8dc33cde29bb654785f7525e338b17",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\indexed_moe-1be6921897cb3158.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\indexed_moe\\indexed_moe.cu",
+                "source_sha256": "e7a0471c05ff7b84574f3bab576f7572ec8dc33cde29bb654785f7525e338b17",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "357eaa7a896c5b630f8015525fc49c3d929e8d412d38f76aa3b4dfc79fdb16be"
+              },
+              {
+                "key": "kernels\\embedding\\pack_rows.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\pack_rows-6d5ae437f8685d67.o",
+                "record": {
+                  "content_hash": "5f403ae374af4f34cae2cff844e1a2eec00b9cfe82c3fe8c5e620c41b64eaa03",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\pack_rows-6d5ae437f8685d67.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\embedding\\pack_rows.cu",
+                "source_sha256": "5f403ae374af4f34cae2cff844e1a2eec00b9cfe82c3fe8c5e620c41b64eaa03",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "9fb2be13d1ef7e664518d6d0d3b678e7f6a41bb61b992aff5993f2f5940a8c4c"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_matmul_awq_f16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_f16-5afbecbf32f37cdb.o",
+                "record": {
+                  "content_hash": "f5c8ecdaac05a320b754a4d9d0d2c2fb1dcd42e2d8de90057869c20e193f8dc2",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_f16-5afbecbf32f37cdb.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_matmul_awq_f16.cu",
+                "source_sha256": "f5c8ecdaac05a320b754a4d9d0d2c2fb1dcd42e2d8de90057869c20e193f8dc2",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "6e83aa21449279696380f83b88fa2fa9fadd3674fc3c9e6e7b434973c6ae27f2"
+              },
+              {
+                "key": "kernels\\mmvq_gguf\\mmvq_gguf.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_gguf-5d7ad49a06f3e930.o",
+                "record": {
+                  "content_hash": "ba687d49f251202c3377539f5f85a6c7e22110e314a360a3b6c978258785c758",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_gguf-5d7ad49a06f3e930.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmvq_gguf\\mmvq_gguf.cu",
+                "source_sha256": "ba687d49f251202c3377539f5f85a6c7e22110e314a360a3b6c978258785c758",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "808ec8eb98adb4b9ca2a4cd17ef82ac1facb25cd258bb508662cfd15418adc89"
+              },
+              {
+                "key": "kernels\\mxfp4\\mxfp4_gemm_wmma.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm_wmma-5e93d62f51936c06.o",
+                "record": {
+                  "content_hash": "29fac7c5e15e4bf72603520bce14b390949693007c8db9846db4ab4da9ab8f37",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm_wmma-5e93d62f51936c06.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mxfp4\\mxfp4_gemm_wmma.cu",
+                "source_sha256": "29fac7c5e15e4bf72603520bce14b390949693007c8db9846db4ab4da9ab8f37",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "585b0958dfd6d893f288ba7b78e8fb49c86829f44f8d5601f630251d0d0c2790"
+              },
+              {
+                "key": "kernels\\mxfp8\\mxfp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp8-68a15f026eeae77d.o",
+                "record": {
+                  "content_hash": "5f6a233e82d06598637f4c3a327e20f202c9f7ea14ddb6ba1ecd158a97c58ae7",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp8-68a15f026eeae77d.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mxfp8\\mxfp8.cu",
+                "source_sha256": "5f6a233e82d06598637f4c3a327e20f202c9f7ea14ddb6ba1ecd158a97c58ae7",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "c298b3c96fd5664acc87fb7757cf4c7eee292559dda98aa5fd5f3b4b0ba656f3"
+              },
+              {
+                "key": "kernels\\ops\\ops.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\ops-605c6316d1cc244d.o",
+                "record": {
+                  "content_hash": "80fea43c29fa881b21cfc918e3ec96b966786d25b03ed5619ae095815a3ce8a1",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\ops-605c6316d1cc244d.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\ops\\ops.cu",
+                "source_sha256": "80fea43c29fa881b21cfc918e3ec96b966786d25b03ed5619ae095815a3ce8a1",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "3f07c74f5dfffd4c74f1260f18912f573a72e18d5b79d25b2128d3701e81ffe2"
+              },
+              {
+                "key": "kernels\\routed_gemv\\routed_gemv_fp4.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp4-9d70b78c24e6c4de.o",
+                "record": {
+                  "content_hash": "d98465dd5f4850bd99058cabefd3c4201875bd90d660bcbc3e87b4bf495feb6a",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp4-9d70b78c24e6c4de.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\routed_gemv\\routed_gemv_fp4.cu",
+                "source_sha256": "d98465dd5f4850bd99058cabefd3c4201875bd90d660bcbc3e87b4bf495feb6a",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "7128e4949629cfdcef7c654c3420077ac64d2dc6ad3efaea149d6102c29ad207"
+              },
+              {
+                "key": "kernels\\blockwise_fp8\\fused_rms_norm_fp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\fused_rms_norm_fp8-109d51f0147f8dcb.o",
+                "record": {
+                  "content_hash": "6116687378f376232e2fe07084da813bf1d0a9d28429522e1b25b3e286b5480b",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\fused_rms_norm_fp8-109d51f0147f8dcb.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\blockwise_fp8\\fused_rms_norm_fp8.cu",
+                "source_sha256": "6116687378f376232e2fe07084da813bf1d0a9d28429522e1b25b3e286b5480b",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "ca5d8c98cb46c49b661901afea382e6872694688c6ff84f842a13fe513765174"
+              },
+              {
+                "key": "kernels\\mmvq_gguf\\mmvq_prefetch.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_prefetch-f3b2e55b3bd35401.o",
+                "record": {
+                  "content_hash": "886a8fb0f753264fa9e08747d2430e3c523a071581992181ce3c51ddbb1be19a",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmvq_prefetch-f3b2e55b3bd35401.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmvq_gguf\\mmvq_prefetch.cu",
+                "source_sha256": "886a8fb0f753264fa9e08747d2430e3c523a071581992181ce3c51ddbb1be19a",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "e6e919af051f8131d180b53c2b64f18c68515af9479604cbebdfb754d67f7355"
+              },
+              {
+                "key": "kernels\\mmq_gguf\\mmq_instance_q5_k.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_k-dd829c253e22f500.o",
+                "record": {
+                  "content_hash": "0237c21dea490944c86088dbe325c41599580e1d9537dd99943f6a0d33c73d1d",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mmq_instance_q5_k-dd829c253e22f500.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mmq_gguf\\mmq_instance_q5_k.cu",
+                "source_sha256": "0237c21dea490944c86088dbe325c41599580e1d9537dd99943f6a0d33c73d1d",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "a75a046536291b8dffb0e662933a247efc5db46a81e587f224763c9f3b4f3315"
+              },
+              {
+                "key": "kernels\\gguf\\gated_mix.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gated_mix-fc9fa9f62daa8caa.o",
+                "record": {
+                  "content_hash": "0c086526cbf17a2759bc9706264ace9bdc3145838bb068260e3e084304f9a949",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\gated_mix-fc9fa9f62daa8caa.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\gguf\\gated_mix.cu",
+                "source_sha256": "0c086526cbf17a2759bc9706264ace9bdc3145838bb068260e3e084304f9a949",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "32a3ce1177b1fcac3065835d6f14f5621356e3063509c91d70b89df71744e0df"
+              },
+              {
+                "key": "kernels\\indexed_moe\\moe_decode_prefetch.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_decode_prefetch-488304fd28e690bd.o",
+                "record": {
+                  "content_hash": "419125e1deb3fd9752e9bf324ee47ba5c9acdda96aafe92a177535488460a588",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_decode_prefetch-488304fd28e690bd.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\indexed_moe\\moe_decode_prefetch.cu",
+                "source_sha256": "419125e1deb3fd9752e9bf324ee47ba5c9acdda96aafe92a177535488460a588",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "d4f2cf9ccd5ffce1431065a35db6ac3d1c398ac77a399106a1568a3bfb4dda65"
+              },
+              {
+                "key": "kernels\\nvfp4_w4a16\\nvfp4_w4a16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_w4a16-ea520c63fb859979.o",
+                "record": {
+                  "content_hash": "864ac36ca2914c3b215ccd57ad5cba72eac4ef93d754d9488d16934e22ce8558",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_w4a16-ea520c63fb859979.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\nvfp4_w4a16\\nvfp4_w4a16.cu",
+                "source_sha256": "864ac36ca2914c3b215ccd57ad5cba72eac4ef93d754d9488d16934e22ce8558",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "1e1dad8720795788e6ba4cf642b10fb0fa817e2413560088ba710e25f29aac29"
+              },
+              {
+                "key": "kernels\\routed_gemv\\routed_gemv_fp8.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp8-bcef1db3ef7aaaea.o",
+                "record": {
+                  "content_hash": "59fc3a3798597532d5c85f922c6aa3ad24923270390e36252db2462c57799f6f",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_gemv_fp8-bcef1db3ef7aaaea.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\routed_gemv\\routed_gemv_fp8.cu",
+                "source_sha256": "59fc3a3798597532d5c85f922c6aa3ad24923270390e36252db2462c57799f6f",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "9f9e073f51e8a1dbb8a4d151a53b1ea56f01c425a903a6cfe21395f7b61ebcef"
+              },
+              {
+                "key": "kernels\\lora\\routed_moe_lora.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_moe_lora-59e1d1ae832ed693.o",
+                "record": {
+                  "content_hash": "ae72bfc0501562fbc51d6e55887d0d77e687657e0c1ee71ad99a8dc33960e6b6",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\routed_moe_lora-59e1d1ae832ed693.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\lora\\routed_moe_lora.cu",
+                "source_sha256": "ae72bfc0501562fbc51d6e55887d0d77e687657e0c1ee71ad99a8dc33960e6b6",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "d58bb03b43ed22ed19f64a6e15217f81012780b7b9504e0a680bd88c0d8b71c0"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_matmul_awq_bf16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_bf16-5df225bbf198990a.o",
+                "record": {
+                  "content_hash": "7e21e2e37bdcfd999dc2245b45d09d15fc982e0673fa87afdacf0e0531d44963",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_awq_bf16-5df225bbf198990a.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_matmul_awq_bf16.cu",
+                "source_sha256": "7e21e2e37bdcfd999dc2245b45d09d15fc982e0673fa87afdacf0e0531d44963",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "a534d37339d69f95e37bd7394c235ac83b45a80a0b4738b4242b8ae31cf0727a"
+              },
+              {
+                "key": "kernels\\mxfp4\\mxfp4_gemm.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm-3a7d21a15f07437b.o",
+                "record": {
+                  "content_hash": "78c1b1f3a29d4b187aa6d0bb497e274a51800cdb85ea79c3066bd9acc3773da7",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\mxfp4_gemm-3a7d21a15f07437b.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\mxfp4\\mxfp4_gemm.cu",
+                "source_sha256": "78c1b1f3a29d4b187aa6d0bb497e274a51800cdb85ea79c3066bd9acc3773da7",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "eadb9da1424eb1b732af3c62971beab82bfccd77bb652b1c6a342cb63162b92a"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_affine_f16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_f16-53964fe4c4ed8195.o",
+                "record": {
+                  "content_hash": "0f6f867430926943263d681b61a5fca3fd79275de27c7dda2dcfd78183eb0d50",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_affine_f16-53964fe4c4ed8195.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_affine_f16.cu",
+                "source_sha256": "0f6f867430926943263d681b61a5fca3fd79275de27c7dda2dcfd78183eb0d50",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "5537f6f7aeeb2ac4c1e9a514f54afcd99ed51c56952b05918a8fb8bdc03d4167"
+              },
+              {
+                "key": "kernels\\moe\\moe_align.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_align-d43ea4b3402f0c4e.o",
+                "record": {
+                  "content_hash": "13829d2eac2dfc0041d47a9c76402c2c39247f3e0cf7c6e371545925e63256a6",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_align-d43ea4b3402f0c4e.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\moe\\moe_align.cu",
+                "source_sha256": "13829d2eac2dfc0041d47a9c76402c2c39247f3e0cf7c6e371545925e63256a6",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "2dbe5d19aa2b927030861bad67e6299cfab722633b53419fdca7a0c9d50a007f"
+              },
+              {
+                "key": "kernels\\marlin\\marlin_matmul_bf16.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_bf16-4835aeb5db38b824.o",
+                "record": {
+                  "content_hash": "8e8a54d45a7d1d82ecefaed7ca207af9e54126d8d6209b62282ad95fd70ea83d",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\marlin_matmul_bf16-4835aeb5db38b824.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\marlin\\marlin_matmul_bf16.cu",
+                "source_sha256": "8e8a54d45a7d1d82ecefaed7ca207af9e54126d8d6209b62282ad95fd70ea83d",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "808c1794d2eeb06fe49d2bf0d5bcd14651baed89cae624e010b2e4a9aa2d1b3e"
+              },
+              {
+                "key": "kernels\\lora\\dynamic_lora.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dynamic_lora-1d57eaf819c06085.o",
+                "record": {
+                  "content_hash": "30a77484489f5869d53cdb9c1450fa208ca841bc2d8f9255879446f37928126b",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\dynamic_lora-1d57eaf819c06085.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\lora\\dynamic_lora.cu",
+                "source_sha256": "30a77484489f5869d53cdb9c1450fa208ca841bc2d8f9255879446f37928126b",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "1d006df80a7a8b32b84dff0bccee01b606e5818f65719c930382151f4463f034"
+              },
+              {
+                "key": "kernels\\moe_grouped\\moe_grouped.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_grouped-76bca3ea295349c3.o",
+                "record": {
+                  "content_hash": "ee345187980ac894f4394e62afd9f59718b9c895d2fcaedfe243a28412bacd85",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\moe_grouped-76bca3ea295349c3.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\moe_grouped\\moe_grouped.cu",
+                "source_sha256": "ee345187980ac894f4394e62afd9f59718b9c895d2fcaedfe243a28412bacd85",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "f454fdfb86c9f52fc8d998d51522318195fc529ac51df36cbeba6f6ac3538d86"
+              },
+              {
+                "key": "kernels\\nvfp4_decode\\nvfp4_decode.cu:C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_decode-85e254a101dde11b.o",
+                "record": {
+                  "content_hash": "2b1fce7c3ffebc59acd8cd3f675b3566b8a9cc687f7a30fcabba954e4d93b14a",
+                  "watch_hash": "46e5cd2ee191cf85a0259a6126cdeaad290a198957bc0c49859b65982189cb29",
+                  "modified_time": 1795122549,
+                  "object_path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-quant-2eb776420db74c59\\out\\kernels\\nvfp4_decode-85e254a101dde11b.o",
+                  "gpu_arch": "sm_120a",
+                  "args_hash": "600a91f5c555f5997c55fc4ab4220d0afab8ec282ada0b1a3ce2cc3e6169ac98"
+                },
+                "source_path": "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\kernels\\nvfp4_decode\\nvfp4_decode.cu",
+                "source_sha256": "2b1fce7c3ffebc59acd8cd3f675b3566b8a9cc687f7a30fcabba954e4d93b14a",
+                "source_matches": true,
+                "object_exists": true,
+                "object_sha256": "4ba10fe74291b25da322abaeb5b6e823831e2cadd190d17894463856ba9397b5"
+              }
+            ]
+          }
+        ]
+      },
+      "mistralrs-core": {
+        "out": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out",
+        "objects": [
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out\\attention_prep-704438ac7f451347.o",
+            "bytes": 661065,
+            "sha256": "d3012dc1e58e3f8db999a9eb753c74d2942e058ead3ff2aa4003120ed3e24540",
+            "mtime_ns": 1795285794199106300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out\\dflash_context-4e35e318be1584bd.o",
+            "bytes": 121197,
+            "sha256": "74ea58375244047ce451b38da85d26bc0577293065901b941a2c134c407252c2",
+            "mtime_ns": 1795285796779296500
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out\\dflash_selector-ac69b2683a8f3738.o",
+            "bytes": 127876,
+            "sha256": "55ba8ba5c10ac7bdffeafe62fc31c4b2e293038f4879a364065dd69afa9c008f",
+            "mtime_ns": 1795285799780804300
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out\\dynamic_conv-b9d5aa80d7ce82c5.o",
+            "bytes": 146380,
+            "sha256": "abedb6f52f0ac8560e372791d815e82e19a73bed95322291450b6e3044e6f203",
+            "mtime_ns": 1795285802413833700
+          },
+          {
+            "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\build\\mistralrs-core-397088686327f14c\\out\\gated_add-7c82a5e617a5d2f0.o",
+            "bytes": 79821,
+            "sha256": "9429df5094783de3297fd1570464d7ad21a21b11168564d9386887d48d834bd0",
+            "mtime_ns": 1795285804844461900
+          }
+        ],
+        "archives": [],
+        "caches": []
+      }
+    },
+    "artifacts": {
+      "status.json": {
+        "sha256": "c4e472ae984f23dfea79c063554845f7cf7a8dcbfa40a1b484d51b96f730944c",
+        "bytes": 8569
+      },
+      "build.log": {
+        "sha256": "2104ce7efe0b4e3d5bde9d83a02ee718f49ab67567ea2eaafd6f24dbfd95e894",
+        "bytes": 9785956
+      },
+      "timing-events.jsonl": {
+        "sha256": "ac6b0356b017e2daff5383039611a7b05405e983b0a6ac5c223dc88b68d16bf9",
+        "bytes": 78234
+      },
+      "tool-observation-waits.jsonl": {
+        "sha256": "95cf632b7365a637e31c7be7556ea0c698466af6ee710dff4b9d719cf80e60a6",
+        "bytes": 2664
+      },
+      "supervise-2700s-proposal.py": {
+        "sha256": "c521bb27d36c2d66ce1ab3e80b6b1df48e18ded3b37165e83b56a399430d9115",
+        "bytes": 16944
+      },
+      "completed-cache-identity.json": {
+        "sha256": "fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28",
+        "bytes": 16246
+      }
+    }
+  },
+  "raw_host_counter": 0,
+  "separate_log_extraction": {
+    "response_host_pairs": 200,
+    "all_have_Zc_preprocessor": true,
+    "compute120a_commands": 67,
+    "actual_compiler_errors": [],
+    "cargo_stages": [
+      {
+        "line": 9326,
+        "text": "       Fresh candle-kernels v0.11.1"
+      },
+      {
+        "line": 38804,
+        "text": "[mistralrs-quant 0.10.0] cargo:warning=Compiling 61 of 61 kernels"
+      },
+      {
+        "line": 64711,
+        "text": "[mistralrs-quant 0.10.0] cargo:rustc-link-lib=mistralrsquant"
+      },
+      {
+        "line": 64720,
+        "text": "warning: mistralrs-quant@0.10.0: Compiling 61 of 61 kernels"
+      },
+      {
+        "line": 66284,
+        "text": "[mistralrs-core 0.10.0] cargo:warning=Compiling 19 of 19 kernels"
+      }
+    ]
+  },
+  "largest_heartbeat_gap": {
+    "seconds": 1115.0629999999946,
+    "from_utc": "2026-11-21T18:00:32.835426+00:00",
+    "to_utc": "2026-11-21T18:19:07.896317+00:00"
+  },
+  "observation_waits": [
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0018345,
+      "recorded_utc": "2026-11-21T17:50:58.039164+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0118593,
+      "recorded_utc": "2026-11-21T17:51:57.313122+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0148864,
+      "recorded_utc": "2026-11-21T17:52:52.755804+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0009361,
+      "recorded_utc": "2026-11-21T17:54:00.835717+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0024612,
+      "recorded_utc": "2026-11-21T17:55:02.534957+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0048972,
+      "recorded_utc": "2026-11-21T17:56:01.928875+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0077155,
+      "recorded_utc": "2026-11-21T17:56:58.561705+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.009395,
+      "recorded_utc": "2026-11-21T17:58:03.489837+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0121939,
+      "recorded_utc": "2026-11-21T17:58:59.016511+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0090258,
+      "recorded_utc": "2026-11-21T17:59:59.196428+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 1134.6603884,
+      "recorded_utc": "2026-11-21T18:19:08.891244+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0033521,
+      "recorded_utc": "2026-11-21T18:20:44.668349+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0032493,
+      "recorded_utc": "2026-11-21T18:21:45.457712+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.004332,
+      "recorded_utc": "2026-11-21T18:22:41.782214+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0141968,
+      "recorded_utc": "2026-11-21T18:23:52.767921+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0098029,
+      "recorded_utc": "2026-11-21T18:24:52.466276+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0018542,
+      "recorded_utc": "2026-11-21T18:25:50.163366+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0047643,
+      "recorded_utc": "2026-11-21T18:26:48.612762+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0116859,
+      "recorded_utc": "2026-11-21T18:30:21.279382+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.006706,
+      "recorded_utc": "2026-11-21T18:31:23.470628+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.015468,
+      "recorded_utc": "2026-11-21T18:32:22.202214+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0136749,
+      "recorded_utc": "2026-11-21T18:33:20.063611+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 45.0052302,
+      "recorded_utc": "2026-11-21T18:34:12.014782+00:00"
+    },
+    {
+      "requested_seconds": 45,
+      "reported_seconds": 2899.7409244,
+      "recorded_utc": "2026-11-21T19:22:42.904143+00:00"
+    }
+  ],
+  "artifacts": {
+    "status.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\status.json",
+      "sha256": "c4e472ae984f23dfea79c063554845f7cf7a8dcbfa40a1b484d51b96f730944c",
+      "bytes": 8569
+    },
+    "build.log": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\build.log",
+      "sha256": "2104ce7efe0b4e3d5bde9d83a02ee718f49ab67567ea2eaafd6f24dbfd95e894",
+      "bytes": 9785956
+    },
+    "timing-events.jsonl": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\timing-events.jsonl",
+      "sha256": "ac6b0356b017e2daff5383039611a7b05405e983b0a6ac5c223dc88b68d16bf9",
+      "bytes": 78234
+    },
+    "tool-observation-waits.jsonl": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\tool-observation-waits.jsonl",
+      "sha256": "95cf632b7365a637e31c7be7556ea0c698466af6ee710dff4b9d719cf80e60a6",
+      "bytes": 2664
+    },
+    "native-stage-progress.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\native-stage-progress.json",
+      "sha256": "afb018b69ee46600225923d7e3446790bd0146f512cf4070a95311b10c498476",
+      "bytes": 114558
+    },
+    "host-response-evidence.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\host-response-evidence.json",
+      "sha256": "743db47bd300b418781cc8cd08a75247a5f7c4d140c7ee5cdcc77928b8558c3f",
+      "bytes": 457735
+    },
+    "supervise-2700s-proposal.py": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\supervise-2700s-proposal.py",
+      "sha256": "c521bb27d36c2d66ce1ab3e80b6b1df48e18ded3b37165e83b56a399430d9115",
+      "bytes": 16944
+    },
+    "timing_telemetry.py": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\timing_telemetry.py",
+      "sha256": "25a49843a21bbacae743d211a5f3d5a65ace73c54b16dbff8ca156f4833878d1",
+      "bytes": 3665
+    },
+    "completed-cache-identity.json": {
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\sdk-compile-20261121-continuation2-plan\\completed-cache-identity.json",
+      "sha256": "fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28",
+      "bytes": 16246
+    }
+  },
+  "limitations": [
+    "Core5/19 objects have no completed native cache; partial files alone cannot skip the all-or-nothing native compile batch.",
+    "No model/device/backend initialization, executable/test run, SDK completed compiler result or actual-device acceptance.",
+    "Observation waits and heartbeat gaps do not establish an OS sleep or infrastructure cause.",
+    "Native cleanup timestamp proves this deadline, not a universal hard realtime guarantee."
+  ]
+}
