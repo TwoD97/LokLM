@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-21",
+  "attempt1": {
+    "status": "compiler_failed",
+    "exit_code": 101,
+    "elapsed_seconds": 379.813,
+    "owned_active_processes": 0,
+    "reason": "CUDA13.3 CCCL rejects traditional MSVC preprocessor while compiling candle-kernels0.11.1 src/reduce.cu; C1189 requests /Zc:preprocessor",
+    "cache_and_locks_unchanged": true,
+    "artifacts": {
+      "supervise.py": {
+        "sha256": "30277b27f23369d69235c3ff70da37387d3bdae070d1115b6e7286944f3336ec",
+        "bytes": 9542
+      },
+      "launch.cmd": {
+        "sha256": "79f6cf13471be24460024f2acea8cd03e0dcd82ce47f627b56255b56efd717cb",
+        "bytes": 1036
+      },
+      "build.log": {
+        "sha256": "525125aba7006fbdbdda3c23ab9b5df3a06c9207a1bb135ad0b760bbbe6691f9",
+        "bytes": 19487
+      },
+      "status.json": {
+        "sha256": "fcc88d21b567ac8b95c18ff98604332c9a4b153994674824690cf21c5ab3012c",
+        "bytes": 2881
+      }
+    },
+    "proposed_next_step": "Review process-local NVCC_APPEND_FLAGS=-Xcompiler=/Zc:preprocessor with fresh native build outputs; flag not applied or validated. Existing cudaforge freshness hash does not include inherited flag, so avoid claiming reused kernels use new preprocessing mode.",
+    "no_retry": true,
+    "no_source_or_lock_edits": true,
+    "no_model_device_or_test_binary_execution": true
+  },
+  "supervisor_status": {
+    "state": "finished",
+    "started_utc": "2026-11-21T15:58:26Z",
+    "time_limit_seconds": 900,
+    "free_memory_floor_bytes": 6442450944,
+    "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\target-sdk-20261121",
+    "argv": [
+      "cargo",
+      "check",
+      "--offline",
+      "--locked",
+      "--no-default-features",
+      "--features",
+      "cuda",
+      "--all-targets",
+      "-j",
+      "1"
+    ],
+    "initial_disk_free_bytes": 85030047744,
+    "before": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae"
+    },
+    "initial_free_bytes": 21322104832,
+    "affinity_mask": 3,
+    "environment_overrides": {
+      "CARGO_TARGET_DIR": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\target-sdk-20261121",
+      "CARGO_BUILD_JOBS": "1",
+      "CARGO_NET_OFFLINE": "true",
+      "CUDA_HOME": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDA_PATH": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+      "CUDAFORGE_HOME": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\cudaforge",
+      "CUDAFORGE_THREADS": "1",
+      "RAYON_NUM_THREADS": "1",
+      "CUDA_COMPUTE_CAP": "80",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_NO_LAZY_FETCH": "1",
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "protocol.allow",
+      "GIT_CONFIG_VALUE_0": "never"
+    },
+    "pid": 33596,
+    "exit_code": 101,
+    "elapsed_seconds": 379.813,
+    "minimum_free_bytes": 20332421120,
+    "owned_active_processes": 0,
+    "after": {
+      "files": 876,
+      "lock_sha256": {
+        "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+        "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+        "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+        "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+        "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+      },
+      "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+      "tree": "d88924300503de08ec598fa97f977ba036e5b2ae"
+    },
+    "target_bytes": 867606953
+  },
+  "artifact_directory": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt1",
+  "proposed_attempt2": {
+    "state": "executed_incomplete_deadline",
+    "supervisor": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\supervise.py",
+    "supervisor_sha256": "ce68ab497450d7970cada5cf82b2c857625b1422ea61cd181e23e85fda4c1683",
+    "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\target-sdk-20261121-attempt2",
+    "environment_addition": {
+      "NVCC_APPEND_FLAGS": "-Xcompiler=/Zc:preprocessor --verbose"
+    },
+    "budget_seconds": 900,
+    "memory_floor_bytes": 6442450944,
+    "disk_start_floor_bytes": 21474836480,
+    "host_command_evidence": "Collect actual verbose cl.exe command lines containing /Zc:preprocessor from build.log and Cargo build-script output/stderr; absent trace remains an open gate."
+  },
+  "official_documentation": {
+    "url": "https://docs.nvidia.com/cuda/archive/13.3.0/cuda-compiler-driver-nvcc/index.html",
+    "sections": [
+      "4.3 NVCC Environment Variables",
+      "4.2.4.1 --compiler-options (-Xcompiler)",
+      "4.2.5.10 --verbose"
+    ],
+    "observed": "NVCC_APPEND_FLAGS appends command flags; -Xcompiler forwards compiler/preprocessor options; verbose lists executing subcommands and added environment flags."
+  },
+  "source_evidence": {
+    "candle-kernels-0.11.1/build.rs": {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs",
+      "sha256": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e"
+    },
+    "cudaforge-0.1.6/src/builder.rs": {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs",
+      "sha256": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8"
+    },
+    "cudaforge-0.1.6/src/hash.rs": {
+      "path": "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\hash.rs",
+      "sha256": "9e87ff2bb299bf53dbd5dde48c8c5c912ce67425ca82c782e6f553db08ad86a3"
+    }
+  },
+  "attempt2": {
+    "state": "incomplete_deadline",
+    "status": {
+      "state": "finished",
+      "started_utc": "2026-11-21T16:10:34Z",
+      "time_limit_seconds": 900,
+      "free_memory_floor_bytes": 6442450944,
+      "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\target-sdk-20261121-attempt2",
+      "argv": [
+        "cargo",
+        "check",
+        "--offline",
+        "--locked",
+        "--no-default-features",
+        "--features",
+        "cuda",
+        "--all-targets",
+        "-j",
+        "1"
+      ],
+      "initial_disk_free_bytes": 84023369728,
+      "before": {
+        "files": 876,
+        "lock_sha256": {
+          "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+          "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+          "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+          "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+          "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+        },
+        "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+        "tree": "d88924300503de08ec598fa97f977ba036e5b2ae"
+      },
+      "initial_free_bytes": 22776729600,
+      "affinity_mask": 3,
+      "environment_overrides": {
+        "CARGO_TARGET_DIR": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\target-sdk-20261121-attempt2",
+        "CARGO_BUILD_JOBS": "1",
+        "CARGO_NET_OFFLINE": "true",
+        "CUDA_HOME": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+        "CUDA_PATH": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+        "CUDAFORGE_HOME": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\cudaforge",
+        "CUDAFORGE_THREADS": "1",
+        "RAYON_NUM_THREADS": "1",
+        "CUDA_COMPUTE_CAP": "80",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_CONFIG_COUNT": "1",
+        "GIT_CONFIG_KEY_0": "protocol.allow",
+        "GIT_CONFIG_VALUE_0": "never",
+        "NVCC_APPEND_FLAGS": "-Xcompiler=/Zc:preprocessor --verbose"
+      },
+      "pid": 32428,
+      "termination_reason": "deadline",
+      "exit_code": 124,
+      "elapsed_seconds": 900.296,
+      "minimum_free_bytes": 19230048256,
+      "owned_active_processes": 0,
+      "after": {
+        "files": 876,
+        "lock_sha256": {
+          "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+          "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+          "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+          "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+          "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+        },
+        "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+        "tree": "d88924300503de08ec598fa97f977ba036e5b2ae"
+      },
+      "host_preprocessor_command_count": 0,
+      "target_bytes": 1170542006
+    },
+    "artifacts": {
+      "supervise.py": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\supervise.py",
+        "sha256": "ce68ab497450d7970cada5cf82b2c857625b1422ea61cd181e23e85fda4c1683",
+        "bytes": 10700
+      },
+      "launch.cmd": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\launch.cmd",
+        "sha256": "18ee559356ce82eb06dd3fd50121e40a867c60df2b661462b6393c2ac39ecbe7",
+        "bytes": 1108
+      },
+      "build.log": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\build.log",
+        "sha256": "2a972dc48dd77d8d9f6d87cc3b9a4abc896000139207914b2db1b08816ebe2c8",
+        "bytes": 14933
+      },
+      "status.json": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\status.json",
+        "sha256": "9ceacb603560f0ef31beedc98f2a050e63b9972b5b947dde30d0215cd232b4f7",
+        "bytes": 3045
+      },
+      "host-command-evidence.json": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\host-command-evidence.json",
+        "sha256": "6c8b46757886f50b695d7b3318b9360a77e8dcbb3c3fe9e5fe62a5d429f00142",
+        "bytes": 127
+      },
+      "owned-process-sample.json": {
+        "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\sdk-compile-20261121-attempt2\\owned-process-sample.json",
+        "sha256": "608a02ac64d224e8221ed452a5c48d63ea60d5b00d7885b72a3c1790cad222cb",
+        "bytes": 4727
+      }
+    },
+    "native_outputs": [
+      {
+        "name": "affine.ptx",
+        "bytes": 44527,
+        "sha256": "964461c5c8546dbc99b1316f02523ae94d6b9b04716647157febabc689cfd210"
+      },
+      {
+        "name": "binary.ptx",
+        "bytes": 2531864,
+        "sha256": "e535ed3ef9c7d719e8742c45da7289b65dec462ab97a1f8b20d83cefa137ebdc"
+      },
+      {
+        "name": "cast.ptx",
+        "bytes": 310699,
+        "sha256": "7b8a700731c87e5f6be7f31a7aaf622b78191123f66321d55c2ca5c18437055a"
+      },
+      {
+        "name": "conv.ptx",
+        "bytes": 472199,
+        "sha256": "c2301c969afa881dea043883dd730e1e40818800314a8a2bdfc901d18495071a"
+      },
+      {
+        "name": "fill.ptx",
+        "bytes": 47343,
+        "sha256": "672e4896ef7aab49806ea2d9dcf70c381d6a3e9e64507457638ac152fe985425"
+      },
+      {
+        "name": "indexing.ptx",
+        "bytes": 459282,
+        "sha256": "1dd1f2adefb48fd7f6f38095f2ce4f7a33c600a4c99c0ad30032e7936e66f115"
+      },
+      {
+        "name": "libmoe.a",
+        "bytes": 40046772,
+        "sha256": "32f08130a4792a183ac38a84f6b3d42bcbf7b3c78a6eea4cf775f6d64ad4dd14"
+      },
+      {
+        "name": "mmq_instance_q2_k-73e268ec9814751e.o",
+        "bytes": 3805426,
+        "sha256": "e287ce28ea98ecddae66e8325bc98f419bd70ca3bb083811cc3693f8ecc26093"
+      },
+      {
+        "name": "mmq_instance_q3_k-2f85d2bfdac33829.o",
+        "bytes": 3488870,
+        "sha256": "02654ca857158135e3cb396338a70f437515b3c1920638a7a172f9b6b3a44d69"
+      },
+      {
+        "name": "mmq_instance_q4_0-a6aaf78bc003b6ca.o",
+        "bytes": 3198204,
+        "sha256": "5b74920ef71784930521f9406249834395522d255ea4dfaea0241b6c462922ae"
+      },
+      {
+        "name": "mmq_instance_q4_1-c9878c296310533a.o",
+        "bytes": 3155837,
+        "sha256": "b5a5badddde737e78fce83cb098d7b21722c263f8cc9105d5ffe8232eba9573a"
+      },
+      {
+        "name": "mmq_instance_q4_k-d5cc79b5a51515fc.o",
+        "bytes": 3100773,
+        "sha256": "d098a9e8ecbec297916188e3558274a7c871977834f2ed0cdef638ba7d80905c"
+      },
+      {
+        "name": "mmq_instance_q5_0-974bb1882d2b542e.o",
+        "bytes": 3326465,
+        "sha256": "9507a4139f6ea8f167a97101fae8615aad14692c8e889aba220691dec4536204"
+      },
+      {
+        "name": "mmq_instance_q5_1-5aae1621b4da2eb4.o",
+        "bytes": 3371521,
+        "sha256": "98f523b2d32b960b4d5e8aee7885080ae1880a23295b79521d3c6895f85fa416"
+      },
+      {
+        "name": "mmq_instance_q5_k-30bb620f70da1bcd.o",
+        "bytes": 3207787,
+        "sha256": "53b4700903ad6834a061009b4ed77509e5d78804dbe14cb965d73de1dc7300b0"
+      },
+      {
+        "name": "mmq_instance_q6_k-2f453bcf46b18b64.o",
+        "bytes": 3415789,
+        "sha256": "f5cfac8438fd3d5c59fdd7a109b9f0a2f85f10bfb99a8ce79f63c5aadeae66d7"
+      },
+      {
+        "name": "mmq_instance_q8_0-87a4a1804b042d61.o",
+        "bytes": 2912129,
+        "sha256": "7350e8f4acd8f4d3c4dc67ee8bb5f2fa31d4785ec5227065b07911c9ce44dc55"
+      },
+      {
+        "name": "mmq_quantize-f21866c1e1580d4f.o",
+        "bytes": 83965,
+        "sha256": "f6c1e093849fac965505dd8c86774d9fd94772a4e631d34fb532f4628a30db7f"
+      },
+      {
+        "name": "mmvq_gguf-9c814884c3519d29.o",
+        "bytes": 3602848,
+        "sha256": "e328d2b66993e3b30560a34d30e6b49a80578d928de6fcfcbdce47dff3f83754"
+      },
+      {
+        "name": "moe_gguf-c156b6651de223de.o",
+        "bytes": 169953,
+        "sha256": "c652b7ecabcd3a075e3d5139941ccfda236cfb2509ca2141b27eed7b9c618968"
+      },
+      {
+        "name": "moe_wmma-b5c0983698e02823.o",
+        "bytes": 876686,
+        "sha256": "9dfbcf963ebb77247495da10fc03582088e0711addc10c72bdf15b6f278b4ebf"
+      },
+      {
+        "name": "moe_wmma_gguf-b567cf86570cfafb.o",
+        "bytes": 1915187,
+        "sha256": "f13b2cebbb621539447710ee8f2285ef526ccb96e3fffc83936e1b6fb2743730"
+      },
+      {
+        "name": "quantized.ptx",
+        "bytes": 5962253,
+        "sha256": "8ecb13281991d43068065a820041837f6108f53e788cb8b62fdbbf70ed12804a"
+      },
+      {
+        "name": "reduce.ptx",
+        "bytes": 401282,
+        "sha256": "aad2bfb589fd6545f1933cc93193fa44b9e845e6a43d2c563963dc5705de6d94"
+      },
+      {
+        "name": "sort.ptx",
+        "bytes": 54527,
+        "sha256": "2cc982ce8155169bd8e2128021cd9bc0084989f7361edd0831037e40d453a6f4"
+      },
+      {
+        "name": "ternary.ptx",
+        "bytes": 176997,
+        "sha256": "3780f2d728fde11286ce9fbe4bebf88789afb32ef1dcc6f4ed4518af48f3fae3"
+      },
+      {
+        "name": "unary.ptx",
+        "bytes": 924850,
+        "sha256": "76e4a9b5dfd2157209fc4bfd94b095807242c588205fc47728855282da810f86"
+      }
+    ],
+    "sdk_check_complete": false,
+    "actual_host_flag_evidence": false,
+    "source_and_lock_drift": false,
+    "explanation": "Configured process-local flag retained, but actual host command trace absent in available logs at timeout; partial PTX/objects do not close SDK or host-command gate."
+  }
+}
