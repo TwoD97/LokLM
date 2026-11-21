@@ -22,9 +22,10 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
   let closePromise = null;
   const settingsHolds = new Set();
   let settingsFailed = false;
+  let externalFailure = null;
   controllers.add(services);
   const current = () => active && !closed && boundGeneration === generation && getLocal() === local && local?.localDatabase === raw && local.isReady === true;
-  function bind() { if (settingsHolds.size || settingsFailed) refuse('settings_suspended'); local = getLocal(); raw = local?.localDatabase; if (local?.isReady !== true || !raw || ['id', 'info', 'allDocs', 'get', 'put', 'changes'].some(k => typeof raw[k] !== 'function')) refuse('database_unavailable'); active = true; boundGeneration = generation; }
+  function bind() { if (externalFailure) refuse(externalFailure); if (settingsHolds.size || settingsFailed) refuse('settings_suspended'); local = getLocal(); raw = local?.localDatabase; if (local?.isReady !== true || !raw || ['id', 'info', 'allDocs', 'get', 'put', 'changes'].some(k => typeof raw[k] !== 'function')) refuse('database_unavailable'); active = true; boundGeneration = generation; }
   function serial(operation, retire = false) {
     const admitted = generation;
     const task = tail.then(async () => { if (closed) refuse('owner_retired'); if (!retire && admitted !== generation) refuse('owner_lifecycle_changed'); return operation(); });
@@ -70,14 +71,14 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
     get status() {
       const report = state?.diagnostics ?? { pending: 0, reviews: 0, counts: {}, reasons: {} };
       return { ...report, status, lastError, scope: 'local_enrollment_controller', inventory: inventory?.counts ?? null,
-        inventoryReviewCount: inventoryReview ? 1 : 0, settingsHolds: settingsHolds.size, settingsFailed,
+        inventoryReviewCount: inventoryReview ? 1 : 0, settingsHolds: settingsHolds.size, settingsFailed, externalFailure,
         inventorySequence: inventory?.sequence ?? null, locallySettled: false,
         filesystemVerified: false, replicationVerified: false, vaultUniquenessVerified: false,
         // A momentary local inventory is not Rust reconciliation, peer delivery or a global lease.
         readiness: 'requires_current_mirror_and_rust_reconciliation' };
     },
     resume() { return serial(async () => {
-      if (settingsHolds.size || settingsFailed) { status = 'paused'; return controller.status; }
+      if (settingsHolds.size || settingsFailed || externalFailure) { status = 'paused'; return controller.status; }
       if (queue) return controller.status;
       bind();
       try { await attach(await OwnerState.open(raw, { authorityId: policy.authorityId, enabled: true })); }
@@ -159,6 +160,11 @@ export function createOwnerController({ policy, services, modules, vaultAccess, 
       settingsHolds.add(token);
       token.ready = controller.pause();
       return Object.freeze(token);
+    },
+    fail(reason) {
+      if (reason !== 'control_listener_failed') refuse('invalid_owner_failure');
+      externalFailure = reason;
+      return controller.pause();
     },
     async releaseSettings(token, succeeded) {
       if (!settingsHolds.delete(token)) refuse('unknown_settings_hold');

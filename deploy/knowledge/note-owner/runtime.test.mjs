@@ -308,3 +308,14 @@ test('concurrent close callers share completion and both await a blocked feed or
     if (mode === 'write') assert.equal(f.state().pending[0].status, 'uncertain');
   }
 });
+test('terminal private-listener failure drains a pending enrollment and permanently blocks further admission', async () => {
+  const f = fixture(), c = await initialized(f); f.add('New.md');
+  let release, entered; const gate = new Promise(resolve => { release = resolve; }), started = new Promise(resolve => { entered = resolve; });
+  const original = f.args.modules.databaseFileAccess.storeWithLiveBaseRevision;
+  f.args.modules.databaseFileAccess.storeWithLiveBaseRevision = async (...args) => { entered(); await gate; return original(...args); };
+  const running = c.tick(); await started; const failure = c.fail('control_listener_failed');
+  let drained = false; failure.then(() => { drained = true; }); await new Promise(resolve => setImmediate(resolve)); assert.equal(drained, false);
+  release(); await Promise.all([running, failure]); assert.equal(c.status.externalFailure, 'control_listener_failed');
+  await c.resume(); assert.equal(c.status.status, 'paused'); f.add('Next.md'); await assert.rejects(c.tick(), coded('owner_not_active'));
+  assert.equal(f.events.filter(e => e[0] === 'note_write').length, 1); assert.equal(f.state().pending[0].status, 'uncertain'); await c.close();
+});

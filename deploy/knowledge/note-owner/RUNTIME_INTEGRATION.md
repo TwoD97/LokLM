@@ -1,6 +1,6 @@
 # Owner runtime candidate — source and synthetic acceptance
 
-This slice adds actual-service bindings, a serial controller and an isolated pinned CLI hook. It has not been installed in a daemon/image. The private operator socket is still a reviewed proposal, and the actual ordinary-note encrypted two-peer/Rust-index gate remains open.
+The first slice (`afb3dcdc`) adds actual-service bindings, a serial controller and an isolated pinned CLI hook. Its frozen evidence remains in `runtime-validation.json`. The subsequent private socket/client candidate has separate evidence in `socket-validation.json` and has not been launched or installed in a daemon/image. The actual ordinary-note encrypted two-peer/Rust-index gate remains open.
 
 ## Preserved authority and startup
 
@@ -24,7 +24,7 @@ The runtime does not declare full readiness from an empty queue or a local ackno
 
 ## Bounded operator surface
 
-`control.mjs` is a pure 64-KiB request dispatcher with fixed actions and no force/arbitrary-path execution fields. Review is paged at at most 16 pending and 16 review entries. [PRIVATE_CONTROL_PLAN.md](../note-owner-cli-patch/PRIVATE_CONTROL_PLAN.md) specifies a private owned Unix socket, permissions, limits and cleanup for review before implementation. No listener has been started or implemented here. Initial historical approvals are supported; a later historical batch-preview/approval API for an already initialized owner remains a separate required usability slice.
+`control.mjs` is a pure 64-KiB request dispatcher with fixed actions and no force/arbitrary-path execution fields. Review is paged at at most 16 pending and 16 review entries. [PRIVATE_CONTROL_PLAN.md](../note-owner-cli-patch/PRIVATE_CONTROL_PLAN.md) records the now-implemented private socket candidate and its explicit native-cleanup limitation. No listener has been started. Initial historical approvals are supported; a later historical batch-preview/approval API for an already initialized owner remains a separate required usability slice.
 
 ## Validation and limits
 

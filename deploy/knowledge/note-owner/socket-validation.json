@@ -1,0 +1,44 @@
+{
+  "baseRuntimeMilestone": "afb3dcdcbf4716c8034b90f52378fcaa2c7fb9df",
+  "scope": "pure synthetic filesystem/network/timer tests; no real socket or listener created",
+  "hostNode": "v24.17.0",
+  "command": "node --test --test-concurrency=1 --test-timeout=5000 deploy/knowledge/note-owner/owner.test.mjs deploy/knowledge/note-owner/runtime.test.mjs deploy/knowledge/note-owner/socket.test.mjs",
+  "result": {
+    "passed": 70,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 370.0593,
+    "exitCode": 0
+  },
+  "syntax": "node --check all note-owner mjs passed",
+  "whitespace": "git diff --check passed",
+  "sourceSha256": {
+    "deploy/knowledge/note-owner/mapper.mjs": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+    "deploy/knowledge/note-owner/state.mjs": "3f84cde0100f986d2c48ba42a336e11c29c8e253e9868f8945617c5d5a8167cf",
+    "deploy/knowledge/note-owner/queue.mjs": "581fd2f9cb94cb60fc1d2a62c9096c09425c1a86987bcb66b85f442f8c4b5673",
+    "deploy/knowledge/note-owner/inventory.mjs": "27162fddc886af43d3c0fdf03ab53ff2b5ec9867dfee8ecc8c7061553c1e5ee0",
+    "deploy/knowledge/note-owner/mirror.mjs": "32e309e50da95f4a614f2d619b44f1a439dcc6f53cbce7c6e86682713c674cff",
+    "deploy/knowledge/note-owner/runtime.mjs": "d6fb9b1a7a757a66f82de71eb7d10f07b7ade2a698109cf0b94f3d50ec59f1d2",
+    "deploy/knowledge/note-owner/control.mjs": "a6bae10f12a8282f37a2d26e62b8d178cb23ddefb9353ba738e6b1ae49793700",
+    "deploy/knowledge/note-owner/daemon.mjs": "25cc549d91977466250c1bc146c59972506d5fc630db91f77efeec95c529390f",
+    "deploy/knowledge/note-owner/settings-boundary.mjs": "f03b1778b510576db58a1b34658d967cd937b06307d00d4dbc9dde1aea25f267",
+    "deploy/knowledge/note-owner/socket-policy.mjs": "82e23641515262ffb8975b63cc3e22fe81fc132d8690c507df6b87d55e2283be",
+    "deploy/knowledge/note-owner/socket-protocol.mjs": "d03101faf4172012b36f68d52d5520dd958426fa562f898b005ff44486bdfe38",
+    "deploy/knowledge/note-owner/socket-server.mjs": "c92f036e1014ad2f7e2246ed188eec0354e2f8d3e8242e14886954a4f4e2a459",
+    "deploy/knowledge/note-owner/control-client.mjs": "b84c7931e199bd770f9d5469c38cc45ef79646b995a36ca5e8109face4dbf58e",
+    "deploy/knowledge/note-owner/owner.test.mjs": "0256e88c14f2f4442bfbbc2503da1a58eb9fcfe20206f66c83f9eccba5fbbc6e",
+    "deploy/knowledge/note-owner/runtime.test.mjs": "617eafe64eaf03c1848321bfe6d5d312aa14628f7d1bd7a1c6bbe79a042efc53",
+    "deploy/knowledge/note-owner/socket.test.mjs": "8f21b6edaf1c2d8911a74f9e36038c6e25a287ec94cedc9e53fc8e1704eaae2b"
+  },
+  "cleanupBoundary": "Node/libuv native pathname unlink; protected parent trusted to sidecarUID/root; no inode-checked native cleanup claim",
+  "primarySourceAudit": [
+    "https://nodejs.org/docs/latest-v22.x/api/net.html#identifying-paths-for-ipc-connections",
+    "https://github.com/libuv/libuv/blob/v1.51.0/src/unix/pipe.c#L167-L180"
+  ],
+  "openGates": [
+    "exact deployed Node22/libuv version",
+    "actual Linux socket listen/client/permission/framing/lifetime fixture",
+    "real TypeScript CLI build and PouchDB lifecycle",
+    "actual encrypted two-peer note plus Rust reconciliation"
+  ]
+}
