@@ -9,6 +9,7 @@ class AdmissionTests(unittest.TestCase):
         self.assertFalse(ready(minimum - 1, True, False))
         self.assertFalse(ready(minimum, False, False))
         self.assertFalse(ready(minimum, True, True))
+        self.assertFalse(ready(minimum, True, None))
 
 
 if __name__ == '__main__':

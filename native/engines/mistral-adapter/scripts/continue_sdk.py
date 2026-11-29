@@ -67,7 +67,7 @@ def identity():
 
 
 def ready(free_bytes, released, compiler_busy):
-    return released and not compiler_busy and free_bytes >= 12 * 1024**3
+    return released and compiler_busy is False and free_bytes >= 12 * 1024**3
 
 
 def compiler_busy():
@@ -116,7 +116,7 @@ def main():
                 raise TimeoutError('12-hour queue expired without starting compiler')
             free = supervisor.memory()
             released = args.release_file.is_file()
-            busy = compiler_busy() if released and free >= 12 * 1024**3 else True
+            busy = compiler_busy() if released and free >= 12 * 1024**3 else None
             state.update(free_bytes=free, ui_released=released, compiler_busy=busy)
             if ready(free, released, busy):
                 stable_since = stable_since or time.monotonic()
