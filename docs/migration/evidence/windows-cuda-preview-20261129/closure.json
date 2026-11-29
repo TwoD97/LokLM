@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "milestone": "usable local Windows CUDA preview",
+  "accepted_local_preview": true,
+  "public_release": false,
+  "installer": {
+    "path": "E:\\LokLM-Releases\\LokLM-Native-Preview-0.1.0-CUDA-sm120a-setup.exe",
+    "bytes": 399957940,
+    "sha256": "2a2aa2f8b4f015c3534d38c55ce200fa98c09a3ef123f59419434ded6e6fe0f6"
+  },
+  "portable": "E:/LokLM-Releases/Windows-CUDA-Preview-20261129/loklm-native.exe",
+  "original_executable_sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+  "installed_executable_sha256": "217859bed91fe2a4f983faf19388dddf74ef894d02e284d355fd4f559e7ba6a7",
+  "installed_transform": "Exactly one Tauri bundle marker UNK -> NSS (three bytes); actual installed payload verified",
+  "cuda_architectures": "120a-real",
+  "hardware_acceptance": "RTX 5090; not GTX 1080 Ti",
+  "tests": {
+    "collector": 8,
+    "package_admission": 11,
+    "bundle_integrity": 4,
+    "portable_ui_phases": 3,
+    "installer_phases": 4
+  },
+  "wrapper_reconciliation": "Attempt 5 generated the installer but post-check incorrectly expected staged NSS bytes; Tauri restores UNK. Failure preserved; independently reverified all inputs and actual installed NSS payload, without rebuilding. Final wrapper corrected but not re-run to recreate the same installer.",
+  "screenshots_inspected": [
+    "portable-ui/library.png",
+    "portable-ui/source.png",
+    "installed/ui/source.png"
+  ],
+  "original_data_accessed": false,
+  "new_model_execution": false,
+  "owned_processes_remaining": 0,
+  "remaining": [
+    "Packaged GPU inference retest after Macro training/evaluation",
+    "Clean-host and future-version upgrade acceptance",
+    "Interactive uninstall deletion-checkbox acceptance",
+    "40 unresolved dependency notice texts and public distribution review",
+    "Remaining original feature parity and Mistral engine",
+    "Equivalent UI framework performance comparison"
+  ],
+  "files": [
+    {
+      "path": "recovery.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\release-recovery-20261129\\source-verification.json",
+      "bytes": 391,
+      "sha256": "fd3d5e226e79daa1990a99d09aadc5ccb8a22c2d06239f163678d848a04be221"
+    },
+    {
+      "path": "package-input.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-input-20261129\\input.json",
+      "bytes": 5407,
+      "sha256": "b7a214e3389acd1d34a5660e2831142e4ba5d78194b2aa6ffd0760e1f14a2dbd"
+    },
+    {
+      "path": "pe-imports.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-input-20261129\\pe-imports.json",
+      "bytes": 9509,
+      "sha256": "1e6f881cbc33ba275291e13f61ad8475f3a0b49165df695b830920cbae2121d4"
+    },
+    {
+      "path": "license-inventory.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\license-inventory-cuda-c9128508-20261129\\manifest.json",
+      "bytes": 285868,
+      "sha256": "f4ae0ab524d04a4b70ef865bfb829d7d4c14c6c5ef4f8559b75a5c95241649cf"
+    },
+    {
+      "path": "portable-package.json",
+      "source": "E:\\LokLM-Releases\\Windows-CUDA-Preview-20261129\\package-report.json",
+      "bytes": 144544,
+      "sha256": "75c2f4f7a704e86aa24de35f75a46a397e636e582bdca5be47cd6540d0bd7e7e"
+    },
+    {
+      "path": "cuda-installer-report.json",
+      "source": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b\\cuda-installer-report.json",
+      "bytes": 1404,
+      "sha256": "ce56f319531467e88ef3fab2645d1970c53d05714578fb840c9e56dfe16b5149"
+    },
+    {
+      "path": "cuda-installer-reconciled-report.json",
+      "source": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b\\cuda-installer-reconciled-report.json",
+      "bytes": 2053,
+      "sha256": "cfa8f987c689d6fd2940fd589a6cc18b823bb069091341a99dc7a8d1231bb276"
+    },
+    {
+      "path": "installed-package-report.json",
+      "source": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b\\installed-package-report.json",
+      "bytes": 144716,
+      "sha256": "b145e3c7ee0083527a5472b5522fef4952afebc9770471d92801012a7d5da264"
+    },
+    {
+      "path": "packaging-attempt-1/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt1\\supervisor.json",
+      "bytes": 909,
+      "sha256": "5e6ade31a7420471a363def17a00c30b61839da03886fcce600e928e919965a9"
+    },
+    {
+      "path": "packaging-attempt-1/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt1\\output.log",
+      "bytes": 712,
+      "sha256": "2e71d15da0ea5a5f2a11f4f751a800d7653bacc2d66276aefacac5082d95f7c5"
+    },
+    {
+      "path": "packaging-attempt-2/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt2\\supervisor.json",
+      "bytes": 908,
+      "sha256": "ed2035684323bd850a013d5b98eb2d18c4345e9cfa501402149527da32a71366"
+    },
+    {
+      "path": "packaging-attempt-2/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt2\\output.log",
+      "bytes": 1145,
+      "sha256": "93e9814a2a5e01cee3360d1aa9af6d0fcd2cc76214e872a05936c84d3d3e8223"
+    },
+    {
+      "path": "packaging-attempt-3/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt3\\supervisor.json",
+      "bytes": 908,
+      "sha256": "171f3c9e27e7e78a233bf086ba472595f5a6dddc33c8ec0b629fa43c5c110328"
+    },
+    {
+      "path": "packaging-attempt-3/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt3\\output.log",
+      "bytes": 694,
+      "sha256": "26a1c2f470e8e52b51387cc97399ac4c64e2bf07df6f434ecc84914e01de3e57"
+    },
+    {
+      "path": "packaging-attempt-4/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt4\\supervisor.json",
+      "bytes": 909,
+      "sha256": "7f888bdfa36dbf7fdc0aebe7e9fec15f6c9e0df4078c92315059f1d52e42abbc"
+    },
+    {
+      "path": "packaging-attempt-4/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt4\\output.log",
+      "bytes": 1329,
+      "sha256": "75031c2f26e4a504d2acefdfc666c937513f9290f1876898bc68905486aa72ff"
+    },
+    {
+      "path": "packaging-attempt-5/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt5\\supervisor.json",
+      "bytes": 909,
+      "sha256": "a1372aedff71ead5dd0ec095de47c63f87e55198907cb05842bd37468f7ca60d"
+    },
+    {
+      "path": "packaging-attempt-5/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-nsis-20261129-attempt5\\output.log",
+      "bytes": 1435,
+      "sha256": "93861fc86df6cfea69e7436a1595568e129f657759d21054464f56d5c0e34af8"
+    },
+    {
+      "path": "portable-attempt-1/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt1\\supervisor.json",
+      "bytes": 605,
+      "sha256": "27df61e6d1e438bb4a79949d6a2cdf4ffeb0a6cf2b52db9ab4aae34f82bcfbe4"
+    },
+    {
+      "path": "portable-attempt-1/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt1\\output.log",
+      "bytes": 1125,
+      "sha256": "478ed6d00625fb541b19846e15575f51b24cce33b2ff13c0a0152b5a01058a80"
+    },
+    {
+      "path": "portable-attempt-2/supervisor.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\supervisor.json",
+      "bytes": 606,
+      "sha256": "7686d6e29183137cc6085a1d22ee0395ce76c994c8fb3d851897498aa2bef3d5"
+    },
+    {
+      "path": "portable-attempt-2/output.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\output.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "portable-ui/result.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\ui\\result.json",
+      "bytes": 734,
+      "sha256": "32d2b3c2ba1a9de64201aef9e175c53eb6bfba493b635a0e7d8ea44ecb6c7194"
+    },
+    {
+      "path": "portable-ui/modules-1.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\ui\\modules-1.json",
+      "bytes": 2545,
+      "sha256": "b6e2e8a31fecb92a3473dd95546e2f097c17100133171d0cf2dac68ce423a442"
+    },
+    {
+      "path": "portable-ui/modules-2.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\ui\\modules-2.json",
+      "bytes": 2545,
+      "sha256": "468d130cca7f7b62b529fedce450432600dc2adcb67345c7d188120d8d2ef95a"
+    },
+    {
+      "path": "portable-ui/library.png",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\ui\\library.png",
+      "bytes": 72615,
+      "sha256": "a27911e4c0a6dfad001639e806322f61cd79c7d8ee29161c7626c943f16f3014"
+    },
+    {
+      "path": "portable-ui/source.png",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2\\ui\\source.png",
+      "bytes": 97563,
+      "sha256": "295286683bf61754d6fcd33751eb18dd25212f762e9ffbb4573cdd299cb03dc7"
+    },
+    {
+      "path": "installed/result.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\result.json",
+      "bytes": 874,
+      "sha256": "61b4c4f35d5dff717cc56db348713ad4dcf0fcea173b555b26553923d15fe9c0"
+    },
+    {
+      "path": "installed/install.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\install.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "installed/installed-ui.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\installed-ui.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "installed/same-version-reinstall.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\same-version-reinstall.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "installed/uninstall-update-mode-preserving-data.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\uninstall-update-mode-preserving-data.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "installed/ui/result.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\ui\\result.json",
+      "bytes": 732,
+      "sha256": "78d908f4bc9576d0eae7042997b1a7946ed466162b36d90d7cfb55b65da99fc6"
+    },
+    {
+      "path": "installed/ui/modules-1.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\ui\\modules-1.json",
+      "bytes": 2533,
+      "sha256": "388cb3236c83034c40e987ad0e34e430aeacbdced38810a761a32862867523a4"
+    },
+    {
+      "path": "installed/ui/modules-2.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\ui\\modules-2.json",
+      "bytes": 2533,
+      "sha256": "ba0fa3912fcbec87e9a7f8f5c9489a35544bf607fe1b80c5da6827cfd4fe4875"
+    },
+    {
+      "path": "installed/ui/library.png",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\ui\\library.png",
+      "bytes": 72615,
+      "sha256": "a27911e4c0a6dfad001639e806322f61cd79c7d8ee29161c7626c943f16f3014"
+    },
+    {
+      "path": "installed/ui/source.png",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-installer-acceptance-20261129-attempt1\\ui\\source.png",
+      "bytes": 97563,
+      "sha256": "295286683bf61754d6fcd33751eb18dd25212f762e9ffbb4573cdd299cb03dc7"
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "native/scripts/stage-cuda-preview.py",
+      "sha256": "75424e031badbfe4c51d87b879c234363b939108b6c3cf474c8f7a8663a1daa0"
+    },
+    {
+      "path": "native/scripts/test_stage_cuda_preview.py",
+      "sha256": "3e721c3fa89ec2bb021cf444cd81a36d73c1bb335698e15b34ef9918e8aa11ba"
+    },
+    {
+      "path": "native/scripts/cuda-preview-smoke.mjs",
+      "sha256": "d3cdb44e9049661349f8a60da5c5be463aa8a259acfec6464036b246b256a467"
+    },
+    {
+      "path": "native/scripts/supervise-cuda-preview-smoke.py",
+      "sha256": "c267f9adfa36203511e52be698dff0c8c008ebf47ae58621765b56698a856657"
+    },
+    {
+      "path": "native/scripts/package-cuda-preview.ps1",
+      "sha256": "3031831395556dc704c8b251fc65c235c253108011ee2b77773e8e85285c75c7"
+    },
+    {
+      "path": "native/scripts/supervise-cuda-preview-package.py",
+      "sha256": "1e7361509584c4f12b132fa6c2f9475633ca042d10bf32afabe7754719d9d694"
+    },
+    {
+      "path": "native/scripts/tauri-bundle-integrity.py",
+      "sha256": "24adad4f05b2e87f8dabb0dd965877e60b6e9b4b94acda3f512477f3f34e3329"
+    },
+    {
+      "path": "native/scripts/test_tauri_bundle_integrity.py",
+      "sha256": "0fba0fb6ba2786e680311f013abe454fc4a6270f1479a218e18d29a9c7d3e1eb"
+    },
+    {
+      "path": "native/scripts/test-cuda-installer.py",
+      "sha256": "0de64ac942261e3ee66d636a0fcf575d2ff409bff5b7695c97d738fa6e667049"
+    },
+    {
+      "path": "native/scripts/collect-licenses.py",
+      "sha256": "d966a8bfa2fb6ba4c3f6c9662246b93bfb3a954532f429e5e74863ad4c711c2f"
+    },
+    {
+      "path": "native/scripts/test_collect_licenses.py",
+      "sha256": "64c970f236f8aa8bd7ee45985e5ab4fe3218072306a9b34bb42001264c2e9741"
+    },
+    {
+      "path": "native/package/README-preview.txt",
+      "sha256": "f830eee97d206dd4563f7ee833006e8f1b5af7bf1336c4c95dc5d741ca347f48"
+    }
+  ]
+}

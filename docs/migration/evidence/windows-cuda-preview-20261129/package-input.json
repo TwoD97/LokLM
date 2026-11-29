@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "purpose": "local-cuda-preview",
+  "cuda_architectures": "120a-real",
+  "acceptance": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\docs\\migration\\evidence\\gpu-document-integration-20261125\\manifest.json",
+    "bytes": 17329,
+    "sha256": "456fe125abd39f86c37688b3c1455a71250d1cc744a9d26ffc20f84b03c0d7d6"
+  },
+  "build": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\docs\\migration\\evidence\\gpu-document-integration-20261125\\normal-build\\status.json",
+    "bytes": 843567,
+    "sha256": "e79b55faa1b10d7dca55f3e00bde211b7b4b5955ed1e8847fd481c310902cf8b"
+  },
+  "admission": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\docs\\migration\\evidence\\gpu-document-integration-20261125\\normal-build\\admission.json",
+    "bytes": 527112,
+    "sha256": "b83567bb82d6ea736ca4f986ce9865fc170a7c6596ba718afcbb38a8afa837ad"
+  },
+  "inventory": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\license-inventory-cuda-c9128508-20261129\\manifest.json",
+    "bytes": 285868,
+    "sha256": "f4ae0ab524d04a4b70ef865bfb829d7d4c14c6c5ef4f8559b75a5c95241649cf"
+  },
+  "pe_review": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-input-20261129\\pe-imports.json",
+    "bytes": 9509,
+    "sha256": "1e6f881cbc33ba275291e13f61ad8475f3a0b49165df695b830920cbae2121d4"
+  },
+  "payload": [
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe",
+      "bytes": 52784128,
+      "sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+      "destination": "loklm-native.exe"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll",
+      "bytes": 51870320,
+      "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+      "destination": "cublas64_13.dll"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll",
+      "bytes": 460301424,
+      "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+      "destination": "cublasLt64_13.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140.dll",
+      "bytes": 557728,
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "destination": "msvcp140.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140.dll",
+      "bytes": 124544,
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "destination": "vcruntime140.dll"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140_1.dll",
+      "bytes": 49792,
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+      "destination": "vcruntime140_1.dll"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\EULA.txt",
+      "bytes": 69791,
+      "sha256": "7771f1ef8e9300ba175cf58e9dcc1df55d9dd82d3fc960c4c6db0c66354e418c",
+      "destination": "licenses/NVIDIA-EULA.txt"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\LICENSE",
+      "bytes": 68070,
+      "sha256": "088381bc2d891e719a2a9398645b00bb45f3b24231473a8283ac7e3e66b8a028",
+      "destination": "licenses/NVIDIA-LICENSE.txt"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\LICENSE",
+      "bytes": 1090,
+      "sha256": "42eb96ca44689c9d599ec05c718fcd9a1cb190d23cfe0d9c86bfa9293d6b732b",
+      "destination": "licenses/LOKLM-LICENSE.txt"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\THIRD_PARTY_NOTICES.md",
+      "bytes": 25347,
+      "sha256": "02cab414b8ba418e8b949f8f726f255e1f251f47ae97ffa5c836819ca95062b2",
+      "destination": "licenses/ORIGINAL-NOTICES.md"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\THIRD_PARTY_NOTICES.md",
+      "bytes": 3417,
+      "sha256": "f64f05d1b64d807e66e1bbc5290a6ba424f398628792c241df162e12f1a2e644",
+      "destination": "licenses/NATIVE-NOTICES.md"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\core\\vendor\\sqlite3mc\\LICENSE",
+      "bytes": 1074,
+      "sha256": "ef17378697b38c803a91cd82430dac4be3d6e610c3569ddb3aa547d8d084f983",
+      "destination": "licenses/SQLITE3MC-LICENSE.txt"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\package\\README-preview.txt",
+      "bytes": 2426,
+      "sha256": "f830eee97d206dd4563f7ee833006e8f1b5af7bf1336c4c95dc5d741ca347f48",
+      "destination": "README.txt"
+    }
+  ]
+}

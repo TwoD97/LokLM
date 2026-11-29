@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "validated": true,
+  "bundled": false,
+  "publicDistributionReady": false,
+  "normalExecutableSha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+  "cudaArchitectures": "120a-real",
+  "package": "E:\\LokLM-Releases\\Windows-CUDA-Preview-20261129",
+  "missingNoticeCount": 40,
+  "installerTested": false,
+  "effectiveConfigSha256": "825486192f2e73f1cb90a1e2a6cc439425425d0a5153f719097d69c5f2f4233a",
+  "stage": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b",
+  "arguments": [
+    "tauri",
+    "bundle",
+    "--ci",
+    "--no-sign",
+    "--bundles",
+    "nsis",
+    "--target",
+    "x86_64-pc-windows-msvc",
+    "--config",
+    "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b\\cuda-installer.conf.json",
+    "--features",
+    "gpu-cuda"
+  ],
+  "startedUtc": "2026-11-29T19:49:30.0056128Z",
+  "installer": {
+    "bytes": 399957940,
+    "sha256": "2a2aa2f8b4f015c3534d38c55ce200fa98c09a3ef123f59419434ded6e6fe0f6",
+    "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\bundle-8c032bce6f7c4440882d49bafd45089b\\x86_64-pc-windows-msvc\\release\\bundle\\nsis\\LokLM Native Preview_0.1.0_x64-setup.exe"
+  },
+  "integrityFailure": "Unexpected executable mutation by bundler.",
+  "completedUtc": "2026-11-29T19:53:32.2467870Z"
+}

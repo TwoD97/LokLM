@@ -1,0 +1,15 @@
+{
+  "state": "failed",
+  "time_limit_seconds": 180,
+  "model_execution_authorized": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\cuda-preview-smoke.mjs",
+    "E:\\LokLM-Releases\\Windows-CUDA-Preview-20261129",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt1\\ui"
+  ],
+  "exit_code": 1,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 0.282
+}

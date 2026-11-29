@@ -1,0 +1,24 @@
+{
+  "state": "failed",
+  "time_limit_seconds": 600,
+  "model_execution": false,
+  "installation": false,
+  "application_launch": false,
+  "command": [
+    "C:\\Program Files\\PowerShell\\7\\pwsh.EXE",
+    "-NoProfile",
+    "-File",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\package-cuda-preview.ps1",
+    "-InputManifest",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-input-20261129\\input.json",
+    "-Package",
+    "E:\\LokLM-Releases\\Windows-CUDA-Preview-20261129",
+    "-SmokeEvidence",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\cuda-preview-smoke-20261129-attempt2",
+    "-Bundle"
+  ],
+  "exit_code": 1,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 130.609
+}

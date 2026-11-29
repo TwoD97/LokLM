@@ -1,0 +1,10 @@
+{
+  "utc": "2026-11-29T19:19:47.274821+00:00",
+  "status": "verified_existing_accepted_source_and_binaries",
+  "inputs": 2200,
+  "unique_inputs": 2191,
+  "normal_sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+  "adapter_sha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7",
+  "new_tests_run": false,
+  "runtime_launched": false
+}

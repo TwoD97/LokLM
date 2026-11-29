@@ -100,6 +100,17 @@ class NoticeProvenanceTests(unittest.TestCase):
         self.assertTrue(result['loklm-example']['_workspaceMember'])
         self.assertFalse(result['third-party']['_workspaceMember'])
 
+    def test_cuda_inventory_records_feature_and_only_enables_it_for_desktop(self):
+        output = self.native / 'artifacts' / 'cuda-inventory'
+        with patch.object(collector, 'graph', return_value={}) as graph, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(collector.collect(output, cuda=True), 0)
+        self.assertEqual(graph.call_args_list[0].args,
+                         ('x86_64-pc-windows-msvc', 'loklm-native', ('loklm-native/gpu-cuda',)))
+        self.assertEqual(graph.call_args_list[1].args, ('wasm32-unknown-unknown', 'loklm-ui', ()))
+        report = json.loads((output / 'manifest.json').read_text())
+        self.assertEqual(report['desktopFeatures'], ['gpu-cuda'])
+        self.assertFalse(report['nativeRuntimeLibrariesIncluded'])
+
 
 if __name__ == '__main__':
     unittest.main()

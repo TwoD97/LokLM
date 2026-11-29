@@ -1,0 +1,135 @@
+{
+  "scope": "Static PE dependencies; not loaded-module or clean-host runtime proof",
+  "dumpbin": {
+    "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+    "bytes": 23376,
+    "sha256": "b8cbc17571a9e86ef2923779ded7f7c5812a169b43c744ade62e2e27627e5002"
+  },
+  "files": [
+    {
+      "file": {
+        "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe",
+        "bytes": 52784128,
+        "sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+        "destination": "loklm-native.exe"
+      },
+      "imports": [
+        "ADVAPI32.dll",
+        "advapi32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-core-winrt-error-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "bcrypt.dll",
+        "bcryptprimitives.dll",
+        "combase.dll",
+        "comctl32.dll",
+        "cublas64_13.dll",
+        "dwmapi.dll",
+        "gdi32.dll",
+        "imm32.dll",
+        "KERNEL32.dll",
+        "kernel32.dll",
+        "MSVCP140.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "user32.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe\n\nFile Type: EXECUTABLE IMAGE\n\n  Image has the following dependencies:\n\n    bcryptprimitives.dll\n    ntdll.dll\n    kernel32.dll\n    shell32.dll\n    combase.dll\n    api-ms-win-core-synch-l1-2-0.dll\n    oleaut32.dll\n    user32.dll\n    ole32.dll\n    comctl32.dll\n    shlwapi.dll\n    gdi32.dll\n    imm32.dll\n    advapi32.dll\n    dwmapi.dll\n    api-ms-win-core-winrt-error-l1-1-0.dll\n    ADVAPI32.dll\n    cublas64_13.dll\n    bcrypt.dll\n    KERNEL32.dll\n    api-ms-win-crt-math-l1-1-0.dll\n    api-ms-win-crt-string-l1-1-0.dll\n    api-ms-win-crt-convert-l1-1-0.dll\n    api-ms-win-crt-runtime-l1-1-0.dll\n    api-ms-win-crt-heap-l1-1-0.dll\n    api-ms-win-crt-environment-l1-1-0.dll\n    api-ms-win-crt-stdio-l1-1-0.dll\n    api-ms-win-crt-time-l1-1-0.dll\n    api-ms-win-crt-locale-l1-1-0.dll\n    api-ms-win-crt-utility-l1-1-0.dll\n    MSVCP140.dll\n\n  Summary\n\n       F0000 .data\n        1000 .nvFatBi\n     1260000 .nv_fatb\n       AB000 .pdata\n      8BA000 .rdata\n       11000 .reloc\n        4000 .rsrc\n     1666000 .text\n"
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll",
+        "bytes": 51870320,
+        "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+        "destination": "cublas64_13.dll"
+      },
+      "imports": [
+        "cublasLt64_13.dll",
+        "KERNEL32.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    cublasLt64_13.dll\n    KERNEL32.dll\n\n  Summary\n\n       32000 .data\n        2000 .nvFatBi\n     2C8F000 .nv_fatb\n       19000 .pdata\n       B6000 .rdata\n        3000 .reloc\n        1000 .rsrc\n      40D000 .text\n"
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll",
+        "bytes": 460301424,
+        "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+        "destination": "cublasLt64_13.dll"
+      },
+      "imports": [
+        "KERNEL32.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    KERNEL32.dll\n\n  Summary\n\n     4E1C000 .cask_re\n     F248000 .data\n       10000 .nvFatBi\n     8517000 .nv_fatb\n      196000 .pdata\n     153E000 .rdata\n       D9000 .reloc\n        1000 .rsrc\n     3798000 .text\n"
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140.dll",
+        "bytes": 557728,
+        "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+        "destination": "msvcp140.dll"
+      },
+      "imports": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\msvcp140.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    VCRUNTIME140.dll\n    VCRUNTIME140_1.dll\n    api-ms-win-crt-heap-l1-1-0.dll\n    api-ms-win-crt-runtime-l1-1-0.dll\n    api-ms-win-crt-string-l1-1-0.dll\n    api-ms-win-crt-locale-l1-1-0.dll\n    api-ms-win-crt-stdio-l1-1-0.dll\n    api-ms-win-crt-filesystem-l1-1-0.dll\n    api-ms-win-crt-time-l1-1-0.dll\n    api-ms-win-crt-environment-l1-1-0.dll\n    api-ms-win-crt-math-l1-1-0.dll\n    api-ms-win-crt-convert-l1-1-0.dll\n    api-ms-win-crt-utility-l1-1-0.dll\n    KERNEL32.dll\n\n  Summary\n\n        4000 .data\n        4000 .pdata\n       2E000 .rdata\n        1000 .reloc\n        1000 .rsrc\n       50000 .text\n"
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140.dll",
+        "bytes": 124544,
+        "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+        "destination": "vcruntime140.dll"
+      },
+      "imports": [
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "KERNEL32.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    api-ms-win-crt-runtime-l1-1-0.dll\n    api-ms-win-crt-string-l1-1-0.dll\n    api-ms-win-crt-heap-l1-1-0.dll\n    api-ms-win-crt-stdio-l1-1-0.dll\n    api-ms-win-crt-convert-l1-1-0.dll\n    KERNEL32.dll\n\n  Summary\n\n        1000 .data\n        1000 .pdata\n        5000 .rdata\n        1000 .reloc\n        1000 .rsrc\n       12000 .text\n        1000 _RDATA\n        1000 fothk\n"
+    },
+    {
+      "file": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140_1.dll",
+        "bytes": 49792,
+        "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+        "destination": "vcruntime140_1.dll"
+      },
+      "imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll"
+      ],
+      "stdout": "Microsoft (R) COFF/PE Dumper Version 14.44.35227.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\n\nDump of file C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Redist\\MSVC\\14.44.35112\\x64\\Microsoft.VC143.CRT\\vcruntime140_1.dll\n\nFile Type: DLL\n\n  Image has the following dependencies:\n\n    api-ms-win-crt-runtime-l1-1-0.dll\n    api-ms-win-crt-string-l1-1-0.dll\n    api-ms-win-crt-heap-l1-1-0.dll\n    VCRUNTIME140.dll\n    KERNEL32.dll\n\n  Summary\n\n        1000 .data\n        1000 .pdata\n        3000 .rdata\n        1000 .reloc\n        1000 .rsrc\n        4000 .text\n"
+    }
+  ]
+}

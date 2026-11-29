@@ -22,11 +22,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def graph(target, root_name):
-    process = subprocess.run([
+def graph(target, root_name, features=()):
+    command = [
         'cargo', 'metadata', '--locked', '--offline', '--format-version', '1',
         '--manifest-path', str(NATIVE / 'Cargo.toml'), '--filter-platform', target,
-    ], check=True, stdout=subprocess.PIPE, encoding='utf-8')
+    ]
+    if features:
+        command.extend(['--features', ','.join(features)])
+    process = subprocess.run(command, check=True, stdout=subprocess.PIPE, encoding='utf-8')
     metadata = json.loads(process.stdout)
     packages = {item['id']: item for item in metadata['packages']}
     nodes = {item['id']: item for item in metadata['resolve']['nodes']}
@@ -73,7 +76,7 @@ def notice_files(package):
     return ('registry' if package['source'] else 'third-party-path'), result
 
 
-def collect(output):
+def collect(output, *, cuda=False):
     artifact_root = (NATIVE / 'artifacts').resolve()
     output = output.resolve()
     if output.parent != artifact_root:
@@ -83,13 +86,16 @@ def collect(output):
     packages, scopes = {}, {}
     for target, root in [('x86_64-pc-windows-msvc', 'loklm-native'),
                          ('wasm32-unknown-unknown', 'loklm-ui')]:
-        found = graph(target, root)
+        features = ('loklm-native/gpu-cuda',) if cuda and root == 'loklm-native' else ()
+        found = graph(target, root, features)
         packages.update(found)
         for identifier in found:
             scopes.setdefault(identifier, []).append(target)
     artifact_root.mkdir(exist_ok=True)
     output.mkdir()
     report = {'schema': 1, 'scope': 'normal and build dependency closure; no dev-only edges',
+              'desktopFeatures': ['gpu-cuda'] if cuda else [],
+              'nativeRuntimeLibrariesIncluded': False,
               'cargoLockSha256': digest((NATIVE / 'Cargo.lock').read_bytes()),
               'reviewedForDistribution': False, 'packages': [], 'missingText': []}
     total = 0
@@ -133,5 +139,6 @@ def collect(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=NATIVE / 'artifacts/license-inventory')
+    parser.add_argument('--cuda', action='store_true', help='Include the desktop CUDA feature dependency closure; no compilation')
     args = parser.parse_args()
-    raise SystemExit(collect(args.output))
+    raise SystemExit(collect(args.output, cuda=args.cuda))

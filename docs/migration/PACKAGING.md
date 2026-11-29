@@ -1,5 +1,128 @@
 # Windows installer candidate
 
+## Current local CUDA preview — 2026-11-29
+
+The local Windows preview milestone is accepted. Installer:
+`E:/LokLM-Releases/LokLM-Native-Preview-0.1.0-CUDA-sm120a-setup.exe`,
+399,957,940 bytes, SHA256
+`2a2aa2f8b4f015c3534d38c55ce200fa98c09a3ef123f59419434ded6e6fe0f6`.
+The [closure record](evidence/windows-cuda-preview-20261129/closure.json) binds
+37 evidence files, exact source hashes, limitations and both executable hashes.
+This is an unsigned local preview, not completion of all original parity or a
+publicly distributable release.
+
+Actual isolated installer acceptance passed in 83.750 seconds: current-user
+installation, installed UI startup/history/citation/restart, same-version
+reinstall, and uninstall using `/UPDATE` to preserve any previous preview shell
+history/autostart. Every installed payload file matched its expected hash.
+The copied external encrypted vault and one fresh default-data sentinel survived
+reinstall/uninstall unchanged; the test's new registry preferences and sentinel
+were cleaned up, and zero owned processes remained. A pre-existing Preview
+registration or running native app would have stopped this test before install.
+The installed source-reader screenshot was inspected and readable.
+
+Packaging history is retained: inline configuration hit the Windows argument
+limit; cross-volume resource paths were mishandled by the installed Tauri
+resolver; long unnormalized relative notice paths exceeded NSIS's path limit.
+The final attempt used a config file and verified same-volume resources with
+short absolute paths. NSIS generated the installer successfully. Tauri embeds
+an EXE whose one `__TAURI_BUNDLE_TYPE_VAR_UNK` marker becomes `NSS`, then restores
+its staging EXE to the original bytes. An initially incorrect post-check rejected
+that restoration. Its failure record remains unchanged; independent reconciliation
+verified source/package integrity and the actual installed three-byte-only
+transformation, without repeating the completed build. The corrected final
+wrapper was not re-run merely to recreate the installer. Four integrity tests
+cover the exact marker and narrowly allowed Cargo normalization; arbitrary
+manifest changes are preserved and rejected.
+
+The accepted document/GPU integration has been preserved in commit `e94c8e81`.
+Recovery verified 2,191 unique admitted source/dist inputs, all 49 archived
+acceptance evidence files, and the unchanged normal EXE `c9128508...` (52,784,128
+bytes). Its earlier actual GPU document-revision acceptance remains in
+[GPU_DOCUMENT_INTEGRATION.md](GPU_DOCUMENT_INTEGRATION.md); those runs were not
+repeated during Macro training.
+
+The local package is `E:/LokLM-Releases/Windows-CUDA-Preview-20261129/`.
+`stage-cuda-preview.py` copies the accepted normal EXE, the two exact CUDA 13.3
+cuBLAS DLLs, three Microsoft VC143 CRT DLLs from the installed redistributable
+directory, notices and instructions. It never copies Windows or NVIDIA driver
+DLLs. The native DLL policy is separate from the historical common-only
+`package-windows.ps1` path, which still rejects GPU manifests.
+
+This binary was built with `CMAKE_CUDA_ARCHITECTURES=120a-real` and accepted on
+the RTX 5090. It is not an all-NVIDIA build and is not suitable for the GTX 1080
+Ti. WebView2 and a compatible NVIDIA driver remain system prerequisites.
+Models are not bundled or downloaded. The package is for local testing;
+unresolved notices and release gates remain explicit.
+
+The CUDA-feature notice collector passes eight provenance checks. The collected
+435-package inventory retains 40 missing-text entries (collector exit 2), with
+no substitutions or false complete-license claim. The package verifier passes
+11 synthetic tests covering changed inputs, UI-test substitution, architecture
+drift, common-only notice graphs, extra DLLs, path escapes, duplicate targets,
+copy corruption and preserving an existing destination. Installed NVIDIA
+EULA/LICENSE are copied verbatim; attachment A identifies versioned cuBLAS
+libraries. Microsoft DLLs come from `VC/Redist/MSVC`, not System32. See the
+[NVIDIA redistribution guidance](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/)
+and [Microsoft runtime deployment guidance](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170).
+
+The first package smoke attempt failed before application launch because of a
+Windows ESM import URL in the new harness. After fixing that harness import,
+attempt 2 passed in 17.563 seconds: normal EXE startup/unlock, copied encrypted
+history/citation reading, restart, exact app-local CUDA/CRT module paths and
+graceful closure. PATH contained only Windows/System32 and Windows. GPU inventory
+was never discovered and all three model slots remained unloaded. Both library
+and source-reader screenshots were inspected. The Windows Job had zero remaining
+processes before and after cleanup. This proves package startup on this host,
+not clean-host installation or model execution from the packaged directory.
+
+Inputs and current evidence are preserved under
+`native/artifacts/cuda-preview-input-20261129`,
+`native/artifacts/cuda-preview-smoke-20261129-attempt1` and `attempt2`.
+The package report is immutable staging evidence; later runtime/installer
+results are recorded separately instead of changing its historical flags.
+
+Reproduce package verification without compiling or launching anything:
+
+```powershell
+python -B native/scripts/test_stage_cuda_preview.py
+python -B native/scripts/stage-cuda-preview.py --verify-package `
+  --manifest native/artifacts/cuda-preview-input-20261129/input.json `
+  --output E:/LokLM-Releases/Windows-CUDA-Preview-20261129
+```
+
+`package-cuda-preview.ps1` validates this package and its completed no-model smoke
+before invoking bundle-only Tauri with `--features gpu-cuda`. It preserves the
+preview identity and current-user install, maps DLLs to the application root,
+copies notices, uses a fresh owned target, and rechecks source/package integrity
+after success or failure. Its default is validation only. The separate
+`supervise-cuda-preview-package.py` limits actual bundling to two CPU cores,
+600 seconds and a five-GiB free-RAM stop floor. No application, model or installer
+is launched by that packaging command.
+
+### Manual testing
+
+1. On the current Windows/RTX 5090 machine, wait until Macro training/evaluation
+   releases the GPU before any model test. For a no-model check, open the staged
+   `loklm-native.exe` and use a copy of a test vault, never the only original.
+2. Unlock, select a workspace, open Library and an existing conversation, and
+   open its saved citation. Text and source identity should be readable; restart
+   should retain the copied encrypted history. The supplied smoke uses only the
+   repository's synthetic fixture and an isolated profile.
+3. Test with CUDA Toolkit absent from PATH. The five supplied CUDA/CRT DLLs
+   should load from the application directory. WebView2 and the NVIDIA driver
+   remain installed system prerequisites.
+4. After a separate model window is available, select the explicit GPU and
+   existing pinned Qwen/BGE models, index a synthetic document, ask, refresh the
+   source, reindex and ask again. Verify citations refer to the replacement
+   revision. This package-level model gate remains pending.
+5. The isolated install/same-version-reinstall/update-mode-uninstall checks
+   above passed. Clean-host setup, a future-version upgrade and interactive
+   uninstall with its data-deletion checkbox remain separate gates. Keep the
+   original Electron app and vault intact.
+
+## Historical common-only packaging work
+
 This slice packages an already validated **normal** native executable. It does
 not establish feature parity or turn a `ui-test` binary into a release. The
 default Tauri configuration remains unchanged; the explicit installer overlay

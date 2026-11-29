@@ -1,0 +1,24 @@
+{
+  "state": "passed",
+  "phases": [
+    "install",
+    "installed-ui",
+    "same-version-reinstall",
+    "uninstall-update-mode-preserving-data"
+  ],
+  "installer_sha256": "2a2aa2f8b4f015c3534d38c55ce200fa98c09a3ef123f59419434ded6e6fe0f6",
+  "install_dir": "E:\\LokLM-Releases\\acceptance-install-20261129",
+  "model_execution": false,
+  "clean_host": false,
+  "fresh_default_data_sentinels": 1,
+  "external_vault_unchanged": true,
+  "default_data_sentinels_preserved": true,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 83.75,
+  "limits": [
+    "Same-version reinstall, not a future-version upgrade",
+    "Uninstall uses /UPDATE to preserve shell history/autostart; interactive data-deletion checkbox untested",
+    "Existing Windows/WebView2/driver host, not a clean VM",
+    "No model or GPU execution from installed package"
+  ]
+}

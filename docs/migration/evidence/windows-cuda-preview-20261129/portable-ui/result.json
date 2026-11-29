@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "phases": [
+    "normal-package-startup-unlock-app-local-runtime-dlls-no-toolkit-path",
+    "copied-encrypted-history-citation-reader",
+    "encrypted-restart-and-graceful-close"
+  ],
+  "errors": [],
+  "modelLoaded": false,
+  "gpuDiscovery": false,
+  "package": "E:\\LokLM-Releases\\Windows-CUDA-Preview-20261129",
+  "normalExecutableSha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+  "fixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50"
+  ],
+  "limits": [
+    "No packaged model execution",
+    "No clean-host/installer acceptance",
+    "No original user data touched"
+  ]
+}
