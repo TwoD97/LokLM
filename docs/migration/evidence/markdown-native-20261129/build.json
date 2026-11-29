@@ -1,0 +1,73 @@
+{
+  "state": "passed",
+  "phases": [
+    {
+      "name": "wasm",
+      "argv": [
+        "C:\\Users\\denys\\.cargo\\bin\\trunk.EXE",
+        "build",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 280.437
+    },
+    {
+      "name": "native",
+      "argv": [
+        "C:\\Users\\denys\\.rustup\\toolchains\\stable-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "build",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "-p",
+        "loklm-native",
+        "--no-default-features",
+        "--features",
+        "gpu-cuda",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "-j",
+        "1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 290.922
+    }
+  ],
+  "model_execution": false,
+  "source_sha256": {
+    "native\\Cargo.lock": "6b3a186ec2d442ce7ea2ad4d1713817f290c9f8b1079cbc71e515880b87fd83c",
+    "native\\index.html": "7b6c178bee8f3828d838c698ae80ec444307e5060b863a83aa89f5d032fbc9dd",
+    "native\\style.css": "5b0a16af653a7e66aa8d5770332f93062bb596d8bcf82382e1f86a4019541338",
+    "native\\crates\\ui\\src\\answer_parts.rs": "74741d24e50b7614f79548714c26dbd71343f7efb44ac866ad5547c650e76de7",
+    "native\\crates\\ui\\src\\lib.rs": "46994a351bb08304c8fec7e9584a8ffed99fcef25083f566ef07500f2bfa186b",
+    "native\\crates\\ui\\src\\main.rs": "a7b22139018d981bbf777db6c886b1634929ee997f173c3b0a4056efe8b76621",
+    "native\\crates\\ui\\src\\markdown.rs": "123749839291694ea3e88bb444c24a5f0002734ab0baaee50a4296c05e1a8ce5",
+    "native\\crates\\ui\\src\\reader.rs": "d1158a23eb4dcdf11fb1b52925858522b0360be952dc9d84ae0f45fbae45e6d1",
+    "native\\crates\\ui\\src\\views.rs": "c2348c3305d8849d6a60ddcfc617a660adff479c8f022624350700b13a286777",
+    "native\\crates\\ui\\Cargo.toml": "647e666e925e34863c9d23a135b499edd033ba592002fc1ebe0c509a792e8868"
+  },
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\markdown-build-20261129-attempt1\\loklm-native.exe",
+    "sha256": "26fe28357b88c02c0196d68202688c335ffbf25409e36d82df55f06f258f0fe2",
+    "bytes": 52866048
+  },
+  "dist_sha256": {
+    "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+    "index.html": "6b22c03577cb2240a414af9bfab04474c8c45ecd4bafc8033340f742978fa1b8",
+    "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+    "loklm-ui-829f14171399cac7.js": "afa76406ba5ac720eac4b9368f9b22f406c36057f22f88879e47813ba02f1edc",
+    "loklm-ui-829f14171399cac7_bg.wasm": "1e42650b2e549093ec01f28a4473336c8f59004d281bdc5fc91fcd8c3a65491b",
+    "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+    "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+    "style-d6e4f410545daaaa.css": "5b0a16af653a7e66aa8d5770332f93062bb596d8bcf82382e1f86a4019541338",
+    "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6"
+  },
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true,
+  "previous_preview_unchanged": true,
+  "elapsed_seconds": 571.578
+}

@@ -1,0 +1,67 @@
+{
+  "scope": "Completed assistant Markdown; normal CUDA build; no-model native acceptance",
+  "source_base_commit": "cd01aa42",
+  "files": [
+    {
+      "path": "build.json",
+      "sha256": "0a20820eff75d03121997b873ec58a806d8b0b87a9b07541c04a480c609cf84b",
+      "bytes": 3364
+    },
+    {
+      "path": "wasm-build.log",
+      "sha256": "9eb19bb57ef4ae684be5806bf29857ee3886621e11afa7bc8b024b9573f14e89",
+      "bytes": 6343
+    },
+    {
+      "path": "native-build.log",
+      "sha256": "f3f16ff9f2ede9f744518e962dd1ccf5c6bb93591377d7a73f1a8ed02d42724a",
+      "bytes": 1809
+    },
+    {
+      "path": "supervisor.json",
+      "sha256": "ab3f67db82dfff3f555f3d8d78300175bab33dee095b26ca1431ebe9498d9301",
+      "bytes": 750
+    },
+    {
+      "path": "ui.json",
+      "sha256": "f2744797af4ba722f7108a9166959345ec53142f3bb166706b31525b3e6247b2",
+      "bytes": 2035
+    },
+    {
+      "path": "ui-output.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "markdown-light.png",
+      "sha256": "a04ffff76ad1a66e05fd52607fc81049edfa30deb6f2f8f5f81c2be34d0c47e4",
+      "bytes": 113589
+    },
+    {
+      "path": "markdown-dark.png",
+      "sha256": "3fc99f9b15f8e04b2734ad395c4683573935b1b2e07e0655e11584c0ff8d8dc4",
+      "bytes": 114321
+    },
+    {
+      "path": "markdown-dark-code.png",
+      "sha256": "f9a48d21f7971fc799de4df521942c04de6174bc85104c7cc3718af2262b422a",
+      "bytes": 115320
+    }
+  ],
+  "validation": {
+    "ui_library_tests": 10,
+    "strict_ui_all_target_clippy": "passed",
+    "wasm_release": "passed",
+    "normal_cuda_release": "passed",
+    "native_ui_phases": 3,
+    "screenshots_inspected": 3,
+    "gpu_model_execution": false
+  },
+  "limitations": [
+    "Not full original renderer parity",
+    "Math and syntax highlighting absent",
+    "No actual OS clipboard operation",
+    "New binary GPU execution and installer packaging not tested",
+    "Existing installed/portable release unchanged"
+  ]
+}

@@ -116,3 +116,68 @@ rerun during this Copy slot.
 7. Confirm normal native/CDP processes close and report slot release. Keep
    prepared-versus-tested status explicit; successful injected clipboard tests
    do not establish real OS clipboard acceptance or full visual/functional parity.
+
+## Completed-answer Markdown (2026-11-29)
+
+Completed assistant messages now render headings, paragraphs, emphasis,
+strikethrough, lists, task lists, quotations, tables and fenced/inline code.
+User messages and provisional output remain literal. Copy still forwards the
+exact saved message, including its original whitespace and citation markers.
+The existing encrypted message/citation schema and inference routes are unchanged.
+
+The parser is pinned to pulldown-cmark 0.13.6 with only its HTML feature. The
+lock adds exactly three packages and the UI dependency edge; existing versions
+remain unchanged. Raw HTML is escaped. Image labels remain readable without
+network fetches. Links permit explicit HTTP(S)/mailto URLs, escape attributes,
+and carry noopener/noreferrer. External application navigation is not an
+accepted gate of this slice.
+
+Only the existing backend-validated UTF16 citation spans and matching saved
+hits can produce source buttons. Code, HTML, image labels and link contents
+never gain source actions. Clicks also check the current workspace and busy
+state before dispatch. Invalid metadata makes all references inert. Messages
+above 256 KiB, excessive nesting/events or more than 256 citations retain their
+complete escaped text instead of a rich parse; saved content is never truncated.
+
+This is a formatting subset of the original renderer. Math typesetting,
+syntax highlighting and remote-image display are not implemented. This does
+not establish complete original UI parity or a renderer performance win.
+The rebuilt WASM is 1,681,688 bytes versus 1,444,885 bytes for the preserved
+frontend (+236,803 bytes uncompressed); this is a size observation, not a speed
+or memory benchmark.
+
+Initial validation: all 10 UI library tests pass (eight renderer groups plus
+two existing citation groups); strict UI all-target Clippy passes. WASM release
+build passes. Normal CUDA build also passed (290.922 seconds after the 280.437-second WASM phase).
+The native UI acceptance passed all three phases in 18.047 seconds, with zero
+owned processes before and after cleanup. All three light/dark/code screenshots
+were inspected and readable. Executable SHA256 is
+`26fe28357b88c02c0196d68202688c335ffbf25409e36d82df55f06f258f0fe2`,
+52,866,048 bytes, retained with its runtime DLLs in
+`native/artifacts/markdown-build-20261129-attempt1`. Evidence is archived under
+`evidence/markdown-native-20261129/manifest.json`. No new GPU model execution or
+installer acceptance is claimed. Existing installed/portable release artifacts
+remain untouched. The two preexisting vendor build warnings are unchanged.
+
+### Manual testing
+
+1. Build with `python native/scripts/build-markdown-preview.py --output
+   native/artifacts/<fresh-build-name>`. The bounded wrapper compiles WASM and
+   the normal CUDA desktop from the existing cache without loading a model.
+2. Set `PYTHONDONTWRITEBYTECODE=1`, then run `python
+   native/scripts/supervise-markdown.py --build native/artifacts/<fresh-build-name>
+   --output native/artifacts/<fresh-test-name>`. It copies the original synthetic
+   encrypted vault and seeds only the copy through the original store API.
+3. In the synthetic Markdown chat, confirm headings, lists, quotation, table,
+   code and Unicode are readable. User markup must remain literal. In light
+   and dark themes, inspect the screenshots and check horizontal containment.
+4. Focus the single active citation and press Enter: the saved ALPHA-47 passage
+   must open. The same marker inside code must remain literal. HTML, a forged
+   source button, unsafe link and remote image must remain inert with no remote
+   fetch. An entity-encoded internal-marker lookalike must not create a source
+   action.
+5. Copy through the disclosed in-page clipboard adapter: the exact raw saved
+   text must arrive, not rendered HTML. Confirm messages/citations survive a
+   native restart unchanged, no model/device is loaded/discovered, original
+   fixtures are unchanged, and every owned native/WebView process closes.
+   Actual OS clipboard success remains the separate manual gate above.

@@ -1,9 +1,9 @@
 use leptos::prelude::*;
+use loklm_ui::markdown;
 use serde::Serialize;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
-mod answer_parts;
 mod reader;
 mod views;
 
@@ -611,14 +611,18 @@ impl Ui {
     }
 }
 fn answer_view(answer: String, citations: Vec<Value>, hits: Vec<Value>, ui: Ui) -> impl IntoView {
-    answer_parts::segments(&answer, &citations, &hits).into_iter().map(|part| {
-        if let Some(id) = part.chunk_id {
-            let workspace = ui.status.get_untracked()["workspace"].as_u64().unwrap_or(0);
-            view!{<button class="citation" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace}))>{part.text}</button>}.into_any()
-        } else {
-            view! {<span>{part.text}</span>}.into_any()
-        }
-    }).collect_view()
+    let rendered = markdown::render(&answer, &citations, &hits);
+    let workspace = ui.workspace();
+    view! {<div class="native-markdown" inner_html=move||{
+        if ui.busy.get() { rendered.html.replace("type=\"button\" class=\"citation\"", "type=\"button\" disabled class=\"citation\"") }
+        else { rendered.html.clone() }
+    } on:click=move|event:web_sys::MouseEvent|{
+        if ui.busy.get_untracked() || ui.workspace()!=workspace { return; }
+        let Some(target)=event.target().and_then(|t|t.dyn_into::<web_sys::Element>().ok()) else { return; };
+        let Some(button)=target.closest("button[data-source-chunk]").ok().flatten() else { return; };
+        let Some(id)=button.get_attribute("data-source-chunk").and_then(|s|s.parse::<i64>().ok()) else { return; };
+        if rendered.chunk_ids.contains(&id) { ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace})); }
+    }></div>}
 }
 #[component]
 fn App() -> impl IntoView {

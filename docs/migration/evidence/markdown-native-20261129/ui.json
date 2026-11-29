@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "phases": [
+    "native-structural-markdown-user-literals-inert-html-images-links",
+    "exact-raw-copy-and-keyboard-validated-source-navigation",
+    "light-dark-readable-layout-encrypted-restart-no-history-mutation-no-model"
+  ],
+  "errors": [],
+  "network": [],
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\markdown-build-20261129-attempt1\\loklm-native.exe",
+    "sha256": "26fe28357b88c02c0196d68202688c335ffbf25409e36d82df55f06f258f0fe2",
+    "bytes": 52866048
+  },
+  "source": {
+    "native\\Cargo.lock": "6b3a186ec2d442ce7ea2ad4d1713817f290c9f8b1079cbc71e515880b87fd83c",
+    "native\\index.html": "7b6c178bee8f3828d838c698ae80ec444307e5060b863a83aa89f5d032fbc9dd",
+    "native\\style.css": "5b0a16af653a7e66aa8d5770332f93062bb596d8bcf82382e1f86a4019541338",
+    "native\\crates\\ui\\src\\answer_parts.rs": "74741d24e50b7614f79548714c26dbd71343f7efb44ac866ad5547c650e76de7",
+    "native\\crates\\ui\\src\\lib.rs": "46994a351bb08304c8fec7e9584a8ffed99fcef25083f566ef07500f2bfa186b",
+    "native\\crates\\ui\\src\\main.rs": "a7b22139018d981bbf777db6c886b1634929ee997f173c3b0a4056efe8b76621",
+    "native\\crates\\ui\\src\\markdown.rs": "123749839291694ea3e88bb444c24a5f0002734ab0baaee50a4296c05e1a8ce5",
+    "native\\crates\\ui\\src\\reader.rs": "d1158a23eb4dcdf11fb1b52925858522b0360be952dc9d84ae0f45fbae45e6d1",
+    "native\\crates\\ui\\src\\views.rs": "c2348c3305d8849d6a60ddcfc617a660adff479c8f022624350700b13a286777",
+    "native\\crates\\ui\\Cargo.toml": "647e666e925e34863c9d23a135b499edd033ba592002fc1ebe0c509a792e8868"
+  },
+  "originalFixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50"
+  ],
+  "scope": "Normal native application; synthetic original encrypted vault and in-page clipboard adapter. No GPU/model/OS clipboard operation. Math typesetting, syntax highlighting and remote images are not implemented."
+}
