@@ -1,0 +1,15 @@
+        Info Patching C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-56d4c565f34f4eeb937f9af484273d9f\x86_64-pc-windows-msvc\release\loklm-native.exe with bundle type information: nsis
+        Info Verifying NSIS package
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
+        Info validating hash
+        Info extracting NSIS
+ Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll
+        Info validating hash
+        Info Target: x64
+       Error failed to bundle project resource path `/LokLM-Releases\Windows-CUDA-Preview-20261129\licenses\dependencies\shlex-2.0.1\LICENSE-APACHE` doesn't exist
+Exception: C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-target-input.ps1:136
+Line |
+ 136 |              throw "Admitted source/bundle input changed: $path"
+     |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Admitted source/bundle input changed:
+     | C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\desktop\Cargo.toml

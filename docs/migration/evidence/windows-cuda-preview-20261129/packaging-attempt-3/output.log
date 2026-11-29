@@ -1,0 +1,8 @@
+        Info Patching C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-4c04c36b4d8144dd85ee48f9d78b0c04\x86_64-pc-windows-msvc\release\loklm-native.exe with bundle type information: nsis
+        Info Target: x64
+       Error failed to bundle project resource path `/LokLM-Releases\Windows-CUDA-Preview-20261129\licenses\dependencies\slotmap-1.1.1\LICENSE` doesn't exist
+Exception: C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-cuda-preview.ps1:109
+Line |
+ 109 |  .  ($LASTEXITCODE -ne 0) { throw "Tauri bundle exited $LASTEXITCODE." }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Tauri bundle exited 1.

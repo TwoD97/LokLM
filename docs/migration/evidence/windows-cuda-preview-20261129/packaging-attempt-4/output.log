@@ -1,0 +1,11 @@
+        Info Patching C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-98402a001e254b8db8e7d2e820c4eb56\x86_64-pc-windows-msvc\release\loklm-native.exe with bundle type information: nsis
+        Info Target: x64
+     Running makensis to produce C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-98402a001e254b8db8e7d2e820c4eb56\x86_64-pc-windows-msvc\release\bundle\nsis\LokLM Native Preview_0.1.0_x64-setup.exe
+File: failed opening file "C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\desktop\..\..\..\..\..\..\AppData\Local\LokLM-build-cache\bundle-98402a001e254b8db8e7d2e820c4eb56\resources\licenses\dependencies\llama-cpp-sys-2-0.1.161\llama.cpp\vendor\cpp-httplib\LICENSE"
+Error in script "C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-98402a001e254b8db8e7d2e820c4eb56\x86_64-pc-windows-msvc\release\nsis\x64\installer.nsi" on line 1373 -- aborting creation process
+       Error failed to bundle project `The system cannot find the file specified. (os error 2)`
+Exception: C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-cuda-preview.ps1:113
+Line |
+ 113 |  .  ($LASTEXITCODE -ne 0) { throw "Tauri bundle exited $LASTEXITCODE." }
+     |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Tauri bundle exited 1.

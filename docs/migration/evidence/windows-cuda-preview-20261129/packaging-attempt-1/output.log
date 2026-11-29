@@ -1,0 +1,10 @@
+ResourceUnavailable: C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-cuda-preview.ps1:93
+Line |
+  93 |              & $cargo @arguments
+     |              ~~~~~~~~~~~~~~~~~~~
+     | Program 'cargo.exe' failed to run: An error occurred trying to start process
+     | 'C:\Users\denys\.cargo\bin\cargo.exe' with working directory
+     | 'C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\desktop'. The filename or extension is
+     | too long.At
+     | C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-cuda-preview.ps1:93
+     | char:13 +             & $cargo @arguments +             ~~~~~~~~~~~~~~~~~~~.

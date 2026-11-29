@@ -1,0 +1,17 @@
+        Info Patching C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-8c032bce6f7c4440882d49bafd45089b\x86_64-pc-windows-msvc\release\loklm-native.exe with bundle type information: nsis
+        Info Target: x64
+     Running makensis to produce C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-8c032bce6f7c4440882d49bafd45089b\x86_64-pc-windows-msvc\release\bundle\nsis\LokLM Native Preview_0.1.0_x64-setup.exe
+    Finished 1 bundle at:
+        C:\Users\denys\AppData\Local\LokLM-build-cache\bundle-8c032bce6f7c4440882d49bafd45089b\x86_64-pc-windows-msvc\release\bundle\nsis\LokLM Native Preview_0.1.0_x64-setup.exe
+
+Traceback (most recent call last):
+  File "C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\tauri-bundle-integrity.py", line 100, in <module>
+    main()
+  File "C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\tauri-bundle-integrity.py", line 93, in main
+    raise ValueError('Bundled executable changed beyond the exact NSIS marker')
+ValueError: Bundled executable changed beyond the exact NSIS marker
+Exception: C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\scripts\package-cuda-preview.ps1:140
+Line |
+ 140 |  . XITCODE -ne 0) { throw 'Unexpected executable mutation by bundler.' }
+     |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Unexpected executable mutation by bundler.
