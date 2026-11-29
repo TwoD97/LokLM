@@ -1,0 +1,113 @@
+{
+  "base": "476ca8cd1c435b3198539d82d266e7553562fba8",
+  "source_tree": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh",
+  "accepted_admission_sha256": "a08da62b8a7a6a33a44f7a080839d80d47c009b2230ba64aab26eba0b5392e98",
+  "inputs_verified": 2191,
+  "copied": [
+    {
+      "path": "native\\crates\\core\\src\\store.rs",
+      "sha256": "b0223a768083354a5730d0c43a17ca0866649537213b3114213dfde259429956"
+    },
+    {
+      "path": "native\\crates\\core\\tests\\document_revisions.rs",
+      "sha256": "0bdc048f924d300d244c4b63031b2626975980efd690e3bf3e08538604eadb9c"
+    },
+    {
+      "path": "native\\crates\\ui\\src\\main.rs",
+      "sha256": "4a881b2969ee5e0602059022adffe19eebc9d3fdafff72491a7c1d6a5650f299"
+    },
+    {
+      "path": "native\\crates\\ui\\src\\reader.rs",
+      "sha256": "d1158a23eb4dcdf11fb1b52925858522b0360be952dc9d84ae0f45fbae45e6d1"
+    },
+    {
+      "path": "native\\crates\\ui\\src\\views.rs",
+      "sha256": "fc4924cd206975b01c244a3182891585c3d18d0b20ab6b3f0803783e1e679ceb"
+    },
+    {
+      "path": "native\\desktop\\gen\\schemas\\acl-manifests.json",
+      "sha256": "a3ad7c154de6efb52a058145b879b934c999f7ed85e2d42eb5f200b2eb3ee7e4"
+    },
+    {
+      "path": "native\\desktop\\gen\\schemas\\capabilities.json",
+      "sha256": "a529a3857edf7c0c9146f2f721aa6a97912afdf60ef4cd5c13b9918ff0e9a16f"
+    },
+    {
+      "path": "native\\desktop\\gen\\schemas\\desktop-schema.json",
+      "sha256": "4444ad5cda6787552fd55ea85b270b311998bf70e0bc31db0c32cfc4199b754e"
+    },
+    {
+      "path": "native\\desktop\\gen\\schemas\\windows-schema.json",
+      "sha256": "4444ad5cda6787552fd55ea85b270b311998bf70e0bc31db0c32cfc4199b754e"
+    },
+    {
+      "path": "native\\desktop\\src\\document_revisions.rs",
+      "sha256": "eef3dbcdaf6a0865ec08c127e17ba37fb6754d09457f573c0c51e6bcdfdc9bbf"
+    },
+    {
+      "path": "native\\desktop\\src\\main.rs",
+      "sha256": "d41e75430639c4b0bf7804b49f14b7944bad49d43776da38973073545ce56b7e"
+    },
+    {
+      "path": "native\\dist\\SettingsModal-b425e26d6dc94c1f.css",
+      "sha256": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4"
+    },
+    {
+      "path": "native\\dist\\chat-8e7589f9b217458b.css",
+      "sha256": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713"
+    },
+    {
+      "path": "native\\dist\\index.html",
+      "sha256": "c4d9576e2ebdd88793049960fbb98d024982416f0bf7c953356ca7e463a111e8"
+    },
+    {
+      "path": "native\\dist\\library-c86bff284cd02238.css",
+      "sha256": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988"
+    },
+    {
+      "path": "native\\dist\\loklm-ui-cfbad59f40c4e59f.js",
+      "sha256": "31f8819fdc71513601f03d9c4932238aa91c2b4601827423aba1170ba3b7b334"
+    },
+    {
+      "path": "native\\dist\\loklm-ui-cfbad59f40c4e59f_bg.wasm",
+      "sha256": "515c8d30176e6ca9af46c8deca18056f76b1b6c59662cab2b9842c56473c4fab"
+    },
+    {
+      "path": "native\\dist\\shell-e1ae5e6271c1db3b.css",
+      "sha256": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f"
+    },
+    {
+      "path": "native\\dist\\style-c3b07f922524b9c.css",
+      "sha256": "f52a1cc774c1996b6d3e8a7e6291674bcc336192a7cc6138102f599dc4642c04"
+    },
+    {
+      "path": "native\\dist\\styles-6f2bfbe1d71e1344.css",
+      "sha256": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6"
+    }
+  ],
+  "docs": [
+    {
+      "path": "docs/migration/DOCUMENT_REVISION_CALLER.md",
+      "sha256": "150854a64268146cc06ea0c7cc775fb098064403163f134fd0727b93c36a8684"
+    },
+    {
+      "path": "docs/migration/DOCUMENT_REVISION_STORAGE.md",
+      "sha256": "3ddd6fb24b704f8ff0d9f32921a3b34aad1eb5c4497ec6fdcc72a600d0b3b8ac"
+    },
+    {
+      "path": "docs/migration/DOCUMENT_REVISION_UI_PLAN.md",
+      "sha256": "21c397467477882f877168ae4622ed58e24ba58e9ec19161924cc19a5bbcd087"
+    },
+    {
+      "path": "docs/migration/DOCUMENT_REVISION_VALIDATION.md",
+      "sha256": "b3858b1854a06ce4f712d38b3086952b7fd0aa80c062eeac15aad8d4c2e230d8"
+    },
+    {
+      "path": "docs/migration/evidence/document-revisions-20261122.json",
+      "sha256": "5f7ebac64a2fd5cb94c682c72e05482baf9c3eb76105de6b0991ad2a2c8d97ef"
+    }
+  ],
+  "frontend": "exact previously compiled and accepted dist copied without changes",
+  "gpu_revision_runtime": "not_run",
+  "dependencies_changed": false
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "executable": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native-ui.exe",
+  "bytes": 52787200,
+  "sha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7",
+  "sourceCommit": "476ca8cd1c435b3198539d82d266e7553562fba8",
+  "sourceState": "uncommitted reviewed document-revision integration; exact build admission controls source",
+  "features": [
+    "gpu-cuda",
+    "ui-test"
+  ],
+  "compiledGpuBackend": "cuda",
+  "normalExecutable": false,
+  "runtimeExecuted": false,
+  "fullOriginalParity": false,
+  "normalArtifact": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe",
+    "bytes": 52784128,
+    "sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56"
+  },
+  "sourceAdmission": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\admission.json",
+    "bytes": 526821,
+    "sha256": "ac20b52e252a26473b33e6ecc6fd5b0203e8e49e0933c531ea78d4801609feb5"
+  },
+  "buildEvidence": [
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\status.json",
+      "bytes": 843388,
+      "sha256": "c5ed9580fb2fe99355511f8db3a9822d3e75935606943121001585f2a39ac4c8"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\build.log",
+      "bytes": 1408,
+      "sha256": "86aa41ecf3982688f062b0d76b47f2452d5fc8c07dfef2dfa7b9255dd822b495"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\supervise.py",
+      "bytes": 20898,
+      "sha256": "334ae76a578d73630d913eedb156f88b6b11b57260366f12aca3d58fb7ebdd35"
+    }
+  ]
+}

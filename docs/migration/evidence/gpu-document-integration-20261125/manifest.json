@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "accepted": true,
+  "source_base": "476ca8cd1c435b3198539d82d266e7553562fba8",
+  "source_identity": "Exact admitted files; uncommitted integration over 476ca8cd",
+  "phase_count": 5,
+  "actual_answers": 3,
+  "model_loads": 6,
+  "owned_processes": 0,
+  "normal": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe",
+    "bytes": 52784128,
+    "sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56"
+  },
+  "adapter": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native-ui.exe",
+    "bytes": 52787200,
+    "sha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7"
+  },
+  "source_files_reverified": 2191,
+  "files": [
+    {
+      "path": "adapter-build/status.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\status.json",
+      "bytes": 843388,
+      "sha256": "c5ed9580fb2fe99355511f8db3a9822d3e75935606943121001585f2a39ac4c8"
+    },
+    {
+      "path": "adapter-build/admission.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\admission.json",
+      "bytes": 526821,
+      "sha256": "ac20b52e252a26473b33e6ecc6fd5b0203e8e49e0933c531ea78d4801609feb5"
+    },
+    {
+      "path": "adapter-build/build.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\build.log",
+      "bytes": 1408,
+      "sha256": "86aa41ecf3982688f062b0d76b47f2452d5fc8c07dfef2dfa7b9255dd822b495"
+    },
+    {
+      "path": "adapter-build/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\supervise.py",
+      "bytes": 20898,
+      "sha256": "334ae76a578d73630d913eedb156f88b6b11b57260366f12aca3d58fb7ebdd35"
+    },
+    {
+      "path": "adapter-build/timing-events.jsonl",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\timing-events.jsonl",
+      "bytes": 21829,
+      "sha256": "a9faa34aca75dedbbb5198534de52a013cc28d6706d0f1e038bfffb3c4687bbf"
+    },
+    {
+      "path": "normal-build/status.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\status.json",
+      "bytes": 843567,
+      "sha256": "e79b55faa1b10d7dca55f3e00bde211b7b4b5955ed1e8847fd481c310902cf8b"
+    },
+    {
+      "path": "normal-build/admission.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\admission.json",
+      "bytes": 527112,
+      "sha256": "b83567bb82d6ea736ca4f986ce9865fc170a7c6596ba718afcbb38a8afa837ad"
+    },
+    {
+      "path": "normal-build/build.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\build.log",
+      "bytes": 972,
+      "sha256": "dbffcdda416587540fa84bc9487f217fbd10f3fac1e813e2b9faa2562a46528b"
+    },
+    {
+      "path": "normal-build/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\supervise.py",
+      "bytes": 20252,
+      "sha256": "1ef895b1fee631daa6140a86ad366d36883fc742f97ada9f3c265887abead603"
+    },
+    {
+      "path": "normal-build/timing-events.jsonl",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\timing-events.jsonl",
+      "bytes": 7696,
+      "sha256": "9dde1dee1cfe664cc35914a228e544bfebab616a4133abac823bd205489d522e"
+    },
+    {
+      "path": "prior-attempt-1/status.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt1\\status.json",
+      "bytes": 767684,
+      "sha256": "007d356fae05c94e1241cf64a7589700fb2f07005554f1a65a94871c66098fca"
+    },
+    {
+      "path": "prior-attempt-1/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt1\\supervise.py",
+      "bytes": 20237,
+      "sha256": "c1def5ce2a6caeda25817d8c8eed11c9f669fa21606938e7cf6b5d2a8efe2212"
+    },
+    {
+      "path": "prior-attempt-2/status.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt2\\status.json",
+      "bytes": 831155,
+      "sha256": "cb0c5ed01cebe1f70020ba0bb48aa742e50d61c4bc25b474917c71fb394984b2"
+    },
+    {
+      "path": "prior-attempt-2/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt2\\supervise.py",
+      "bytes": 20279,
+      "sha256": "2d8a4630e52a4cfce4eaefae6112e5fd07997e1ca437a44f7d3c8fb770e262de"
+    },
+    {
+      "path": "prior-attempt-2/build.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt2\\build.log",
+      "bytes": 831,
+      "sha256": "77c1b413618d665105c6f548aec4cd6e4b14fefab52b2ae4c3650ec4c7bf00a4"
+    },
+    {
+      "path": "prior-attempt-3/status.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt3\\status.json",
+      "bytes": 857840,
+      "sha256": "2b0a0ec651479344ed9a6898d54b9fd5169569e354466ee976bff37f06a4a43c"
+    },
+    {
+      "path": "prior-attempt-3/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt3\\supervise.py",
+      "bytes": 20898,
+      "sha256": "703e10b35477056d114f4f9d83530363a6c794e225ac3f6740216bdff4018a2e"
+    },
+    {
+      "path": "prior-attempt-3/build.log",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt3\\build.log",
+      "bytes": 475,
+      "sha256": "92b20c54df9205cb47f20eb61595d951710d5bcbaece343c1bc0c4043985e4f4"
+    },
+    {
+      "path": "runtime/admission.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\admission.json",
+      "bytes": 9069,
+      "sha256": "f62586eef1fa4601ea0465db48766167b0c40b7111d460ea21eed2f190fa6774"
+    },
+    {
+      "path": "runtime/manifest.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\manifest.json",
+      "bytes": 2107,
+      "sha256": "f9cfaddc40a7cf94686d7ff05f3d223fd1b349920c1ed0abf5678d17d9a2285f"
+    },
+    {
+      "path": "runtime/fixed-inputs.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\fixed-inputs.json",
+      "bytes": 1272,
+      "sha256": "91cede348dd44ed382142524414c9ba95ef4656064787be29578b3481ab3e518"
+    },
+    {
+      "path": "runtime/gpu-preflight.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\gpu-preflight.json",
+      "bytes": 407,
+      "sha256": "f4059b580938da693aabd1ae951a5b857beb7f40153352a39eec41a033bf38c7"
+    },
+    {
+      "path": "runtime/supervise.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\supervise.py",
+      "bytes": 15277,
+      "sha256": "b8c5df3c09d77b404d055086529a7432bbb76e27cb3d9e08d39be4cce2e3a78f"
+    },
+    {
+      "path": "runtime/run/result.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\run-9c1e4ee42f4548d781b468a1accd0db5\\result.json",
+      "bytes": 2904,
+      "sha256": "5058e36f6d5699dc9f9ec9a31c571ce1575899455eb7ce617f40e7addb64d8e8"
+    },
+    {
+      "path": "runtime/run/node.stdout",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\run-9c1e4ee42f4548d781b468a1accd0db5\\node.stdout",
+      "bytes": 179,
+      "sha256": "5293ad363993304afe34932ef3b9b2fd9d74d6d046384847b46e90c70eae81cc"
+    },
+    {
+      "path": "runtime/run/node.stderr",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\run-9c1e4ee42f4548d781b468a1accd0db5\\node.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/run/timing.jsonl",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\run-9c1e4ee42f4548d781b468a1accd0db5\\timing.jsonl",
+      "bytes": 8678,
+      "sha256": "0620ea236f7e430ac117dbcca4b41877290da492a392b2c50bbf3fd42c6c2bb7"
+    },
+    {
+      "path": "runtime/harness-result.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\native-ui-gpu-runtime-H9Vwz1\\result.json",
+      "bytes": 8337,
+      "sha256": "d96523963592d634a784bbe28ef16b63359d5a115a14f1ca47e61e712c6ee778"
+    },
+    {
+      "path": "runtime/dll-review.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\dll-review.json",
+      "bytes": 11175,
+      "sha256": "2ba708b0da510586ca84ec968e8b3034c1eade22926a853a6839ee67ec76ed3e"
+    },
+    {
+      "path": "supervisor-helpers/job_api.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\job_api.py",
+      "bytes": 2462,
+      "sha256": "620c298d490ad95486e25cf303fafa33d46e796972d6386702cd401e4df5bcf9"
+    },
+    {
+      "path": "supervisor-helpers/timing_telemetry.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\timing_telemetry.py",
+      "bytes": 3665,
+      "sha256": "25a49843a21bbacae743d211a5f3d5a65ace73c54b16dbff8ca156f4833878d1"
+    },
+    {
+      "path": "supervisor-helpers/helper_cleanup.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\helper_cleanup.py",
+      "bytes": 5493,
+      "sha256": "51803f82aff2d7486cd36e86d7636597b30144e81f8f60e49325f0a3be3f6644"
+    },
+    {
+      "path": "supervisor-helpers/job_members.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\job_members.py",
+      "bytes": 3415,
+      "sha256": "aa25b23cdbeb710d0036c1e7d4c55791d9a0fe16b6e58be3a7af990c1ec11304"
+    },
+    {
+      "path": "sources/scripts/gpu-document-revisions.mjs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\gpu-document-revisions.mjs",
+      "bytes": 20465,
+      "sha256": "f469df0fdae6babc1202ac75b2867117c88226a46e9ae1370ac9d3b691523099"
+    },
+    {
+      "path": "sources/scripts/prepare-gpu-revision-build.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\prepare-gpu-revision-build.py",
+      "bytes": 6719,
+      "sha256": "b0ae7697b7c99f029342460354ecfde0a24089b10738dabef0750a5fc53da732"
+    },
+    {
+      "path": "sources/scripts/continue-gpu-revision-build.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\continue-gpu-revision-build.py",
+      "bytes": 2351,
+      "sha256": "2c8a46207a08a680cccc2b6229854f0bff6a3a24fe6a9750b34acf06d83c74a9"
+    },
+    {
+      "path": "sources/scripts/prepare-gpu-revision-harness.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\prepare-gpu-revision-harness.py",
+      "bytes": 8138,
+      "sha256": "7e02440c457f36617802a9773b8a1bcf145e08a0956e429a11aff716d8389395"
+    },
+    {
+      "path": "sources/scripts/prepare-gpu-revision-runtime.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\prepare-gpu-revision-runtime.py",
+      "bytes": 6335,
+      "sha256": "14d3f7fbb7b740248b4ff166c5f8b982142702dd45c32282c7123b9060da9ea2"
+    },
+    {
+      "path": "sources/scripts/archive-gpu-document-integration.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\archive-gpu-document-integration.py",
+      "bytes": 5005,
+      "sha256": "931fb073fd67655b688fca8402ce45866bb257ca6150bf5626dcab3b0fce148b"
+    },
+    {
+      "path": "sources/scripts/integrate-reviewed-revisions.py",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\integrate-reviewed-revisions.py",
+      "bytes": 2883,
+      "sha256": "6f24e6f79d24cad83e7896d7fb9a7e910d2c8c165dda6359ad0d2e42f7558b70"
+    },
+    {
+      "path": "sources/native/crates/core/src/store.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\core\\src\\store.rs",
+      "bytes": 51568,
+      "sha256": "b0223a768083354a5730d0c43a17ca0866649537213b3114213dfde259429956"
+    },
+    {
+      "path": "sources/native/crates/core/tests/document_revisions.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\core\\tests\\document_revisions.rs",
+      "bytes": 32196,
+      "sha256": "0bdc048f924d300d244c4b63031b2626975980efd690e3bf3e08538604eadb9c"
+    },
+    {
+      "path": "sources/native/crates/ui/src/main.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\ui\\src\\main.rs",
+      "bytes": 32704,
+      "sha256": "4a881b2969ee5e0602059022adffe19eebc9d3fdafff72491a7c1d6a5650f299"
+    },
+    {
+      "path": "sources/native/crates/ui/src/reader.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\ui\\src\\reader.rs",
+      "bytes": 6410,
+      "sha256": "d1158a23eb4dcdf11fb1b52925858522b0360be952dc9d84ae0f45fbae45e6d1"
+    },
+    {
+      "path": "sources/native/crates/ui/src/views.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\crates\\ui\\src\\views.rs",
+      "bytes": 31077,
+      "sha256": "fc4924cd206975b01c244a3182891585c3d18d0b20ab6b3f0803783e1e679ceb"
+    },
+    {
+      "path": "sources/native/desktop/src/main.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\desktop\\src\\main.rs",
+      "bytes": 83134,
+      "sha256": "d41e75430639c4b0bf7804b49f14b7944bad49d43776da38973073545ce56b7e"
+    },
+    {
+      "path": "sources/native/desktop/src/document_revisions.rs",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\desktop\\src\\document_revisions.rs",
+      "bytes": 9687,
+      "sha256": "eef3dbcdaf6a0865ec08c127e17ba37fb6754d09457f573c0c51e6bcdfdc9bbf"
+    },
+    {
+      "path": "scope-and-manual-testing.md",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\docs\\migration\\GPU_DOCUMENT_INTEGRATION.md",
+      "bytes": 6538,
+      "sha256": "a5f46f3bed699f43bb91e44c34f442a776dc7b5576311e8e8aad6816ab246345"
+    },
+    {
+      "path": "source-integration.json",
+      "source": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\docs\\migration\\evidence\\document-revision-integration-20261125.json",
+      "bytes": 4465,
+      "sha256": "f2715c9dcd6f1dc0cd0bf97f3b24f87b7ed8d8948d74db5db71e2696881b0958"
+    }
+  ],
+  "limits": [
+    "Synthetic data and picker adapters for GPU phases",
+    "Normal executable reopen/read tested; normal physical picker/model selection remains manual",
+    "No full original parity, installer, performance or broad model-quality claim",
+    "No training"
+  ]
+}

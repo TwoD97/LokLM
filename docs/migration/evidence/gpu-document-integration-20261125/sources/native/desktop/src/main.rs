@@ -1,0 +1,1777 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod answers;
+mod document_revisions;
+use loklm_core::{
+    Error, Result,
+    session::{Sessions, Ticket},
+    store::{DocumentRevision, RevisionInput, RevisionMode, RevisionOutcome, Store},
+    vault::Vault,
+};
+use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    io::Read,
+    path::PathBuf,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicU64, AtomicUsize, Ordering},
+    },
+    time::{Duration, Instant},
+};
+use tauri::{Manager, State};
+use tauri_plugin_dialog::DialogExt;
+use zeroize::Zeroizing;
+
+#[derive(Default)]
+struct GpuSession {
+    revision: u64,
+    epoch: Option<u64>,
+    workspace: Option<u64>,
+    devices: Vec<loklm_inference::GpuDeviceInfo>,
+    selected: Option<DeviceId>,
+}
+impl GpuSession {
+    fn retire(&mut self) -> Result<()> {
+        self.epoch = None;
+        self.workspace = None;
+        self.devices.clear();
+        self.selected = None;
+        self.revision = self.revision.checked_add(1).ok_or_else(|| {
+            Error::Invalid("GPU discovery revision exhausted; restart the app".into())
+        })?;
+        Ok(())
+    }
+    fn validate(&self, revision: u64, epoch: u64, workspace: Option<u64>) -> Result<()> {
+        if self.revision != revision || self.epoch != Some(epoch) || self.workspace != workspace {
+            return Err(Error::Invalid(
+                "GPU list changed; find and select a GPU again".into(),
+            ));
+        }
+        Ok(())
+    }
+    fn load_device(&self, revision: u64, epoch: u64, workspace: Option<u64>) -> Result<DeviceId> {
+        self.validate(revision, epoch, workspace)?;
+        let selected = self
+            .selected
+            .ok_or_else(|| Error::Invalid("Select a GPU first".into()))?;
+        validate_gpu_member(self.devices.iter().map(|d| d.id()), selected)?;
+        Ok(selected)
+    }
+    fn commit_selection(&mut self, selected: DeviceId) -> Result<()> {
+        self.revision = self.revision.checked_add(1).ok_or_else(|| {
+            Error::Invalid("GPU discovery revision exhausted; restart the app".into())
+        })?;
+        self.selected = Some(selected);
+        Ok(())
+    }
+}
+fn validate_gpu_member(devices: impl Iterator<Item = DeviceId>, selected: DeviceId) -> Result<()> {
+    if devices.filter(|id| *id == selected).count() != 1 {
+        return Err(Error::Invalid(
+            "Selected GPU is not in the current device list".into(),
+        ));
+    }
+    Ok(())
+}
+fn gpu_backend(name: &str) -> Result<GpuBackend> {
+    match name {
+        "cuda" => Ok(GpuBackend::Cuda),
+        "vulkan" => Ok(GpuBackend::Vulkan),
+        _ => Err(Error::Invalid("Unsupported GPU backend".into())),
+    }
+}
+fn gpu_backend_name(backend: GpuBackend) -> &'static str {
+    match backend {
+        GpuBackend::Cuda => "cuda",
+        GpuBackend::Vulkan => "vulkan",
+    }
+}
+fn model_profile(name: &str) -> Result<(loklm_inference::ModelKind, &'static str, u32)> {
+    use loklm_inference::ModelKind;
+    // Pinned GGUF block counts plus output slot. Loader independently verifies
+    // digest and dry native layer limits; no user layer setting or silent retry.
+    match name {
+        "generator" => Ok((ModelKind::Qwen4B, "Qwen3.5-4B-Q4_K_M.gguf", 33)),
+        "bge" => Ok((ModelKind::BgeM3, "bge-m3-Q4_K_M.gguf", 25)),
+        "qwen_embedding" => Ok((
+            ModelKind::Qwen3Embedding,
+            "Qwen3-Embedding-0.6B-Q8_0.gguf",
+            29,
+        )),
+        "reranker" => Ok((ModelKind::BgeReranker, "bge-reranker-v2-m3-Q4_K_M.gguf", 25)),
+        _ => Err(Error::Invalid("Unknown model profile".into())),
+    }
+}
+
+struct Live {
+    vault: Option<Vault>,
+    store: Option<Store>,
+    workspace: Option<u64>,
+    conversation: Option<i64>,
+    last_activity: Instant,
+    failures: Vec<Instant>,
+    generator: Option<loklm_inference::Model>,
+    embedder: Option<loklm_inference::Model>,
+    reranker: Option<loklm_inference::Model>,
+    gpu: GpuSession,
+}
+impl Live {
+    fn unload_models(&mut self) {
+        self.generator = None;
+        self.embedder = None;
+        self.reranker = None;
+    }
+    fn retire_gpu(&mut self) -> Result<()> {
+        self.unload_models();
+        self.gpu.retire()
+    }
+}
+struct Runtime {
+    root: PathBuf,
+    sessions: Sessions,
+    live: Mutex<Live>,
+    active: Mutex<Option<Ticket>>,
+    cancellations: AtomicU64,
+    pending_auth: AtomicUsize,
+}
+struct AuthGuard(Arc<Runtime>);
+impl Drop for AuthGuard {
+    fn drop(&mut self) {
+        self.0.pending_auth.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+#[derive(Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case")]
+enum Request {
+    Status,
+    Activity,
+    SaveSettings {
+        settings: loklm_core::settings::DesktopSettings,
+    },
+    Register {
+        name: String,
+        password: String,
+    },
+    Unlock {
+        password: String,
+    },
+    Recover {
+        phrase: String,
+        password: String,
+    },
+    Lock,
+    CreateWorkspace {
+        name: String,
+    },
+    SelectWorkspace {
+        id: u64,
+    },
+    RefreshWorkspace {
+        workspace: u64,
+    },
+    CreateConversation {
+        workspace: u64,
+        name: String,
+    },
+    SelectConversation {
+        workspace: u64,
+        id: i64,
+        before: Option<i64>,
+    },
+    ListConversations {
+        workspace: u64,
+        offset: usize,
+    },
+    RenameConversation {
+        workspace: u64,
+        id: i64,
+        name: String,
+    },
+    RemoveConversation {
+        workspace: u64,
+        id: i64,
+    },
+    DeleteLatestTurn {
+        workspace: u64,
+        conversation: i64,
+        user_message: i64,
+        assistant_message: i64,
+        revision: String,
+    },
+    Import,
+    Search {
+        query: String,
+    },
+    Source {
+        chunk_id: i64,
+        workspace: u64,
+    },
+    Document {
+        document_id: i64,
+        workspace: u64,
+        offset: usize,
+    },
+    DocumentRevision {
+        document_id: i64,
+        workspace: u64,
+    },
+    RefreshDocument {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
+    ReindexDocument {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
+    ReplaceDocumentSource {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
+    RemoveDocument {
+        document_id: i64,
+        workspace: u64,
+    },
+    Cancel,
+    Close,
+    LoadModel {
+        kind: String,
+        gpu_revision: u64,
+        workspace: Option<u64>,
+    },
+    DiscoverGpu {
+        workspace: Option<u64>,
+    },
+    SelectGpu {
+        revision: u64,
+        backend: String,
+        registry_index: u32,
+        workspace: Option<u64>,
+    },
+    UnloadModels,
+    Index,
+    Ask {
+        workspace: u64,
+        conversation: Option<i64>,
+        query: String,
+        language: loklm_core::qa::Language,
+        stream: tauri::ipc::JavaScriptChannelId,
+    },
+}
+impl Runtime {
+    fn revision_metadata(snapshot: &DocumentRevision) -> Value {
+        json!({"document_id":snapshot.document_id(),"digest":snapshot.digest(),
+            "generated":document_revisions::generated(snapshot.source_path()),
+            "missing_at":snapshot.missing_at()})
+    }
+    fn reader_revision_metadata(store: &Store, document: i64, ticket: &Ticket) -> Result<Value> {
+        // Bounded revision admission must not take away read-only access to an
+        // older, larger document that the ordinary paged reader can still open.
+        let result = store.document_revision(document, ticket);
+        ticket.check()?;
+        Ok(match result {
+            Ok(snapshot) => Self::revision_metadata(&snapshot),
+            Err(_) => json!({"document_id":document,"digest":null,"unavailable":true}),
+        })
+    }
+    fn revision_view(&self, live: &Live, document: i64, ticket: &Ticket) -> Result<Value> {
+        let mut value = self.workspace_view(live, ticket)?;
+        let store = live.store.as_ref().ok_or(Error::Revoked)?;
+        value["document_page"] =
+            serde_json::to_value(store.document_page(document, 0, None, ticket)?)
+                .map_err(|_| Error::Invalid("Document response".into()))?;
+        value["document_revision"] =
+            Self::revision_metadata(&store.document_revision(document, ticket)?);
+        Ok(value)
+    }
+    fn revise_document(
+        &self,
+        live: &mut Live,
+        app: &tauri::AppHandle,
+        target: (i64, u64, &str),
+        action: &'static str,
+        ticket: &Ticket,
+    ) -> Result<Value> {
+        let (document, workspace, revision) = target;
+        Self::require_workspace(live, workspace)?;
+        if revision.len() != 64 || !revision.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(Error::Invalid("Invalid document revision".into()));
+        }
+        let snapshot = live
+            .store
+            .as_ref()
+            .ok_or(Error::Revoked)?
+            .document_revision(document, ticket)?;
+        if snapshot.digest() != revision {
+            return Err(Error::Invalid(
+                "This document changed. Reopen it and try again.".into(),
+            ));
+        }
+        // Runtime::perform holds the whole Live mutex across this operation.
+        // Native Index cannot retain a concurrent model/store publication task.
+        // The Store capability remains private across picker, read and parser.
+        let generated = document_revisions::generated(snapshot.source_path());
+        if generated && action == "refresh" {
+            let mut value = self.revision_view(live, document, ticket)?;
+            value["revision_outcome"] = json!("unchanged");
+            value["message"] = json!("Generated source unchanged.");
+            return Ok(value);
+        }
+        let replacement = if action == "replace" {
+            #[cfg(feature = "ui-test")]
+            let fixture = std::env::var_os("LOKLM_NATIVE_TEST_REPLACE_FILE").map(PathBuf::from);
+            #[cfg(not(feature = "ui-test"))]
+            let fixture: Option<PathBuf> = None;
+            #[cfg(feature = "ui-test")]
+            let cancelled_fixture = std::env::var_os("LOKLM_NATIVE_TEST_REPLACE_CANCEL").is_some();
+            #[cfg(not(feature = "ui-test"))]
+            let cancelled_fixture = false;
+            let picked = if cancelled_fixture {
+                None
+            } else if let Some(path) = fixture {
+                let test_root = self.root.parent().ok_or(Error::Revoked)?;
+                if !test_root
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("native-ui-"))
+                    || !std::fs::canonicalize(&path)?.starts_with(std::fs::canonicalize(test_root)?)
+                {
+                    return Err(Error::Revoked);
+                }
+                Some(path)
+            } else {
+                app.dialog()
+                    .file()
+                    .add_filter(
+                        "Documents",
+                        &["txt", "md", "markdown", "html", "pdf", "docx"],
+                    )
+                    .add_filter("All files", &["*"])
+                    .blocking_pick_file()
+                    .map(|p| p.into_path())
+                    .transpose()
+                    .map_err(|_| Error::Invalid("File path".into()))?
+            };
+            ticket.check()?;
+            Self::require_workspace(live, workspace)?;
+            let Some(path) = picked else {
+                return Ok(
+                    json!({"revision_outcome":"cancelled","message":"Replacement cancelled. Source unchanged.","epoch":ticket.epoch()}),
+                );
+            };
+            let path = path
+                .to_str()
+                .ok_or_else(|| Error::Invalid("Source path is not valid Unicode".into()))?
+                .to_owned();
+            if live
+                .store
+                .as_ref()
+                .ok_or(Error::Revoked)?
+                .replacement_path_owner(&path, ticket)?
+                .is_some_and(|id| id != document)
+            {
+                return Err(Error::Invalid(
+                    "This source is already in the library".into(),
+                ));
+            }
+            Some(path)
+        } else {
+            None
+        };
+        let path = replacement.as_deref().unwrap_or(snapshot.source_path());
+        let mime = if generated && replacement.is_none() {
+            match snapshot.mime_type() {
+                Some("text/plain") => "text/plain",
+                Some("text/markdown") => "text/markdown",
+                _ => {
+                    return Err(Error::Unsupported(
+                        "Unsupported stored generated document type".into(),
+                    ));
+                }
+            }
+        } else {
+            document_revisions::source_mime(std::path::Path::new(path))?
+        };
+        let source = if generated && replacement.is_none() {
+            document_revisions::Source::stored(
+                snapshot.generated_text().ok_or_else(|| {
+                    Error::Invalid("The stored generated source is unavailable.".into())
+                })?,
+                snapshot.source_mtime(),
+                ticket,
+            )?
+        } else {
+            match document_revisions::read_source(std::path::Path::new(path), ticket)? {
+                Some(source) => source,
+                None if action == "refresh" => {
+                    live.store
+                        .as_mut()
+                        .ok_or(Error::Revoked)?
+                        .mark_document_missing(&snapshot, ticket)?;
+                    let mut value = self.revision_view(live, document, ticket)?;
+                    value["revision_outcome"] = json!("missing");
+                    value["message"] =
+                        json!("Source file missing. The stored indexed copy is still available.");
+                    return Ok(value);
+                }
+                None => {
+                    return Err(Error::Invalid(
+                        "The source file is missing. Replace its source to continue.".into(),
+                    ));
+                }
+            }
+        };
+        let unchanged =
+            action == "refresh" && snapshot.content_hash() == Some(source.hash().as_str());
+        let chunks = if unchanged {
+            None
+        } else {
+            Some(document_revisions::parse(&source.bytes, mime, ticket)?)
+        };
+        ticket.check()?;
+        Self::require_workspace(live, workspace)?;
+        let title = std::path::Path::new(path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(snapshot.title());
+        let mode = match action {
+            "refresh" => RevisionMode::Refresh,
+            "reindex" => RevisionMode::Reindex,
+            "replace" => RevisionMode::ReplaceSource {
+                source_path: path,
+                title,
+                mime_type: Some(mime),
+            },
+            _ => return Err(Error::Invalid("Unknown document action".into())),
+        };
+        let outcome = live.store.as_mut().ok_or(Error::Revoked)?.revise_document(
+            &snapshot,
+            mode,
+            RevisionInput {
+                source_bytes: &source.bytes,
+                chunks: chunks.as_deref(),
+                source_mtime: source.mtime,
+            },
+            ticket,
+        )?;
+        ticket.check()?;
+        let changed = matches!(outcome, RevisionOutcome::Reindexed { .. });
+        let mut value = self.revision_view(live, document, ticket)?;
+        value["revision_outcome"] = json!(if changed { "reindexed" } else { "unchanged" });
+        value["revision_receipt"] = json!(outcome);
+        value["revised_document"] = json!(if changed { Some(document) } else { None });
+        let message = if !changed {
+            "Source unchanged."
+        } else {
+            match action {
+                "replace" => "Source replaced. Index this workspace to update semantic search.",
+                "refresh" => "Source refreshed. Index this workspace to update semantic search.",
+                _ => "Passages rebuilt. Index this workspace to update semantic search.",
+            }
+        };
+        value["message"] = json!(message);
+        if let Some(limitation) = live
+            .store
+            .as_ref()
+            .ok_or(Error::Revoked)?
+            .document_embedding_limitation(document, ticket)?
+        {
+            value["message"] = json!(format!("{message} {limitation}"));
+        }
+        Ok(value)
+    }
+    fn gpu_status(live: &Live) -> Value {
+        let device_json = |id: DeviceId| json!({"backend":gpu_backend_name(id.backend),"registry_index":id.ordinal});
+        let loaded = |model: &Option<loklm_inference::Model>| {
+            model.as_ref().map(|model| {
+                let report = model.gpu_load_report();
+                json!({"device":device_json(report.request().device),"name":report.device_name(),
+                    "requested_layers":report.request().requested_layers,
+                    "allocated_weight_bytes":report.allocated_weight_bytes(),"weight_regions":report.weight_regions(),
+                    "observation":"load_placement","execution_proof":"not_reported_by_status","full_offload_proven":false})
+            })
+        };
+        json!({"build":loklm_inference::capabilities::build_capabilities(),
+            "revision":live.gpu.revision,"inventory_current":live.gpu.epoch.is_some(),
+            "selected":live.gpu.selected.map(device_json),
+            "devices":live.gpu.devices.iter().map(|d| json!({"device":device_json(d.id()),
+                "name":d.name(),"description":d.description(),"hardware_id":d.hardware_id(),
+                "integrated":d.integrated(),"free_bytes":d.free_bytes(),"total_bytes":d.total_bytes(),
+                "memory_is_reserved":false})).collect::<Vec<_>>(),
+            "loaded":{"generator":loaded(&live.generator),"embedding":loaded(&live.embedder),"reranker":loaded(&live.reranker)},
+            "acceptance":"gpu_runtime_validation_pending"})
+    }
+    fn require_workspace(live: &Live, workspace: u64) -> Result<()> {
+        if live.workspace != Some(workspace) {
+            return Err(Error::Revoked);
+        }
+        Ok(())
+    }
+    fn workspace_view(&self, live: &Live, ticket: &Ticket) -> Result<Value> {
+        let store = live.store.as_ref().ok_or(Error::Revoked)?;
+        Ok(
+            json!({"status":self.status(live),"documents":store.list(ticket)?,"conversations":store.conversations(0,ticket)?,"conversation_page":live.conversation.map(|id|store.conversation_page(id,None,ticket)).transpose()?,"epoch":ticket.epoch()}),
+        )
+    }
+    fn status(&self, live: &Live) -> Value {
+        let workspaces = live
+            .vault
+            .as_ref()
+            .map(|v| {
+                v.body["manifest"]["workspaces"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|e| json!({"id":e["id"],"name":e["name"]}))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
+    }
+    fn open_workspace(&self, live: &mut Live, id: u64) -> Result<()> {
+        let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
+        let (dir, key) = vault.workspace_key(id)?;
+        let root = self.root.join("workspaces");
+        std::fs::create_dir_all(&root)?;
+        if !std::fs::canonicalize(&root)?.starts_with(std::fs::canonicalize(&self.root)?) {
+            return Err(Error::Revoked);
+        }
+        let path = root.join(dir);
+        std::fs::create_dir_all(&path)?;
+        // Refuse redirected directories (including junctions) escaping the scope.
+        let path = std::fs::canonicalize(path)?;
+        let scope = std::fs::canonicalize(root)?;
+        if !path.starts_with(&scope) {
+            return Err(Error::Revoked);
+        }
+        let file = path.join("meta.db");
+        if file.exists() && !std::fs::canonicalize(&file)?.starts_with(&scope) {
+            return Err(Error::Revoked);
+        }
+        let store = Store::open(&file, &key, !file.exists())?;
+        if live.workspace != Some(id) {
+            live.retire_gpu()?;
+        }
+        live.store = Some(store);
+        live.workspace = Some(id);
+        live.conversation = None;
+        Ok(())
+    }
+    fn perform(
+        &self,
+        request: Request,
+        app: &tauri::AppHandle,
+        admitted: u64,
+        auth_epoch: u64,
+    ) -> Result<Value> {
+        let mut live = self.live.lock().map_err(|_| Error::Revoked)?;
+        if !matches!(request, Request::Lock)
+            && self.cancellations.load(Ordering::SeqCst) != admitted
+        {
+            return Err(Error::Revoked);
+        }
+        match request {
+            Request::Status => Ok(self.status(&live)),
+            Request::Lock => {
+                let _ = live.retire_gpu();
+                live.store = None;
+                live.workspace = None;
+                live.conversation = None;
+                live.vault = None;
+                Ok(self.status(&live))
+            }
+            Request::Cancel => Ok(json!({"cancelled":true})),
+            Request::Register { name, password } => {
+                let password = Zeroizing::new(password);
+                if live.vault.is_some()
+                    || self.root.join("loklm.vault").exists()
+                    || self.root.join("loklm.vault.bak").exists()
+                {
+                    return Err(Error::Invalid("A vault already exists".into()));
+                }
+                let epoch = auth_epoch;
+                let recovery = Zeroizing::new(Vault::new_recovery_phrase());
+                let vault = Vault::create(&name, password.as_bytes(), recovery.as_bytes())?;
+                if epoch != self.sessions.epoch() {
+                    return Err(Error::Revoked);
+                }
+                vault.persist(&self.root.join("loklm.vault"))?;
+                self.sessions.publish(epoch)?;
+                live.vault = Some(vault);
+                live.last_activity = Instant::now();
+                Ok(json!({"status":self.status(&live),"recovery":recovery.as_str()}))
+            }
+            Request::Unlock { password } => {
+                let password = Zeroizing::new(password);
+                if live.vault.is_some() {
+                    return Err(Error::Invalid("Already unlocked".into()));
+                }
+                live.failures
+                    .retain(|t| t.elapsed() < Duration::from_secs(300));
+                if live.failures.len() >= 5 {
+                    return Err(Error::Invalid(
+                        "Too many attempts; wait five minutes".into(),
+                    ));
+                }
+                let epoch = auth_epoch;
+                let vault = match Vault::open(&self.root.join("loklm.vault"), password.as_bytes()) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        live.failures.push(Instant::now());
+                        return Err(e);
+                    }
+                };
+                self.sessions.publish(epoch)?;
+                live.vault = Some(vault);
+                live.failures.clear();
+                live.last_activity = Instant::now();
+                Ok(json!({"status":self.status(&live)}))
+            }
+            Request::Recover { phrase, password } => {
+                let phrase = Zeroizing::new(phrase);
+                let password = Zeroizing::new(password);
+                if live.vault.is_some() {
+                    return Err(Error::Invalid("Lock before recovery".into()));
+                }
+                live.failures
+                    .retain(|t| t.elapsed() < Duration::from_secs(300));
+                if live.failures.len() >= 5 {
+                    return Err(Error::Invalid(
+                        "Too many attempts; wait five minutes".into(),
+                    ));
+                }
+                let epoch = auth_epoch;
+                let (vault, recovery) = match Vault::reset_copy(
+                    &self.root.join("loklm.vault"),
+                    phrase.as_bytes(),
+                    password.as_bytes(),
+                ) {
+                    Ok(v) => v,
+                    Err(e) => {
+                        live.failures.push(Instant::now());
+                        return Err(e);
+                    }
+                };
+                let recovery = Zeroizing::new(recovery);
+                if epoch != self.sessions.epoch() {
+                    return Err(Error::Revoked);
+                }
+                vault.persist(&self.root.join("loklm.vault"))?;
+                self.sessions.publish(epoch)?;
+                live.vault = Some(vault);
+                live.failures.clear();
+                live.last_activity = Instant::now();
+                Ok(json!({"status":self.status(&live),"recovery":recovery.as_str()}))
+            }
+            request => {
+                let ticket = self.sessions.ticket()?;
+                *self.active.lock().map_err(|_| Error::Revoked)? = Some(ticket.clone());
+                live.last_activity = Instant::now();
+                let result = (|| {
+                    if self.cancellations.load(Ordering::SeqCst) != admitted {
+                        return Err(Error::Revoked);
+                    }
+                    match request {
+                        Request::Activity => Ok(json!({"active":true})),
+                        Request::SaveSettings { settings } => {
+                            live.vault
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .save_desktop_settings(
+                                    &settings,
+                                    &self.root.join("loklm.vault"),
+                                    &ticket,
+                                )?;
+                            Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
+                        }
+                        Request::CreateWorkspace { name } => {
+                            let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
+                            let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
+                            if let Err(e) = ticket
+                                .check()
+                                .and_then(|_| self.open_workspace(&mut live, id))
+                                .and_then(|_| {
+                                    live.vault
+                                        .as_ref()
+                                        .unwrap()
+                                        .persist(&self.root.join("loklm.vault"))
+                                })
+                            {
+                                live.vault.as_mut().unwrap().body = old;
+                                live.store = None;
+                                live.workspace = None;
+                                live.conversation = None;
+                                return Err(e);
+                            }
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::SelectWorkspace { id } => {
+                            self.open_workspace(&mut live, id)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::RefreshWorkspace { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::CreateConversation { workspace, name } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let id = live
+                                .store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .create_conversation(&name, &ticket)?;
+                            live.conversation = Some(id);
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::SelectConversation {
+                            workspace,
+                            id,
+                            before,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let page = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .conversation_page(id, before, &ticket)?;
+                            live.conversation = Some(id);
+                            Ok(json!({"conversation_page":page,"epoch":ticket.epoch()}))
+                        }
+                        Request::ListConversations { workspace, offset } => {
+                            Self::require_workspace(&live, workspace)?;
+                            Ok(
+                                json!({"conversations":live.store.as_ref().ok_or(Error::Revoked)?.conversations(offset,&ticket)?,"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::RenameConversation {
+                            workspace,
+                            id,
+                            name,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .rename_conversation(id, &name, &ticket)?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::RemoveConversation { workspace, id } => {
+                            Self::require_workspace(&live, workspace)?;
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .remove_conversation(id, &ticket)?;
+                            if live.conversation == Some(id) {
+                                live.conversation = None;
+                            }
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["removed_conversation"] = json!(id);
+                            Ok(value)
+                        }
+                        Request::DeleteLatestTurn {
+                            workspace,
+                            conversation,
+                            user_message,
+                            assistant_message,
+                            revision,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            if live.conversation != Some(conversation) {
+                                return Err(Error::Revoked);
+                            }
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .delete_latest_turn(
+                                    conversation,
+                                    user_message,
+                                    assistant_message,
+                                    &revision,
+                                    &ticket,
+                                )?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::Import => {
+                            if live.store.is_none() {
+                                return Err(Error::Invalid("Select a workspace".into()));
+                            }
+                            #[cfg(feature = "ui-test")]
+                            let fixture =
+                                std::env::var_os("LOKLM_NATIVE_TEST_PICK_FILE").map(PathBuf::from);
+                            #[cfg(not(feature = "ui-test"))]
+                            let fixture: Option<PathBuf> = None;
+                            let picked = if let Some(path) = fixture {
+                                let test_root = self.root.parent().ok_or(Error::Revoked)?;
+                                if !test_root
+                                    .file_name()
+                                    .is_some_and(|n| n.to_string_lossy().starts_with("native-ui-"))
+                                    || !std::fs::canonicalize(&path)?
+                                        .starts_with(std::fs::canonicalize(test_root)?)
+                                {
+                                    return Err(Error::Revoked);
+                                }
+                                Some(path)
+                            } else {
+                                app.dialog()
+                                    .file()
+                                    .add_filter(
+                                        "Text, Markdown, HTML source, PDF and DOCX",
+                                        &["txt", "md", "markdown", "html", "pdf", "docx"],
+                                    )
+                                    .blocking_pick_file()
+                                    .map(|p| p.into_path())
+                                    .transpose()
+                                    .map_err(|_| Error::Invalid("File path".into()))?
+                            };
+                            ticket.check()?;
+                            if let Some(picked) = picked {
+                                let path = picked;
+                                let extension = path
+                                    .extension()
+                                    .and_then(|s| s.to_str())
+                                    .unwrap_or("")
+                                    .to_lowercase();
+                                if !["txt", "md", "markdown", "html", "pdf", "docx"]
+                                    .contains(&extension.as_str())
+                                {
+                                    return Err(Error::Unsupported(
+                                        "Select text, Markdown, HTML source, text-layer PDF or DOCX".into(),
+                                    ));
+                                }
+                                let file = std::fs::File::open(&path)?;
+                                let mut bytes = Zeroizing::new(Vec::new());
+                                file.take(16 * 1024 * 1024 + 1).read_to_end(&mut bytes)?;
+                                if bytes.len() > 16 * 1024 * 1024 {
+                                    return Err(Error::Invalid(
+                                        "Maximum import size is 16 MiB".into(),
+                                    ));
+                                }
+                                ticket.check()?;
+                                let title = path.file_name().unwrap_or_default().to_string_lossy();
+                                let document_id = if extension == "html" {
+                                    use sha2::{Digest, Sha256};
+                                    let parsed =
+                                        loklm_documents::parse_html_isolated(&bytes, &ticket)?;
+                                    // Original parser treats HTML as inert plain text on
+                                    // logical page 1. Hash original bytes, not lossy UTF-8.
+                                    let chunks = loklm_core::chunking::chunk_pages_checked(
+                                        &[(1, parsed.text)],
+                                        &ticket,
+                                    )?;
+                                    live.store.as_mut().unwrap().import_chunks(
+                                        &path.to_string_lossy(),
+                                        &title,
+                                        "text/html",
+                                        bytes.len(),
+                                        &hex::encode(Sha256::digest(&bytes)),
+                                        &chunks,
+                                        &ticket,
+                                    )?
+                                } else if extension == "pdf" {
+                                    use sha2::{Digest, Sha256};
+                                    let parsed = loklm_documents::parse_isolated(&bytes, &ticket)?;
+                                    let chunks = loklm_core::chunking::chunk_pages_checked(
+                                        &parsed.pages,
+                                        &ticket,
+                                    )?;
+                                    live.store.as_mut().unwrap().import_chunks(
+                                        &path.to_string_lossy(),
+                                        &title,
+                                        "application/pdf",
+                                        bytes.len(),
+                                        &hex::encode(Sha256::digest(&bytes)),
+                                        &chunks,
+                                        &ticket,
+                                    )?
+                                } else if extension == "docx" {
+                                    use sha2::{Digest, Sha256};
+                                    let parsed =
+                                        loklm_documents::parse_docx_isolated(&bytes, &ticket)?;
+                                    let sections = parsed
+                                        .sections
+                                        .into_iter()
+                                        .map(|s| loklm_core::chunking::MarkdownSection {
+                                            heading_path: s.heading_path,
+                                            text: s.text,
+                                        })
+                                        .collect::<Vec<_>>();
+                                    let chunks = loklm_core::chunking::chunk_sections_checked(
+                                        &sections, &ticket,
+                                    )?;
+                                    live.store.as_mut().unwrap().import_chunks(
+                                        &path.to_string_lossy(), &title,
+                                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                        bytes.len(), &hex::encode(Sha256::digest(&bytes)), &chunks, &ticket,
+                                    )?
+                                } else {
+                                    live.store.as_mut().unwrap().import_text_bytes(
+                                        &path.to_string_lossy(),
+                                        &title,
+                                        &bytes,
+                                        &ticket,
+                                    )?
+                                };
+                                if let Some(message) = live
+                                    .store
+                                    .as_ref()
+                                    .unwrap()
+                                    .document_embedding_limitation(document_id, &ticket)?
+                                {
+                                    return Ok(
+                                        json!({"documents":live.store.as_ref().unwrap().list(&ticket)?,"message":message}),
+                                    );
+                                }
+                            }
+                            Ok(json!({"documents":live.store.as_ref().unwrap().list(&ticket)?}))
+                        }
+                        Request::Search { query } => {
+                            let hits = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Invalid("Select a workspace".into()))?
+                                .search(&query, 8, &ticket)?;
+                            Ok(json!({"hits":hits,"mode":"lexical","epoch":ticket.epoch()}))
+                        }
+                        Request::DiscoverGpu { workspace } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            // Retire the server-issued revision before any fallible native work.
+                            live.retire_gpu()?;
+                            let devices = loklm_inference::enumerate_gpu_devices(&ticket)?;
+                            ticket.check()?;
+                            live.gpu.devices = devices;
+                            live.gpu.epoch = Some(ticket.epoch());
+                            live.gpu.workspace = workspace;
+                            Ok(
+                                json!({"status":self.status(&live),"message":"Choose a GPU from the list"}),
+                            )
+                        }
+                        Request::SelectGpu {
+                            revision,
+                            backend,
+                            registry_index,
+                            workspace,
+                        } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            live.gpu.validate(revision, ticket.epoch(), workspace)?;
+                            let device = DeviceId {
+                                backend: gpu_backend(&backend)?,
+                                ordinal: registry_index,
+                            };
+                            validate_gpu_member(live.gpu.devices.iter().map(|d| d.id()), device)?;
+                            ticket.check()?;
+                            // Every explicit reselection retires old loaded models, never stored rows.
+                            live.gpu.commit_selection(device)?;
+                            live.unload_models();
+                            Ok(json!({"status":self.status(&live),"message":"GPU selected"}))
+                        }
+                        Request::LoadModel {
+                            kind,
+                            gpu_revision,
+                            workspace,
+                        } => {
+                            if live.workspace != workspace {
+                                return Err(Error::Revoked);
+                            }
+                            let device =
+                                live.gpu
+                                    .load_device(gpu_revision, ticket.epoch(), workspace)?;
+                            let (kind, filename, requested_layers) = model_profile(&kind)?;
+                            #[cfg(feature = "ui-test")]
+                            let fixture = std::env::var_os("LOKLM_NATIVE_TEST_MODELS_DIR")
+                                .filter(|p| !p.is_empty())
+                                .map(|p| PathBuf::from(p).join(filename));
+                            #[cfg(not(feature = "ui-test"))]
+                            let fixture: Option<PathBuf> = None;
+                            let path = match fixture {
+                                Some(p) => Some(p),
+                                None => app
+                                    .dialog()
+                                    .file()
+                                    .set_title(format!("Select {filename}"))
+                                    .add_filter("GGUF", &["gguf"])
+                                    .blocking_pick_file()
+                                    .map(|p| p.into_path())
+                                    .transpose()
+                                    .map_err(|_| Error::Invalid("Model path".into()))?,
+                            };
+                            if let Some(path) = path {
+                                // Release only our own idle slot; no shared service is contacted.
+                                if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
+                                    live.generator = None;
+                                } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
+                                    live.reranker = None;
+                                } else {
+                                    live.embedder = None;
+                                }
+                                ticket.check()?;
+                                let model = loklm_inference::Model::load_on_gpu(
+                                    &path,
+                                    kind,
+                                    loklm_inference::GpuLoadRequest {
+                                        device,
+                                        requested_layers,
+                                    },
+                                    &ticket,
+                                )?;
+                                // Native admission/placement validates selection again; late results
+                                // must not publish a model into a cancelled or locked session.
+                                ticket.check()?;
+                                if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
+                                    live.generator = Some(model);
+                                } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
+                                    live.reranker = Some(model);
+                                } else {
+                                    live.embedder = Some(model);
+                                }
+                            } else {
+                                return Ok(json!({"message":"Model selection cancelled"}));
+                            }
+                            Ok(json!({"message":"Model loaded","status":self.status(&live)}))
+                        }
+                        Request::UnloadModels => {
+                            live.unload_models();
+                            Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
+                        }
+                        Request::Index => {
+                            let Live {
+                                store, embedder, ..
+                            } = &mut *live;
+                            let model = embedder
+                                .as_ref()
+                                .ok_or(Error::Invalid("Load an embedding model first".into()))?;
+                            let fingerprint = model.embedding_fingerprint(false)?;
+                            let store = store
+                                .as_mut()
+                                .ok_or(Error::Invalid("Select a workspace".into()))?;
+                            store.initialize_native_index(&ticket)?;
+                            store.preflight_pending_inputs(&fingerprint, &ticket)?;
+                            let mut count = 0;
+                            loop {
+                                let pending = store.pending_vectors(&fingerprint, 8, &ticket)?;
+                                if pending.is_empty() {
+                                    break;
+                                }
+                                for chunk in pending {
+                                    let input = store.embedding_input(chunk.chunk_id, &ticket)?;
+                                    let vector =
+                                        model.embed(&input.model_text()?, false, false, &ticket)?;
+                                    store.put_vector_for_input(
+                                        &input,
+                                        &fingerprint,
+                                        &vector,
+                                        &ticket,
+                                    )?;
+                                    count += 1;
+                                }
+                            }
+                            Ok(
+                                json!({"message":format!("Indexed {count} passages. Completed chunks are restart checkpoints.")}),
+                            )
+                        }
+                        Request::Ask {
+                            workspace,
+                            conversation,
+                            query,
+                            language,
+                            stream,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            if conversation != live.conversation {
+                                return Err(Error::Revoked);
+                            }
+                            let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
+                            let stream = stream.channel_on::<_, String>(window.as_ref().clone());
+                            use loklm_core::{
+                                qa,
+                                retrieval::{RankedHit, fuse_rrf},
+                            };
+                            if query.trim().is_empty() || query.len() > 4096 {
+                                return Err(Error::Invalid(
+                                    "Question must contain 1–4096 bytes".into(),
+                                ));
+                            }
+                            let conversation = if let Some(id) = conversation {
+                                id
+                            } else {
+                                let id = live
+                                    .store
+                                    .as_mut()
+                                    .ok_or(Error::Revoked)?
+                                    .create_conversation("", &ticket)?;
+                                live.conversation = Some(id);
+                                id
+                            };
+                            let scope = live
+                                .store
+                                .as_ref()
+                                .unwrap()
+                                .conversation_page(conversation, None, &ticket)?
+                                .conversation
+                                .active_document_ids;
+                            let history = live
+                                .store
+                                .as_ref()
+                                .unwrap()
+                                .conversation_history(conversation, &ticket)?;
+                            let codebase =
+                                live.vault.as_ref().unwrap().body["manifest"]["workspaces"]
+                                    .as_array()
+                                    .and_then(|entries| {
+                                        entries.iter().find(|w| w["id"].as_u64() == Some(workspace))
+                                    })
+                                    .is_some_and(|w| w["type"] == "codebase");
+                            // Original QAService default: standalone bundled native
+                            // retrieval uses checked generation; history/codebase keep
+                            // their existing prompt contracts. Summary/corpus routing
+                            // is still a separate, explicitly unported desktop scope.
+                            let checked = history.is_empty() && !codebase;
+                            // Preserve the user's question before retrieval/generation,
+                            // just as the original chat:stream admission does.
+                            live.store.as_mut().unwrap().append_user_message(
+                                conversation,
+                                &query,
+                                &ticket,
+                            )?;
+                            let mut partial = Zeroizing::new(String::new());
+                            let mut offered_sources = Vec::new();
+                            let outcome = (|| -> Result<Value> {
+                                if std::env::var("LOKLM_EVIDENCE_ASSESSMENT").as_deref() == Ok("1")
+                                {
+                                    return Err(Error::Unsupported(
+                                        "Experimental evidence-assessment routing is not migrated"
+                                            .into(),
+                                    ));
+                                }
+                                let store = live
+                                    .store
+                                    .as_ref()
+                                    .ok_or(Error::Invalid("Select a workspace".into()))?;
+                                let lexical = store.search_scoped(&query, 16, &scope, &ticket)?;
+                                let mut hits = lexical.clone();
+                                let mut mode = "lexical";
+                                if let Some(model) = &live.embedder {
+                                    let fingerprint = model.embedding_fingerprint(false)?;
+                                    store.initialize_native_index(&ticket)?;
+                                    if !store
+                                        .pending_vectors_scoped(&fingerprint, 1, &scope, &ticket)?
+                                        .is_empty()
+                                    {
+                                        return Err(Error::Invalid(
+                                            "Index this workspace with the selected embedder first"
+                                                .into(),
+                                        ));
+                                    }
+                                    let vector = model.embed(&query, true, false, &ticket)?;
+                                    let dense = store.dense_scoped(
+                                        &vector,
+                                        &fingerprint,
+                                        16,
+                                        &scope,
+                                        &ticket,
+                                    )?;
+                                    // A dense-only score is not a calibrated relevance gate.
+                                    // Without a reranker require lexical overlap. Dense-only
+                                    // candidates can enter the real reranker when loaded.
+                                    if !lexical.is_empty() || live.reranker.is_some() {
+                                        let lex = lexical
+                                            .iter()
+                                            .map(|h| RankedHit {
+                                                chunk_id: h.chunk_id,
+                                                score: h.score,
+                                            })
+                                            .collect();
+                                        hits = fuse_rrf(&[(lex, 1.0), (dense, 1.0)], 12)
+                                            .into_iter()
+                                            .map(|h| store.source(h.chunk_id, &ticket))
+                                            .collect::<Result<Vec<_>>>()?;
+                                    }
+                                    mode = "hybrid-preview-no-reranker";
+                                }
+                                // Existing conversation document scope must not silently
+                                // widen when resuming an Electron conversation.
+                                hits.retain(|h| scope.is_empty() || scope.contains(&h.document_id));
+                                if let Some(reranker) = &live.reranker
+                                    && !hits.is_empty()
+                                {
+                                    let documents =
+                                        hits.iter().map(|h| h.text.clone()).collect::<Vec<_>>();
+                                    let scores = reranker.rerank(&query, &documents, &ticket)?;
+                                    for (hit, score) in hits.iter_mut().zip(scores) {
+                                        hit.score = score;
+                                    }
+                                    hits.sort_by(|a, b| {
+                                        b.score
+                                            .total_cmp(&a.score)
+                                            .then(a.chunk_id.cmp(&b.chunk_id))
+                                    });
+                                    // Original RetrievalService keeps the best hit when
+                                    // the entire reranked slate is weak. Scores alone do
+                                    // not certify answerability or semantic support.
+                                    if hits.first().is_some_and(|h| h.score < 0.2) {
+                                        hits.truncate(1);
+                                    } else {
+                                        hits.retain(|h| h.score >= 0.2);
+                                    }
+                                    mode = "reranked-preview";
+                                }
+                                if hits.is_empty() {
+                                    return Ok(
+                                        json!({"answer":qa::refusal(language),"hits":[],"mode":mode}),
+                                    );
+                                }
+                                let model = live.generator.as_ref().ok_or(Error::Invalid(
+                                    "Load the Qwen3.5-4B answer model first".into(),
+                                ))?;
+                                let candidates = hits
+                                    .iter()
+                                    .map(|h| qa::Passage {
+                                        document_id: h.document_id,
+                                        chunk_id: h.chunk_id,
+                                        document_title: h.title.clone(),
+                                        text: h.text.clone(),
+                                        heading_path: h.heading_path.clone(),
+                                        page_from: h.page_from.and_then(|p| p.try_into().ok()),
+                                        page_to: h.page_to.and_then(|p| p.try_into().ok()),
+                                        language: h.language.clone(),
+                                        origin: None,
+                                    })
+                                    .collect::<Vec<_>>();
+                                // Reuse the original, fixture-tested complete-context
+                                // allocator rather than invent a separate history cap.
+                                let input = loklm_core::context_budget::ContextInput {
+                                    context_tokens: Some(8192.0),
+                                    question: query.clone(),
+                                    language,
+                                    codebase,
+                                    history: history.clone(),
+                                    hits: candidates
+                                        .iter()
+                                        .map(|p| {
+                                            loklm_core::context_budget::ContextHit::try_from(
+                                                serde_json::to_value(p)?,
+                                            )
+                                        })
+                                        .collect::<std::result::Result<Vec<_>, serde_json::Error>>(
+                                        )?,
+                                    pinned_groups: vec![],
+                                    summary: None,
+                                    answer_mode: checked
+                                        .then_some(loklm_core::context_budget::AnswerMode::Checked),
+                                };
+                                let plan =
+                                    loklm_core::context_budget::plan(&input).map_err(|_| {
+                                        Error::Invalid(
+                                            "Conversation context could not be allocated".into(),
+                                        )
+                                    })?;
+                                let supplied = plan
+                                    .hits()
+                                    .iter()
+                                    .map(|h| h.passage().clone())
+                                    .collect::<Vec<_>>();
+                                if !plan.fits() || supplied.is_empty() {
+                                    return Err(Error::Invalid(
+                                        "No complete passage fits the context window".into(),
+                                    ));
+                                }
+                                offered_sources = hits
+                                    .iter()
+                                    .filter(|h| {
+                                        supplied.iter().any(|p| {
+                                            p.chunk_id == h.chunk_id
+                                                && p.document_id == h.document_id
+                                        })
+                                    })
+                                    .cloned()
+                                    .collect();
+                                let answer = answers::generate(
+                                    model,
+                                    &plan,
+                                    &query,
+                                    language,
+                                    codebase,
+                                    &ticket,
+                                    |text| {
+                                        ticket.check()?;
+                                        partial.push_str(text);
+                                        stream.send(text.to_owned()).map_err(|_| Error::Revoked)
+                                    },
+                                )?;
+                                let cited = qa::validate_citations(&answer, &supplied)?;
+                                let citations =
+                                    loklm_core::citation_markers::find_citation_matches(&answer);
+                                let sources = hits
+                                    .into_iter()
+                                    .filter(|h| {
+                                        cited.iter().any(|c| {
+                                            c.chunk_id == h.chunk_id
+                                                && c.document_id == h.document_id
+                                        })
+                                    })
+                                    .collect::<Vec<_>>();
+                                Ok(
+                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"answer_route":if checked {"checked-native-bounded128"}else{"ordinary-history-or-codebase"},"epoch":ticket.epoch()}),
+                                )
+                            })();
+                            match outcome {
+                                Ok(answer) => {
+                                    let sources: Vec<loklm_core::store::SourceHit> =
+                                        serde_json::from_value(answer["hits"].clone())?;
+                                    live.store.as_mut().unwrap().append_assistant_message(
+                                        conversation,
+                                        answer["answer"].as_str().ok_or(Error::Revoked)?,
+                                        &sources,
+                                        &ticket,
+                                    )?;
+                                    let mut value = self.workspace_view(&live, &ticket)?;
+                                    for (key, item) in answer.as_object().unwrap() {
+                                        value[key] = item.clone();
+                                    }
+                                    Ok(value)
+                                }
+                                Err(error) => {
+                                    // Cancel can persist an interrupted turn while the
+                                    // same session is open; lock must never reopen a
+                                    // revoked epoch to publish or save late output.
+                                    if let Ok(save_ticket) = self.sessions.ticket()
+                                        && save_ticket.epoch() == ticket.epoch()
+                                    {
+                                        let note = match (language, matches!(error, Error::Revoked))
+                                        {
+                                            (qa::Language::En, true) => "Answer interrupted.",
+                                            (qa::Language::De, true) => {
+                                                "Antwort wurde unterbrochen."
+                                            }
+                                            (qa::Language::En, false) => {
+                                                "The answer could not be completed."
+                                            }
+                                            (qa::Language::De, false) => {
+                                                "Die Antwort konnte nicht abgeschlossen werden."
+                                            }
+                                        };
+                                        if !partial.is_empty() {
+                                            partial.push_str("\n\n");
+                                        }
+                                        partial.push_str(&format!("_[{note}]_"));
+                                        live.store.as_mut().unwrap().append_assistant_message(
+                                            conversation,
+                                            &partial,
+                                            &offered_sources,
+                                            &save_ticket,
+                                        )?;
+                                    }
+                                    Err(error)
+                                }
+                            }
+                        }
+                        Request::Source {
+                            chunk_id,
+                            workspace,
+                        } => {
+                            if live.workspace != Some(workspace) {
+                                return Err(Error::Revoked);
+                            }
+                            let store = live.store.as_ref().ok_or(Error::Revoked)?;
+                            let source = store.source(chunk_id, &ticket)?;
+                            let page = store.document_page(
+                                source.document_id,
+                                0,
+                                Some(chunk_id),
+                                &ticket,
+                            )?;
+                            let revision =
+                                Self::reader_revision_metadata(store, source.document_id, &ticket)?;
+                            Ok(
+                                json!({"source":source,"document_page":page,"document_revision":revision,"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::Document {
+                            document_id,
+                            workspace,
+                            offset,
+                        } => {
+                            if live.workspace != Some(workspace) {
+                                return Err(Error::Revoked);
+                            }
+                            let page = live.store.as_ref().ok_or(Error::Revoked)?.document_page(
+                                document_id,
+                                offset,
+                                None,
+                                &ticket,
+                            )?;
+                            let revision = Self::reader_revision_metadata(
+                                live.store.as_ref().ok_or(Error::Revoked)?,
+                                document_id,
+                                &ticket,
+                            )?;
+                            Ok(
+                                json!({"source":null,"document_page":page,"document_revision":revision,"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::DocumentRevision {
+                            document_id,
+                            workspace,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let snapshot = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .document_revision(document_id, &ticket)?;
+                            Ok(
+                                json!({"document_revision":Self::revision_metadata(&snapshot),"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::RefreshDocument {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "refresh",
+                            &ticket,
+                        ),
+                        Request::ReindexDocument {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "reindex",
+                            &ticket,
+                        ),
+                        Request::ReplaceDocumentSource {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "replace",
+                            &ticket,
+                        ),
+                        Request::RemoveDocument {
+                            document_id,
+                            workspace,
+                        } => {
+                            if live.workspace != Some(workspace) {
+                                return Err(Error::Revoked);
+                            }
+                            live.store
+                                .as_mut()
+                                .ok_or(Error::Revoked)?
+                                .remove_document(document_id, &ticket)?;
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["removed_document"] = json!(document_id);
+                            value["message"] =
+                                json!("Removed from this library. The original file is unchanged.");
+                            Ok(value)
+                        }
+                        _ => unreachable!(),
+                    }
+                })();
+                *self.active.lock().map_err(|_| Error::Revoked)? = None;
+                ticket.check()?;
+                result
+            }
+        }
+    }
+}
+#[tauri::command]
+async fn dispatch(
+    input: Request,
+    state: State<'_, Arc<Runtime>>,
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+) -> std::result::Result<Value, String> {
+    if window.label() != "main" {
+        return Err("Unauthorized window".into());
+    }
+    if matches!(input, Request::Close) {
+        window
+            .close()
+            .map_err(|_| "Could not close window".to_string())?;
+        return Ok(json!({"closing":true}));
+    }
+    if matches!(input, Request::Lock) {
+        state.sessions.revoke();
+    }
+    if matches!(input, Request::Cancel | Request::Lock) {
+        state.cancellations.fetch_add(1, Ordering::SeqCst);
+        if state.pending_auth.load(Ordering::SeqCst) > 0 {
+            state.sessions.revoke();
+        }
+        if let Ok(active) = state.active.lock()
+            && let Some(t) = active.as_ref()
+        {
+            t.cancel();
+        }
+    }
+    if matches!(input, Request::Cancel) {
+        return Ok(json!({"cancelled":true}));
+    }
+    let state = state.inner().clone();
+    let admitted = state.cancellations.load(Ordering::SeqCst);
+    let auth_epoch = state.sessions.epoch();
+    let auth = if matches!(
+        input,
+        Request::Register { .. } | Request::Unlock { .. } | Request::Recover { .. }
+    ) {
+        state.pending_auth.fetch_add(1, Ordering::SeqCst);
+        Some(AuthGuard(state.clone()))
+    } else {
+        None
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let _auth = auth;
+        state.perform(input, &app, admitted, auth_epoch)
+    })
+    .await
+    .map_err(|_| "Operation stopped".to_string())?
+    .map_err(|e| e.to_string())
+}
+fn main() {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == loklm_documents::HTML_WORKER_ARGUMENT)
+    {
+        std::process::exit(loklm_documents::html_worker_main());
+    }
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == loklm_documents::DOCX_WORKER_ARGUMENT)
+    {
+        std::process::exit(loklm_documents::docx_worker_main());
+    }
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == loklm_documents::WORKER_ARGUMENT)
+    {
+        std::process::exit(loklm_documents::worker_main());
+    }
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            // Preview identifier and data root never discover or open Electron data.
+            let root = std::env::var_os("LOKLM_NATIVE_DATA_DIR")
+                .map(PathBuf::from)
+                .unwrap_or(app.path().app_local_data_dir()?.join("preview-vault"));
+            let runtime = Arc::new(Runtime {
+                root,
+                sessions: Sessions::default(),
+                live: Mutex::new(Live {
+                    vault: None,
+                    store: None,
+                    workspace: None,
+                    conversation: None,
+                    last_activity: Instant::now(),
+                    failures: vec![],
+                    generator: None,
+                    embedder: None,
+                    reranker: None,
+                    gpu: GpuSession::default(),
+                }),
+                active: Mutex::new(None),
+                cancellations: AtomicU64::new(0),
+                pending_auth: AtomicUsize::new(0),
+            });
+            app.manage(runtime.clone());
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                loop {
+                    std::thread::sleep(Duration::from_secs(5));
+                    let expired = runtime
+                        .live
+                        .lock()
+                        .map(|v| {
+                            v.vault.as_ref().is_some_and(|vault| {
+                                let minutes = vault
+                                    .desktop_settings()
+                                    .unwrap_or_default()
+                                    .auto_lock_minutes;
+                                minutes > 0
+                                    && v.last_activity.elapsed()
+                                        >= Duration::from_secs(minutes * 60)
+                            })
+                        })
+                        .unwrap_or(true);
+                    if expired {
+                        runtime.sessions.revoke();
+                        let _ = runtime.perform(
+                            Request::Lock,
+                            &handle,
+                            runtime.cancellations.load(Ordering::SeqCst),
+                            runtime.sessions.epoch(),
+                        );
+                    }
+                }
+            });
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                let runtime = window.state::<Arc<Runtime>>();
+                runtime.sessions.revoke();
+                if let Ok(mut live) = runtime.live.lock() {
+                    live.store = None;
+                    let _ = live.retire_gpu();
+                    live.vault = None;
+                    live.workspace = None;
+                    live.conversation = None;
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![dispatch])
+        .run(tauri::generate_context!())
+        .expect("LokLM native runtime failed");
+}
+
+#[cfg(test)]
+mod document_revision_request_tests {
+    use super::*;
+
+    #[test]
+    fn explicit_actions_require_workspace_document_and_expected_revision() {
+        for action in [
+            "refresh_document",
+            "reindex_document",
+            "replace_document_source",
+        ] {
+            let valid =
+                json!({"action":action,"workspace":1,"document_id":2,"revision":"a".repeat(64)});
+            assert!(serde_json::from_value::<Request>(valid.clone()).is_ok());
+            for field in ["workspace", "document_id", "revision"] {
+                let mut missing = valid.clone();
+                missing.as_object_mut().unwrap().remove(field);
+                assert!(serde_json::from_value::<Request>(missing).is_err());
+            }
+            let mut invalid = valid;
+            invalid["revision"] = json!(true);
+            assert!(serde_json::from_value::<Request>(invalid).is_err());
+        }
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"document_revision","workspace":1,"document_id":2})
+            )
+            .is_ok()
+        );
+        // Ordinary import remains a distinct action with its existing semantics.
+        assert!(matches!(
+            serde_json::from_value::<Request>(json!({"action":"import"})).unwrap(),
+            Request::Import
+        ));
+    }
+}
+
+#[cfg(test)]
+mod gpu_selection_tests {
+    use super::*;
+
+    fn id(backend: GpuBackend, ordinal: u32) -> DeviceId {
+        DeviceId { backend, ordinal }
+    }
+    fn current() -> GpuSession {
+        GpuSession {
+            revision: 4,
+            epoch: Some(7),
+            workspace: Some(9),
+            ..GpuSession::default()
+        }
+    }
+
+    #[test]
+    fn request_parsing_requires_revision_and_exact_index_type() {
+        assert!(
+            serde_json::from_value::<Request>(json!({"action":"load_model","kind":"generator"}))
+                .is_err()
+        );
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"select_gpu","revision":4,"backend":"cuda","registry_index":-1})
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"select_gpu","revision":4,"backend":"cuda","registry_index":true})
+            )
+            .is_err()
+        );
+        assert!(gpu_backend("cpu").is_err());
+        assert!(gpu_backend("CUDA").is_err());
+    }
+
+    #[test]
+    fn stale_inventory_epoch_and_workspace_are_rejected() {
+        let mut state = current();
+        assert!(state.validate(4, 7, Some(9)).is_ok());
+        assert!(state.validate(3, 7, Some(9)).is_err());
+        assert!(state.validate(4, 8, Some(9)).is_err());
+        assert!(state.validate(4, 7, Some(10)).is_err());
+        state.retire().unwrap(); // Also the first action before fallible discovery.
+        assert_eq!(state.revision, 5);
+        assert!(state.validate(4, 7, Some(9)).is_err());
+        assert!(state.validate(5, 7, Some(9)).is_err()); // Failed discovery cannot revive it.
+    }
+
+    #[test]
+    fn backend_and_index_must_match_exactly_one_retained_snapshot() {
+        let known = id(GpuBackend::Cuda, 7);
+        assert!(validate_gpu_member([known].into_iter(), known).is_ok());
+        assert!(validate_gpu_member([known].into_iter(), id(GpuBackend::Vulkan, 7)).is_err());
+        assert!(validate_gpu_member([known].into_iter(), id(GpuBackend::Cuda, 0)).is_err());
+        assert!(validate_gpu_member([known, known].into_iter(), known).is_err());
+    }
+
+    #[test]
+    fn lock_and_reselection_retire_old_load_requests() {
+        let mut state = current();
+        state.commit_selection(id(GpuBackend::Cuda, 7)).unwrap();
+        assert_eq!(state.revision, 5);
+        assert!(state.validate(4, 7, Some(9)).is_err());
+        state.commit_selection(id(GpuBackend::Cuda, 7)).unwrap();
+        assert_eq!(state.revision, 6); // Even an explicit same-device reselection.
+        state.retire().unwrap();
+        assert!(state.selected.is_none());
+        assert!(state.epoch.is_none());
+        assert!(state.devices.is_empty());
+        assert!(state.load_device(7, 7, Some(9)).is_err());
+    }
+
+    #[test]
+    fn loading_needs_selection_and_revision_exhaustion_fails_closed() {
+        let mut state = current();
+        assert!(state.load_device(4, 7, Some(9)).is_err());
+        state.selected = Some(id(GpuBackend::Cuda, 7));
+        assert!(state.load_device(4, 7, Some(9)).is_err()); // No retained matching snapshot.
+        state.revision = u64::MAX;
+        assert!(state.retire().is_err());
+        assert!(state.selected.is_none());
+        assert!(state.epoch.is_none());
+    }
+
+    #[test]
+    fn pinned_profiles_request_all_repeating_blocks_and_output_slot() {
+        for (name, expected, filename) in [
+            ("generator", 33, "Qwen3.5-4B-Q4_K_M.gguf"),
+            ("bge", 25, "bge-m3-Q4_K_M.gguf"),
+            ("qwen_embedding", 29, "Qwen3-Embedding-0.6B-Q8_0.gguf"),
+            ("reranker", 25, "bge-reranker-v2-m3-Q4_K_M.gguf"),
+        ] {
+            let (_, actual_file, actual_layers) = model_profile(name).unwrap();
+            assert_eq!((actual_file, actual_layers), (filename, expected));
+        }
+        assert!(model_profile("999").is_err());
+    }
+}

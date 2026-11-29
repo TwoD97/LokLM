@@ -61,6 +61,8 @@ struct Ui {
     hits: RwSignal<Vec<Value>>,
     source: RwSignal<Value>,
     document_page: RwSignal<Value>,
+    document_revision: RwSignal<Value>,
+    document_view: RwSignal<u64>,
     removing: RwSignal<Value>,
     recovery: RwSignal<String>,
     generation: RwSignal<u64>,
@@ -76,6 +78,117 @@ struct Ui {
     clipboard_view: RwSignal<u64>,
 }
 impl Ui {
+    fn close_document(self) {
+        self.document_view.update(|n| *n = n.wrapping_add(1));
+        self.document_page.set(Value::Null);
+        self.document_revision.set(Value::Null);
+        self.removing.set(Value::Null);
+    }
+    fn apply_revision(self, value: &Value, show_reader: bool) {
+        if let Some(documents) = value["documents"].as_array() {
+            self.docs.set(documents.clone());
+        }
+        self.apply_conversations(value);
+        if !value["revised_document"].is_null() {
+            self.source.set(Value::Null);
+            self.hits.set(vec![]);
+            self.answer.set(String::new());
+            self.answer_citations.set(vec![]);
+        }
+        if show_reader && let Some(page) = value.get("document_page") {
+            self.document_page.set(page.clone());
+            self.document_revision
+                .set(value["document_revision"].clone());
+            self.removing.set(Value::Null);
+        }
+    }
+    fn revise_document(self, document: i64, action: &'static str) {
+        if self.busy.get_untracked() || self.status.get_untracked()["unlocked"] != true {
+            return;
+        }
+        let generation = self.generation.get_untracked();
+        let view = self.document_view.get_untracked();
+        let workspace = self.workspace();
+        let show_reader = self.document_page.get_untracked()["document"]["id"] == json!(document);
+        let expected = if show_reader {
+            self.document_revision.get_untracked()["digest"]
+                .as_str()
+                .map(str::to_owned)
+        } else {
+            None
+        };
+        self.busy.set(true);
+        self.error.set(String::new());
+        self.message.set(String::new());
+        spawn_local(async move {
+            let current = || {
+                self.generation.get_untracked() == generation
+                    && self.document_view.get_untracked() == view
+                    && self.workspace() == workspace
+            };
+            let result = async {
+                let digest = match expected {
+                    Some(digest) => digest,
+                    None => {
+                        let value = request(json!({"action":"document_revision","workspace":workspace,"document_id":document})).await?;
+                        if !current() { return Err("Document view changed".to_string()); }
+                        value["document_revision"]["digest"].as_str().ok_or("Missing document revision")?.to_owned()
+                    },
+                };
+                if !current() { return Err("Document view changed".to_string()); }
+                request(json!({"action":action,"workspace":workspace,"document_id":document,"revision":digest})).await
+            }.await;
+            if self.generation.get_untracked() != generation {
+                return;
+            }
+            // A closed reader retires publication, not an already committed write.
+            // Keep the current library accurate without resurrecting that dialog.
+            match result {
+                Ok(value) => {
+                    if self.workspace() == workspace {
+                        self.apply_revision(&value, current() && show_reader);
+                    }
+                    if current()
+                        && let Some(message) = value["message"].as_str()
+                    {
+                        self.message.set(message.to_owned());
+                    }
+                }
+                Err(error) if current() => {
+                    // Transport/cancellation can follow a commit. Reconcile actual
+                    // durable state; never promise that an error rolled it back.
+                    self.hits.set(vec![]);
+                    self.source.set(Value::Null);
+                    self.answer.set(String::new());
+                    self.answer_citations.set(vec![]);
+                    let fresh =
+                        request(json!({"action":"refresh_workspace","workspace":workspace})).await;
+                    if current() {
+                        if let Ok(value) = fresh {
+                            self.apply_revision(&value, false);
+                        }
+                        if show_reader {
+                            let page = request(json!({"action":"document","workspace":workspace,"document_id":document,"offset":0})).await;
+                            if current()
+                                && let Ok(value) = page
+                            {
+                                self.apply_revision(&value, true);
+                            }
+                        }
+                        if current() {
+                            self.error.set(format!(
+                                "{error} Check the current stored revision before retrying."
+                            ));
+                        }
+                    }
+                }
+                Err(_) => {}
+            }
+            if self.generation.get_untracked() == generation {
+                self.busy.set(false);
+            }
+        });
+    }
     fn apply_conversations(self, value: &Value) {
         if let Some(v) = value.get("conversations") {
             self.conversations.set(v.clone());
@@ -91,6 +204,7 @@ impl Ui {
         self.conversation_page.get_untracked()["conversation"]["id"].clone()
     }
     fn clear(self) {
+        self.close_document();
         self.clipboard_view.update(|n| *n = n.wrapping_add(1));
         self.conversations.set(Value::Null);
         self.conversation_page.set(Value::Null);
@@ -270,6 +384,24 @@ impl Ui {
         });
     }
     fn run(self, input: Value) {
+        let document_request = matches!(input["action"].as_str(), Some("document" | "source"));
+        if document_request {
+            self.document_view.update(|n| *n = n.wrapping_add(1));
+        } else if matches!(
+            input["action"].as_str(),
+            Some(
+                "select_conversation"
+                    | "create_conversation"
+                    | "remove_conversation"
+                    | "select_workspace"
+                    | "create_workspace"
+                    | "search"
+                    | "ask"
+            )
+        ) {
+            self.close_document();
+        }
+        let document_view = self.document_view.get_untracked();
         if matches!(
             input["action"].as_str(),
             Some(
@@ -320,6 +452,9 @@ impl Ui {
                 return;
             }
             self.busy.set(false);
+            if document_request && self.document_view.get_untracked() != document_view {
+                return;
+            }
             if asking {
                 self.pending_question.set(String::new());
                 self.answering.set(false);
@@ -388,6 +523,8 @@ impl Ui {
                     }
                     if let Some(page) = value.get("document_page") {
                         self.document_page.set(page.clone());
+                        self.document_revision
+                            .set(value["document_revision"].clone());
                         self.removing.set(Value::Null);
                     }
                     if value.get("removed_document").is_some() {
@@ -493,6 +630,8 @@ fn App() -> impl IntoView {
         hits: RwSignal::new(vec![]),
         source: RwSignal::new(Value::Null),
         document_page: RwSignal::new(Value::Null),
+        document_revision: RwSignal::new(Value::Null),
+        document_view: RwSignal::new(0),
         removing: RwSignal::new(Value::Null),
         recovery: RwSignal::new(String::new()),
         generation: RwSignal::new(0),

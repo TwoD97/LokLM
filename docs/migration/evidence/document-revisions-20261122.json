@@ -1,0 +1,60 @@
+{
+  "state": "functional_acceptance_passed_after_offline_result_review",
+  "runtime_repeated": false,
+  "original_supervisor_state_preserved": "failed",
+  "diagnosis": "Supervisor expected seven phases; unchanged harness defines and passed exactly six. Compiler/app/harness results not modified.",
+  "runtime_exit_code": 0,
+  "owned_active_after_cleanup": 0,
+  "phases": [
+    "unchanged-refresh-preserves-and-forced-reindex-retires-chunks",
+    "changed-refresh-real-bytes-and-missing-restoration-metadata",
+    "stale-reader-and-direct-workspace-denial",
+    "real-committed-result-delivery-after-reader-close-does-not-resurrect",
+    "collision-preserves-old-and-keyboard-replacement-keeps-document-id",
+    "picker-cancel-normal-encrypted-reopen-and-lock-denial"
+  ],
+  "page_errors": [],
+  "inputs_verified": 2191,
+  "evidence": [
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\revision-native-ui-20261122-attempt2\\status.json",
+      "sha256": "cd7d224b0572ca06deb6908f9e63add59103a8ca222b5176de36adaff86421f4"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\revision-native-ui-20261122-attempt2\\command-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\native-ui-revisions-v7wmlf\\result.json",
+      "sha256": "f85cb1729edaf49af36b3d5fc1f57369680efb5ae0b23cfed92360a978542dae"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\native-ui-revisions-v7wmlf\\revision-replaced.png",
+      "sha256": "a3a52ac6e370f3784b841cc48a4d4a54ada66cca63487d5f7aef092287970a7e"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\scripts\\native-document-revisions.mjs",
+      "sha256": "ef9fe4ccc004a62227a4c0263b6b94fe5643c5f045961b9aa6c9f2f4f69fb2ed"
+    }
+  ],
+  "visual_review": "Replacement reader screenshot inspected: correct replacement filename/text, readable action labels, no clipped controls at captured viewport. Does not establish minimum viewport/dark-theme coverage.",
+  "limits": "UI-test picker/cancel adapters; ordinary Refresh/Reindex and normal encrypted reopen are real. No OS picker success, model, GPU inference, background embedding, sustained timing or full parity claim. Core tests separately cover citations/vectors/rollback; this fixture does not invent them.",
+  "builds": {
+    "normal": {
+      "kind": "normal",
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\revision-executables-20261122-attempt1\\normal.exe",
+      "sha256": "add9cadbbc2b5af621ba8ecf2364edcf75fdbd92c85b01244ce2466db2887f40",
+      "bytes": 34507264,
+      "profile": "debug; common engine, no GPU runtime acceptance",
+      "acceptance": "build exit zero only"
+    },
+    "uiTest": {
+      "kind": "uiTest",
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-document-refresh\\native\\artifacts\\revision-executables-20261122-attempt1\\uiTest.exe",
+      "sha256": "3942bc0f8398bf1e065ad7732e8cf60cf765f751b8641c952ce68f176a3be5f2",
+      "bytes": 34509312,
+      "profile": "debug; common engine, no GPU runtime acceptance",
+      "acceptance": "build exit zero only"
+    }
+  }
+}

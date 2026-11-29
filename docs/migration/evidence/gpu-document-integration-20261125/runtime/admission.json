@@ -1,0 +1,227 @@
+{
+  "version": "loklm-gpu-desktop-ui-admission-v1",
+  "ready": true,
+  "node": {
+    "path": "C:\\Program Files\\nodejs\\node.exe",
+    "bytes": 92299080,
+    "sha256": "c6335d08331c23d68b9f2b18adb102002d76ef150b47248e954c507e0d033664"
+  },
+  "harness": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\gpu-document-revisions.mjs",
+    "bytes": 20465,
+    "sha256": "f469df0fdae6babc1202ac75b2867117c88226a46e9ae1370ac9d3b691523099"
+  },
+  "device_registry_index": 0,
+  "model_directory": "E:/Projects/4Ie/LokLM/models",
+  "models": [
+    {
+      "kind": "generator",
+      "file": "Qwen3.5-4B-Q4_K_M.gguf",
+      "bytes": 2740937888,
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "layers": 33,
+      "slot": "generator"
+    },
+    {
+      "kind": "bge",
+      "file": "bge-m3-Q4_K_M.gguf",
+      "bytes": 437778592,
+      "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+      "layers": 25,
+      "slot": "embedding"
+    },
+    {
+      "kind": "reranker",
+      "file": "bge-reranker-v2-m3-Q4_K_M.gguf",
+      "bytes": 438376864,
+      "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+      "layers": 25,
+      "slot": "reranker"
+    }
+  ],
+  "build_manifest": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-runtime-20261125-attempt1\\manifest.json",
+    "bytes": 2107,
+    "sha256": "f9cfaddc40a7cf94686d7ff05f3d223fd1b349920c1ed0abf5678d17d9a2285f"
+  },
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native-ui.exe",
+    "bytes": 52787200,
+    "sha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7"
+  },
+  "source_commit": "476ca8cd1c435b3198539d82d266e7553562fba8",
+  "dll_review": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\dll-review.json",
+    "bytes": 11175,
+    "sha256": "2ba708b0da510586ca84ec968e8b3034c1eade22926a853a6839ee67ec76ed3e"
+  },
+  "dll_files": [
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll",
+      "bytes": 51870320,
+      "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll",
+      "bytes": 460301424,
+      "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68"
+    },
+    {
+      "path": "C:\\Windows\\System32\\advapi32.dll",
+      "bytes": 795272,
+      "sha256": "85dcf04481d8362bc3b47b9a63db52d7ed9d5af90a28cf3532d9354e568d26a6"
+    },
+    {
+      "path": "C:\\Windows\\System32\\bcrypt.dll",
+      "bytes": 195128,
+      "sha256": "fb658b74aea2fc655d86e6f567c69e251a527c413a750d3952a7830fc715b446"
+    },
+    {
+      "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+      "bytes": 732784,
+      "sha256": "6876433316c874bc44e2bac7e344a598e3ea374c2aa060def153ed5a2f09364e"
+    },
+    {
+      "path": "C:\\Windows\\System32\\combase.dll",
+      "bytes": 3892080,
+      "sha256": "b9136a89f90897b8423b10dea838babbf1b6318fd717a37c9dd638caa0a305e3"
+    },
+    {
+      "path": "C:\\Windows\\System32\\comctl32.dll",
+      "bytes": 742904,
+      "sha256": "67e04b3a6650430ba7b57ce01180d7a8f2e06fb04570f4c26b511e6cb05b1761"
+    },
+    {
+      "path": "C:\\Windows\\System32\\dwmapi.dll",
+      "bytes": 195032,
+      "sha256": "db0ad9ef6d3adfd0811020685e0dd3bd86a118b503e30a8adca5193a7c88dd0e"
+    },
+    {
+      "path": "C:\\Windows\\System32\\gdi32.dll",
+      "bytes": 187456,
+      "sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe"
+    },
+    {
+      "path": "C:\\Windows\\System32\\imm32.dll",
+      "bytes": 224232,
+      "sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364"
+    },
+    {
+      "path": "C:\\Windows\\System32\\kernel32.dll",
+      "bytes": 862016,
+      "sha256": "970e5e15eed7d53c8b88e06ddc71884c31804f1cb5286abf01fbce39b7f0e29f"
+    },
+    {
+      "path": "C:\\Windows\\System32\\msvcp140.dll",
+      "bytes": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+    },
+    {
+      "path": "C:\\Windows\\System32\\ntdll.dll",
+      "bytes": 2575008,
+      "sha256": "a0f81bf5c610c0ff0a550adc020a58446f214790c748057bb575042e972e6a34"
+    },
+    {
+      "path": "C:\\Windows\\System32\\nvcuda.dll",
+      "bytes": 4835048,
+      "sha256": "54bb799fe1530514b4dc7a79051229139be25ccb03b8578cb885730b313f5895"
+    },
+    {
+      "path": "C:\\Windows\\System32\\ole32.dll",
+      "bytes": 1716408,
+      "sha256": "83f1f855f2985785a45976a6a5e2aacdc8900f61e373978668f5fa3456f09a66"
+    },
+    {
+      "path": "C:\\Windows\\System32\\oleaut32.dll",
+      "bytes": 920320,
+      "sha256": "3b1e3a9338a0d56dff16ad80423654eb6d63d16f0672666d5f7de6a90b7b1e86"
+    },
+    {
+      "path": "C:\\Windows\\System32\\shell32.dll",
+      "bytes": 8189472,
+      "sha256": "10560eff83911e165674adafd31e05450ca827f2b5800e91130823b1e854f5d0"
+    },
+    {
+      "path": "C:\\Windows\\System32\\shlwapi.dll",
+      "bytes": 449280,
+      "sha256": "855aa0dc138d81ce2491f5c96cbcbc33d72eac697d6b447b80e81b9a378a320a"
+    },
+    {
+      "path": "C:\\Windows\\System32\\user32.dll",
+      "bytes": 2003968,
+      "sha256": "4f66c3c584276f7df0dbfb78332315990ef81276661c8eacd8ba93197931ff91"
+    },
+    {
+      "path": "C:\\Windows\\System32\\vcruntime140.dll",
+      "bytes": 178616,
+      "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7"
+    },
+    {
+      "path": "C:\\Windows\\System32\\vcruntime140_1.dll",
+      "bytes": 50112,
+      "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e"
+    }
+  ],
+  "dependency_inputs": [
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\@playwright\\test\\package.json",
+      "bytes": 754,
+      "sha256": "cf92117ef1d8cbf1e4b2dffb63a0da552c0173bd6052f0f45711c0f00b79dc99"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\@playwright\\test\\index.js",
+      "bytes": 648,
+      "sha256": "499da5dd8585212108a1443793de31ebc061ca7db02343f107955f261180cdfc"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\@playwright\\test\\index.mjs",
+      "bytes": 679,
+      "sha256": "ec8997c2e5cea26befc76e7bf990750e96babb16977673a9ff3b5c0575d01e48"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright\\package.json",
+      "bytes": 1559,
+      "sha256": "8be9edc5642a8c761b677e7af8b9937f36c0443a91e14765877716d70034e5bf"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright\\index.js",
+      "bytes": 648,
+      "sha256": "4e98f65f0a9d9bcab8cffc0c5cfdd87fd3f5b0be74fc494ff166a466b204cd44"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright\\index.mjs",
+      "bytes": 704,
+      "sha256": "a0f5715ea22354f922791a9c53dc012d5d5c067ff9cc4cd35ffb7cd272071a9f"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright-core\\package.json",
+      "bytes": 876,
+      "sha256": "6f7b58cc55449321279f11ca97d4e451c391738b77db32cdbcedf02851e3f097"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright-core\\index.js",
+      "bytes": 1117,
+      "sha256": "dca9d1e7d21c43390b59d79d55df309cf5d195edc668c35862bb4db67e116fc0"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\playwright-core\\index.mjs",
+      "bytes": 1063,
+      "sha256": "3d36e2132d3c8b62397d23f0bb4177336aaee503203ae2a2c90fbeb5bf3317dd"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\package.json",
+      "bytes": 12268,
+      "sha256": "ef096ae3873e13526a44123e73bd46f0a793cb717481a41eafdca65a5652c779"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-rust-release\\pnpm-lock.yaml",
+      "bytes": 327439,
+      "sha256": "2a094e4cb2b82be63a747e22d5c61ba230abac5329441dd4adead0833680f72a"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe",
+      "bytes": 52784128,
+      "sha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56"
+    }
+  ]
+}

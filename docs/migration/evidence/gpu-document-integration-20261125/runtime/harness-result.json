@@ -1,0 +1,291 @@
+{
+  "passed": true,
+  "sourceCommit": "476ca8cd1c435b3198539d82d266e7553562fba8",
+  "executableSha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7",
+  "normalExecutableSha256": "c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56",
+  "harnessSha256": "f469df0fdae6babc1202ac75b2867117c88226a46e9ae1370ac9d3b691523099",
+  "originalSourceSha256": "364ac2475cf9060d49ff4c3c08edbfef4d6c7af6bf26343228f2c37efee99374",
+  "sourceSha256": "7c07f7702594e201a143ef36a664f4f5a6b8a99739101edaab0d850a9f9cf986",
+  "modelPins": {
+    "generator": {
+      "file": "Qwen3.5-4B-Q4_K_M.gguf",
+      "layers": 33,
+      "slot": "generator",
+      "sha": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    "bge": {
+      "file": "bge-m3-Q4_K_M.gguf",
+      "layers": 25,
+      "slot": "embedding",
+      "sha": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f"
+    },
+    "reranker": {
+      "file": "bge-reranker-v2-m3-Q4_K_M.gguf",
+      "layers": 25,
+      "slot": "reranker",
+      "sha": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673"
+    }
+  },
+  "phases": [
+    "actual-GPU-index-and-cited-answer-unchanged-refresh-keeps-index",
+    "changed-source-retires-old-chunks-citations-and-refuses-stale-vectors",
+    "GPU-reindex-new-price-and-only-current-source-citations",
+    "encrypted-restart-preserves-new-revision-and-GPU-vector-binding",
+    "normal-CUDA-executable-reopens-current-source-without-model-or-picker-adapters"
+  ],
+  "loads": [
+    {
+      "kind": "bge",
+      "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+      "report": {
+        "allocated_weight_bytes": 187375616,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 25,
+        "weight_regions": 386
+      }
+    },
+    {
+      "kind": "reranker",
+      "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+      "report": {
+        "allocated_weight_bytes": 187973760,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 25,
+        "weight_regions": 390
+      }
+    },
+    {
+      "kind": "generator",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "report": {
+        "allocated_weight_bytes": 2729969664,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 33,
+        "weight_regions": 426
+      }
+    },
+    {
+      "kind": "bge",
+      "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+      "report": {
+        "allocated_weight_bytes": 187375616,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 25,
+        "weight_regions": 386
+      }
+    },
+    {
+      "kind": "reranker",
+      "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+      "report": {
+        "allocated_weight_bytes": 187973760,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 25,
+        "weight_regions": 390
+      }
+    },
+    {
+      "kind": "generator",
+      "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "report": {
+        "allocated_weight_bytes": 2729969664,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 33,
+        "weight_regions": 426
+      }
+    }
+  ],
+  "answers": [
+    {
+      "answer": "A library membership card costs seven Euro. [doc:1, chunk:1]",
+      "citations": [
+        {
+          "chunkId": 1,
+          "documentId": 1,
+          "end": 60,
+          "start": 44
+        }
+      ],
+      "mode": "reranked-preview",
+      "route": "checked-native-bounded128",
+      "parts": 1
+    },
+    {
+      "answer": "A library membership card costs 11 Euro. [doc:1, chunk:2]",
+      "citations": [
+        {
+          "chunkId": 2,
+          "documentId": 1,
+          "end": 57,
+          "start": 41
+        }
+      ],
+      "mode": "reranked-preview",
+      "route": "checked-native-bounded128",
+      "parts": 1
+    },
+    {
+      "answer": "A library membership card costs 11 Euro. [doc:1, chunk:2]",
+      "citations": [
+        {
+          "chunkId": 2,
+          "documentId": 1,
+          "end": 57,
+          "start": 41
+        }
+      ],
+      "mode": "reranked-preview",
+      "route": "checked-native-bounded128",
+      "parts": 1
+    }
+  ],
+  "operations": [
+    {
+      "operation": "select",
+      "inventory": {
+        "description": "NVIDIA GeForce RTX 5090",
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "free_bytes": 32499564544,
+        "hardware_id": "0000:01:00.0",
+        "integrated": false,
+        "memory_is_reserved": false,
+        "name": "CUDA0",
+        "total_bytes": 34162343936
+      },
+      "revision": 3
+    },
+    {
+      "operation": "index",
+      "count": 1
+    },
+    {
+      "operation": "index",
+      "count": 0
+    },
+    {
+      "operation": "unchanged-refresh",
+      "receipt": {
+        "Unchanged": {
+          "document_id": 1
+        }
+      },
+      "chunkIds": [
+        1
+      ]
+    },
+    {
+      "operation": "index",
+      "count": 0
+    },
+    {
+      "operation": "changed-refresh",
+      "receipt": {
+        "Reindexed": {
+          "chunk_count": 1,
+          "document_id": 1,
+          "retired_chunks": 1,
+          "retired_citations": 1
+        }
+      },
+      "oldChunkIds": [
+        1
+      ],
+      "newChunkIds": [
+        2
+      ],
+      "sourceSha256": "7c07f7702594e201a143ef36a664f4f5a6b8a99739101edaab0d850a9f9cf986",
+      "historyTextPreserved": true,
+      "oldCitationsRetired": true
+    },
+    {
+      "operation": "index",
+      "count": 1
+    },
+    {
+      "operation": "index",
+      "count": 0
+    },
+    {
+      "operation": "select",
+      "inventory": {
+        "description": "NVIDIA GeForce RTX 5090",
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "free_bytes": 32499564544,
+        "hardware_id": "0000:01:00.0",
+        "integrated": false,
+        "memory_is_reserved": false,
+        "name": "CUDA0",
+        "total_bytes": 34162343936
+      },
+      "revision": 3
+    },
+    {
+      "operation": "index",
+      "count": 0
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "forcedClosure": false,
+  "nativeExited": true,
+  "fullOriginalParity": false,
+  "unimplementedOriginalParityGates": [
+    "Normal OS picker, complete original routing and whole-application parity remain separate gates"
+  ],
+  "supervisorDescendantClosure": "Must be independently recorded by the owning Windows Job supervisor",
+  "limits": [
+    "Production IPC via real WebView; UI-test picker adapters only, not normal OS-picker or visual acceptance",
+    "Successful operation follows native per-decode guard; status itself exposes placement only",
+    "Vector persistence/binding tested behaviorally, no encrypted row/digest inspection",
+    "This focused integration does not repeat prior cancel/lock or replacement-picker acceptance",
+    "Qwen codebase embedding path belongs to separate inference example; desktop index uses document profile"
+  ]
+}

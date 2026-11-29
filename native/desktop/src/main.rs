@@ -1,9 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod answers;
+mod document_revisions;
 use loklm_core::{
     Error, Result,
     session::{Sessions, Ticket},
-    store::Store,
+    store::{DocumentRevision, RevisionInput, RevisionMode, RevisionOutcome, Store},
     vault::Vault,
 };
 use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
@@ -211,6 +212,25 @@ enum Request {
         workspace: u64,
         offset: usize,
     },
+    DocumentRevision {
+        document_id: i64,
+        workspace: u64,
+    },
+    RefreshDocument {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
+    ReindexDocument {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
+    ReplaceDocumentSource {
+        document_id: i64,
+        workspace: u64,
+        revision: String,
+    },
     RemoveDocument {
         document_id: i64,
         workspace: u64,
@@ -242,6 +262,226 @@ enum Request {
     },
 }
 impl Runtime {
+    fn revision_metadata(snapshot: &DocumentRevision) -> Value {
+        json!({"document_id":snapshot.document_id(),"digest":snapshot.digest(),
+            "generated":document_revisions::generated(snapshot.source_path()),
+            "missing_at":snapshot.missing_at()})
+    }
+    fn reader_revision_metadata(store: &Store, document: i64, ticket: &Ticket) -> Result<Value> {
+        // Bounded revision admission must not take away read-only access to an
+        // older, larger document that the ordinary paged reader can still open.
+        let result = store.document_revision(document, ticket);
+        ticket.check()?;
+        Ok(match result {
+            Ok(snapshot) => Self::revision_metadata(&snapshot),
+            Err(_) => json!({"document_id":document,"digest":null,"unavailable":true}),
+        })
+    }
+    fn revision_view(&self, live: &Live, document: i64, ticket: &Ticket) -> Result<Value> {
+        let mut value = self.workspace_view(live, ticket)?;
+        let store = live.store.as_ref().ok_or(Error::Revoked)?;
+        value["document_page"] =
+            serde_json::to_value(store.document_page(document, 0, None, ticket)?)
+                .map_err(|_| Error::Invalid("Document response".into()))?;
+        value["document_revision"] =
+            Self::revision_metadata(&store.document_revision(document, ticket)?);
+        Ok(value)
+    }
+    fn revise_document(
+        &self,
+        live: &mut Live,
+        app: &tauri::AppHandle,
+        target: (i64, u64, &str),
+        action: &'static str,
+        ticket: &Ticket,
+    ) -> Result<Value> {
+        let (document, workspace, revision) = target;
+        Self::require_workspace(live, workspace)?;
+        if revision.len() != 64 || !revision.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(Error::Invalid("Invalid document revision".into()));
+        }
+        let snapshot = live
+            .store
+            .as_ref()
+            .ok_or(Error::Revoked)?
+            .document_revision(document, ticket)?;
+        if snapshot.digest() != revision {
+            return Err(Error::Invalid(
+                "This document changed. Reopen it and try again.".into(),
+            ));
+        }
+        // Runtime::perform holds the whole Live mutex across this operation.
+        // Native Index cannot retain a concurrent model/store publication task.
+        // The Store capability remains private across picker, read and parser.
+        let generated = document_revisions::generated(snapshot.source_path());
+        if generated && action == "refresh" {
+            let mut value = self.revision_view(live, document, ticket)?;
+            value["revision_outcome"] = json!("unchanged");
+            value["message"] = json!("Generated source unchanged.");
+            return Ok(value);
+        }
+        let replacement = if action == "replace" {
+            #[cfg(feature = "ui-test")]
+            let fixture = std::env::var_os("LOKLM_NATIVE_TEST_REPLACE_FILE").map(PathBuf::from);
+            #[cfg(not(feature = "ui-test"))]
+            let fixture: Option<PathBuf> = None;
+            #[cfg(feature = "ui-test")]
+            let cancelled_fixture = std::env::var_os("LOKLM_NATIVE_TEST_REPLACE_CANCEL").is_some();
+            #[cfg(not(feature = "ui-test"))]
+            let cancelled_fixture = false;
+            let picked = if cancelled_fixture {
+                None
+            } else if let Some(path) = fixture {
+                let test_root = self.root.parent().ok_or(Error::Revoked)?;
+                if !test_root
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("native-ui-"))
+                    || !std::fs::canonicalize(&path)?.starts_with(std::fs::canonicalize(test_root)?)
+                {
+                    return Err(Error::Revoked);
+                }
+                Some(path)
+            } else {
+                app.dialog()
+                    .file()
+                    .add_filter(
+                        "Documents",
+                        &["txt", "md", "markdown", "html", "pdf", "docx"],
+                    )
+                    .add_filter("All files", &["*"])
+                    .blocking_pick_file()
+                    .map(|p| p.into_path())
+                    .transpose()
+                    .map_err(|_| Error::Invalid("File path".into()))?
+            };
+            ticket.check()?;
+            Self::require_workspace(live, workspace)?;
+            let Some(path) = picked else {
+                return Ok(
+                    json!({"revision_outcome":"cancelled","message":"Replacement cancelled. Source unchanged.","epoch":ticket.epoch()}),
+                );
+            };
+            let path = path
+                .to_str()
+                .ok_or_else(|| Error::Invalid("Source path is not valid Unicode".into()))?
+                .to_owned();
+            if live
+                .store
+                .as_ref()
+                .ok_or(Error::Revoked)?
+                .replacement_path_owner(&path, ticket)?
+                .is_some_and(|id| id != document)
+            {
+                return Err(Error::Invalid(
+                    "This source is already in the library".into(),
+                ));
+            }
+            Some(path)
+        } else {
+            None
+        };
+        let path = replacement.as_deref().unwrap_or(snapshot.source_path());
+        let mime = if generated && replacement.is_none() {
+            match snapshot.mime_type() {
+                Some("text/plain") => "text/plain",
+                Some("text/markdown") => "text/markdown",
+                _ => {
+                    return Err(Error::Unsupported(
+                        "Unsupported stored generated document type".into(),
+                    ));
+                }
+            }
+        } else {
+            document_revisions::source_mime(std::path::Path::new(path))?
+        };
+        let source = if generated && replacement.is_none() {
+            document_revisions::Source::stored(
+                snapshot.generated_text().ok_or_else(|| {
+                    Error::Invalid("The stored generated source is unavailable.".into())
+                })?,
+                snapshot.source_mtime(),
+                ticket,
+            )?
+        } else {
+            match document_revisions::read_source(std::path::Path::new(path), ticket)? {
+                Some(source) => source,
+                None if action == "refresh" => {
+                    live.store
+                        .as_mut()
+                        .ok_or(Error::Revoked)?
+                        .mark_document_missing(&snapshot, ticket)?;
+                    let mut value = self.revision_view(live, document, ticket)?;
+                    value["revision_outcome"] = json!("missing");
+                    value["message"] =
+                        json!("Source file missing. The stored indexed copy is still available.");
+                    return Ok(value);
+                }
+                None => {
+                    return Err(Error::Invalid(
+                        "The source file is missing. Replace its source to continue.".into(),
+                    ));
+                }
+            }
+        };
+        let unchanged =
+            action == "refresh" && snapshot.content_hash() == Some(source.hash().as_str());
+        let chunks = if unchanged {
+            None
+        } else {
+            Some(document_revisions::parse(&source.bytes, mime, ticket)?)
+        };
+        ticket.check()?;
+        Self::require_workspace(live, workspace)?;
+        let title = std::path::Path::new(path)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(snapshot.title());
+        let mode = match action {
+            "refresh" => RevisionMode::Refresh,
+            "reindex" => RevisionMode::Reindex,
+            "replace" => RevisionMode::ReplaceSource {
+                source_path: path,
+                title,
+                mime_type: Some(mime),
+            },
+            _ => return Err(Error::Invalid("Unknown document action".into())),
+        };
+        let outcome = live.store.as_mut().ok_or(Error::Revoked)?.revise_document(
+            &snapshot,
+            mode,
+            RevisionInput {
+                source_bytes: &source.bytes,
+                chunks: chunks.as_deref(),
+                source_mtime: source.mtime,
+            },
+            ticket,
+        )?;
+        ticket.check()?;
+        let changed = matches!(outcome, RevisionOutcome::Reindexed { .. });
+        let mut value = self.revision_view(live, document, ticket)?;
+        value["revision_outcome"] = json!(if changed { "reindexed" } else { "unchanged" });
+        value["revision_receipt"] = json!(outcome);
+        value["revised_document"] = json!(if changed { Some(document) } else { None });
+        let message = if !changed {
+            "Source unchanged."
+        } else {
+            match action {
+                "replace" => "Source replaced. Index this workspace to update semantic search.",
+                "refresh" => "Source refreshed. Index this workspace to update semantic search.",
+                _ => "Passages rebuilt. Index this workspace to update semantic search.",
+            }
+        };
+        value["message"] = json!(message);
+        if let Some(limitation) = live
+            .store
+            .as_ref()
+            .ok_or(Error::Revoked)?
+            .document_embedding_limitation(document, ticket)?
+        {
+            value["message"] = json!(format!("{message} {limitation}"));
+        }
+        Ok(value)
+    }
     fn gpu_status(live: &Live) -> Value {
         let device_json = |id: DeviceId| json!({"backend":gpu_backend_name(id.backend),"registry_index":id.ordinal});
         let loaded = |model: &Option<loklm_inference::Model>| {
@@ -1145,7 +1385,11 @@ impl Runtime {
                                 Some(chunk_id),
                                 &ticket,
                             )?;
-                            Ok(json!({"source":source,"document_page":page,"epoch":ticket.epoch()}))
+                            let revision =
+                                Self::reader_revision_metadata(store, source.document_id, &ticket)?;
+                            Ok(
+                                json!({"source":source,"document_page":page,"document_revision":revision,"epoch":ticket.epoch()}),
+                            )
                         }
                         Request::Document {
                             document_id,
@@ -1161,8 +1405,62 @@ impl Runtime {
                                 None,
                                 &ticket,
                             )?;
-                            Ok(json!({"source":null,"document_page":page,"epoch":ticket.epoch()}))
+                            let revision = Self::reader_revision_metadata(
+                                live.store.as_ref().ok_or(Error::Revoked)?,
+                                document_id,
+                                &ticket,
+                            )?;
+                            Ok(
+                                json!({"source":null,"document_page":page,"document_revision":revision,"epoch":ticket.epoch()}),
+                            )
                         }
+                        Request::DocumentRevision {
+                            document_id,
+                            workspace,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let snapshot = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .document_revision(document_id, &ticket)?;
+                            Ok(
+                                json!({"document_revision":Self::revision_metadata(&snapshot),"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::RefreshDocument {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "refresh",
+                            &ticket,
+                        ),
+                        Request::ReindexDocument {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "reindex",
+                            &ticket,
+                        ),
+                        Request::ReplaceDocumentSource {
+                            document_id,
+                            workspace,
+                            revision,
+                        } => self.revise_document(
+                            &mut live,
+                            app,
+                            (document_id, workspace, &revision),
+                            "replace",
+                            &ticket,
+                        ),
                         Request::RemoveDocument {
                             document_id,
                             workspace,
@@ -1337,6 +1635,43 @@ fn main() {
         .invoke_handler(tauri::generate_handler![dispatch])
         .run(tauri::generate_context!())
         .expect("LokLM native runtime failed");
+}
+
+#[cfg(test)]
+mod document_revision_request_tests {
+    use super::*;
+
+    #[test]
+    fn explicit_actions_require_workspace_document_and_expected_revision() {
+        for action in [
+            "refresh_document",
+            "reindex_document",
+            "replace_document_source",
+        ] {
+            let valid =
+                json!({"action":action,"workspace":1,"document_id":2,"revision":"a".repeat(64)});
+            assert!(serde_json::from_value::<Request>(valid.clone()).is_ok());
+            for field in ["workspace", "document_id", "revision"] {
+                let mut missing = valid.clone();
+                missing.as_object_mut().unwrap().remove(field);
+                assert!(serde_json::from_value::<Request>(missing).is_err());
+            }
+            let mut invalid = valid;
+            invalid["revision"] = json!(true);
+            assert!(serde_json::from_value::<Request>(invalid).is_err());
+        }
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"document_revision","workspace":1,"document_id":2})
+            )
+            .is_ok()
+        );
+        // Ordinary import remains a distinct action with its existing semantics.
+        assert!(matches!(
+            serde_json::from_value::<Request>(json!({"action":"import"})).unwrap(),
+            Request::Import
+        ));
+    }
 }
 
 #[cfg(test)]

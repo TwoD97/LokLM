@@ -1,5 +1,5 @@
 use crate::{Error, Result, session::Ticket};
-use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -46,6 +46,278 @@ const PROVENANCE_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS native_chunk_provena
     unpaired_surrogates_replaced INTEGER NOT NULL);";
 const FRESH_IDENTITY: &str = "pending:bundled:bge-m3:original-document-utf16-sqlite-v2";
 const LEGACY_INPUT_VERSION: &str = "legacy-stored-text-v1";
+const REVISION_MAX_ROWS: usize = 50_000;
+const REVISION_MAX_BYTES: usize = 64 * 1024 * 1024;
+
+/// Expected source revision, issued only by this open Store. Retain server-side
+/// while reading/parsing; the digest alone is not permission to mutate a store.
+#[derive(Clone, Debug)]
+pub struct DocumentRevision {
+    owner: std::sync::Arc<()>,
+    document_id: i64,
+    digest: String,
+    source_path: String,
+    title: String,
+    mime_type: Option<String>,
+    content_hash: Option<String>,
+    source_mtime: Option<i64>,
+    missing_at: Option<i64>,
+    missing_dismissed_at: Option<i64>,
+    generated_text: Option<String>,
+}
+impl DocumentRevision {
+    pub fn document_id(&self) -> i64 {
+        self.document_id
+    }
+    pub fn digest(&self) -> &str {
+        &self.digest
+    }
+    pub fn source_path(&self) -> &str {
+        &self.source_path
+    }
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+    pub fn mime_type(&self) -> Option<&str> {
+        self.mime_type.as_deref()
+    }
+    pub fn content_hash(&self) -> Option<&str> {
+        self.content_hash.as_deref()
+    }
+    pub fn source_mtime(&self) -> Option<i64> {
+        self.source_mtime
+    }
+    pub fn missing_at(&self) -> Option<i64> {
+        self.missing_at
+    }
+    pub fn missing_dismissed_at(&self) -> Option<i64> {
+        self.missing_dismissed_at
+    }
+    pub fn generated_text(&self) -> Option<&str> {
+        self.generated_text.as_deref()
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum RevisionMode<'a> {
+    Refresh,
+    Reindex,
+    ReplaceSource {
+        source_path: &'a str,
+        title: &'a str,
+        mime_type: Option<&'a str>,
+    },
+}
+
+/// Bytes and prepared chunks must describe the same caller-owned source read.
+/// This method does not open paths or invoke a parser/model. None is admitted
+/// only for Refresh when the raw-byte hash equals the expected/current hash.
+pub struct RevisionInput<'a> {
+    pub source_bytes: &'a [u8],
+    pub chunks: Option<&'a [crate::chunking::DocumentChunk]>,
+    pub source_mtime: Option<i64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RevisionOutcome {
+    Unchanged {
+        document_id: i64,
+    },
+    Reindexed {
+        document_id: i64,
+        chunk_count: usize,
+        retired_chunks: usize,
+        retired_citations: usize,
+    },
+}
+
+fn table_exists(db: &Connection, name: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name=?1)",
+        [name],
+        |r| r.get(0),
+    )?)
+}
+
+/// Length-delimited SQLite values, with type tags and a total byte admission
+/// bound. No JSON ordering, chunk text coercion or serialized snapshot input.
+fn hash_revision_row(
+    row: &rusqlite::Row<'_>,
+    columns: std::ops::Range<usize>,
+    hash: &mut Sha256,
+    used: &mut usize,
+) -> Result<()> {
+    use rusqlite::types::ValueRef;
+    for column in columns {
+        let value = row.get_ref(column)?;
+        let length = match value {
+            ValueRef::Null => 0,
+            ValueRef::Integer(_) | ValueRef::Real(_) => 8,
+            ValueRef::Text(bytes) | ValueRef::Blob(bytes) => bytes.len(),
+        };
+        *used = used
+            .checked_add(length + 9)
+            .filter(|n| *n <= REVISION_MAX_BYTES)
+            .ok_or_else(|| {
+                Error::Invalid("Document revision exceeds 64 MiB snapshot budget".into())
+            })?;
+        hash.update((length as u64).to_le_bytes());
+        match value {
+            ValueRef::Null => hash.update([0]),
+            ValueRef::Integer(value) => {
+                hash.update([1]);
+                hash.update(value.to_le_bytes());
+            }
+            ValueRef::Real(value) => {
+                hash.update([2]);
+                hash.update(value.to_bits().to_le_bytes());
+            }
+            ValueRef::Text(bytes) => {
+                hash.update([3]);
+                hash.update(bytes);
+            }
+            ValueRef::Blob(bytes) => {
+                hash.update([4]);
+                hash.update(bytes);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn read_document_revision(
+    db: &Connection,
+    document: i64,
+    owner: std::sync::Arc<()>,
+    ticket: &Ticket,
+) -> Result<DocumentRevision> {
+    ticket.check()?;
+    if document <= 0 {
+        return Err(Error::Invalid("Invalid document ID".into()));
+    }
+    let mut hash = Sha256::new();
+    hash.update(b"loklm-document-revision-v1\0");
+    let mut used = 0;
+    let mut statement = db.prepare("SELECT id,title,source_path,mime_type,byte_size,content_hash,source_mtime,status,chunk_count,token_count,missing_at,missing_dismissed_at,generated_text FROM documents WHERE id=?1")?;
+    let mut rows = statement.query([document])?;
+    let row = rows
+        .next()?
+        .ok_or_else(|| Error::Invalid("Document not found in this workspace".into()))?;
+    hash_revision_row(row, 0..12, &mut hash, &mut used)?;
+    if used > 64 * 1024 {
+        return Err(Error::Invalid(
+            "Document metadata exceeds snapshot budget".into(),
+        ));
+    }
+    if matches!(row.get_ref(12)?, rusqlite::types::ValueRef::Text(bytes) if bytes.len() > 16 * 1024 * 1024)
+    {
+        return Err(Error::Invalid(
+            "Generated source exceeds 16 MiB snapshot budget".into(),
+        ));
+    }
+    hash_revision_row(row, 12..13, &mut hash, &mut used)?;
+    let mut revision = DocumentRevision {
+        owner,
+        document_id: document,
+        digest: String::new(),
+        title: row.get(1)?,
+        source_path: row.get(2)?,
+        mime_type: row.get(3)?,
+        content_hash: row.get(5)?,
+        source_mtime: row.get(6)?,
+        missing_at: row.get(10)?,
+        missing_dismissed_at: row.get(11)?,
+        generated_text: row.get(12)?,
+    };
+    drop(rows);
+    drop(statement);
+    let provenance = table_exists(db, "native_chunk_provenance_v1")?;
+    if provenance {
+        validate_provenance_schema(db)?;
+    }
+    let sql = if provenance {
+        "SELECT c.id,c.document_id,c.ordinal,c.text,c.context_prefix,c.token_count,c.page_from,c.page_to,c.heading_path,c.language,p.chunker_version,p.pre_storage_utf16,p.input_sha256,p.nul_removed,p.unpaired_surrogates_replaced FROM chunks c LEFT JOIN native_chunk_provenance_v1 p ON p.chunk_id=c.id WHERE c.document_id=?1 ORDER BY c.ordinal,c.id LIMIT 50001"
+    } else {
+        "SELECT c.id,c.document_id,c.ordinal,c.text,c.context_prefix,c.token_count,c.page_from,c.page_to,c.heading_path,c.language,NULL,NULL,NULL,NULL,NULL FROM chunks c WHERE c.document_id=?1 ORDER BY c.ordinal,c.id LIMIT 50001"
+    };
+    let mut statement = db.prepare(sql)?;
+    let mut rows = statement.query([document])?;
+    let mut count = 0;
+    while let Some(row) = rows.next()? {
+        ticket.check()?;
+        count += 1;
+        if count > REVISION_MAX_ROWS {
+            return Err(Error::Invalid(
+                "Document revision exceeds 50000 chunks".into(),
+            ));
+        }
+        hash.update(b"chunk\0");
+        hash_revision_row(row, 0..15, &mut hash, &mut used)?;
+    }
+    hash.update((count as u64).to_le_bytes());
+    revision.digest = hex::encode(hash.finalize());
+    ticket.check()?;
+    Ok(revision)
+}
+
+fn validate_revision_chunks(
+    byte_size: usize,
+    chunks: &[crate::chunking::DocumentChunk],
+    ticket: &Ticket,
+) -> Result<()> {
+    if byte_size > 16 * 1024 * 1024 || chunks.is_empty() || chunks.len() > REVISION_MAX_ROWS {
+        return Err(Error::Invalid(
+            "Invalid prepared revision size or chunk count".into(),
+        ));
+    }
+    let mut total = 0usize;
+    for (ordinal, chunk) in chunks.iter().enumerate() {
+        ticket.check()?;
+        if chunk.ordinal != ordinal
+            || chunk.pre_storage_utf16.is_empty()
+            || chunk.pre_storage_utf16.len() > 2000
+            || chunk
+                .heading_path
+                .as_ref()
+                .is_some_and(|h| h.iter().map(|s| s.encode_utf16().count()).sum::<usize>() > 4096)
+            || crate::chunking::storage_text(&chunk.pre_storage_utf16)
+                != (chunk.text.clone(), chunk.storage_changes.clone())
+        {
+            return Err(Error::Invalid("Invalid prepared revision chunk".into()));
+        }
+        let size = chunk.text.len()
+            + chunk.pre_storage_utf16.len() * 2
+            + chunk
+                .heading_path
+                .as_ref()
+                .map_or(0, |h| h.iter().map(String::len).sum());
+        total = total
+            .checked_add(size)
+            .filter(|n| *n <= 32 * 1024 * 1024)
+            .ok_or_else(|| Error::Invalid("Prepared revision exceeds chunk byte budget".into()))?;
+    }
+    Ok(())
+}
+
+fn insert_revision_chunks(
+    db: &Connection,
+    document: i64,
+    chunks: &[crate::chunking::DocumentChunk],
+    ticket: &Ticket,
+) -> Result<()> {
+    for chunk in chunks {
+        ticket.check()?;
+        db.execute("INSERT INTO chunks(document_id,ordinal,text,token_count,page_from,page_to,heading_path,embedder_identity) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)", params![document,chunk.ordinal,chunk.text,(chunk.pre_storage_utf16.len() as f64 / 3.5).ceil() as i64,chunk.page_from,chunk.page_to,chunk.heading_path.as_ref().map(serde_json::to_string).transpose()?,FRESH_IDENTITY])?;
+        let chunk_id = db.last_insert_rowid();
+        let units: Vec<u8> = chunk
+            .pre_storage_utf16
+            .iter()
+            .flat_map(|unit| unit.to_le_bytes())
+            .collect();
+        db.execute("INSERT INTO native_chunk_provenance_v1(chunk_id,chunker_version,pre_storage_utf16,input_sha256,nul_removed,unpaired_surrogates_replaced) VALUES(?1,?2,?3,?4,?5,?6)", params![chunk_id,crate::chunking::CHUNKER_VERSION,units,input_digest(crate::chunking::CHUNKER_VERSION,&chunk.pre_storage_utf16),chunk.storage_changes.nul_removed,chunk.storage_changes.unpaired_surrogates_replaced])?;
+    }
+    Ok(())
+}
 /// Immutable snapshot; only Store can construct one. Text conversion is explicit
 /// and cannot replace isolated UTF-16 halves or discard NUL for a model call.
 #[derive(Clone, Debug)]
@@ -191,6 +463,216 @@ fn document_scope(ids: &[i64]) -> Result<Option<String>> {
 }
 
 impl Store {
+    /// Exact lookup for the replacement picker, not a paged library search.
+    /// The final revision transaction must still repeat its collision check.
+    pub fn replacement_path_owner(&self, path: &str, ticket: &Ticket) -> Result<Option<i64>> {
+        ticket.check()?;
+        if path.is_empty() || path.contains('\0') || path.encode_utf16().count() > 4096 {
+            return Err(Error::Invalid("Invalid replacement source path".into()));
+        }
+        let owner = self
+            .db
+            .query_row(
+                "SELECT id FROM documents WHERE source_path=?1",
+                [path],
+                |row| row.get(0),
+            )
+            .optional()?;
+        ticket.check()?;
+        Ok(owner)
+    }
+
+    /// Mark an observed missing source without retiring its stored passages.
+    /// Caller supplies the private snapshot held across its failed file open.
+    pub fn mark_document_missing(
+        &mut self,
+        expected: &DocumentRevision,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        if !std::sync::Arc::ptr_eq(&self.input_owner, &expected.owner) {
+            return Err(Error::Invalid(
+                "Document revision belongs to another workspace connection".into(),
+            ));
+        }
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let current =
+            read_document_revision(&tx, expected.document_id, self.input_owner.clone(), ticket)?;
+        if current.digest != expected.digest {
+            return Err(Error::Invalid(
+                "Document revision changed; review the current source before retrying".into(),
+            ));
+        }
+        // Same seconds/timestamp-preserving behavior as WorkspaceDb.markMissing.
+        tx.execute(
+            "UPDATE documents SET missing_at=COALESCE(missing_at,unixepoch()) WHERE id=?1",
+            [expected.document_id],
+        )?;
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
+    }
+
+    /// A consistent bounded read snapshot. Call again after reopen; snapshots
+    /// from another Store (even the same database path) are not transferable.
+    pub fn document_revision(&self, document: i64, ticket: &Ticket) -> Result<DocumentRevision> {
+        let tx = self.db.unchecked_transaction()?;
+        let revision = read_document_revision(&tx, document, self.input_owner.clone(), ticket)?;
+        tx.commit()?;
+        ticket.check()?;
+        Ok(revision)
+    }
+
+    /// Explicit replacement of one existing document. Preparation/model work
+    /// stays outside this transaction. Old citations cascade exactly as in the
+    /// original reindex; message text and document associations remain intact.
+    /// Precommit errors roll back; revocation after commit does not undo it.
+    pub fn revise_document(
+        &mut self,
+        expected: &DocumentRevision,
+        mode: RevisionMode<'_>,
+        input: RevisionInput<'_>,
+        ticket: &Ticket,
+    ) -> Result<RevisionOutcome> {
+        ticket.check()?;
+        if !std::sync::Arc::ptr_eq(&self.input_owner, &expected.owner) {
+            return Err(Error::Invalid(
+                "Document revision belongs to another workspace connection".into(),
+            ));
+        }
+        if input.source_bytes.len() > 16 * 1024 * 1024 {
+            return Err(Error::Invalid("Document larger than 16 MiB".into()));
+        }
+        let hash = hex::encode(Sha256::digest(input.source_bytes));
+        let unchanged = matches!(mode, RevisionMode::Refresh)
+            && expected.content_hash.as_deref() == Some(&hash);
+        let chunks = if unchanged {
+            None
+        } else {
+            let chunks = input.chunks.ok_or_else(|| {
+                Error::Invalid("Changed revision requires prepared chunks".into())
+            })?;
+            validate_revision_chunks(input.source_bytes.len(), chunks, ticket)?;
+            Some(chunks)
+        };
+        if let RevisionMode::ReplaceSource {
+            source_path,
+            title,
+            mime_type,
+        } = mode
+            && (source_path.is_empty()
+                || source_path.contains('\0')
+                || source_path.encode_utf16().count() > 4096
+                || title.is_empty()
+                || title.contains('\0')
+                || title.encode_utf16().count() > 4096
+                || mime_type.is_some_and(|mime| mime.len() > 256 || mime.contains('\0')))
+        {
+            return Err(Error::Invalid("Invalid replacement source metadata".into()));
+        }
+        ticket.check()?;
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let current =
+            read_document_revision(&tx, expected.document_id, self.input_owner.clone(), ticket)?;
+        if current.digest != expected.digest {
+            return Err(Error::Invalid(
+                "Document revision changed; review the current source before retrying".into(),
+            ));
+        }
+        let document = expected.document_id;
+        if unchanged {
+            tx.execute("UPDATE documents SET source_mtime=?1,missing_at=NULL,missing_dismissed_at=NULL WHERE id=?2", params![input.source_mtime,document])?;
+            ticket.check()?;
+            tx.commit()?;
+            ticket.check()?;
+            return Ok(RevisionOutcome::Unchanged {
+                document_id: document,
+            });
+        }
+        let chunks = chunks.expect("Changed revisions were validated before transaction");
+        if let RevisionMode::ReplaceSource { source_path, .. } = mode {
+            let collision: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM documents WHERE source_path=?1 AND id<>?2)",
+                params![source_path, document],
+                |r| r.get(0),
+            )?;
+            if collision {
+                return Err(Error::Invalid(
+                    "Replacement source is already imported".into(),
+                ));
+            }
+        }
+        let foreign_keys: bool = tx.query_row("PRAGMA foreign_keys", [], |r| r.get(0))?;
+        if !foreign_keys {
+            return Err(Error::Unsupported(
+                "Revision retirement requires foreign keys".into(),
+            ));
+        }
+        tx.execute_batch(PROVENANCE_SCHEMA)?;
+        validate_provenance_schema(&tx)?;
+        let vectors = table_exists(&tx, "native_vectors_v1")?;
+        if vectors {
+            validate_shape(
+                &tx,
+                "native_vectors_v1",
+                &[
+                    ("chunk_id", "INTEGER", 1, 1),
+                    ("fingerprint", "TEXT", 1, 2),
+                    ("content_sha256", "TEXT", 1, 0),
+                    ("vector", "BLOB", 1, 0),
+                ],
+                &[("chunks", "chunk_id", "id")],
+            )?;
+        }
+        if table_exists(&tx, "native_vector_inputs_v1")? {
+            if !vectors {
+                return Err(Error::Unsupported(
+                    "Vector bindings lack their vector table".into(),
+                ));
+            }
+            validate_vector_input_schema(&tx)?;
+        }
+        let retired_chunks: usize = tx.query_row(
+            "SELECT count(*) FROM chunks WHERE document_id=?1",
+            [document],
+            |r| r.get(0),
+        )?;
+        let retired_citations: usize = tx.query_row("SELECT count(*) FROM citations WHERE chunk_id IN (SELECT id FROM chunks WHERE document_id=?1)", [document], |r| r.get(0))?;
+        if retired_citations > 1_000_000 {
+            return Err(Error::Invalid(
+                "Document citation retirement exceeds budget".into(),
+            ));
+        }
+        ticket.check()?;
+        tx.execute("DELETE FROM chunks WHERE document_id=?1", [document])?;
+        ticket.check()?;
+        match mode {
+            RevisionMode::ReplaceSource {
+                source_path,
+                title,
+                mime_type,
+            } => {
+                tx.execute("UPDATE documents SET source_path=?1,title=?2,mime_type=?3,generated_text=NULL WHERE id=?4", params![source_path,title,mime_type,document])?;
+            }
+            RevisionMode::Refresh | RevisionMode::Reindex => {}
+        }
+        tx.execute("UPDATE documents SET byte_size=?1,content_hash=?2,source_mtime=?3,status='ready',chunk_count=?4,token_count=0,summary=NULL,summary_embedding=NULL,summary_embedder_identity=NULL,missing_at=NULL,missing_dismissed_at=NULL WHERE id=?5", params![input.source_bytes.len() as i64,hash,input.source_mtime,chunks.len() as i64,document])?;
+        insert_revision_chunks(&tx, document, chunks, ticket)?;
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()?;
+        Ok(RevisionOutcome::Reindexed {
+            document_id: document,
+            chunk_count: chunks.len(),
+            retired_chunks,
+            retired_citations,
+        })
+    }
+
     /// Versioned derived data in the encrypted database. Existing Lance files
     /// and legacy embedder identities are never rewritten or discarded.
     pub fn initialize_native_index(&self, ticket: &Ticket) -> Result<()> {

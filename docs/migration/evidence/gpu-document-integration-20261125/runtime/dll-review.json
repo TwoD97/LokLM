@@ -1,0 +1,282 @@
+{
+  "reviewed": true,
+  "candidate_sha256": "145176ec37a5a440dd72526f9db0c29a737f31ac1a302bbe8c75beddd1032bf7",
+  "search_directories": [
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4",
+    "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64",
+    "C:\\Windows\\System32",
+    "C:\\Windows"
+  ],
+  "files": [
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll",
+      "bytes": 51870320,
+      "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63"
+    },
+    {
+      "path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll",
+      "bytes": 460301424,
+      "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68"
+    },
+    {
+      "path": "C:\\Windows\\System32\\advapi32.dll",
+      "bytes": 795272,
+      "sha256": "85dcf04481d8362bc3b47b9a63db52d7ed9d5af90a28cf3532d9354e568d26a6"
+    },
+    {
+      "path": "C:\\Windows\\System32\\bcrypt.dll",
+      "bytes": 195128,
+      "sha256": "fb658b74aea2fc655d86e6f567c69e251a527c413a750d3952a7830fc715b446"
+    },
+    {
+      "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+      "bytes": 732784,
+      "sha256": "6876433316c874bc44e2bac7e344a598e3ea374c2aa060def153ed5a2f09364e"
+    },
+    {
+      "path": "C:\\Windows\\System32\\combase.dll",
+      "bytes": 3892080,
+      "sha256": "b9136a89f90897b8423b10dea838babbf1b6318fd717a37c9dd638caa0a305e3"
+    },
+    {
+      "path": "C:\\Windows\\System32\\comctl32.dll",
+      "bytes": 742904,
+      "sha256": "67e04b3a6650430ba7b57ce01180d7a8f2e06fb04570f4c26b511e6cb05b1761"
+    },
+    {
+      "path": "C:\\Windows\\System32\\dwmapi.dll",
+      "bytes": 195032,
+      "sha256": "db0ad9ef6d3adfd0811020685e0dd3bd86a118b503e30a8adca5193a7c88dd0e"
+    },
+    {
+      "path": "C:\\Windows\\System32\\gdi32.dll",
+      "bytes": 187456,
+      "sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe"
+    },
+    {
+      "path": "C:\\Windows\\System32\\imm32.dll",
+      "bytes": 224232,
+      "sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364"
+    },
+    {
+      "path": "C:\\Windows\\System32\\kernel32.dll",
+      "bytes": 862016,
+      "sha256": "970e5e15eed7d53c8b88e06ddc71884c31804f1cb5286abf01fbce39b7f0e29f"
+    },
+    {
+      "path": "C:\\Windows\\System32\\msvcp140.dll",
+      "bytes": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+    },
+    {
+      "path": "C:\\Windows\\System32\\ntdll.dll",
+      "bytes": 2575008,
+      "sha256": "a0f81bf5c610c0ff0a550adc020a58446f214790c748057bb575042e972e6a34"
+    },
+    {
+      "path": "C:\\Windows\\System32\\nvcuda.dll",
+      "bytes": 4835048,
+      "sha256": "54bb799fe1530514b4dc7a79051229139be25ccb03b8578cb885730b313f5895"
+    },
+    {
+      "path": "C:\\Windows\\System32\\ole32.dll",
+      "bytes": 1716408,
+      "sha256": "83f1f855f2985785a45976a6a5e2aacdc8900f61e373978668f5fa3456f09a66"
+    },
+    {
+      "path": "C:\\Windows\\System32\\oleaut32.dll",
+      "bytes": 920320,
+      "sha256": "3b1e3a9338a0d56dff16ad80423654eb6d63d16f0672666d5f7de6a90b7b1e86"
+    },
+    {
+      "path": "C:\\Windows\\System32\\shell32.dll",
+      "bytes": 8189472,
+      "sha256": "10560eff83911e165674adafd31e05450ca827f2b5800e91130823b1e854f5d0"
+    },
+    {
+      "path": "C:\\Windows\\System32\\shlwapi.dll",
+      "bytes": 449280,
+      "sha256": "855aa0dc138d81ce2491f5c96cbcbc33d72eac697d6b447b80e81b9a378a320a"
+    },
+    {
+      "path": "C:\\Windows\\System32\\user32.dll",
+      "bytes": 2003968,
+      "sha256": "4f66c3c584276f7df0dbfb78332315990ef81276661c8eacd8ba93197931ff91"
+    },
+    {
+      "path": "C:\\Windows\\System32\\vcruntime140.dll",
+      "bytes": 178616,
+      "sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7"
+    },
+    {
+      "path": "C:\\Windows\\System32\\vcruntime140_1.dll",
+      "bytes": 50112,
+      "sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e"
+    }
+  ],
+  "dumpbin": {
+    "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\dumpbin.exe",
+    "bytes": 23376,
+    "sha256": "b8cbc17571a9e86ef2923779ded7f7c5812a169b43c744ade62e2e27627e5002"
+  },
+  "import_inspections": [
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native-ui.exe.dependents.txt",
+      "bytes": 1323,
+      "sha256": "236ca9acb92bee7584df722a11c2097794acc24cdc2b87e5adb7a38eb5b14ff8"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native.exe.dependents.txt",
+      "bytes": 1327,
+      "sha256": "25c41b4ca71481f4a985e21c96c856275ec1ad3d410fbf6c00775797f7c1081e"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\cublas64_13.dll.dependents.txt",
+      "bytes": 499,
+      "sha256": "fe19b55068b656a5dbbb9c7bb33a6b8d8cabf17b5efa21ad95a3286c82413fa5"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\cublasLt64_13.dll.dependents.txt",
+      "bytes": 501,
+      "sha256": "84a97ce3754f0a84e72cdec1ba92c035243b25bed4ca479b259a772bab9c7ec0"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\MSVCP140.dll.dependents.txt",
+      "bytes": 851,
+      "sha256": "43de8f54e0779d80b8b1d07cb5ffb403716f79a2d31456b23a09d5d67b7b45cc"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\VCRUNTIME140.dll.dependents.txt",
+      "bytes": 616,
+      "sha256": "4844574653c46584b5cec7205503df31119188ef294caaa098dcc5be5ecde29d"
+    },
+    {
+      "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\VCRUNTIME140_1.dll.dependents.txt",
+      "bytes": 523,
+      "sha256": "e3a38e534618ee01d4c5f778cc237b953f78d898506d14fba5ed57f61833caaa"
+    }
+  ],
+  "imports": {
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-build-20261125-attempt4\\loklm-native-ui.exe": [
+      "bcryptprimitives.dll",
+      "ntdll.dll",
+      "kernel32.dll",
+      "shell32.dll",
+      "combase.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "oleaut32.dll",
+      "user32.dll",
+      "ole32.dll",
+      "comctl32.dll",
+      "shlwapi.dll",
+      "gdi32.dll",
+      "imm32.dll",
+      "advapi32.dll",
+      "dwmapi.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "ADVAPI32.dll",
+      "cublas64_13.dll",
+      "bcrypt.dll",
+      "KERNEL32.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "MSVCP140.dll"
+    ],
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\gpu-document-normal-build-20261125-attempt1\\loklm-native.exe": [
+      "bcryptprimitives.dll",
+      "ntdll.dll",
+      "kernel32.dll",
+      "shell32.dll",
+      "combase.dll",
+      "api-ms-win-core-synch-l1-2-0.dll",
+      "oleaut32.dll",
+      "user32.dll",
+      "ole32.dll",
+      "comctl32.dll",
+      "shlwapi.dll",
+      "gdi32.dll",
+      "imm32.dll",
+      "advapi32.dll",
+      "dwmapi.dll",
+      "api-ms-win-core-winrt-error-l1-1-0.dll",
+      "ADVAPI32.dll",
+      "cublas64_13.dll",
+      "bcrypt.dll",
+      "KERNEL32.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "MSVCP140.dll"
+    ],
+    "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublas64_13.dll": [
+      "cublasLt64_13.dll",
+      "KERNEL32.dll"
+    ],
+    "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\x64\\cublasLt64_13.dll": [
+      "KERNEL32.dll"
+    ],
+    "C:\\Windows\\System32\\MSVCP140.dll": [
+      "VCRUNTIME140.dll",
+      "VCRUNTIME140_1.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-time-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "C:\\Windows\\System32\\VCRUNTIME140.dll": [
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "KERNEL32.dll"
+    ],
+    "C:\\Windows\\System32\\VCRUNTIME140_1.dll": [
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "VCRUNTIME140.dll",
+      "KERNEL32.dll"
+    ]
+  },
+  "windows_api_set_contracts": [
+    "api-ms-win-core-synch-l1-2-0.dll",
+    "api-ms-win-core-winrt-error-l1-1-0.dll",
+    "api-ms-win-crt-convert-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-filesystem-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll",
+    "api-ms-win-crt-utility-l1-1-0.dll"
+  ],
+  "runtimeLoadedModulePathsObserved": false,
+  "scope_note": "Direct PE imports plus CUDA/VC runtime static dependencies and nvcuda facade. Windows API-set/system/WebView/driver dynamic resolution remains an OS/runtime gate; not a redistributable bundle."
+}

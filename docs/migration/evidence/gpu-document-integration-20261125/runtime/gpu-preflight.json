@@ -1,0 +1,7 @@
+{
+  "utc": "2026-11-25T20:48:46.536355+00:00",
+  "command": "nvidia-smi --query-gpu=index,name,driver_version,memory.total,memory.free,utilization.gpu --format=csv,noheader,nounits",
+  "observed_row": "0, NVIDIA GeForce RTX 5090, 621.24, 32607, 29958, 0",
+  "admitted": true,
+  "note": "Read-only hardware headroom snapshot; actual registry binding is independently checked by the native harness."
+}

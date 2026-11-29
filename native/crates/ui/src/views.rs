@@ -1,4 +1,5 @@
 use super::*;
+use wasm_bindgen::JsCast;
 
 #[component]
 fn Icon(kind: &'static str) -> impl IntoView {
@@ -6,6 +7,10 @@ fn Icon(kind: &'static str) -> impl IntoView {
         "Library" => "M4 6v14M8 4v16M12 5v15M16 4l4 15",
         "Sidebar" => "M9 3v18M3 3h18v18H3zM16 9l-3 3 3 3",
         "Chat" => "M21 11a8 8 0 0 1-8 8H5l-4 3V11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8Z",
+        "More" => "M5 12h.01M12 12h.01M19 12h.01",
+        "Refresh" => "M3 11a9 9 0 0 1 15-6l3 3M21 3v5h-5M21 13a9 9 0 0 1-15 6l-3-3M3 21v-5h5",
+        "Replace" => "M16 3h5v5M4 20 21 3M21 16v5h-5M3 3l6 6M15 15l6 6",
+        "Reindex" => "M3 11a9 9 0 1 1 2 7M3 3v8h8",
         "Settings" => {
             "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
         }
@@ -53,7 +58,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
                 <nav class="sidebar__rail" aria-label="Main navigation">
-                    {["Library","Chat"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} aria-label=name title=name on:click=move|_|tab.set(name)><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Library","Chat"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                     {["Calendar","Notes","Todos","Quiz","Transcription","Translation","Writing"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
@@ -76,12 +81,88 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
 }
 
 #[component]
+fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> impl IntoView {
+    let open = RwSignal::new(false);
+    let focused = RwSignal::new(0usize);
+    let wrapper = NodeRef::<leptos::html::Div>::new();
+    let trigger = NodeRef::<leptos::html::Button>::new();
+    let refresh = NodeRef::<leptos::html::Button>::new();
+    let replace = NodeRef::<leptos::html::Button>::new();
+    let reindex = NodeRef::<leptos::html::Button>::new();
+    let count = if generated { 2 } else { 3 };
+    let menu_id = format!("native-document-actions-{document}");
+    let controls = menu_id.clone();
+    let focus = move |index: usize| {
+        focused.set(index);
+        let button = if index == count - 1 {
+            reindex
+        } else if index == count - 2 {
+            replace
+        } else {
+            refresh
+        };
+        if let Some(button) = button.get() {
+            let _ = button.focus();
+        }
+    };
+    let close = move || {
+        open.set(false);
+        if let Some(button) = trigger.get() {
+            let _ = button.focus();
+        }
+    };
+    Effect::new(move |_| {
+        if ui.busy.get() {
+            open.set(false);
+        }
+        if open.get() {
+            focus(focused.get_untracked());
+        }
+    });
+    if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+        let listener = Closure::<dyn FnMut(web_sys::Event)>::new(move |event: web_sys::Event| {
+            if open.get_untracked()
+                && let Some(root) = wrapper.get_untracked()
+                && let Some(target) = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Node>().ok())
+                && !root.contains(Some(&target))
+            {
+                open.set(false);
+            }
+        });
+        let _ = document
+            .add_event_listener_with_callback("pointerdown", listener.as_ref().unchecked_ref());
+        let listener = StoredValue::new_local((document, listener));
+        on_cleanup(move || {
+            listener.with_value(|(document, listener)| {
+                let _ = document.remove_event_listener_with_callback(
+                    "pointerdown",
+                    listener.as_ref().unchecked_ref(),
+                );
+            })
+        });
+    }
+    view! {<div class="library__actions" node_ref=wrapper>
+        <button type="button" class="library__row-menu-btn" node_ref=trigger aria-label="Document actions" aria-haspopup="menu" aria-expanded=move||open.get() aria-controls=controls disabled=move||ui.busy.get()
+            on:click=move|_|{focused.set(0);open.update(|value|*value= !*value);}
+            on:keydown=move|event|{if event.key()=="ArrowDown"||event.key()=="ArrowUp"{event.prevent_default();focused.set(if event.key()=="ArrowUp"{count-1}else{0});open.set(true);}}><Icon kind="More"/></button>
+        <Show when=move||open.get()><div class="library__row-menu" id=menu_id.clone() role="menu" aria-label=title.clone()
+            on:keydown=move|event|{let index=focused.get_untracked();match event.key().as_str(){"Escape"=>{event.prevent_default();event.stop_propagation();close();},"Tab"=>close(),"ArrowDown"=>{event.prevent_default();focus((index+1)%count);},"ArrowUp"=>{event.prevent_default();focus((index+count-1)%count);},"Home"=>{event.prevent_default();focus(0);},"End"=>{event.prevent_default();focus(count-1);},_=>{}}}>
+            <Show when=move||!generated><button type="button" role="menuitem" tabindex="-1" node_ref=refresh disabled=move||ui.busy.get() on:focus=move|_|focused.set(0) on:click=move|_|{close();ui.revise_document(document,"refresh_document");}><Icon kind="Refresh"/>"Refresh"</button></Show>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=replace disabled=move||ui.busy.get() on:focus=move|_|focused.set(count-2) on:click=move|_|{close();ui.revise_document(document,"replace_document_source");}><Icon kind="Replace"/>"Replace file…"</button>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=reindex disabled=move||ui.busy.get() title="Rebuild passages; use Index afterwards to update semantic search" on:focus=move|_|focused.set(count-1) on:click=move|_|{close();ui.revise_document(document,"reindex_document");}><Icon kind="Reindex"/>"Reindex"</button>
+        </div></Show>
+    </div>}
+}
+
+#[component]
 fn Library(ui: Ui) -> impl IntoView {
     let query = RwSignal::new(String::new());
     view! {<section class="library">
         <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
         <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
-        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].clone();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{d["title"].as_str().unwrap_or("").to_string()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td></tr>}}).collect_view()}</tbody></table>
+        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title/></td></tr>}}).collect_view()}</tbody></table>
         <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
         <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
     </section>}

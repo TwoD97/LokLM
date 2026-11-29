@@ -1,0 +1,309 @@
+use super::*;
+use wasm_bindgen::JsCast;
+
+#[component]
+fn Icon(kind: &'static str) -> impl IntoView {
+    let path = match kind {
+        "Library" => "M4 6v14M8 4v16M12 5v15M16 4l4 15",
+        "Sidebar" => "M9 3v18M3 3h18v18H3zM16 9l-3 3 3 3",
+        "Chat" => "M21 11a8 8 0 0 1-8 8H5l-4 3V11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8Z",
+        "More" => "M5 12h.01M12 12h.01M19 12h.01",
+        "Refresh" => "M3 11a9 9 0 0 1 15-6l3 3M21 3v5h-5M21 13a9 9 0 0 1-15 6l-3-3M3 21v-5h5",
+        "Replace" => "M16 3h5v5M4 20 21 3M21 16v5h-5M3 3l6 6M15 15l6 6",
+        "Reindex" => "M3 11a9 9 0 1 1 2 7M3 3v8h8",
+        "Settings" => {
+            "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
+        }
+        _ => "M4 4h16v16H4zM8 8h8M8 12h8M8 16h4",
+    };
+    view! {<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path/></svg>}
+}
+
+#[component]
+pub fn Desktop(ui: Ui) -> impl IntoView {
+    let tab = RwSignal::new("Library");
+    let expanded = RwSignal::new(true);
+    let settings = RwSignal::new(false);
+    let workspace_name = RwSignal::new(String::new());
+    let last_activity = RwSignal::new(0.0);
+    let activity = move || {
+        let now = js_sys::Date::now();
+        if now - last_activity.get_untracked() > 15000.0 && !ui.busy.get_untracked() {
+            last_activity.set(now);
+            spawn_local(async {
+                let _ = request(json!({"action":"activity"})).await;
+            });
+        }
+    };
+    Effect::new(move |_| {
+        let status = ui.status.get();
+        let theme = status["settings"]["theme"].as_str().unwrap_or("system");
+        if let Some(window) = web_sys::window()
+            && let Some(document) = window.document()
+            && let Some(root) = document.document_element()
+        {
+            let light = theme == "light"
+                || (theme == "system"
+                    && window
+                        .match_media("(prefers-color-scheme: light)")
+                        .ok()
+                        .flatten()
+                        .is_some_and(|m| m.matches()));
+            let _ = root.set_attribute("data-theme", if light { "light" } else { "dark" });
+        }
+    });
+    view! {
+        <header class="native-titlebar"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="22" width="36" height="30" rx="2" stroke="#F6F4EF" stroke-width="3" opacity=".4"/><rect x="11" y="17" width="36" height="30" rx="2" stroke="#F6F4EF" stroke-width="3" opacity=".7"/><rect x="8" y="12" width="36" height="30" rx="2" fill="#0B1B2B" stroke="#F6F4EF" stroke-width="3"/><circle cx="38" cy="20" r="2.6" fill="#7DD3FC"/></svg><span>"LOKLM"</span><div class="native-model-status">{move||["generator","embedding","reranker"].into_iter().map(|kind|{let ready=ui.status.get()["models"][kind]==true;view!{<span title=format!("{kind}: {}",if ready{"loaded"}else{"unloaded"}) class=if ready{"model-dot model-dot--ready"}else{"model-dot"}></span>}}).collect_view()}</div><button on:click=move|_|settings.set(true) aria-label="Settings"><Icon kind="Settings"/></button><button on:click=move|_|ui.lock()>"Lock"</button></header>
+        <div class=move||if expanded.get(){"app-shell app-shell--expanded"}else{"app-shell"} on:pointerdown=move|_|activity() on:keydown=move|_|activity()>
+            <aside class="app-shell__sidebar">
+                <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
+                <nav class="sidebar__rail" aria-label="Main navigation">
+                    {["Library","Chat"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Calendar","Notes","Todos","Quiz","Transcription","Translation","Writing"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                </nav>
+                <Show when=move||expanded.get()><div class="sidebar__expanded">
+                    <div class="sidebar__section-label">"Workspaces"</div>
+                    <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
+                    <details class="native-new-workspace"><summary>"New workspace"</summary><input aria-label="New workspace name" prop:value=move||workspace_name.get() on:input=move|e|workspace_name.set(event_target_value(&e))/><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace_name.get_untracked()}));workspace_name.set(String::new());}>"Create workspace"</button></details>
+                    <p class="muted native-migration-note">"Native migration · unavailable modules are dimmed."</p>
+                </div></Show>
+            </aside>
+            <main class="app-shell__main">
+                <Show when=move||!ui.recovery.get().is_empty()><section class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></section></Show>
+                <div class="native-feedback" hidden=move||ui.error.get().is_empty()&&ui.message.get().is_empty()&&!ui.busy.get()><Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show><span role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</span><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show></div>
+                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui/></div>
+                <div class="native-view" hidden=move||tab.get()!="Chat"><Chat ui=ui/></div>
+            </main>
+        </div>
+        <reader::Reader ui=ui/>
+        <Settings ui=ui open=settings/>
+    }
+}
+
+#[component]
+fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> impl IntoView {
+    let open = RwSignal::new(false);
+    let focused = RwSignal::new(0usize);
+    let wrapper = NodeRef::<leptos::html::Div>::new();
+    let trigger = NodeRef::<leptos::html::Button>::new();
+    let refresh = NodeRef::<leptos::html::Button>::new();
+    let replace = NodeRef::<leptos::html::Button>::new();
+    let reindex = NodeRef::<leptos::html::Button>::new();
+    let count = if generated { 2 } else { 3 };
+    let menu_id = format!("native-document-actions-{document}");
+    let controls = menu_id.clone();
+    let focus = move |index: usize| {
+        focused.set(index);
+        let button = if index == count - 1 {
+            reindex
+        } else if index == count - 2 {
+            replace
+        } else {
+            refresh
+        };
+        if let Some(button) = button.get() {
+            let _ = button.focus();
+        }
+    };
+    let close = move || {
+        open.set(false);
+        if let Some(button) = trigger.get() {
+            let _ = button.focus();
+        }
+    };
+    Effect::new(move |_| {
+        if ui.busy.get() {
+            open.set(false);
+        }
+        if open.get() {
+            focus(focused.get_untracked());
+        }
+    });
+    if let Some(document) = web_sys::window().and_then(|window| window.document()) {
+        let listener = Closure::<dyn FnMut(web_sys::Event)>::new(move |event: web_sys::Event| {
+            if open.get_untracked()
+                && let Some(root) = wrapper.get_untracked()
+                && let Some(target) = event
+                    .target()
+                    .and_then(|target| target.dyn_into::<web_sys::Node>().ok())
+                && !root.contains(Some(&target))
+            {
+                open.set(false);
+            }
+        });
+        let _ = document
+            .add_event_listener_with_callback("pointerdown", listener.as_ref().unchecked_ref());
+        let listener = StoredValue::new_local((document, listener));
+        on_cleanup(move || {
+            listener.with_value(|(document, listener)| {
+                let _ = document.remove_event_listener_with_callback(
+                    "pointerdown",
+                    listener.as_ref().unchecked_ref(),
+                );
+            })
+        });
+    }
+    view! {<div class="library__actions" node_ref=wrapper>
+        <button type="button" class="library__row-menu-btn" node_ref=trigger aria-label="Document actions" aria-haspopup="menu" aria-expanded=move||open.get() aria-controls=controls disabled=move||ui.busy.get()
+            on:click=move|_|{focused.set(0);open.update(|value|*value= !*value);}
+            on:keydown=move|event|{if event.key()=="ArrowDown"||event.key()=="ArrowUp"{event.prevent_default();focused.set(if event.key()=="ArrowUp"{count-1}else{0});open.set(true);}}><Icon kind="More"/></button>
+        <Show when=move||open.get()><div class="library__row-menu" id=menu_id.clone() role="menu" aria-label=title.clone()
+            on:keydown=move|event|{let index=focused.get_untracked();match event.key().as_str(){"Escape"=>{event.prevent_default();event.stop_propagation();close();},"Tab"=>close(),"ArrowDown"=>{event.prevent_default();focus((index+1)%count);},"ArrowUp"=>{event.prevent_default();focus((index+count-1)%count);},"Home"=>{event.prevent_default();focus(0);},"End"=>{event.prevent_default();focus(count-1);},_=>{}}}>
+            <Show when=move||!generated><button type="button" role="menuitem" tabindex="-1" node_ref=refresh disabled=move||ui.busy.get() on:focus=move|_|focused.set(0) on:click=move|_|{close();ui.revise_document(document,"refresh_document");}><Icon kind="Refresh"/>"Refresh"</button></Show>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=replace disabled=move||ui.busy.get() on:focus=move|_|focused.set(count-2) on:click=move|_|{close();ui.revise_document(document,"replace_document_source");}><Icon kind="Replace"/>"Replace file…"</button>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=reindex disabled=move||ui.busy.get() title="Rebuild passages; use Index afterwards to update semantic search" on:focus=move|_|focused.set(count-1) on:click=move|_|{close();ui.revise_document(document,"reindex_document");}><Icon kind="Reindex"/>"Reindex"</button>
+        </div></Show>
+    </div>}
+}
+
+#[component]
+fn Library(ui: Ui) -> impl IntoView {
+    let query = RwSignal::new(String::new());
+    view! {<section class="library">
+        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
+        <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
+        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title/></td></tr>}}).collect_view()}</tbody></table>
+        <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
+        <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
+    </section>}
+}
+
+#[component]
+fn Chat(ui: Ui) -> impl IntoView {
+    let draft = RwSignal::new(String::new());
+    let language = RwSignal::new("en".to_string());
+    let history = RwSignal::new(false);
+    let rename = RwSignal::new(false);
+    let title = RwSignal::new(String::new());
+    let remove = RwSignal::new(false);
+    // Retire drafts/confirmation on workspace or conversation changes, including lock.
+    let current = RwSignal::new((Value::Null, Value::Null));
+    Effect::new(move |_| {
+        let key = (
+            ui.status.get()["workspace"].clone(),
+            ui.conversation_page.get()["conversation"]["id"].clone(),
+        );
+        if current.get_untracked() != key {
+            current.set(key);
+            draft.set(String::new());
+            rename.set(false);
+            remove.set(false);
+        }
+    });
+    view! {<section class="chat">
+        <header class="chat__header"><h1 class="chat__header-title">{move||ui.conversation_page.get()["conversation"]["title"].as_str().unwrap_or("New conversation").to_string()}</h1><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|history.update(|v|*v= !*v)>"History"</button><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"create_conversation","workspace":ui.workspace(),"name":""}))>"New chat"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|{title.set(ui.conversation_page.get_untracked()["conversation"]["title"].as_str().unwrap_or("").into());rename.update(|v|*v= !*v);}>"Rename"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|remove.set(true)>"Delete chat"</button></header>
+        <Show when=move||rename.get()><form class="toolbar native-chat-controls" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"rename_conversation","workspace":ui.workspace(),"id":ui.conversation(),"name":title.get_untracked()}));rename.set(false);} ><input aria-label="Conversation title" prop:value=move||title.get() on:input=move|e|title.set(event_target_value(&e))/><button disabled=move||ui.busy.get()>"Save title"</button></form></Show>
+        <Show when=move||remove.get()><div class="remove-confirmation" role="group" aria-label="Confirm conversation deletion"><p>"Delete this conversation and its messages? Library documents and original files remain unchanged."</p><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"remove_conversation","workspace":ui.workspace(),"id":ui.conversation()}));remove.set(false);}>"Confirm chat deletion"</button><button on:click=move|_|remove.set(false)>"Keep chat"</button></div></Show>
+        <Show when=move||history.get()><section class="native-history" aria-label="Conversation history">{move||ui.conversations.get()["items"].as_array().cloned().unwrap_or_default().into_iter().map(|c|{let id=c["id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":id}));history.set(false);} >{c["title"].as_str().unwrap_or("Untitled conversation").to_string()}<small>{format!(" · {} messages",c["message_count"])}</small></button>}}).collect_view()}<div class="toolbar"><button disabled=move||ui.busy.get()||ui.conversations.get()["offset"].as_u64().unwrap_or(0)==0 on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0).saturating_sub(50)}))>"Previous chats"</button><button disabled=move||{let c=ui.conversations.get();ui.busy.get()||c["offset"].as_u64().unwrap_or(0)+50>=c["total"].as_u64().unwrap_or(0)} on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0)+50}))>"More chats"</button></div></section></Show>
+        <div class="chat__messages"><div class="chat__inner">
+            <Show when=move||ui.conversation_page.get()["has_older"]==true><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation(),"before":ui.conversation_page.get_untracked()["messages"][0]["id"]}))>"Older messages"</button></Show>
+            <Show when=move||ui.conversation_page.get()["is_latest"]==false><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation()}))>"Latest messages"</button></Show>
+            {move||ui.conversation_page.get()["messages"].as_array().cloned().unwrap_or_default().into_iter().map(|m|{let text=m["content"].as_str().unwrap_or("").to_string();let citations=m["citations"].as_array().cloned().unwrap_or_default();let hits=m["hits"].as_array().cloned().unwrap_or_default();let saved=hits.clone();let has_saved=!saved.is_empty();let user=m["role"]=="user";let can_copy=m["role"]=="assistant"&&!text.is_empty();let copy_text=text.clone();let copy_id=m["id"].clone();let can_regenerate=can_copy&&ui.conversation_page.get()["is_latest"]==true&&ui.conversation_page.get()["messages"].as_array().and_then(|rows|rows.iter().rfind(|row|row["role"]=="assistant")).is_some_and(|last|last["id"]==m["id"]);view!{<article class=if user{"chat__message-row bubble bubble--user native-message--user"}else{"chat__message-row bubble bubble--assistant"}><span class="muted">{if user{"You"}else{"LokLM"}}</span><div class="native-message-content">{answer_view(text,citations,hits,ui)}</div><Show when=move||can_copy><div class="chat__msg-actions" role="toolbar" aria-label="Message actions"><button type="button" class="chat__msg-action" aria-label="Copy" title="Copy" on:click={let text=copy_text.clone();let id=copy_id.clone();move|_|ui.copy_message(id.clone(),&text)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><Show when=move||can_regenerate><button type="button" class="chat__msg-action" aria-label="Regenerate" title="Regenerate" disabled=move||ui.busy.get() on:click=move|_|ui.regenerate(draft,language.get_untracked())><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6.7L21 7M21 3v4h-4M21 13a9 9 0 0 1-15 6.7L3 17M7 17H3v4"/></svg></button></Show></div></Show><Show when=move||has_saved><details class="native-saved-sources"><summary>"Saved sources"</summary>{saved.clone().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","workspace":ui.workspace(),"chunk_id":id}))>{h["title"].as_str().unwrap_or("Source").to_string()}</button>}}).collect_view()}</details></Show></article>}}).collect_view()}
+            <Show when=move||ui.conversation_page.get()["messages"].as_array().is_none_or(|a|a.is_empty())&&!ui.answering.get()><div class="chat__messages-empty"><h2>"Ask your documents"</h2><p>"Start a conversation with sources from this workspace."</p></div></Show>
+            <Show when=move||ui.answering.get()><article class="chat__message-row bubble bubble--user native-message--user"><div class="native-message-content">{move||ui.pending_question.get()}</div></article><article class="native-message"><span class="muted">"Provisional answer · checking citations"</span><div class="native-message-content">{move||ui.answer.get()}</div></article></Show>
+        </div></div>
+        <form class="chat__input-wrap native-composer" on:submit=move|e|{e.prevent_default();if !ui.busy.get_untracked(){let query=draft.get_untracked();if !query.trim().is_empty(){ui.run(json!({"action":"ask","workspace":ui.workspace(),"conversation":ui.conversation(),"query":query,"language":language.get_untracked()}));draft.set(String::new());}}}>
+            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…" prop:value=move||draft.get() on:input=move|e|draft.set(event_target_value(&e)) rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
+        </form>
+    </section>}
+}
+
+#[component]
+fn GpuModels(ui: Ui) -> impl IntoView {
+    let available = move || {
+        ui.status.get()["gpu"]["build"]["load_blocker"].is_null()
+            && ui.status.get()["gpu"]["build"]["compiled_gpu_backend"].is_string()
+    };
+    let selected_key = move || {
+        let selected = ui.status.get()["gpu"]["selected"].clone();
+        match (
+            selected["backend"].as_str(),
+            selected["registry_index"].as_u64(),
+        ) {
+            (Some(backend), Some(index)) => format!("{backend}:{index}"),
+            _ => String::new(),
+        }
+    };
+    view! {
+        <h2>"Local models"</h2>
+        <p class="muted">"Choose a GPU, then select your existing LokLM model files. GPU testing is still pending."</p>
+        <Show when=move||!available()><p role="status">"This build has no supported GPU backend. Model loading is unavailable."</p></Show>
+        <button disabled=move||ui.busy.get()||!available() on:click=move|_|ui.run(json!({"action":"discover_gpu","workspace":ui.workspace()}))>"Find GPUs"</button>
+        <label for="gpu-device">"GPU"</label>
+        <select id="gpu-device" disabled=move||ui.busy.get()||!available()||ui.status.get()["gpu"]["inventory_current"]!=true
+            prop:value=selected_key on:change=move|event|{
+                let key=event_target_value(&event);
+                let status=ui.status.get_untracked();
+                let chosen=status["gpu"]["devices"].as_array().and_then(|devices|devices.iter().find(|d|
+                    format!("{}:{}",d["device"]["backend"].as_str().unwrap_or(""),d["device"]["registry_index"].as_u64().unwrap_or(u64::MAX))==key));
+                if let Some(device)=chosen {
+                    ui.run(json!({"action":"select_gpu","workspace":ui.workspace(),"revision":status["gpu"]["revision"],
+                        "backend":device["device"]["backend"],"registry_index":device["device"]["registry_index"]}));
+                }
+            }>
+            <option value="" disabled=true>"Select a GPU"</option>
+            {move||ui.status.get()["gpu"]["devices"].as_array().cloned().unwrap_or_default().into_iter().map(|d|{
+                let value=format!("{}:{}",d["device"]["backend"].as_str().unwrap_or(""),d["device"]["registry_index"].as_u64().unwrap_or(u64::MAX));
+                let label=format!("{} — {}",d["name"].as_str().unwrap_or("GPU"),d["description"].as_str().unwrap_or(""));
+                view!{<option value=value>{label}</option>}
+            }).collect_view()}
+        </select>
+        <p class="muted">{move||{
+            let status=ui.status.get();
+            status["gpu"]["devices"].as_array().and_then(|devices|devices.iter().find(|d|d["device"]==status["gpu"]["selected"]))
+                .map(|d|format!("GPU selected. Memory observed: {:.1} GiB available of {:.1} GiB; not reserved.",
+                    d["free_bytes"].as_u64().unwrap_or(0) as f64/1_073_741_824.0,
+                    d["total_bytes"].as_u64().unwrap_or(0) as f64/1_073_741_824.0))
+                .unwrap_or_else(||"Find GPUs and select one to enable model loading.".into())
+        }}</p>
+        <p class="muted">"Finding GPUs or selecting one unloads current models. Selection resets when you lock or change workspace."</p>
+        <div class="toolbar">{[("generator","Load Qwen3.5-4B"),("bge","Load BGE-M3"),("qwen_embedding","Load Qwen3 embedding"),("reranker","Load BGE reranker")].into_iter().map(|(kind,label)|view!{
+            <button disabled=move||ui.busy.get()||!available()||ui.status.get()["gpu"]["selected"].is_null()
+                on:click=move|_|ui.run(json!({"action":"load_model","kind":kind,"workspace":ui.workspace(),"gpu_revision":ui.status.get_untracked()["gpu"]["revision"]}))>{label}</button>
+        }).collect_view()}
+            <button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()||ui.status.get()["models"]["embedding"]!=true
+                on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button>
+            <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload models"</button>
+        </div>
+        {move||["generator","embedding","reranker"].into_iter().filter_map(|kind|{
+            let report=ui.status.get()["gpu"]["loaded"][kind].clone();
+            report["name"].as_str().map(|name|view!{<p>{format!("{kind}: Model loaded on {name}")}</p>})
+        }).collect_view()}
+    }
+}
+
+#[component]
+fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
+    let dialog = NodeRef::<leptos::html::Dialog>::new();
+    let theme = RwSignal::new("system".to_string());
+    let minutes = RwSignal::new("15".to_string());
+    let section = RwSignal::new("General");
+    Effect::new(move |_| {
+        let shown = open.get();
+        if let Some(element) = dialog.get() {
+            if shown && !element.open() {
+                section.set("General");
+                let s = ui.status.get_untracked();
+                theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
+                minutes.set(
+                    s["settings"]["autoLockMinutes"]
+                        .as_u64()
+                        .unwrap_or(15)
+                        .to_string(),
+                );
+                let _ = element.show_modal();
+            } else if !shown && element.open() {
+                element.close();
+            }
+        }
+    });
+    view! {<dialog node_ref=dialog class="settings-modal native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header class="settings-modal__header"><div><h2>"Settings"</h2><p>"Your preferences, stored privately on this device."</p></div><button class="settings-modal__close" aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
+        <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
+        <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select></div>
+        <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select></div>
+        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15)}}))>"Save settings"</button></Show>
+        <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
+        <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
+        </div></div>
+    </dialog>}
+}
