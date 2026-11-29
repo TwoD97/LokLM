@@ -1,0 +1,10 @@
+warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead
+   --> crates\inference\vendor\llama-cpp-sys-2-0.1.161\build.rs:694:14
+    |
+694 |             .env()
+    |              ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `llama-cpp-sys-2` (build script) generated 1 warning
+   Compiling llama-cpp-sys-2 v0.1.161 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\inference\vendor\llama-cpp-sys-2-0.1.161)
