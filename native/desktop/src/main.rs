@@ -146,6 +146,15 @@ impl Drop for AuthGuard {
 enum Request {
     Status,
     Activity,
+    OrganizerList,
+    OrganizerSave {
+        kind: loklm_core::organizer::Kind,
+        input: Value,
+    },
+    OrganizerDelete {
+        kind: loklm_core::organizer::Kind,
+        input: Value,
+    },
     SaveSettings {
         settings: loklm_core::settings::DesktopSettings,
     },
@@ -675,6 +684,33 @@ impl Runtime {
                     }
                     match request {
                         Request::Activity => Ok(json!({"active":true})),
+                        Request::OrganizerList => Ok(
+                            json!({"organizer":live.vault.as_ref().ok_or(Error::Revoked)?.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                        ),
+                        Request::OrganizerSave { kind, input } => {
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            let saved = vault.save_organizer(
+                                kind,
+                                &input,
+                                &self.root.join("loklm.vault"),
+                                &ticket,
+                            )?;
+                            Ok(
+                                json!({"saved":saved,"organizer":vault.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::OrganizerDelete { kind, input } => {
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            vault.delete_organizer(
+                                kind,
+                                &input,
+                                &self.root.join("loklm.vault"),
+                                &ticket,
+                            )?;
+                            Ok(
+                                json!({"organizer":vault.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                            )
+                        }
                         Request::SaveSettings { settings } => {
                             live.vault
                                 .as_mut()

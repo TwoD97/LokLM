@@ -1,0 +1,174 @@
+{
+  "sourceHashes": {
+    "src/main/services/organizer/OrganizerService.ts": "3c579afe64a790bd5adef13fd930c5795f8b08f3c616ac5483911cea866e4190",
+    "src/shared/organizer.ts": "8dd3c48f97ae07fbdacf8f5b3a402de43c781f8f051525745de63a09bb58ec54"
+  },
+  "snapshot": {
+    "schemaVersion": 1,
+    "notes": [
+      {
+        "title": "Original synthetic note",
+        "body": "Grüße 😀\n**Literal Markdown**\n<script>inert</script>",
+        "id": "0488c791-a246-4164-ac6f-81dba1363075",
+        "revision": 1,
+        "createdAt": "2026-11-30T18:31:19.658Z",
+        "updatedAt": "2026-11-30T18:31:19.658Z"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "Synthetic task",
+        "completed": true,
+        "dueDate": "2028-02-29",
+        "id": "1cdd0fb6-8d40-4846-8892-0a1fe41746b1",
+        "revision": 1,
+        "createdAt": "2026-11-30T18:31:19.669Z",
+        "updatedAt": "2026-11-30T18:31:19.669Z"
+      }
+    ],
+    "events": [
+      {
+        "title": "Synthetic event",
+        "date": "2028-02-29",
+        "startTime": "09:00",
+        "endTime": "10:00",
+        "details": "Original calendar",
+        "id": "88768d01-65d2-4ad7-a45e-312e9dcd039e",
+        "revision": 1,
+        "createdAt": "2026-11-30T18:31:19.670Z",
+        "updatedAt": "2026-11-30T18:31:19.670Z"
+      }
+    ]
+  },
+  "note": {
+    "title": "Original synthetic note",
+    "body": "Grüße 😀\n**Literal Markdown**\n<script>inert</script>",
+    "id": "0488c791-a246-4164-ac6f-81dba1363075",
+    "revision": 1,
+    "createdAt": "2026-11-30T18:31:19.658Z",
+    "updatedAt": "2026-11-30T18:31:19.658Z"
+  },
+  "probes": [
+    {
+      "kind": "notes",
+      "input": {
+        "title": "﻿ trimmed ﻿",
+        "body": " "
+      },
+      "accepted": true,
+      "fields": {
+        "title": "trimmed",
+        "body": " "
+      }
+    },
+    {
+      "kind": "notes",
+      "input": {
+        "title": "",
+        "body": ""
+      },
+      "accepted": true,
+      "fields": {
+        "title": "",
+        "body": ""
+      }
+    },
+    {
+      "kind": "notes",
+      "input": {
+        "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "body": ""
+      },
+      "accepted": true,
+      "fields": {
+        "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "body": ""
+      }
+    },
+    {
+      "kind": "notes",
+      "input": {
+        "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "body": ""
+      },
+      "accepted": false
+    },
+    {
+      "kind": "notes",
+      "input": {
+        "title": " ",
+        "body": ""
+      },
+      "accepted": false
+    },
+    {
+      "kind": "notes",
+      "input": {
+        "title": "Valid",
+        "body": "\u0000"
+      },
+      "accepted": false
+    },
+    {
+      "kind": "tasks",
+      "input": {
+        "title": "Leap",
+        "completed": false,
+        "dueDate": "2028-02-29"
+      },
+      "accepted": true,
+      "fields": {
+        "title": "Leap",
+        "completed": false,
+        "dueDate": "2028-02-29"
+      }
+    },
+    {
+      "kind": "tasks",
+      "input": {
+        "title": "Not leap",
+        "completed": false,
+        "dueDate": "2027-02-29"
+      },
+      "accepted": false
+    },
+    {
+      "kind": "tasks",
+      "input": {
+        "title": "Zero year",
+        "completed": false,
+        "dueDate": "0000-01-01"
+      },
+      "accepted": false
+    },
+    {
+      "kind": "events",
+      "input": {
+        "title": "All day",
+        "date": "2028-02-29",
+        "startTime": null,
+        "endTime": null,
+        "details": ""
+      },
+      "accepted": true,
+      "fields": {
+        "title": "All day",
+        "date": "2028-02-29",
+        "startTime": null,
+        "endTime": null,
+        "details": ""
+      }
+    },
+    {
+      "kind": "events",
+      "input": {
+        "title": "Equal",
+        "date": "2028-02-29",
+        "startTime": "09:00",
+        "endTime": "09:00",
+        "details": ""
+      },
+      "accepted": false
+    }
+  ]
+}
