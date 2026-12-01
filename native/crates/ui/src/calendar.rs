@@ -319,7 +319,7 @@ pub fn Calendar(ui: Ui, active: Signal<bool>) -> impl IntoView {
                             let number=dates::local(day).map(|d|d.get_date()).unwrap_or_default();let enabled=dates::valid(day);
                             view!{<td><button type="button" id=format!("calendar-day-{day}") data-day=day.clone()
                                 class=move||format!("{} {}",if class_day.get(..7)!=Some(month.get().as_str()){"is-outside"}else{""},if class_day==today{"is-today"}else{""})
-                                aria-pressed=move||selected.get()==selected_day tabindex=move||if selected.get()==tab_day{0}else{-1}
+                                aria-pressed=move||(selected.get()==selected_day).to_string() tabindex=move||if selected.get()==tab_day{0}else{-1}
                                 aria-label=move||{let text=dates::label(&label_day,locale.get(),json!({"weekday":"long","day":"numeric","month":"long","year":"numeric"}));match counts.get().get(&label_day){Some(n)=>format!("{text}, {n} items"),None=>text}}
                                 disabled=move||ui.busy.get()||!enabled on:click=move|_|ed.with_value(|e|e.guard(Action::Day(chosen.clone(),false)))
                                 on:keydown=move|event:web_sys::KeyboardEvent|{
