@@ -1,0 +1,25 @@
+{
+  "state": "failed",
+  "error": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\denys\\\\orca\\\\workspaces\\\\LokLM\\\\loklm-mistral-engine\\\\native\\\\engines\\\\mistral-adapter\\\\artifacts\\\\sdk-link-20261201-r2\\\\status.tmp' -> 'C:\\\\Users\\\\denys\\\\orca\\\\workspaces\\\\LokLM\\\\loklm-mistral-engine\\\\native\\\\engines\\\\mistral-adapter\\\\artifacts\\\\sdk-link-20261201-r2\\\\status.json'",
+  "exit_code": null,
+  "elapsed_seconds": 3284.047,
+  "owned_processes_before_cleanup": 8,
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true,
+  "source": {
+    "head": "521257b41c77b1f25eaecfeb0d8e263a84f3c60e",
+    "worktree": ""
+  },
+  "updated_utc": "2026-12-01T21:41:53Z",
+  "artifact_sha256": {
+    "status.json": "35cccdff58847c164a76701fcf25ae6a6d6323fde7f5e05698b909c894c0d3a8",
+    "build.log": "34b62c538a6c325f7030df15cadb50e7cd8571823d1140eb70e4867a94771a46"
+  },
+  "acceptance": "Incomplete compilation stopped by status publication failure; no test link, SDK execution or GPU/model acceptance.",
+  "fix_validation": {
+    "tests": 4,
+    "seconds": 0.283,
+    "real_windows_reader_lock": true,
+    "native_compile_rerun": false
+  }
+}

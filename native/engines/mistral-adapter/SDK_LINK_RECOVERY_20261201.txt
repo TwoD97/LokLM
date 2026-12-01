@@ -1,0 +1,42 @@
+Mistral SDK test-link recovery, 2026-12-01
+
+Attempt sdk-link-20261201-r2 retained the original pinned source 521257b4 and
+completed quant native output, then continued compiling the core CUDA gdn unit.
+At 3284.047 seconds its supervisor failed replacing status.tmp with status.json:
+Windows Access Denied (WinError5). The compiler did not report a terminal result.
+The supervisor terminated only its owned Windows Job; eight descendants became
+zero. Source/lock verification passed unchanged. This is incomplete compilation,
+not an SDK link/test pass or evidence of a source compiler failure. Full log and
+status remain in artifacts/sdk-link-20261201-r2; their identities and exact error
+are retained in provenance/sdk-link-20261201-r2.json.
+
+A Windows reader can briefly open the status file without delete sharing and
+prevent atomic replacement. The exact process that held this historical handle
+was not captured. The new status_io.write_status retains atomic replacement and
+retries only Windows errors5/32/33 up to five seconds. Other errors and sustained
+locks still fail; no compiler automatically restarts. The previous valid JSON
+stays readable until a replacement succeeds. No existing artifact is overwritten.
+
+Validation: python -B -m unittest discover -s
+native/engines/mistral-adapter/scripts -p test_status_io.py -v
+passed4 tests in0.283s. This includes an actual Windows CreateFile reader denying
+delete sharing, a proved failed immediate replace, delayed release and successful
+atomic publication; injected permanent and unrelated errors retain fail-closed
+behavior. No model, SDK binary, GPU or native compiler ran in these tests.
+
+Next linking attempt must use a fresh output directory after Translation releases
+the heavy build slot. It reuses genuine completed native caches but does not
+invent a checkpoint for the interrupted core kernel. The90-minute compiler bound,
+memory floors, pinned1.95 toolchain, locked offline graph and source verification
+stay unchanged. Actual SDK test execution is a later separate gate.
+
+Manual testing
+1. Run the four status_io tests above on Windows. The real-reader test must run,
+   not skip; a long lock must raise after the bounded retries.
+2. With no other compiler/native acceptance active, run scripts/link_sdk.py
+   --output artifacts/<new-attempt> from this adapter. Never reuse r1/r2 output.
+3. Read status.json while it runs. A brief reader lock should delay publication
+   without terminating compilation; malformed or permanent I/O must still fail.
+4. Require linked_tests_not_executed, source_unchanged=true and zero owned children
+   before claiming link success. This state still does not mean tests or GPU
+   inference ran. Keep the failed r2 record and prior check evidence separate.

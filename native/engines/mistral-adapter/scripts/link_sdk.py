@@ -12,6 +12,7 @@ import subprocess
 import time
 
 from continue_sdk import ADAPTER, PREVIOUS, compiler_busy, identity, load_supervisor, pin_compiler, verify_quant
+from status_io import write_status
 
 COMMAND = ['test', '--offline', '--locked', '--no-default-features', '--features', 'cuda',
            '--lib', '--test', 'topology_sdk', '--test', 'contracts', '--test', 'json_feature_compat',
@@ -33,9 +34,7 @@ def main():
 
     def save():
         state['updated_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
-        temporary = output / 'status.tmp'
-        temporary.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
-        temporary.replace(output / 'status.json')
+        write_status(output / 'status.json', state)
 
     try:
         if compiler_busy():
