@@ -1,0 +1,47 @@
+{
+  "state": "passed_no_device_tests",
+  "source": {
+    "head": "8feb869cbdca4c0ed2b3c945c136996e07bbd639",
+    "worktree": ""
+  },
+  "model_execution": false,
+  "device_construction": false,
+  "scope": "Reviewed policy/protocol/JSON/topology and pending-future cancellation tests only.",
+  "link_status_sha256": "309f44bb6f9820e0700319e653db0aea17d1b245fe1175324e0f3d1dda76f38b",
+  "link_log_sha256": "4e6ce4993df00bffafc9c21e9e4d982772a8a40999620972a3b5c1a96596485f",
+  "source_script_sha256": "39f17b0b10dc208b9a0401cec7886572f8b3ebd521545d4fb37d888b9f110a43",
+  "tests": [
+    {
+      "name": "loklm_mistral_adapter",
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\deps\\loklm_mistral_adapter-6a147b49ca3fd922.exe",
+      "sha256": "1b9e05d43ebe9a4136b18f76aacba5797b81557758e991efecc0aa252bc3cf77",
+      "exit_code": 0,
+      "log_sha256": "e66eb6ccc27520869cfcff807896f4e03c4e73be28d92bd53ed671176efaed3e"
+    },
+    {
+      "name": "contracts",
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\deps\\contracts-257062ad4d8e4c4c.exe",
+      "sha256": "3180c31e9955557b1a7a0488ff27d5fd1549d6d4231bccf711fb9d26d597468f",
+      "exit_code": 0,
+      "log_sha256": "a7de619538157e8a393dc02f02fa4a46a7fbcf54b2b66ac4de81ce17897b4a5b"
+    },
+    {
+      "name": "json_feature_compat",
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\deps\\json_feature_compat-53f1cdf3e24e4a78.exe",
+      "sha256": "9c1215065119a3bcbd892d3f61145ff8bbebacb57ca7c676c7ee5842530b90df",
+      "exit_code": 0,
+      "log_sha256": "310087bda755c5fb03430e08c69e0d1e2cb5899ec4b5b4b2f84cf5fdf998aac3"
+    },
+    {
+      "name": "topology_sdk",
+      "path": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1\\debug\\deps\\topology_sdk-44ea7bd545a1e565.exe",
+      "sha256": "561d122234238893f701b2e7f4fd96eb701bc28f8c862372d0f4ff7f54553aba",
+      "exit_code": 0,
+      "log_sha256": "3736a5fa3ccf4ae773e094374d5eb94abe4c2242e6d17dee58b25576cfb0750e"
+    }
+  ],
+  "owned_before_cleanup": 0,
+  "owned_after_cleanup": 0,
+  "source_unchanged": true,
+  "elapsed_seconds": 6.484
+}

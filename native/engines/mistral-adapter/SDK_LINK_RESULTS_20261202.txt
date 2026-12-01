@@ -1,0 +1,59 @@
+Mistral SDK compile/link and no-device tests, 2026-12-02
+
+Source checkpoint: 8feb869cbdca4c0ed2b3c945c136996e07bbd639, clean before
+and after both executions. No source repair was needed for this link attempt.
+Previous interrupted r2 results remain separate and unchanged.
+
+Compiler command (offline, locked, Rust 1.95.0, CUDA 13.3, sm120a):
+cargo test --offline --locked --no-default-features --features cuda --lib
+  --test topology_sdk --test contracts --test json_feature_compat --no-run -j 1 -vv
+
+Actual supervised elapsed time: 2813.078 seconds (46 minutes 53 seconds).
+Cargo exited 0. Status: linked_tests_not_executed. Minimum free host memory:
+12,398,383,104 bytes. The owned Windows Job was empty after cleanup. Native
+quant kernels and GDN compiled; all four actual SDK-linked test binaries linked.
+This is the RTX 5090 sm120a development build, not a GTX 1080 Ti build.
+Dependency warnings remain; this command is not a strict-Clippy acceptance.
+
+Linked tests then ran directly, sequentially, with one test thread, no Cargo
+or compilation, a 120-second whole-run limit and a kill-on-close Windows Job.
+All 16 tests passed: 5 adapter units (including SDK pending-future cancellation),
+7 contracts, 2 JSON/core feature checks, and 2 actual SDK topology checks.
+The topology inputs omit device construction. No server, tokenizer, model load,
+GPU backend initialization, generation, embedding or reranking was requested.
+Execution took 6.484 seconds; owned processes were zero before/after cleanup.
+
+The prepared test launcher initially refused inventory before starting any
+test: it expected Cargo's parenthesized executable format, while this pinned
+verbose Cargo printed backtick-delimited absolute paths. The correction accepts
+that exact anchored format, retaining the four-name, target-directory, file and
+duplicate checks. This preflight failure is preserved in the coordinator record.
+The existing CUDA bin/x64 directory supplies the dynamically linked runtime DLLs.
+No package, toolchain, dependency, lockfile or model was installed or changed.
+
+Evidence retained under artifacts/sdk-link-20261201-r3 and
+artifacts/sdk-linked-tests-20261201-r1; concise exact receipts/logs are copied
+under evidence/sdk-link-20261202. Main aligned lock SHA256 remains
+afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd.
+Link status SHA256 309f44bb6f9820e0700319e653db0aea17d1b245fe1175324e0f3d1dda76f38b.
+Link log SHA256 4e6ce4993df00bffafc9c21e9e4d982772a8a40999620972a3b5c1a96596485f.
+
+Limits
+
+This closes the actual SDK compile/link and bounded no-device test gates only.
+It does not establish a production loader, GPU placement/compute proof, model
+quality, full desktop integration, memory/performance, the original BGE GGUF
+embedding/reranker paths, or checked private-128-to-grammar behavior. Those
+capabilities remain explicit gaps; no fallback or fake capability was enabled.
+The historical YAML strict-fidelity failures are unchanged, not superseded by
+the successful topology/compiler checks.
+
+Manual testing
+
+1. Inspect the copied link status and four logs in evidence/sdk-link-20261202.
+   Expect the exact source checkpoint, exit 0, stable source/locks, 16 passed
+   tests and zero owned processes. No model or generated answer should appear.
+2. Compare the retained original artifact hashes with these receipts. Keep r2
+   and the test-launch inventory failure distinct from successful r3 execution.
+3. Do not label the Mistral engine production-ready from this result. A future
+   explicit model/device runtime test must cover each still-missing capability.
