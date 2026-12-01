@@ -314,9 +314,9 @@ pub fn Calendar(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     </div></div>
                     <table class="organizer__month-grid"><caption class="sr-only">{move||heading.get()}</caption>
                         <thead><tr>{move||grid.get().into_iter().take(7).map(|day|view!{<th scope="col"><abbr title=dates::label(&day,locale.get(),json!({"weekday":"long"}))>{dates::label(&day,locale.get(),json!({"weekday":"short"}))}</abbr></th>}).collect_view()}</tr></thead>
-                        <tbody>{move||grid.get().chunks(7).map(|week|view!{<tr>{week.iter().cloned().map(|day|{
+                        <tbody>{move||grid.get().chunks(7).map(|week|view!{<tr>{week.iter().map(|day|{
                             let chosen=day.clone();let key_day=day.clone();let selected_day=day.clone();let tab_day=day.clone();let class_day=day.clone();let label_day=day.clone();let count_day=day.clone();let today=today.clone();
-                            let number=dates::local(&day).map(|d|d.get_date()).unwrap_or_default();let enabled=dates::valid(&day);
+                            let number=dates::local(day).map(|d|d.get_date()).unwrap_or_default();let enabled=dates::valid(day);
                             view!{<td><button type="button" id=format!("calendar-day-{day}") data-day=day.clone()
                                 class=move||format!("{} {}",if class_day.get(..7)!=Some(month.get().as_str()){"is-outside"}else{""},if class_day==today{"is-today"}else{""})
                                 aria-pressed=move||selected.get()==selected_day tabindex=move||if selected.get()==tab_day{0}else{-1}
