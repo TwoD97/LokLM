@@ -9,6 +9,7 @@ pub mod context_budget;
 #[cfg(feature = "storage")]
 pub mod conversations;
 pub mod crypto;
+pub mod language;
 #[cfg(feature = "storage")]
 pub mod migration;
 pub mod models;

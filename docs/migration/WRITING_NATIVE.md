@@ -17,7 +17,10 @@ silently stripped by this layer. Think removal is the separate original
 retains the original first 2000 UTF-16 units, even if a surrogate pair is split;
 it must not be lossily converted and fed to a substitute detector. Original
 `detectResponseLanguage` uses ELD 2.0.3's large table and fallback rules. That
-detector has not been ported/integrated. The estimate never bypasses the native
+detector is now ported as source in `core::language`, with compiler/reference
+validation pending. `prepare_detecting_language` uses that port with the original
+English fallback. See LANGUAGE_NATIVE.md for data provenance and limitations.
+The estimate never bypasses the native
 model's exact tokenizer admission or authorizes silent truncation. Session,
 model readiness, cancellation, output publication and on-demand GPU loading
 remain caller responsibilities, not implemented placeholders in this module.
@@ -52,7 +55,7 @@ not evidence of generated rewrite quality.
    run `queue-writing-validation.py --after <organizer-queue-output> --output
    native/artifacts/<fresh-writing-check>`. It waits for successful organizer
    checks and compiler quiescence, then runs the pinned offline/locked release
-   `loklm-core --no-default-features --test writing` tests and strict Clippy.
+   `loklm-core --no-default-features --test writing --test language` tests and strict Clippy.
    The bound is ten minutes, one build/test worker, no model or new dependencies.
    A failed upstream queue, source drift or failing test stops without retry.
 3. Check all 12 prompts byte-for-byte, all 67 service capture outcomes, the

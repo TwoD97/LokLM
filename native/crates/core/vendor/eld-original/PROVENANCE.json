@@ -1,0 +1,51 @@
+{
+  "source": "Installed original npm eld 2.0.3, L60, Apache-2.0",
+  "sourceHashes": {
+    "index.d.ts": "8d92c7f2cee3f4baf1476a562735401d1951bcc41c6884501734cacb695bffbe",
+    "LICENSE": "15a78c262700061d71622488f313a99112cc11b5d26b3de3f74558ded8524431",
+    "package.json": "6ea25801e5b11fae2ab4663f709845cfdf2c4e2ae17379e018998d8a05fcad7d",
+    "README.md": "0b7628d67a0f333c36755e3ea7c54316850be2c9e3d16db9ce8151362096dc4f",
+    "src/avgScore.js": "716ef835f94bfcd757c1392fb8ddbd4f48842ae8c4f9be76b06e8310c5607d83",
+    "src/dictionary.js": "7453855ddc69332ead16521f1f3d12d4d9c902224fc02d91b1c579ca105a97f0",
+    "src/entries/dynamic.js": "28b256e06c182276ea0be3cf98f7b87af818c06841509725747bffbe94b107f5",
+    "src/entries/static.extrasmall.js": "90599c841407cd45961feea07766e37cd8e2aea504d649e3cfda0f1c10037d57",
+    "src/entries/static.large.js": "c21cc12abf5e0f805f0b3e4345e2bc78cda2ceea626cc7680655391b88270be0",
+    "src/entries/static.medium.js": "26e46da28b08957d706af82b22e38cf217b0bdf73b0689ac47381fef7df90d9f",
+    "src/entries/static.small.js": "9635f11777c2157e1d34ddd4c4e0bafa6b65f21d429d33e1252fb575b6f5d879",
+    "src/isoLanguages.js": "a524b243f7f5bdbda7e961f62762a1f41c806e13930808c2e64fb9035e7bd05c",
+    "src/languageData.js": "f54cb1e38febc83267f6c3ed2195f21f60b9f7cb4b6d4e57280b3e41d40b1c41",
+    "src/languageDetector.js": "db30835ee3a4de396633bb02cb4817a556ef5d2b8ba6d399bdee8f46d45800dc",
+    "src/LanguageResult.js": "bc757097bc962a7a566e71307ac43b08bc0cd6063b4ab9cc92a2d3f4b8a56eb2",
+    "src/ngrams/extrasmall.js": "c22f3e0f0d4ceec504fe75c24ac9cbe415cd8428354c139dd2e11d9e2f8acc2d",
+    "src/ngrams/large.js": "7a9b4c928307faab61b305102073a6fd93e541b5934be68ee5812843b7319667",
+    "src/ngrams/medium.js": "ff0a4d55924b2c2882cb6d2eae15dd34ebe1b8a357be4d14dde802f2bea4db3b",
+    "src/ngrams/small.js": "81df62f6b072f475b5b09e2cfa4a8ba4ab71eb99c713eb4b4ace461463180ab6",
+    "src/regexPatterns.js": "fdb7878e09278ea0c5a9778eff333e57742a04b14eca5a36d3a0374613d61517",
+    "src/saveLanguageSubset.dev.js": "40be2230548c655754077ff0f798ea368a7cacb70778a951aef9f11c211d8b07"
+  },
+  "applicationSha256": "49512e4e1755feadfbb3a2889499a813e38447fbffad603cc6269d5de0ba5ac1",
+  "node": "v24.17.0",
+  "icu": "78.3",
+  "unicode": "17.0",
+  "generated": {
+    "metadata.json": {
+      "sha256": "60f46ee39b0aa452918897b6aaa03eba0a12e7d41c9fdaaedfe1fbb33bbc6b66",
+      "bytes": 18155
+    },
+    "unicode-flags.bin": {
+      "sha256": "77a764ecb3f4696f72b67ae5e2c08e062e9c8d41b35825ddaf3ff6f05b503174",
+      "bytes": 65536
+    },
+    "ngrams.bin": {
+      "sha256": "8370c2103a824ebaa07d732bcb2dce9dd57c75ab015a93b027e306b493bb701e",
+      "bytes": 3415640
+    },
+    "LICENSE": {
+      "sha256": "15a78c262700061d71622488f313a99112cc11b5d26b3de3f74558ded8524431",
+      "bytes": 11379
+    }
+  },
+  "ngrams": 245106,
+  "lowercaseMappings": 1181,
+  "transformations": "Lossless sorted byte-key/score table and original-runtime BMP Unicode/lowercase tables. Scores and all 60 languages preserved. Default cleanup=false/subset=false only."
+}

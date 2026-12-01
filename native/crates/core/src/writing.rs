@@ -73,6 +73,19 @@ pub fn detection_input(text: &str) -> Result<Vec<u16>, WritingError> {
     Ok(source(text)?.encode_utf16().take(2000).collect())
 }
 
+/// Same original detector and English fallback used by WritingService.
+/// A runtime caller must check model readiness first (after empty admission),
+/// as the original service does, then apply exact tokenizer/session gates.
+pub fn prepare_detecting_language(
+    text: &str,
+    mode: Mode,
+    context_tokens: usize,
+) -> Result<(Plan, Language), WritingError> {
+    let units = detection_input(text)?;
+    let language = crate::language::response_language_utf16(&units, Language::En);
+    Ok((prepare(text, mode, language, context_tokens)?, language))
+}
+
 /// `language` must come from the original detector, not the UI locale.
 /// The returned ceiling is only the original estimate, never permission to
 /// truncate a prompt or bypass the model's actual tokenizer/context budget.

@@ -24,7 +24,11 @@ def identity():
         return subprocess.check_output(['git', '--no-optional-locks', *args], cwd=ROOT, text=True, timeout=15).strip()
     paths = ['native/Cargo.lock', 'native/crates/core/src/lib.rs', 'native/crates/core/src/qa.rs',
              'native/crates/core/src/writing.rs', 'native/crates/core/tests/writing.rs',
-             'native/crates/core/tests/fixtures/writing-original.json']
+             'native/crates/core/tests/fixtures/writing-original.json',
+             'native/crates/core/src/language.rs', 'native/crates/core/tests/language.rs',
+             'native/crates/core/tests/fixtures/language-original.json',
+             *[str(p.relative_to(ROOT)).replace('\\','/') for p in
+               sorted((ROOT/'native/crates/core/vendor/eld-original').iterdir()) if p.is_file()]]
     return {'head': git('rev-parse', 'HEAD'), 'worktree': git('status', '--porcelain'),
             'sha256': {p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths}}
 
@@ -86,7 +90,7 @@ def main():
         report['toolchain'] = compiler
         common = ['--offline', '--locked', '--manifest-path', 'native/Cargo.toml',
                   '--target', 'x86_64-pc-windows-msvc', '--release', '-j', '1',
-                  '-p', 'loklm-core', '--no-default-features', '--test', 'writing']
+                  '-p', 'loklm-core', '--no-default-features', '--test', 'writing', '--test', 'language']
         job = k.CreateJobObjectW(None, None)
         checked(job)
         limits = EXTENDED()
