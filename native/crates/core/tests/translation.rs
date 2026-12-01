@@ -10,18 +10,18 @@ fn units(value: &Value) -> Vec<u16> {
 #[test]
 fn original_utf16_byte_budget_boundaries_and_sentence_counts() {
     let original = fixture();
-    assert!(
-        original["sentenceLocale"]
-            .as_str()
-            .unwrap()
-            .starts_with("en")
-    );
+    let locale = original["sentenceLocale"].as_str().unwrap();
+    assert_eq!(locale, "de-AT");
     let cases = original["chunks"].as_array().unwrap();
     assert_eq!(cases.len(), 120);
     for (index, case) in cases.iter().enumerate() {
         let input = units(&case["inputUtf16"]);
-        let plan =
-            translation::segment_utf16(&input, case["budget"].as_u64().unwrap() as usize).unwrap();
+        let plan = translation::segment_utf16_with_locale(
+            &input,
+            case["budget"].as_u64().unwrap() as usize,
+            locale,
+        )
+        .unwrap();
         let expected: Vec<Vec<u16>> = serde_json::from_value(case["chunksUtf16"].clone()).unwrap();
         assert_eq!(plan.chunks, expected, "chunk case {index}");
         assert_eq!(
