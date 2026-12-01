@@ -16,6 +16,8 @@ pub enum TranslationError {
     UnsupportedLanguage,
     #[error("Invalid translation chunk budget.")]
     InvalidBudget,
+    #[error("Invalid sentence locale.")]
+    InvalidLocale,
     #[error("Translation requires a model context of at least 1,536 tokens.")]
     SmallContext,
     #[error("Incomplete translation.")]
@@ -136,13 +138,16 @@ impl Segmented {
         Ok(output)
     }
 }
-thread_local! {static SENTENCES: SentenceSegmenter = {
-    let language = "en".parse().expect("fixed original capture locale");
-    let mut options = SentenceBreakOptions::default();
-    options.content_locale = Some(&language);
-    SentenceSegmenter::try_new(options).expect("pinned compiled sentence data")
-};}
+/// Locale-neutral convenience boundary; desktop callers must forward the UI's
+/// resolved Intl sentence locale through `segment_utf16_with_locale`.
 pub fn segment_utf16(input: &[u16], budget: usize) -> Result<Segmented, TranslationError> {
+    segment_utf16_with_locale(input, budget, "und")
+}
+pub fn segment_utf16_with_locale(
+    input: &[u16],
+    budget: usize,
+    locale: &str,
+) -> Result<Segmented, TranslationError> {
     if input.len() > MAX_INPUT_UNITS {
         return Err(TranslationError::InputLimit);
     }
@@ -182,7 +187,17 @@ pub fn segment_utf16(input: &[u16], budget: usize) -> Result<Segmented, Translat
             segmented.chunks.push(content.to_vec());
         }
     }
-    let boundaries = SENTENCES.with(|s| s.as_borrowed().segment_utf16(input).collect::<Vec<_>>());
+    let language = locale
+        .parse()
+        .map_err(|_| TranslationError::InvalidLocale)?;
+    let mut options = SentenceBreakOptions::default();
+    options.content_locale = Some(&language);
+    let sentences =
+        SentenceSegmenter::try_new(options).map_err(|_| TranslationError::InvalidLocale)?;
+    let boundaries = sentences
+        .as_borrowed()
+        .segment_utf16(input)
+        .collect::<Vec<_>>();
     segmented.sentences = boundaries
         .windows(2)
         .filter(|pair| !trim(&input[pair[0]..pair[1]]).is_empty())
@@ -228,6 +243,14 @@ impl Plan {
 }
 /// Called after readiness for nonblank input. Empty source bypasses model/context.
 pub fn prepare(text: &str, target: &str, context: usize) -> Result<Plan, TranslationError> {
+    prepare_with_locale(text, target, context, "und")
+}
+pub fn prepare_with_locale(
+    text: &str,
+    target: &str,
+    context: usize,
+    locale: &str,
+) -> Result<Plan, TranslationError> {
     let language = admit(text, target)?;
     let units: Vec<_> = text.encode_utf16().collect();
     if trim(&units).is_empty() {
@@ -251,7 +274,7 @@ pub fn prepare(text: &str, target: &str, context: usize) -> Result<Plan, Transla
         return Err(TranslationError::SmallContext);
     }
     let budget = 1024.min((context - 1024) / 3);
-    let segmented = segment_utf16(&units, budget)?;
+    let segmented = segment_utf16_with_locale(&units, budget, locale)?;
     let requests = segmented.chunks.iter().map(|chunk| {
         let chunk = String::from_utf16(chunk).map_err(|_| TranslationError::UnpairedUtf16)?;
         Ok(ChunkRequest { prompt: format!("Translate the following source text into {language}. Return only the translation.\n\n{chunk}"),

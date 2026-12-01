@@ -1,0 +1,61 @@
+{
+  "state": "failed",
+  "source": {
+    "head": "c912f1c8c6e8188b3e4ca206e887e17913830aeb",
+    "worktree": "",
+    "sha256": {
+      "native/Cargo.lock": "4e053e7d19906b279401830e6302b00728602fb57a9f0462efed18050290bcc5",
+      "native/crates/core/src/lib.rs": "140a64ccefbf8e9429944707ec520b9feba376c7ac7293fbdd95d766d2704fce",
+      "native/crates/core/src/qa.rs": "301cca8e0f294d3ad37be7245c717131f05899bbcc9a717f02fc72d112473afd",
+      "native/crates/core/src/translation.rs": "d3452cba77cfb90ae38cf494b5a19e464b17ffe23c1719d160afc8050030cefd",
+      "native/crates/core/src/translation_languages.rs": "ce0084e0497f95549fffa74b9234a00cac0c52a6bd0b006445bade8f17952ea8",
+      "native/crates/core/tests/translation.rs": "2fb61f218e3fe7f618f2378fef4e2dc3aa98f4548d0648d1120ca635b7938bcc",
+      "native/crates/core/tests/fixtures/translation-original.json": "a2b152f7a09dabd524b13edbf15266f499332dccb00d6f63a55c8ca3a340b70e",
+      "native/crates/core/src/language.rs": "42a617e6a9d5876060d3837efeb9e20933ed1ee0932abdde526ceb93541a7bea",
+      "native/crates/core/tests/language.rs": "c1703e471ca4ba717ef4087976d748e6bc672118fb6f3c67418c41532dd8afaf",
+      "native/crates/core/tests/fixtures/language-original.json": "dd50937b348a8c452ac54b7b22e08c4d826976c7515a2915b019ad60abefb4e9",
+      "native/crates/core/vendor/eld-original/.gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "native/crates/core/vendor/eld-original/LICENSE": "15a78c262700061d71622488f313a99112cc11b5d26b3de3f74558ded8524431",
+      "native/crates/core/vendor/eld-original/metadata.json": "60f46ee39b0aa452918897b6aaa03eba0a12e7d41c9fdaaedfe1fbb33bbc6b66",
+      "native/crates/core/vendor/eld-original/ngrams.bin": "8370c2103a824ebaa07d732bcb2dce9dd57c75ab015a93b027e306b493bb701e",
+      "native/crates/core/vendor/eld-original/PROVENANCE.json": "e4c6154dd752a50439b60d7b1630daf693bd92e5a64f4f5bbd91393a7246d56e",
+      "native/crates/core/vendor/eld-original/unicode-flags.bin": "77a764ecb3f4696f72b67ae5e2c08e062e9c8d41b35825ddaf3ff6f05b503174"
+    }
+  },
+  "after": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\writing-ui-validation-20261201\\supervisor.json",
+  "model_execution": false,
+  "phases": [
+    {
+      "name": "tests",
+      "argv": [
+        "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "-j",
+        "1",
+        "-p",
+        "loklm-core",
+        "--no-default-features",
+        "--test",
+        "translation"
+      ],
+      "exit_code": 101
+    }
+  ],
+  "updated_utc": "2026-12-01T20:39:08Z",
+  "toolchain": {
+    "version": "1.95.0-x86_64-pc-windows-msvc",
+    "rustc_verbose": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "cargo": "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe"
+  },
+  "phase": "tests",
+  "error": "tests failed; no automatic retry",
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true
+}

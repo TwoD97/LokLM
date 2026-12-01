@@ -1,6 +1,6 @@
 # Translation boundary preparation
 
-Source-only on 2026-12-01; Rust compilation and native integration remain pending.
+Core reference validation passed on 2026-12-01; native integration remains pending.
 No model, GPU, training or dependency change is included in this slice.
 
 `capture-translation-reference.mjs` ran the actual original TranslationService,
@@ -20,7 +20,12 @@ The prepared Rust core uses the already pinned ICU segmenter, original target
 table and system prompt. It preserves byte-bounded code-point chunking, original
 paragraph/sentence/whitespace boundary preference, ECMAScript trimming and exact
 outer whitespace reconstruction. The original captured sentence locale is
-recorded; exact ICU boundary equivalence remains a test result to establish.
+recorded as de-AT. The first test run exposed an incorrect English-only test/API
+assumption. The fixture was preserved; the API now accepts an explicit resolved
+sentence locale, and the original 120 chunk/count/reassembly cases pass with the
+captured de-AT locale. The desktop caller must forward its resolved Intl locale;
+the convenience core entry point is explicitly locale-neutral (und). This does
+not establish cross-version ICU parity for every host locale.
 Preparation uses the original maximum 4096 utility context, minimum 1536,
 1024-byte input ceiling and per-chunk output budget. Successful output must cover
 every chunk; empty output is an error. Empty source bypasses model readiness.
@@ -33,6 +38,11 @@ request 2176; the caller must explicitly admit the original budget and require
 completion rather than silently truncating. Actual translation quality, live
 GPU/cancellation and clipboard acceptance remain untested. The core tests do not
 claim to validate provider lifecycle, runtime aborts or status notifications.
+
+Three release test groups and strict target Clippy passed after the locale fix.
+The first failed test log and final passing logs are preserved separately in
+`evidence/translation-core-20261201`. All fixture bytes and dependency pins are
+unchanged. No native Translation view or generated translation is claimed tested.
 
 ## Manual testing
 

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "core_reference_passed": true,
+  "native_integration": false,
+  "model_execution": false,
+  "fixture_sha256": "a2b152f7a09dabd524b13edbf15266f499332dccb00d6f63a55c8ca3a340b70e",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+      "bytes": 9
+    },
+    {
+      "path": "initial-locale-failure/result.json",
+      "sha256": "690fe6cc22331381c30750cba1eb04491beb8fc9a24c065cc44ab51fc2523c51",
+      "bytes": 3413
+    },
+    {
+      "path": "initial-locale-failure/tests.log",
+      "sha256": "9d14050924fddcf9e13437a55a368e7c4ea3302bc3abd159c99adf8897c3c5f4",
+      "bytes": 1838
+    },
+    {
+      "path": "passed/clippy.log",
+      "sha256": "0368e1644a570efb5b017a85e7f8917b4d147a2529f27b2a0d243be43e21d46c",
+      "bytes": 821
+    },
+    {
+      "path": "passed/result.json",
+      "sha256": "66f67e2520e9b07b75331b79489f12985485e16223adfec1c5a06a62f6ea60d9",
+      "bytes": 4055
+    },
+    {
+      "path": "passed/tests.log",
+      "sha256": "4d17813e15675cf00ed7a78b2b1524a0cead1d2c865f226a5503d8bb22152b6b",
+      "bytes": 1314
+    }
+  ]
+}
