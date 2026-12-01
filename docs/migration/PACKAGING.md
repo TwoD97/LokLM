@@ -17,8 +17,11 @@ rewrite/copy checks used adapters; real native GUI positive-model IPC, actual OS
 clipboard and general Writing quality remain unaccepted. Earlier
 [Notes](ORGANIZER_NATIVE.md) and [Calendar/Todos](CALENDAR_NATIVE.md) acceptance
 belongs to their own binaries. None of these newer binaries has replaced the
-released installer/portable. Translation remains separate-branch, uncompiled
-source and is not included in the accepted artifacts.
+released installer/portable. The newer Translation executable is 56,790,016 bytes,
+SHA256 `469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b`.
+Its [manifest](evidence/translation-native-20261201/manifest.json) records passing
+build/native UI checks and a completed separate GPU run with paragraph/repetition
+quality failures. It is not a newly accepted installer or portable package.
 
 Packaging gates still include a packaged GPU inference retest, clean-host and
 future-version upgrade checks, interactive uninstall deletion-checkbox acceptance,

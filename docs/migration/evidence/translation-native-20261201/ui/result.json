@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "phases": [
+    "real-empty-progress-target-size-model-readiness-workspace-boundaries",
+    "real-document-read-delayed-publication-cancel-reselection",
+    "real-indexed-source-new-generated-save-preserved-original-adapter-output",
+    "real-save-committed-before-cancel-visible-uncertainty-no-automatic-retry",
+    "real-blank-progress-adapter-cancel-late-result-retired",
+    "clipboard-errors-lock-restart-ephemeral-draft-durable-source"
+  ],
+  "errors": [],
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\translation-native-validation-20261201-r3\\loklm-native.exe",
+    "sha256": "469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b",
+    "bytes": 56790016
+  },
+  "scope": "Real normal backend no-model boundaries, indexed source read and generated document save/restart. Positive translations and clipboard are explicit adapters, not model quality or OS clipboard acceptance.",
+  "originalFixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50"
+  ]
+}

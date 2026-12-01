@@ -1,0 +1,25 @@
+    Checking loklm-ui v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\ui)
+error[E0525]: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce`
+   --> crates\ui\src\translation.rs:371:18
+    |
+360 | /     view! {
+361 | |         <section class="translation-view" aria-label="Translation">
+362 | |             <header class="translation-view__header"><h1 class="translation-view__title">"Translate"</h1><p class="translation-view__sub">"Translate text or a document with your selected language model."</p></header>
+363 | |             <Show when=move||!error.get().is_empty()><div class="translation-view__notice translation-view__notice--warn" role="alert"><span>{move||error.get()}</span><button class="translation-view__btn" on:click=move|_|error.set(String::new())>"Close"</button></div></Show>
+...   |
+371 | |                 <div class="translation-view__docpick">
+    | |                  ^^^ this closure implements `FnOnce`, not `Fn`
+...   |
+375 | |                     <select class="translation-view__select" aria-label="Translation document" disabled=move||ui.busy.get()||ui.docs.get().is_empty() prop:value=move||document.get().as_i64().map(|v|v.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse(){load.lo...
+    | |                                                                                                                                                                                                                                                                                                         ---- closure is `FnOnce` because it moves the variable `load` out of its environment
+...   |
+397 | |         </section>
+398 | |     }
+    | |_____- the requirement to implement `Fn` derives from here
+    |
+    = note: required for `TypedChildrenFn<HtmlElement<Div, (Class<&str>,), ((..., ..., ...),)>>` to implement `leptos::prelude::ToChildren<{closure@crates\ui\src\translation.rs:371:18: 371:21}>`
+    = note: the full name for the type has been written to 'C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\target\wasm32-unknown-unknown\debug\deps\loklm_ui-094641f39c620713.long-type-13148763793855687209.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+For more information about this error, try `rustc --explain E0525`.
+error: could not compile `loklm-ui` (bin "loklm-ui") due to 1 previous error

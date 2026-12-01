@@ -1,0 +1,103 @@
+info: syncing channel updates for stable-x86_64-pc-windows-msvc
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: removing previous version of component clippy
+info: removing previous version of component rust-std for target wasm32-unknown-unknown
+info: removing previous version of component rustfmt
+info: removing previous version of component cargo
+info: removing previous version of component rust-std
+info: removing previous version of component rustc
+info: downloading 7 components
+warn: could not delete temp file C:\Users\denys\.rustup\tmp\uucj974xauz67hp__file (Access is denied. (os error 5))
+    Finished `release` profile [optimized] target(s) in 0.53s
+     Running tests\document_revisions.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\document_revisions-b8e3580772acd926.exe)
+
+running 14 tests
+test cancellation_after_observed_write_lock_rolls_back_the_whole_revision ... ok
+test changed_refresh_retires_citations_fts_vectors_and_preserves_document_organization ... ok
+test explicitly_selected_legacy_document_can_be_revised_without_backfilling_other_rows ... ok
+test foreign_stale_content_provenance_and_generated_snapshots_are_rejected ... ok
+test insertion_failure_rolls_back_old_chunk_citation_fts_and_vector_retirement ... ok
+test legacy_unrelated_rows_are_unchanged_and_unsupported_units_remain_lexical_only ... ok
+test malformed_native_cascade_schema_and_metadata_budget_refuse_before_retirement ... ok
+test missing_source_preserves_index_citations_and_first_timestamp_after_reopen ... ok
+test missing_source_rejects_foreign_stale_cancelled_and_revoked_snapshots ... ok
+test precancelled_and_revoked_revision_requests_preserve_existing_source ... ok
+test replace_source_collision_is_atomic_and_success_clears_generated_text ... ok
+test replacement_collision_preflight_is_exact_and_does_not_mutate_storage ... ok
+test same_bytes_forced_reindex_has_new_chunk_ids_and_invalidates_old_revision ... ok
+test unchanged_refresh_needs_no_parser_and_preserves_chunks_summary_and_vectors ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.79s
+
+     Running tests\language.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\language-192ac66a615e724e.exe)
+
+running 2 tests
+test original_normalization_scores_reliability_and_caller_results_match ... ok
+test pinned_detector_artifacts_match_original_capture_provenance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\organizer.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\organizer-98c1284662206452.exe)
+
+running 3 tests
+test original_limits_dates_corruption_and_utf16_boundaries ... ok
+test original_schema_encrypted_roundtrip_conflicts_and_failure_preserve_state ... ok
+test reads_actual_original_snapshot_and_matches_original_validation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests\scoped_retrieval.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\scoped_retrieval-68129f7a7f02d5bb.exe)
+
+running 3 tests
+test scoped_reads_reject_invalid_ids_and_cancelled_or_locked_tickets ... ok
+test selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen ... ok
+test unrelated_missing_vectors_do_not_block_an_indexed_document_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests\settings.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\settings-82c755e53979b721.exe)
+
+running 1 test
+test settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests\translation.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\translation-109595bd36c4284d.exe)
+
+running 3 tests
+test original_admission_and_empty_output_failure_boundaries ... ok
+test original_service_languages_prompts_budgets_and_successful_reassembly ... ok
+test original_utf16_byte_budget_boundaries_and_sentence_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests\translation_documents.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\translation_documents-2e30d84d91114190.exe)
+
+running 3 tests
+test generated_source_is_durable_before_indexing_and_never_replaces_source ... ok
+test original_translation_filename_boundaries ... ok
+test translation_document_join_limits_reject_without_truncating_or_mutating ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests\versioned_imports.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\versioned_imports-27d11ceaf573330a.exe)
+
+running 6 tests
+test cancellation_during_write_transaction_rolls_back_all_new_rows ... ok
+test original_sqlite_rows_and_lossless_input_survive_encrypted_restart ... ok
+test partial_schema_initialization_rolls_back_without_touching_sources ... ok
+test raw_bytes_idempotency_atomic_failure_cancellation_and_legacy_preservation ... ok
+test vector_admission_is_snapshot_bound_fail_closed_and_cascades ... ok
+test vector_binding_schema_requires_composite_key_and_cascade_before_commit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+
+     Running tests\writing.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\writing-fbb02c6619bc92d5.exe)
+
+running 3 tests
+test detector_boundary_preserves_utf16_and_does_not_guess_language ... ok
+test original_service_budgets_and_cleanup_match_actual_capture ... ok
+test twelve_original_prompts_match_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

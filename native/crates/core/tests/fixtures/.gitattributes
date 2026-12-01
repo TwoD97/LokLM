@@ -2,3 +2,4 @@ actual-qwen-vectors.json -text
 original-document-chunks.json text eol=lf
 writing-original.json -text
 language-original.json -text
+translation-original.json -text

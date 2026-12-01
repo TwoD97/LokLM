@@ -1,0 +1,211 @@
+{
+  "status": "native_ui_and_separate_gpu_functional_slice_quality_gaps_retained",
+  "full_parity": false,
+  "public_release": false,
+  "source_base": "8f5868cf81f371adc88b429b3b251db5d5877e13",
+  "source_change": "One UI closure capture clone; exact source hashes in build/result.json. Later supervisor-only UTF8 log read correction reconciled without rerunning inference.",
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\translation-native-validation-20261201-r3\\loklm-native.exe",
+    "sha256": "469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b",
+    "bytes": 56790016
+  },
+  "tests": {
+    "core": 38,
+    "inference": 30,
+    "desktop": 13,
+    "native_ui_phases": 6,
+    "application_clippy_and_wasm": true,
+    "dependency_warning_free": false
+  },
+  "screenshots_inspected": [
+    "ui/translation-light.png",
+    "ui/translation-dark.png"
+  ],
+  "visual_review": "Legible source/output, tabs, selectors, action buttons in both themes; synthetic script-like output displayed inert literally.",
+  "ui_positive_model_and_clipboard": "Explicit adapters; not actual native GUI model IPC or OS clipboard acceptance",
+  "actual_gpu_runtime": {
+    "runtime_exit_code": 0,
+    "cases": 5,
+    "case_languages": [
+      "de",
+      "en",
+      "ja"
+    ],
+    "cancel_ms": 162,
+    "lock_ms": 171,
+    "clean_request_after_revocation": true,
+    "hardware": "RTX5090",
+    "layers_requested": 33,
+    "full_offload_proven": false,
+    "quality_review_passed": false,
+    "inference_rerun": false
+  },
+  "quality_findings": [
+    {
+      "case": "de_en",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "en_de",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "ja_en",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "en_ja",
+      "review_status": "content_or_format_issue",
+      "issues": [
+        "Internal blank-paragraph boundary was removed; outer whitespace and identifiers remained."
+      ],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "de_en_multichunk",
+      "review_status": "content_or_format_issue",
+      "issues": [
+        "Repeated source sentences were collapsed within both chunks; content multiplicity is not preserved."
+      ],
+      "source_identifier_occurrences": 13,
+      "output_identifier_occurrences": 3
+    }
+  ],
+  "remaining": [
+    "Multichunk repetition preservation",
+    "Internal paragraph preservation",
+    "Actual native GUI model IPC",
+    "OS clipboard permission and success",
+    "On-demand provider loading and automatic semantic indexing",
+    "Broader translation quality review"
+  ],
+  "historical_preview_unchanged": true,
+  "owned_processes_remaining": 0,
+  "files": {
+    "build/core-clippy.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/core-clippy.log",
+      "bytes": 698,
+      "sha256": "df1d5e3a6df4dba2b6eb7e465575c1931028a3017472d8e359f54c6a623699c5"
+    },
+    "build/core-translation-storage.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/core-translation-storage.log",
+      "bytes": 6199,
+      "sha256": "2e576e4979a4e5890f3feb7960aa1f19652aa25f015ac078ed7ade434d626c82"
+    },
+    "build/desktop-clippy.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/desktop-clippy.log",
+      "bytes": 971,
+      "sha256": "13b85c0b184f270a4f3398c922a413404ad65b8d32d5e6f3cecfdf6cbc7bc189"
+    },
+    "build/inference-desktop-clippy.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/inference-desktop-clippy.log",
+      "bytes": 857,
+      "sha256": "44eccea0cbf92b36c22804be977c69bac831504291f817baa76beb9968ca332d"
+    },
+    "build/inference-desktop-tests.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/inference-desktop-tests.log",
+      "bytes": 5244,
+      "sha256": "7c746736166468f431fb7223393d8dcefeb771e2e4a4df55bc0c7bb7fb83e0af"
+    },
+    "build/native.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/native.log",
+      "bytes": 972,
+      "sha256": "9b9be3ebe58163a39b191b6635c2a95a2c1769d7a14e702e7f13c76c06d02c9e"
+    },
+    "build/ui-clippy.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/ui-clippy.log",
+      "bytes": 185,
+      "sha256": "3eeedc724f06e8dd06f6d8bfae7c9d192fc7c7904aa2f718e9898bb5b9e0c099"
+    },
+    "build/wasm.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/wasm.log",
+      "bytes": 383,
+      "sha256": "29ef6ca9cdeae5fc9951f010d62fdbef8f20c9aa691d494659adb259b098c867"
+    },
+    "build/result.json": {
+      "source": "native/artifacts/translation-native-validation-20261201-r3/result.json",
+      "bytes": 422824,
+      "sha256": "53b5b5f316cc29df63e92f8e9f8a4855fa33cc521e8158d1c9e98f4e91f07325"
+    },
+    "ui/supervisor.json": {
+      "source": "native/artifacts/translation-native-ui-20261201-r1/supervisor.json",
+      "bytes": 766,
+      "sha256": "d147ce5a645345cf9f52026b1632ed3b2cfb2d78727891109e04dfd8cc97d89a"
+    },
+    "ui/result.json": {
+      "source": "native/artifacts/translation-native-ui-20261201-r1/ui/result.json",
+      "bytes": 1171,
+      "sha256": "0109b231f4d556ad9d8f1996f715aae0011482b4a4ea0840cff547cdb6dfee62"
+    },
+    "ui/translation-light.png": {
+      "source": "native/artifacts/translation-native-ui-20261201-r1/ui/translation-light.png",
+      "bytes": 94082,
+      "sha256": "3e07ee98fab02b0475c4b185d784bbd095d79b79ed9a0777febed50aa47f8605"
+    },
+    "ui/translation-dark.png": {
+      "source": "native/artifacts/translation-native-ui-20261201-r1/ui/translation-dark.png",
+      "bytes": 94243,
+      "sha256": "5efc721f92921057346d44361977e9163a2f801cf4a5625014a6e4bcad8b9747"
+    },
+    "gpu/result.json": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/result.json",
+      "bytes": 420111,
+      "sha256": "ca2a6443d4929a550aca18e8d24949bec24ee6642755c853a69fd8ee7f04b078"
+    },
+    "gpu/runtime.log": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/runtime.log",
+      "bytes": 7153,
+      "sha256": "93f86b1c92ddac9c6dca90dfff241115e6508ebd5da8865bc05bb7bcca3ce0d0"
+    },
+    "gpu/clippy.log": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/clippy.log",
+      "bytes": 983,
+      "sha256": "1ef9e4212fee1d3e298ce961e950313c6c0cf172d7f28194fc9114aa4af5f6e7"
+    },
+    "gpu/build.log": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/build.log",
+      "bytes": 984,
+      "sha256": "ebf00480fe3731c88f989ed820b03cc7fbd7204bc0dafed0d804cca63c416893"
+    },
+    "gpu/reconciliation.json": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/reconciliation.json",
+      "bytes": 11706,
+      "sha256": "d7a5109a5160eda6dde85802a1858616740644989e0e7a86423dd5fb95559a6e"
+    },
+    "gpu/supervisor-source.py": {
+      "source": "native/artifacts/translation-gpu-validation-20261201-r1/supervisor-source.py",
+      "bytes": 11088,
+      "sha256": "c53b27988ecb19dca33a2bf5ef2b5d0cc31dea0b96fa130a165d1911c5e6893e"
+    },
+    "failures/r1-cached-diagnostic.json": {
+      "source": "native/artifacts/translation-native-validation-20261201/diagnostic-origin.json",
+      "bytes": 1062,
+      "sha256": "695782127becd0903e2666ea6cd23416b8af46985f38cd9482aa7388fe3802d3"
+    },
+    "failures/r1-result.json": {
+      "source": "native/artifacts/translation-native-validation-20261201/result.json",
+      "bytes": 416116,
+      "sha256": "85abb6ee4ae28a1fda9624ac8d171d28a30d8b85665ca2538ae563559e1579d2"
+    },
+    "failures/r2-result.json": {
+      "source": "native/artifacts/translation-native-validation-20261201-r2/result.json",
+      "bytes": 419867,
+      "sha256": "786e260024ff76f22d9069388c84aaf10a9b4574e32dd5e023b12e8e44c90bac"
+    },
+    "failures/r2-ui-clippy.log": {
+      "source": "native/artifacts/translation-native-validation-20261201-r2/ui-clippy.log",
+      "bytes": 2507,
+      "sha256": "9e73ab956579174394f9aea96c7ce4c94da441224325df2ffafe4687fecc677a"
+    }
+  }
+}

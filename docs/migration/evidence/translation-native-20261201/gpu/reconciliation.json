@@ -1,0 +1,273 @@
+{
+  "state": "completed_runtime_reconciled_without_rerun",
+  "automatic_wrapper_state_retained": "failed",
+  "runtime_exit_code": 0,
+  "raw_log_sha256": "93f86b1c92ddac9c6dca90dfff241115e6508ebd5da8865bc05bb7bcca3ce0d0",
+  "failed_wrapper_sha256": "ca2a6443d4929a550aca18e8d24949bec24ee6642755c853a69fd8ee7f04b078",
+  "completed_run_supervisor_sha256": "c53b27988ecb19dca33a2bf5ef2b5d0cc31dea0b96fa130a165d1911c5e6893e",
+  "current_source_difference": [
+    "native\\scripts\\validate-translation-gpu.py"
+  ],
+  "source_unchanged_during_runtime": true,
+  "owned_processes_after_cleanup": 0,
+  "inference_repeated": false,
+  "functional_smoke_cases": 5,
+  "mechanical_checks_passed": true,
+  "quality_review_passed": false,
+  "quality_review_scope": "Coordinator textual review of five synthetic DE/EN/JA cases; no broad accuracy, native GUI model IPC, OS clipboard, or performance claim.",
+  "quality_review": [
+    {
+      "case": "de_en",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "en_de",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "ja_en",
+      "review_status": "acceptable_in_this_small_fixture",
+      "issues": [],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "en_ja",
+      "review_status": "content_or_format_issue",
+      "issues": [
+        "Internal blank-paragraph boundary was removed; outer whitespace and identifiers remained."
+      ],
+      "source_identifier_occurrences": 1,
+      "output_identifier_occurrences": 1
+    },
+    {
+      "case": "de_en_multichunk",
+      "review_status": "content_or_format_issue",
+      "issues": [
+        "Repeated source sentences were collapsed within both chunks; content multiplicity is not preserved."
+      ],
+      "source_identifier_occurrences": 13,
+      "output_identifier_occurrences": 3
+    }
+  ],
+  "runtime_records": [
+    {
+      "capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 2729969664,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 401408000,
+            "model_bytes": 3412462080,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 101844224
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 2729969664,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=33:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 33,
+          "weight_regions": 426
+        },
+        "model_loaded": true,
+        "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+        "supported_operations": {
+          "embed": false,
+          "generate": true,
+          "generate_checked": true,
+          "rerank": false
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "observed_device_name": "CUDA0",
+      "phase": "loaded"
+    },
+    {
+      "case": "de_en",
+      "completed": 1,
+      "phase": "progress",
+      "total": 1
+    },
+    {
+      "case": "de_en",
+      "chunks": 1,
+      "detected": "de",
+      "elapsed_ms": 6611,
+      "factual_syntax_smoke": true,
+      "phase": "translation",
+      "quality_review": "pending",
+      "raw": [
+        "**ALPHA-47** will take place on Tuesday at 10:30. Please bring the report with you.\n\nFurther information: https://example.invalid/alpha"
+      ],
+      "sentences": 3,
+      "source": "  **ALPHA-47** findet am Dienstag um 10:30 statt. Bitte bringt den Bericht mit.\n\nWeitere Informationen: https://example.invalid/alpha\n  ",
+      "target": "en",
+      "text": "  **ALPHA-47** will take place on Tuesday at 10:30. Please bring the report with you.\n\nFurther information: https://example.invalid/alpha\n  "
+    },
+    {
+      "case": "en_de",
+      "completed": 1,
+      "phase": "progress",
+      "total": 1
+    },
+    {
+      "case": "en_de",
+      "chunks": 1,
+      "detected": "en",
+      "elapsed_ms": 351,
+      "factual_syntax_smoke": true,
+      "phase": "translation",
+      "quality_review": "pending",
+      "raw": [
+        "Das ALPHA-47-Meeting beginnt am Dienstag um 10:30 Uhr. Bringen Sie den Bericht mit.\n\nDetails: https://example.invalid/alpha"
+      ],
+      "sentences": 3,
+      "source": "  The ALPHA-47 meeting starts on Tuesday at 10:30. Bring the report.\n\nDetails: https://example.invalid/alpha\n  ",
+      "target": "de",
+      "text": "  Das ALPHA-47-Meeting beginnt am Dienstag um 10:30 Uhr. Bringen Sie den Bericht mit.\n\nDetails: https://example.invalid/alpha\n  "
+    },
+    {
+      "case": "ja_en",
+      "completed": 1,
+      "phase": "progress",
+      "total": 1
+    },
+    {
+      "case": "ja_en",
+      "chunks": 1,
+      "detected": "ja",
+      "elapsed_ms": 327,
+      "factual_syntax_smoke": true,
+      "phase": "translation",
+      "quality_review": "pending",
+      "raw": [
+        "The ALPHA-47 meeting will begin on Tuesday at 10:30. Please bring the report.\n\nDetails: https://example.invalid/alpha"
+      ],
+      "sentences": 3,
+      "source": "  ALPHA-47の会議は火曜日の10:30に始まります。報告書を持参してください。\n\n詳細: https://example.invalid/alpha\n  ",
+      "target": "en",
+      "text": "  The ALPHA-47 meeting will begin on Tuesday at 10:30. Please bring the report.\n\nDetails: https://example.invalid/alpha\n  "
+    },
+    {
+      "case": "en_ja",
+      "completed": 1,
+      "phase": "progress",
+      "total": 1
+    },
+    {
+      "case": "en_ja",
+      "chunks": 1,
+      "detected": "en",
+      "elapsed_ms": 335,
+      "factual_syntax_smoke": true,
+      "phase": "translation",
+      "quality_review": "pending",
+      "raw": [
+        "ALPHA-47 会議は火曜日 10:30 に始まります。報告書を持参してください。詳細：https://example.invalid/alpha"
+      ],
+      "sentences": 3,
+      "source": "  The ALPHA-47 meeting starts on Tuesday at 10:30. Bring the report.\n\nDetails: https://example.invalid/alpha\n  ",
+      "target": "ja",
+      "text": "  ALPHA-47 会議は火曜日 10:30 に始まります。報告書を持参してください。詳細：https://example.invalid/alpha\n  "
+    },
+    {
+      "case": "de_en_multichunk",
+      "completed": 1,
+      "phase": "progress",
+      "total": 2
+    },
+    {
+      "case": "de_en_multichunk",
+      "completed": 2,
+      "phase": "progress",
+      "total": 2
+    },
+    {
+      "case": "de_en_multichunk",
+      "chunks": 2,
+      "detected": "de",
+      "elapsed_ms": 834,
+      "factual_syntax_smoke": true,
+      "phase": "translation",
+      "quality_review": "pending",
+      "raw": [
+        "# ALPHA-47\n\nThe ALPHA-47 meeting begins on Tuesday at 10:30. Please bring the report with you. The address is https://example.invalid/alpha.",
+        "The ALPHA-47 meeting begins on Tuesday at 10:30. Please bring the report with you. The address is https://example.invalid/alpha."
+      ],
+      "sentences": 37,
+      "source": "  # ALPHA-47\n\nDas Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. \n\nDas Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. Das Treffen ALPHA-47 beginnt am Dienstag um 10:30. Bitte bringt den Bericht mit. Die Adresse lautet https://example.invalid/alpha. \n  ",
+      "target": "en",
+      "text": "  # ALPHA-47\n\nThe ALPHA-47 meeting begins on Tuesday at 10:30. Please bring the report with you. The address is https://example.invalid/alpha. \n\nThe ALPHA-47 meeting begins on Tuesday at 10:30. Please bring the report with you. The address is https://example.invalid/alpha. \n  "
+    },
+    {
+      "phase": "after_revocation",
+      "raw": "# ALPHA-47\n\nThe ALPHA-47 meeting begins on Tuesday at 10:30. Please bring the report with you. The address is https://example.invalid/alpha."
+    },
+    {
+      "cancel_ms": 162,
+      "clean_request_after_revocation": true,
+      "full_offload_proven": false,
+      "lock_ms": 171,
+      "phase": "complete",
+      "quality_review": "pending",
+      "synthetic": true,
+      "translations": 5
+    }
+  ],
+  "remaining": [
+    "Multichunk repetition preservation",
+    "Internal paragraph preservation",
+    "Actual native GUI model IPC",
+    "OS clipboard permission and success",
+    "On-demand provider loading and automatic semantic indexing",
+    "Broader translation quality review"
+  ]
+}

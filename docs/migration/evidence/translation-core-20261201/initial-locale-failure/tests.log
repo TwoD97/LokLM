@@ -1,0 +1,34 @@
+info: syncing channel updates for stable-x86_64-pc-windows-msvc
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: removing previous version of component clippy
+info: removing previous version of component rust-std for target wasm32-unknown-unknown
+info: removing previous version of component rustfmt
+info: removing previous version of component cargo
+info: removing previous version of component rust-std
+info: removing previous version of component rustc
+info: downloading 7 components
+warn: could not delete temp file C:\Users\denys\.rustup\tmp\uucj974xauz67hp__file (Access is denied. (os error 5))
+   Compiling loklm-core v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\core)
+    Finished `release` profile [optimized] target(s) in 23.29s
+     Running tests\translation.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\translation-a8a3d13d36768041.exe)
+
+running 3 tests
+test original_admission_and_empty_output_failure_boundaries ... ok
+test original_service_languages_prompts_budgets_and_successful_reassembly ... ok
+test original_utf16_byte_budget_boundaries_and_sentence_counts ... FAILED
+
+failures:
+
+---- original_utf16_byte_budget_boundaries_and_sentence_counts stdout ----
+
+thread 'original_utf16_byte_budget_boundaries_and_sentence_counts' (41496) panicked at crates\core\tests\translation.rs:13:5:
+assertion failed: original["sentenceLocale"].as_str().unwrap().starts_with("en")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    original_utf16_byte_budget_boundaries_and_sentence_counts
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p loklm-core --test translation`
