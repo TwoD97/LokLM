@@ -1,0 +1,13 @@
+{
+  "state": "owned_helper_closed",
+  "utc": "2026-12-01T19:35:47Z",
+  "supervisor_pid": 19440,
+  "job_handle_in_supervisor": 352,
+  "job_pids_before": [
+    27816
+  ],
+  "compiler_child_exit_code": 0,
+  "helper_path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\vctip.exe",
+  "reason": "Successful Cargo check left only the MSVC telemetry helper alive; no compiler or model process is being stopped.",
+  "helper_exit_requested": 0
+}

@@ -1,0 +1,144 @@
+{
+  "state": "finished",
+  "started_utc": "2026-12-01T18:52:18Z",
+  "time_limit_seconds": 5400,
+  "free_memory_floor_bytes": 6442450944,
+  "target": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+  "argv": [
+    "cargo",
+    "check",
+    "--offline",
+    "--locked",
+    "--no-default-features",
+    "--features",
+    "cuda",
+    "--all-targets",
+    "-j",
+    "1",
+    "-vv"
+  ],
+  "partial_target_before": {
+    "manifest_sha256": "fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28",
+    "file_count": 39,
+    "bytes": 109129095,
+    "coverage": "Completed Candle native/PTX outputs, cache, ptx.rs and Cargo Candle fingerprints only; not a duplicate full-target hash inventory",
+    "native_checkpointed": 15,
+    "ptx_checkpointed": 11
+  },
+  "initial_disk_free_bytes": 37237698560,
+  "before": {
+    "files": 876,
+    "lock_sha256": {
+      "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+      "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+      "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+      "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+      "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+    },
+    "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+    "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+    "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+    "audited_build_sources": {
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+    },
+    "adapter_identity": {
+      "commit": "61ac05ce6ca859c03b5b12a186ff0a296d536674",
+      "repository_tree": "421eabc514d336f19afe838493fb110945256ab5",
+      "adapter_tree": "c6f274a15be004e5f33e30f56c15a37f382cad19"
+    },
+    "adapter_clean": true
+  },
+  "initial_free_bytes": 12382707712,
+  "affinity_mask": 3,
+  "environment_overrides": {
+    "CARGO_TARGET_DIR": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\target-sdk-20261121-attempt1",
+    "CARGO_BUILD_JOBS": "1",
+    "CARGO_NET_OFFLINE": "true",
+    "CUDA_HOME": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+    "CUDA_PATH": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3",
+    "CUDAFORGE_HOME": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm80\\cudaforge",
+    "CUDAFORGE_THREADS": "1",
+    "RAYON_NUM_THREADS": "1",
+    "CUDA_COMPUTE_CAP": "120a",
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_NO_LAZY_FETCH": "1",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "protocol.allow",
+    "GIT_CONFIG_VALUE_0": "never",
+    "NVCC_APPEND_FLAGS": "-Xcompiler=/Zc:preprocessor --verbose"
+  },
+  "pid": 17648,
+  "child_wait_before": {
+    "event": "before_child_wait",
+    "monotonic_seconds": 357408.64,
+    "utc": "2026-12-01T19:35:47.531773+00:00",
+    "elapsed_seconds": 2608.5780000000377
+  },
+  "child_wait_after": {
+    "event": "after_child_wait",
+    "monotonic_seconds": 357408.64,
+    "utc": "2026-12-01T19:35:47.531773+00:00",
+    "elapsed_seconds": 2608.5780000000377,
+    "exit_code": 0
+  },
+  "quiescence_before": {
+    "event": "before_job_quiescence_wait",
+    "monotonic_seconds": 357408.64,
+    "utc": "2026-12-01T19:35:47.531773+00:00",
+    "elapsed_seconds": 2608.5780000000377
+  },
+  "quiescence_after": {
+    "event": "after_job_quiescence_wait",
+    "monotonic_seconds": 357408.64,
+    "utc": "2026-12-01T19:35:47.531773+00:00",
+    "elapsed_seconds": 2608.5780000000377,
+    "active_processes": 0
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 2608.578,
+  "minimum_free_bytes": 9979166720,
+  "owned_active_processes": 0,
+  "telemetry_delivery": {
+    "dropped": 0,
+    "errors": 0,
+    "delivered": 532,
+    "pending": 0,
+    "writer_alive": false
+  },
+  "after": {
+    "files": 876,
+    "lock_sha256": {
+      "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+      "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+      "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+      "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+      "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+    },
+    "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+    "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+    "source_plan_sha256": "51a92477602834d6f8b9470f6a3b0f5f1ac485d7e08bde48c972781eb95490be",
+    "audited_build_sources": {
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\compute_cap.rs": "4623b6dc8925599569d4c8a480896d7259945238b6db02ac4e50ffbf4b79d92a",
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\cudaforge-0.1.6\\src\\builder.rs": "dca84c46724d92edbb20dcca16ef7b34f625d1f985891a3b6cca96c5ee28b6f8",
+      "C:\\Users\\denys\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\candle-kernels-0.11.1\\build.rs": "aab4cf3bf981980e3a907692138122d9a5e50c293de7e4813443f23132efb49e",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-core\\build.rs": "2bcb5905d819e6f7907ebfee4f686aa1186e63c166d06b6794906c80617b7d6d",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\build.rs": "204bd8b5ba46b6aca6d7b97d1ef156538a3e240fa52bcef5ca1fe36d471b72e1",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-quant\\src\\build_support\\cuda_toolkit.rs": "b5ba37a3f0507a5ca9d160700848b0d5a6a7381fbe518a2c06fc11ff09616256",
+      "C:\\Users\\denys\\.cargo\\git\\checkouts\\mistral.rs-d7a5d833e16ad691\\fb4cdc3\\mistralrs-paged-attn\\build.rs": "c2b63b5704877b68fe7a377b3e3b12dfaf9729caf422865b910f3ffbfd68fd42"
+    },
+    "adapter_identity": {
+      "commit": "61ac05ce6ca859c03b5b12a186ff0a296d536674",
+      "repository_tree": "421eabc514d336f19afe838493fb110945256ab5",
+      "adapter_tree": "c6f274a15be004e5f33e30f56c15a37f382cad19"
+    },
+    "adapter_clean": true
+  },
+  "host_preprocessor_command_count": 0,
+  "target_bytes": 1874789881
+}

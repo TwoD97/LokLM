@@ -59,8 +59,10 @@ all application persistence fixtures or establish upstream SDK compatibility.
 
 ## Remaining engine acceptance
 
-The actual SDK transport, CUDA/Metal dependencies and SDK topology/cancellation
-tests remain uncompiled. No backend/device initialization, model access/inference,
+At this historical policy checkpoint the actual SDK transport, CUDA/Metal
+dependencies and SDK topology/cancellation tests remained uncompiled. The later
+CUDA all-target check passed on 2026-12-01; see SDK_CHECK_RESULT.md for exact
+source, logs and limits. It did not link or execute those tests. No backend/device initialization, model access/inference,
 GPU execution observation, UI operation or complete-process footprint measurement
 occurred. Checked bounded128-to-schema composition, baseline GGUF embedding and
 reranker support, verified model ownership/loading and application routing remain

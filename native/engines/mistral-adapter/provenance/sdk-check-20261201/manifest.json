@@ -1,0 +1,43 @@
+{
+  "source_directory": "C:/Users/denys/AppData/Local/LokLM-build-cache/mistral-fb4cdc3-sm120a/resume-after-notes-20261201-r2",
+  "source_commit": "61ac05ce6ca859c03b5b12a186ff0a296d536674",
+  "kind": "CUDA all-target cargo check only",
+  "model_execution": false,
+  "files": [
+    {
+      "file": "queue.json",
+      "bytes": 4458,
+      "sha256": "21e1bb1eb902be927e832109de43f6bb4f1fc25250c15c69c2efb80f5b2b95c7"
+    },
+    {
+      "file": "status.json",
+      "bytes": 7837,
+      "sha256": "1425a34fe673a1eb596f32fffa5ca7445e3b83ce53fce19a9240438cc1c74486"
+    },
+    {
+      "file": "completed-cache-identity.json",
+      "bytes": 16246,
+      "sha256": "fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28"
+    },
+    {
+      "file": "host-command-evidence.json",
+      "bytes": 127,
+      "sha256": "6c8b46757886f50b695d7b3318b9360a77e8dcbb3c3fe9e5fe62a5d429f00142"
+    },
+    {
+      "file": "owned-vctip-cleanup.json",
+      "bytes": 521,
+      "sha256": "ed198eff43a31d08c24cb181566beddf663097de49922d7926cb2313115627ca"
+    },
+    {
+      "file": "timing-events.jsonl",
+      "bytes": 127246,
+      "sha256": "11992f7c20808a8bf80fe021bd65c0f7230d41cab2d938e008b248b07e0285eb"
+    },
+    {
+      "file": "build.log",
+      "bytes": 3505198,
+      "sha256": "17809a380d6e8e04c8ef6515efb6c77a84a96ec4decbc105129a84f3f3102351"
+    }
+  ]
+}
