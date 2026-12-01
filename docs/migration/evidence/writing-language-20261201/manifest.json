@@ -1,0 +1,25 @@
+{
+  "source_commit": "8b62c873d9d578c93fb72349de9dacfea4486744",
+  "model_execution": false,
+  "tests": 5,
+  "reference_language_cases": 610,
+  "writing_cases": 67,
+  "prompts": 12,
+  "files": [
+    {
+      "file": "result.json",
+      "bytes": 3896,
+      "sha256": "a4682ab94f35a1952251950c8dfe18415aa18f93921a5d4ee4a9d9f53563b301"
+    },
+    {
+      "file": "tests.log",
+      "bytes": 1703,
+      "sha256": "0446380e8e6ff69269d4f0d509a37bd95d64d019dc249f9737304be9d085c267"
+    },
+    {
+      "file": "clippy.log",
+      "bytes": 817,
+      "sha256": "0ae1b635363b7c6a0db822a762a1f669b5531bb8834f175f253adf7f47760781"
+    }
+  ]
+}

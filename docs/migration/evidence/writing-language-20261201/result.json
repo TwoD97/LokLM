@@ -1,0 +1,89 @@
+{
+  "state": "passed",
+  "source": {
+    "head": "8b62c873d9d578c93fb72349de9dacfea4486744",
+    "worktree": "",
+    "sha256": {
+      "native/Cargo.lock": "4e053e7d19906b279401830e6302b00728602fb57a9f0462efed18050290bcc5",
+      "native/crates/core/src/lib.rs": "79c698b702c1bebc37b67d126bfd25998f06647ec779479c3a2befeab02cdb74",
+      "native/crates/core/src/qa.rs": "301cca8e0f294d3ad37be7245c717131f05899bbcc9a717f02fc72d112473afd",
+      "native/crates/core/src/writing.rs": "cd8edd2ac2ddde1b97037de2c2aed007161bfd87c616a155e4872a26b089bb82",
+      "native/crates/core/tests/writing.rs": "0dd135bfa462e7c9305e1da36c43ca56d1c8525225f471b54257b06556f1c693",
+      "native/crates/core/tests/fixtures/writing-original.json": "da8eccb79dce9b125f45b4716f17474395a7f7e1617716c6bb5e289b8702c8dd",
+      "native/crates/core/src/language.rs": "34f7546dff9ed9a665a1af2462d3ad44132c39b65e78d003bf06d4d717ce6924",
+      "native/crates/core/tests/language.rs": "7d36e364404275d6eb8196aa2c18078d7a0cb141a64af429ced11bd7f8014391",
+      "native/crates/core/tests/fixtures/language-original.json": "dd50937b348a8c452ac54b7b22e08c4d826976c7515a2915b019ad60abefb4e9",
+      "native/crates/core/vendor/eld-original/.gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "native/crates/core/vendor/eld-original/LICENSE": "15a78c262700061d71622488f313a99112cc11b5d26b3de3f74558ded8524431",
+      "native/crates/core/vendor/eld-original/metadata.json": "60f46ee39b0aa452918897b6aaa03eba0a12e7d41c9fdaaedfe1fbb33bbc6b66",
+      "native/crates/core/vendor/eld-original/ngrams.bin": "8370c2103a824ebaa07d732bcb2dce9dd57c75ab015a93b027e306b493bb701e",
+      "native/crates/core/vendor/eld-original/PROVENANCE.json": "e4c6154dd752a50439b60d7b1630daf693bd92e5a64f4f5bbd91393a7246d56e",
+      "native/crates/core/vendor/eld-original/unicode-flags.bin": "77a764ecb3f4696f72b67ae5e2c08e062e9c8d41b35825ddaf3ff6f05b503174"
+    }
+  },
+  "after": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\tasks-calendar-validation-20261201-r3",
+  "model_execution": false,
+  "phases": [
+    {
+      "name": "tests",
+      "argv": [
+        "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "-j",
+        "1",
+        "-p",
+        "loklm-core",
+        "--no-default-features",
+        "--test",
+        "writing",
+        "--test",
+        "language"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "clippy",
+      "argv": [
+        "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "-j",
+        "1",
+        "-p",
+        "loklm-core",
+        "--no-default-features",
+        "--test",
+        "writing",
+        "--test",
+        "language",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "updated_utc": "2026-12-01T19:51:55Z",
+  "toolchain": {
+    "version": "1.95.0-x86_64-pc-windows-msvc",
+    "rustc_verbose": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "cargo": "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe"
+  },
+  "phase": "clippy",
+  "elapsed_seconds": 37.328,
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true
+}

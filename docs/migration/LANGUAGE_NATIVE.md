@@ -1,7 +1,13 @@
 # Original language detection port
 
-Source preparation, 2026-12-01. Compiler and behavioral validation are pending.
+Validated on 2026-12-01 at `8b62c873`: all 610 original cases and artifact hashes
+pass, along with the three Writing test groups and strict Clippy. Exact logs are
+in `evidence/writing-language-20261201`; the supervisor took 37.328 seconds,
+recorded unchanged source and zero owned processes. The five tests include many
+reference rows; these counts do not represent independent model-quality trials.
 No desktop caller, model, GPU, dependency or lockfile change is included.
+The logs retain repeated stable-rustup update text despite measured compiler
+1.95.0. Its origin is unresolved; no toolchain-network absence claim is made.
 
 `core::language` ports the original default ELD 2.0.3 L60 detector and application
 DE/EN response fallback, ISO and chunk-language wrappers. The original source is
