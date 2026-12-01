@@ -248,7 +248,7 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 <Show when=move||!error.get().is_empty()><p class="error" role="alert">{move||error.get()}</p></Show>
                 <p class="organizer__save-state" role="status">{move||if ui.busy.get(){"Working…".into()}else{message.get()}}</p>
                 <div class="organizer__list-toolbar"><div class="organizer__filters" role="group" aria-label="Task filter">
-                    {[ ("open","Open"),("all","All"),("completed","Completed") ].into_iter().map(|(value,label)|{let ed=filters.clone();view!{<button aria-pressed=move||filter.get()==value disabled=move||ui.busy.get() on:click=move|_|{
+                    {[ ("open","Open"),("all","All"),("completed","Completed") ].into_iter().map(|(value,label)|{let ed=filters.clone();view!{<button aria-pressed=move||(filter.get()==value).to_string() disabled=move||ui.busy.get() on:click=move|_|{
                         if filter.get_untracked()==value{return;}
                         visible.set(100);
                         if ed.dirty(){pending.set(Some(Action::Filter(value)));}else{ed.apply(Action::Filter(value));}
