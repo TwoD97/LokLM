@@ -17,6 +17,7 @@ pub mod ordered_json;
 #[cfg(feature = "storage")]
 pub mod organizer;
 pub mod qa;
+pub mod quiz;
 pub mod retrieval;
 pub mod session;
 #[cfg(feature = "storage")]
