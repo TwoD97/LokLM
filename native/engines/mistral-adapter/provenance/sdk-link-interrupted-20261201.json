@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "state": "interrupted_by_orca_restart",
+  "last_heartbeat": "2026-12-01T20:44:27Z",
+  "last_elapsed_seconds": 95.484,
+  "source_head": "2064caf8b75de4518c833c26c1840b993ea0eb63",
+  "owner_pid": 32252,
+  "owner_present_after_restart": false,
+  "matching_compiler_processes_after_restart": 0,
+  "completed_link": false,
+  "model_execution": false,
+  "artifacts_retained": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-mistral-engine\\native\\engines\\mistral-adapter\\artifacts\\sdk-link-20261201",
+  "build_log_sha256": "d8a131f08aabeb8a26d6a9527bd890a0ae471f29ee473da7a38acdd108d1426f",
+  "status_sha256": "ec6a466fbfcb22a148508b90d0d9cc1e22b4491834d4e6937f7457b6c931a2b4"
+}

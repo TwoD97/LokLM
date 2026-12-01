@@ -231,3 +231,6 @@ tests/bench/*.log
 
 # PyTorch embedder sidecar (local experiment, not part of the app build)
 sidecars/embedder/
+
+# Supervised local SDK compile/link logs; curated evidence is in provenance.
+/native/engines/mistral-adapter/artifacts/
