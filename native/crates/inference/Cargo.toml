@@ -34,3 +34,7 @@ required-features = ["engine-llama"]
 [[example]]
 name = "synthetic"
 required-features = ["engine-llama"]
+
+[[example]]
+name = "writing"
+required-features = ["engine-llama"]

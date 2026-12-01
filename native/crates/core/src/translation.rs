@@ -8,6 +8,30 @@ pub const MAX_INPUT_UNITS: usize = 200_000;
 pub const VERSION: &str = "loklm-original-translation-v1";
 include!("translation_languages.rs");
 
+/// Original saveDocument filename transform, including the 100 UTF16-unit
+/// boundary. SQLite/Node replaces a cut lone surrogate with U+FFFD.
+pub fn saved_title(title: &str, target: &str) -> Result<String, TranslationError> {
+    admit("", target)?;
+    let extension = regex::Regex::new(r"(?i)\.[a-z0-9]{1,8}$").expect("fixed extension pattern");
+    let base = extension.replace(title, "");
+    let clean: String = base
+        .chars()
+        .map(|c| {
+            if "\\/:*?\"<>|\r\n".contains(c) {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let units: Vec<_> = clean.encode_utf16().take(100).collect();
+    let base = String::from_utf16_lossy(trim(&units));
+    Ok(format!(
+        "{} ({target}).md",
+        if base.is_empty() { "document" } else { &base }
+    ))
+}
+
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum TranslationError {
     #[error("Translation accepts up to 200,000 characters at a time.")]

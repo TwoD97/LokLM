@@ -265,6 +265,23 @@ enum Request {
         text: String,
         mode: loklm_core::writing::Mode,
     },
+    TranslationLanguages,
+    TranslationDocumentText {
+        workspace: u64,
+        document_id: i64,
+    },
+    TranslateText {
+        text: String,
+        target: String,
+        locale: String,
+        stream: tauri::ipc::JavaScriptChannelId,
+    },
+    SaveTranslation {
+        workspace: u64,
+        title: String,
+        text: String,
+        target: String,
+    },
     Index,
     Ask {
         workspace: u64,
@@ -1077,6 +1094,125 @@ impl Runtime {
                         Request::UnloadModels => {
                             live.unload_models();
                             Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
+                        }
+                        Request::TranslationLanguages => Ok(
+                            json!({"languages":loklm_core::translation::LANGUAGES.iter().map(|(code,name)|json!({"code":code,"name":name})).collect::<Vec<_>>()}),
+                        ),
+                        Request::TranslationDocumentText {
+                            workspace,
+                            document_id,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let (title, text) = live
+                                .store
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .translation_document_text(document_id, &ticket)?;
+                            Ok(
+                                json!({"title":title,"text":text,"document_id":document_id,"workspace":workspace,"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::TranslateText {
+                            text,
+                            target,
+                            locale,
+                            stream,
+                        } => {
+                            use loklm_core::translation;
+                            let text = Zeroizing::new(text);
+                            translation::admit(&text, &target)
+                                .map_err(|e| Error::Invalid(e.to_string()))?;
+                            if locale.len() > 80 {
+                                return Err(Error::Invalid("Invalid sentence locale".into()));
+                            }
+                            let started = Instant::now();
+                            let blank = loklm_core::writing::source(&text).is_err();
+                            let model = if blank {
+                                None
+                            } else {
+                                Some(live.generator.as_ref().ok_or_else(||Error::Invalid("model_not_ready: Load the selected generation model in Settings first.".into()))?)
+                            };
+                            let plan =
+                                translation::prepare_with_locale(&text, &target, 4096, &locale)
+                                    .map_err(|e| Error::Invalid(e.to_string()))?;
+                            let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
+                            let stream = stream.channel_on::<_, Value>(window.as_ref().clone());
+                            let progress = |completed| -> Result<()> {
+                                ticket.check()?;
+                                stream.send(json!({"completed":completed,"total":plan.requests.len(),"epoch":ticket.epoch()})).map_err(|_|Error::Revoked)?;
+                                ticket.check()
+                            };
+                            progress(0)?;
+                            let mut output = Zeroizing::new(Vec::<String>::new());
+                            let mut bytes = 0usize;
+                            for chunk in &plan.requests {
+                                ticket.check()?;
+                                let raw = Zeroizing::new(
+                                    model.ok_or(Error::Revoked)?.generate_translation(
+                                        translation::SYSTEM_PROMPT,
+                                        &chunk.prompt,
+                                        chunk.max_tokens,
+                                        &ticket,
+                                    )?,
+                                );
+                                bytes = bytes.saturating_add(raw.len());
+                                if bytes > 16 * 1024 * 1024 {
+                                    return Err(Error::Invalid(
+                                        "Translation output exceeds 16 MiB".into(),
+                                    ));
+                                }
+                                output.push(raw.to_string());
+                                progress(output.len())?;
+                            }
+                            let result = Zeroizing::new(
+                                plan.finish(&output)
+                                    .map_err(|e| Error::Invalid(e.to_string()))?,
+                            );
+                            ticket.check()?;
+                            Ok(
+                                json!({"translation":{"text":result.as_str(),"detected":plan.detected,"sentences":plan.sentences,"ms":if blank {0}else{started.elapsed().as_millis()}},"epoch":ticket.epoch()}),
+                            )
+                        }
+                        Request::SaveTranslation {
+                            workspace,
+                            title,
+                            text,
+                            target,
+                        } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let text = Zeroizing::new(text);
+                            if title.encode_utf16().count() > 4096 {
+                                return Err(Error::Invalid(
+                                    "Translation title exceeds limit".into(),
+                                ));
+                            }
+                            let title = loklm_core::translation::saved_title(&title, &target)
+                                .map_err(|e| Error::Invalid(e.to_string()))?;
+                            let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                            // Source commit deliberately precedes indexing. Cancel/lock after
+                            // this point can suppress the reply but cannot lose the only copy.
+                            let id = store.create_generated_markdown(&title, &text, &ticket)?;
+                            let indexing = (|| -> Result<()> {
+                                let revision = store.document_revision(id, &ticket)?;
+                                let chunks =
+                                    loklm_core::chunking::chunk_markdown_checked(&text, &ticket)?;
+                                store.revise_document(
+                                    &revision,
+                                    RevisionMode::Reindex,
+                                    RevisionInput {
+                                        source_bytes: text.as_bytes(),
+                                        chunks: Some(&chunks),
+                                        source_mtime: None,
+                                    },
+                                    &ticket,
+                                )?;
+                                Ok(())
+                            })();
+                            ticket.check()?;
+                            let message=match indexing {Ok(())=>"Saved as a new document. Index the workspace to add semantic search.".to_owned(),Err(e)=>format!("Saved source safely; indexing failed: {e}. Reindex the new document to retry.")};
+                            Ok(
+                                json!({"saved_title":title,"saved_document":id,"documents":store.list(&ticket)?,"message":message,"epoch":ticket.epoch()}),
+                            )
                         }
                         Request::WriteText { text, mode } => {
                             use loklm_core::{qa, writing};

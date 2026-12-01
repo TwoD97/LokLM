@@ -9,6 +9,7 @@ mod notes;
 mod organizer_dates;
 mod reader;
 mod tasks;
+mod translation;
 mod views;
 mod writing;
 

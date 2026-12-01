@@ -60,3 +60,45 @@ unchanged. No native Translation view or generated translation is claimed tested
    preserve names/numbers/URLs/Markdown, cancel a multichunk request, reject late
    progress on lock/navigation and save a separate document without changing
    its source. Synthetic provider text is not generated-quality evidence.
+
+## Native integration snapshot (not yet compiled)
+
+The native caller and original-style view are now prepared: text/document modes,
+all target languages, explicit Intl sentence locale, actual IPC progress, stop,
+literal output, clipboard retirement, linked scrolling and a separate generated
+Markdown document. The document selector uses the active native workspace and
+switches that workspace explicitly. Settings currently has no complete original
+language/provider selection; English is the UI/default target until that parity
+slice. Model readiness currently requires a generator loaded through Settings.
+
+`create_generated_markdown` commits encrypted source before any parsing/indexing.
+The existing guarded reindex transaction then adds passages; a failure leaves the
+source recoverable through Reindex. Semantic indexing still uses the native
+Index action. It does not claim the original automatic embedding queue yet.
+Translation generation uses the original 4096 utility context and permits the
+actual 2176-token ceiling with complete-output and observed GPU checks; Writing's
+8192/2048 behaviour is unchanged.
+
+New storage tests cover restart, failed index retaining the source, separate IDs,
+unchanged original revision, cancellation, encrypted bytes and oversized indexed
+text rejection. The document-text reader joins all stored chunks in original
+ordinal order, retains overlap and rejects oversized input rather than truncating.
+Native no-model acceptance is prepared in `normal-translation.mjs`: real boundary,
+channel, document read/save/restart checks plus explicitly synthetic translations
+and clipboard responses. No positive model/UI or OS clipboard result is claimed.
+These integration tests, the new normal build and screenshots are pending.
+
+### Additional manual testing
+
+4. After the Mistral compiler lease is released, run the pinned bounded
+   `build-translation-preview.py --output native/artifacts/<fresh-build>`.
+   Expect core storage/reference tests, inference/desktop tests, strict Clippy,
+   WASM and normal CUDA build; no model is loaded during this command.
+5. Run `supervise-translation.py --build <build> --output <fresh-output>`.
+   Verify both Text and Document modes, exact literal output, source preservation,
+   saved new document after restart, cancellation and lock, and inspect both theme
+   screenshots. Positive translation/copy are explicitly in-page adapters.
+6. Separately load the pinned Qwen4B on an explicitly selected GPU in Settings.
+   Translate DE/EN/CJK text with names, numbers, links and multiple paragraphs.
+   Check every actual output, progress, stop, lock and a clean subsequent request.
+   Save a translation, restart and reindex it; its source document must not change.
