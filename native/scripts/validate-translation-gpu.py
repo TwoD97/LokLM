@@ -146,7 +146,7 @@ def main():
                                         elapsed_seconds=round(time.monotonic() - phase_start, 3)))
             if child.returncode:
                 raise RuntimeError(phase + ' failed; preserve exact log, no retry')
-        records = [json.loads(line) for line in (output / 'runtime.log').read_text().splitlines() if line.startswith('{')]
+        records = [json.loads(line) for line in (output / 'runtime.log').read_text(encoding='utf-8').splitlines() if line.startswith('{')]
         if not records or records[-1].get('phase') != 'complete' or records[-1]['translations'] != 5:
             raise RuntimeError('Missing complete five-case runtime report')
         report['runtime_records'] = records

@@ -1,4 +1,65 @@
-# Translation boundary preparation
+# Translation implementation and acceptance
+
+## Current evidence — 2026-12-01
+
+The normal executable is 56,790,016 bytes, SHA256
+`469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b`.
+It includes the integrated source plus one compiler-required clone of the
+document selector's captured editor. The original fixture was unchanged.
+The final bounded build passed 38 core, 30 inference and 13 desktop tests,
+application/core/UI Clippy, WASM and normal CUDA compilation in 280.015 seconds.
+Existing dependency warnings remain; this is not a warning-free dependency claim.
+
+Six native UI phases passed in 18.062 seconds, including actual backend boundaries,
+document read/save/restart, cancellation before delayed publication, durable save
+uncertainty, lock and late results. Both theme screenshots were inspected and are
+legible. Positive translated output and clipboard responses used explicit in-page
+adapters; no actual native GUI model IPC or OS clipboard success is claimed.
+
+A separate actual pinned Qwen4B CUDA run completed five DE/EN/JA cases, a two-chunk
+input, cancellation at 162 ms, lock at 171 ms and a clean subsequent request.
+Its runtime exited zero in 43.344 seconds; all owned processes closed. The wrapper
+then failed decoding Japanese UTF8 with the Windows default encoding. The exact
+failed record/source/log remain preserved. A hash-bound offline reconciliation
+verified completed records and source identity without repeating inference; the
+supervisor now reads UTF8 explicitly.
+
+Mechanical identifier/time/URL/outer-whitespace checks passed, but generated
+quality did not fully pass: EN-to-JA removed an internal blank-paragraph boundary,
+and the repeated multichunk source was compressed from 13 identifier occurrences
+to 3, losing repeated sentences. Three short examples were acceptable in this
+small textual review. Do not treat this as broad translation accuracy or complete
+content preservation. No general quality, full-offload, performance, GTX 1080 Ti,
+new package, or full-parity acceptance follows.
+
+The [evidence manifest](evidence/translation-native-20261201/manifest.json) binds
+the build, both earlier failed attempts, six UI phases/two screenshots, raw GPU
+output and quality findings. The first attempt was stopped on unexpected toolchain
+messages; exact provenance later identified replayed historical proc-macro2 Cargo
+diagnostics, not a new update. The second caught the UI closure issue. Neither is
+relabeled successful.
+
+Remaining work includes the content/paragraph issues, actual GUI model IPC,
+OS clipboard, on-demand selected-provider readiness, automatic semantic indexing,
+settings/localization parity and broader quality review. Earlier preparation
+sections below retain their original scope; their pending statements are historical.
+
+### Current manual testing
+
+1. Verify the executable/hash in the evidence manifest. Open Translation with the
+   synthetic vault and run the numbered native/GPU checks below in fresh output
+   directories. Do not overwrite any recorded attempt or historical installer.
+2. In Text and Document modes, select a target language; cancel reads, generation
+   and saving. A committed source remains recoverable after cancellation/restart,
+   and save uncertainty must not imply rollback or silently retry.
+3. With the pinned Qwen4B loaded on the selected GPU, inspect actual DE/EN/JA
+   outputs, repeated sentences and paragraph boundaries. The recorded repeated
+   input currently fails preservation; a future fix must retain this negative
+   evidence and demonstrate unchanged source coverage rather than relax the check.
+4. Inspect the UTF8 reconciliation and raw output. Runtime completion and
+   mechanical checks remain distinct from the explicit quality failures.
+
+## Historical core preparation
 
 Core reference validation passed on 2026-12-01; native integration remains pending.
 No model, GPU, training or dependency change is included in this slice.

@@ -18,6 +18,7 @@ source/binary scope and do not override the dated evidence here.
 | Native organizer, 2026-12-01 | Notes acceptance, followed by Todos/Calendar/Notes/Markdown native workflows on the Calendar executable; saved screenshots inspected | Separate earlier executable identities, no model load; those workflows were not all rerun on the later Writing executable |
 | Newer normal Writing executable, 2026-12-01 | Source `86248c72`, 56,643,584 bytes, SHA256 `d3a4c5760cd1edc121137ccb89fd0f999ca4ba6dc81b188aa337e086a127b313`; build checks and four native UI phases passed, both screenshots inspected | Positive UI rewriting/copy used explicit in-page adapters; no actual OS clipboard or positive native GUI model IPC acceptance |
 | Separate actual Writing GPU run | Twelve DE/EN Qwen3.5-4B rewrites, cancellation, lock and a clean subsequent request completed on RTX 5090 | Functional smoke only; not a general quality or performance pass, nor GTX 1080 Ti acceptance |
+| Newer Translation normal executable | SHA256 `469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b`, 56,790,016 bytes; 38 core/30 inference/13 desktop checks, WASM/normal build and six native UI phases passed; both screenshots inspected | Positive UI translation/clipboard used adapters. Separate actual five-case GPU run completed, but paragraph/repetition preservation issues remain; no full quality or packaged acceptance |
 
 Exact evidence: [local preview closure](evidence/windows-cuda-preview-20261129/closure.json),
 [GPU integration](GPU_DOCUMENT_INTEGRATION.md), [Notes](ORGANIZER_NATIVE.md),
@@ -39,8 +40,9 @@ on-demand provider loading and broader quality acceptance. Its
 [saved review](evidence/writing-native-20261201/gpu/quality-review.json) records
 unchanged English Concise output, German Concise register change and unsupported
 details/grammar in German Expand; these are not relabeled as passes. See
-[Writing boundaries](WRITING_NATIVE.md). Translation source is now integrated for pending compiler/UI validation,
-outside these accepted binaries and released packages.
+[Writing boundaries](WRITING_NATIVE.md). [Translation](TRANSLATION_NATIVE.md) now
+has compiler/native UI and separate GPU functional evidence, with explicit content
+preservation failures. Its newer binary has not replaced the released packages.
 No full-parity or public-release acceptance is claimed.
 
 ## Historical validated checkpoints — 2026-11-21
