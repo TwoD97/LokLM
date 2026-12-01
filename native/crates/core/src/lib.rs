@@ -30,6 +30,7 @@ pub mod source_units;
 pub mod store;
 #[cfg(feature = "storage")]
 pub mod vault;
+pub mod writing;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
