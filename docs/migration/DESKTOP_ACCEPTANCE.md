@@ -39,8 +39,8 @@ on-demand provider loading and broader quality acceptance. Its
 [saved review](evidence/writing-native-20261201/gpu/quality-review.json) records
 unchanged English Concise output, German Concise register change and unsupported
 details/grammar in German Expand; these are not relabeled as passes. See
-[Writing boundaries](WRITING_NATIVE.md). Translation remains uncompiled source
-on a separate branch, outside these accepted binaries and released packages.
+[Writing boundaries](WRITING_NATIVE.md). Translation source is now integrated for pending compiler/UI validation,
+outside these accepted binaries and released packages.
 No full-parity or public-release acceptance is claimed.
 
 ## Historical validated checkpoints — 2026-11-21

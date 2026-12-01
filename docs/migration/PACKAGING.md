@@ -17,8 +17,8 @@ rewrite/copy checks used adapters; real native GUI positive-model IPC, actual OS
 clipboard and general Writing quality remain unaccepted. Earlier
 [Notes](ORGANIZER_NATIVE.md) and [Calendar/Todos](CALENDAR_NATIVE.md) acceptance
 belongs to their own binaries. None of these newer binaries has replaced the
-released installer/portable. Translation remains separate-branch, uncompiled
-source and is not included in the accepted artifacts.
+released installer/portable. Translation source is integrated for pending compiler/UI validation and is not
+included in the accepted artifacts.
 
 Packaging gates still include a packaged GPU inference retest, clean-host and
 future-version upgrade checks, interactive uninstall deletion-checkbox acceptance,
