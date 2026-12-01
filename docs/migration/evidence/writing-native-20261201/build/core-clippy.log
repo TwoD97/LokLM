@@ -1,0 +1,11 @@
+info: syncing channel updates for stable-x86_64-pc-windows-msvc
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: removing previous version of component clippy
+info: removing previous version of component rust-std for target wasm32-unknown-unknown
+info: removing previous version of component rustfmt
+info: removing previous version of component cargo
+info: removing previous version of component rust-std
+info: removing previous version of component rustc
+info: downloading 7 components
+warn: could not delete temp file C:\Users\denys\.rustup\tmp\uucj974xauz67hp__file (Access is denied. (os error 5))
+    Finished `release` profile [optimized] target(s) in 0.52s
