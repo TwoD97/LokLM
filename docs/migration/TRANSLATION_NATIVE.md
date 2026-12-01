@@ -30,14 +30,11 @@ Preparation uses the original maximum 4096 utility context, minimum 1536,
 1024-byte input ceiling and per-chunk output budget. Successful output must cover
 every chunk; empty output is an error. Empty source bypasses model readiness.
 
-Not yet implemented: native Translation screen, progress/cancel request identity,
-on-demand selected-provider readiness, document text selection and saving a new
-translated Markdown document through the guarded import path. Native utility
-generation currently caps Writing at 2048 output tokens, while Translation can
-request 2176; the caller must explicitly admit the original budget and require
-completion rather than silently truncating. Actual translation quality, live
-GPU/cancellation and clipboard acceptance remain untested. The core tests do not
-claim to validate provider lifecycle, runtime aborts or status notifications.
+The native view/caller described below is implemented but not yet compiled or
+accepted. On-demand selected-provider readiness and automatic semantic indexing
+remain missing. Actual translation quality, live GPU cancellation and clipboard
+acceptance remain untested. Core reference tests do not establish native provider
+lifecycle, runtime abort or status notification behavior.
 
 Three release test groups and strict target Clippy passed after the locale fix.
 The first failed test log and final passing logs are preserved separately in
@@ -102,3 +99,23 @@ These integration tests, the new normal build and screenshots are pending.
    Translate DE/EN/CJK text with names, numbers, links and multiple paragraphs.
    Check every actual output, progress, stop, lock and a clean subsequent request.
    Save a translation, restart and reindex it; its source document must not change.
+
+## Cancellation review and prepared GPU check
+
+Read-only review found two renderer retirement gaps before compilation. A cancelled
+document read now resets its selection so the same document can be selected again.
+An interrupted save retains a visible uncertainty notice and labels a subsequent
+request “Save another copy”; global cancellation refreshes the durable library.
+The native harness delays publication of actual completed backend reads/saves to
+exercise both cases. This deliberately does not pretend cancellation rolls back
+an encrypted source that already committed.
+
+The `translation` inference example and `validate-translation-gpu.py` are prepared,
+not executed. They require the exact existing Qwen4B hash and explicit GPU index,
+perform five DE/EN/JA cases including multichunk reassembly, preserve raw output,
+check identifiers/URL/time/outer whitespace, then test cancellation, lock and a
+clean subsequent request. Passing these smoke checks would still require human
+translation-quality review and would not establish actual native GUI model IPC.
+The runtime is bounded to ten minutes, the whole supervisor to thirty minutes;
+it refuses known overlapping model workloads and requires 12 GiB free GPU memory.
+It is not a GPU performance benchmark or GTX 1080 Ti acceptance.

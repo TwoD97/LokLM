@@ -1,4 +1,4 @@
-// Actual native app/backend negatives; explicit in-page Writing/clipboard adapters
+// Actual native app/backend negatives; explicit in-page Translation/clipboard adapters
 // cover renderer success and late replies without loading a model or OS clipboard.
 import {chromium,expect} from 'file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
 import assert from 'node:assert/strict'
@@ -66,10 +66,18 @@ async function translate(input){
 }
 async function adapter(){
   await page.evaluate(()=>{
-    const probe={mode:'success',copyMode:'success',calls:[],copies:[],release:null,rejectCopy:null,text:'**Uebersetzt** ALPHA-19 \u{1f600}\n<script>window.__translationExecuted=true</script>'},realFetch=window.fetch
+    const probe={mode:'success',copyMode:'success',calls:[],copies:[],release:null,rejectCopy:null,holdAction:null,releaseAction:null,text:'**Uebersetzt** ALPHA-19 \u{1f600}\n<script>window.__translationExecuted=true</script>'},realFetch=window.fetch
     window.fetch=async function(resource,options){
       let body;if(String(resource).endsWith('/dispatch')&&typeof options?.body==='string'){try{body=JSON.parse(options.body)}catch{}}
+      if(body?.input?.action===probe.holdAction){
+        // Delay publication only: actual read/save must finish on the real backend.
+        const response=await realFetch.call(this,resource,options)
+        const bytes=await response.arrayBuffer()
+        await new Promise(r=>probe.releaseAction=r)
+        return new Response(bytes,{status:response.status,headers:response.headers})
+      }
       if(body?.input?.action!=='translate_text')return realFetch.call(this,resource,options)
+      if(probe.mode==='real')return realFetch.call(this,resource,options)
       probe.calls.push(body.input)
       // A real blank request sends actual 0/0 progress, without loading a model.
       // Nonblank translated output below is explicitly a synthetic UI adapter.
@@ -97,9 +105,20 @@ try{
   await assert.rejects(invoke({action:'translation_document_text',workspace:999999,document_id:original.id}))
   await assert.rejects(invoke({action:'save_translation',workspace:999999,title:'not-saved.txt',text:'not saved',target:'de'}))
   phases.push('real-empty-progress-target-size-model-readiness-workspace-boundaries')
-  await page.getByRole('tab',{name:'Document',exact:true}).click();await page.getByLabel('Translation document',{exact:true}).selectOption(String(original.id));await expect(source()).toHaveValue(initial.text)
+  await adapter()
+  await page.getByRole('tab',{name:'Document',exact:true}).click()
+  await page.evaluate(()=>window.__translationProbe.holdAction='translation_document_text')
+  await page.getByLabel('Translation document',{exact:true}).selectOption(String(original.id))
+  await expect.poll(()=>page.evaluate(()=>Boolean(window.__translationProbe.releaseAction))).toBe(true)
+  await click('Cancel');await expect(page.getByLabel('Translation document',{exact:true})).toHaveValue('')
+  await page.evaluate(()=>{window.__translationProbe.holdAction=null;window.__translationProbe.releaseAction()})
+  await expect(source()).toHaveValue('')
+  await page.getByLabel('Translation document',{exact:true}).selectOption(String(original.id));await expect(source()).toHaveValue(initial.text)
+  phases.push('real-document-read-delayed-publication-cancel-reselection')
+  // Temporarily use the actual generation readiness path before enabling success.
+  await page.evaluate(()=>window.__translationProbe.mode='real')
   await page.getByLabel('Target language',{exact:true}).selectOption('de');await click('Translate');await expect(alert()).toContainText('Load the generation model');await expect(source()).toHaveValue(initial.text)
-  await adapter();await click('Translate');await expect(outputText()).toContainText('ALPHA-19')
+  await page.evaluate(()=>window.__translationProbe.mode='success');await click('Translate');await expect(outputText()).toContainText('ALPHA-19')
   assert.equal(await outputText().textContent(),await page.evaluate(()=>window.__translationProbe.text));assert.equal(await page.evaluate(()=>Boolean(window.__translationExecuted)),false)
   await click('Copy translation');assert.deepEqual(await page.evaluate(()=>window.__translationProbe.copies),[await outputText().textContent()])
   await click('Save to workspace');await expect(page.locator('.translation-view__saved')).toContainText('Saved as');await expect(page.getByRole('button',{name:'Save to workspace',exact:true})).toBeDisabled()
@@ -108,6 +127,17 @@ try{
   const savedText=await invoke({action:'translation_document_text',workspace:credentials.workspaceId,document_id:saved.id});assert.match(savedText.text,/ALPHA-19/)
   assert.deepEqual(await invoke({action:'translation_document_text',workspace:credentials.workspaceId,document_id:original.id}),initial)
   phases.push('real-indexed-source-new-generated-save-preserved-original-adapter-output')
+  await click('Translate');await expect(page.getByRole('button',{name:'Save to workspace',exact:true})).toBeEnabled()
+  await page.evaluate(()=>{window.__translationProbe.holdAction='save_translation';window.__translationProbe.releaseAction=null})
+  await click('Save to workspace');await expect.poll(()=>page.evaluate(()=>Boolean(window.__translationProbe.releaseAction))).toBe(true)
+  await click('Cancel');await expect(page.getByRole('button',{name:'Save another copy',exact:true})).toBeEnabled()
+  await expect(page.locator('.translation-view__notice[role=status]')).toContainText('may already be saved')
+  await page.evaluate(()=>{window.__translationProbe.holdAction=null;window.__translationProbe.releaseAction()})
+  await expect(page.getByRole('button',{name:'Save another copy',exact:true})).toBeEnabled()
+  const afterInterrupted=await invoke({action:'refresh_workspace',workspace:credentials.workspaceId})
+  assert.equal(afterInterrupted.documents.length,before.documents.length+2)
+  assert.deepEqual(await invoke({action:'translation_document_text',workspace:credentials.workspaceId,document_id:original.id}),initial)
+  phases.push('real-save-committed-before-cancel-visible-uncertainty-no-automatic-retry')
   await page.getByRole('tab',{name:'Text',exact:true}).click();const draft='Translate ALPHA-19 at 10:30. Keep **Markdown**.';await source().fill(draft)
   await page.evaluate(()=>{window.__translationProbe.mode='pending';window.__translationProbe.release=null});await click('Translate')
   await expect.poll(()=>page.evaluate(()=>Boolean(window.__translationProbe.release))).toBe(true)
@@ -120,7 +150,7 @@ try{
   await page.evaluate(()=>window.__translationProbe.copyMode='pending');await click('Copy translation');await click('Library');await click('Translation');await page.evaluate(()=>window.__translationProbe.rejectCopy(new Error('Late denial')));await expect(alert()).toHaveCount(0)
   await click('Copy translation');await click('Lock');await expect(page.getByLabel('Password',{exact:true})).toBeVisible();await page.evaluate(()=>window.__translationProbe.rejectCopy(new Error('Locked denial')))
   await close();await launch();await expect(source()).toHaveValue('');const restarted=await invoke({action:'refresh_workspace',workspace:credentials.workspaceId})
-  assert.equal(restarted.documents.length,before.documents.length+1);assert.deepEqual(restarted.conversation_page,before.conversation_page)
+  assert.equal(restarted.documents.length,before.documents.length+2);assert.deepEqual(restarted.conversation_page,before.conversation_page)
   assert.equal((await invoke({action:'translation_document_text',workspace:credentials.workspaceId,document_id:saved.id})).text,savedText.text)
   const status=await invoke({action:'status'});assert.deepEqual(status.models,{generator:false,embedding:false,reranker:false});assert.equal(status.gpu.inventory_current,false)
   await click('Lock');await expect(page.getByLabel('Password',{exact:true})).toBeVisible();await assert.rejects(translate({text:'',target:'de'}));phases.push('clipboard-errors-lock-restart-ephemeral-draft-durable-source')

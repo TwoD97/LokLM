@@ -42,6 +42,7 @@ struct Editor {
     document: RwSignal<Value>,
     title: RwSignal<String>,
     saved: RwSignal<String>,
+    save_uncertain: RwSignal<bool>,
     copied: RwSignal<bool>,
     revision: RwSignal<u64>,
 }
@@ -50,6 +51,7 @@ impl Editor {
         self.result.set(Value::Null);
         self.progress.set(Value::Null);
         self.saved.set(String::new());
+        self.save_uncertain.set(false);
         self.copied.set(false);
         self.error.set(String::new());
         self.stopped.set(false);
@@ -163,6 +165,7 @@ impl Editor {
             editor.waiting.set("");
             match reply {
                 Ok(value) => {
+                    editor.save_uncertain.set(false);
                     editor
                         .saved
                         .set(value["saved_title"].as_str().unwrap_or("").into());
@@ -174,9 +177,10 @@ impl Editor {
                         .message
                         .set(value["message"].as_str().unwrap_or("").into());
                 }
-                Err(e) => editor.error.set(format!(
-                    "{e} Check the library before retrying if saving was interrupted."
-                )),
+                Err(e) => {
+                    editor.save_uncertain.set(true);
+                    editor.error.set(e);
+                }
             }
         });
     }
@@ -235,6 +239,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
         document: RwSignal::new(Value::Null),
         title: RwSignal::new(String::new()),
         saved: RwSignal::new(String::new()),
+        save_uncertain: RwSignal::new(false),
         copied: RwSignal::new(false),
         revision: RwSignal::new(0),
     };
@@ -280,8 +285,11 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
         let generation = ui.generation.get();
         let workspace = ui.status.get()["workspace"].clone();
         if generation != last_generation.get_untracked() {
-            if retire.waiting.get_untracked() == "translate" {
-                retire.stopped.set(true);
+            match retire.waiting.get_untracked() {
+                "translate" => retire.stopped.set(true),
+                "document" => retire.document.set(Value::Null),
+                "save" => retire.save_uncertain.set(true),
+                _ => {}
             }
             retire.waiting.set("");
             retire.progress.set(Value::Null);
@@ -341,6 +349,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let stopped = editor.stopped;
     let document = editor.document;
     let saved = editor.saved;
+    let save_uncertain = editor.save_uncertain;
     let progress = editor.progress;
     let choose = editor.clone();
     let update = editor.clone();
@@ -354,6 +363,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
             <Show when=move||!error.get().is_empty()><div class="translation-view__notice translation-view__notice--warn" role="alert"><span>{move||error.get()}</span><button class="translation-view__btn" on:click=move|_|error.set(String::new())>"Close"</button></div></Show>
             <Show when=move||languages.get().is_empty()&&!loading.get()><button class="translation-view__btn" on:click=move|_|attempted.set(false)>"Retry languages"</button></Show>
             <Show when=move||stopped.get()><p class="translation-view__hint" role="status">"Translation stopped. Your source text is preserved."</p></Show>
+            <Show when=move||save_uncertain.get()><p class="translation-view__notice translation-view__notice--warn" role="status">"Saving was interrupted. Check Library: the document may already be saved. Saving again creates another copy."</p></Show>
             <div class="translation-view__tabs" role="tablist" aria-label="Translation source">
                 {[ ("text","Text"),("document","Document") ].into_iter().map(|(value,label)|{let e=choose.clone();view!{<button role="tab" disabled=move||ui.busy.get() aria-selected=move||(mode.get()==value).to_string() class=move||if mode.get()==value{"translation-view__tab translation-view__tab--active"}else{"translation-view__tab"} on:click=move|_|{e.clear_result();mode.set(value);}>{label}</button>}}).collect_view()}
             </div>
@@ -382,7 +392,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 <div class="translation-view__pane-head"><span class="translation-view__pane-label">{move||name(&target.get())}</span><Show when=move||!result.get().is_null()><button class="translation-view__copy" aria-label="Copy translation" title="Copy translation" on:click={let copy=copy.clone();move|_|copy.copy()}>{move||if copied.get(){"Copied"}else{"Copy"}}</button></Show></div>
                 <div class="translation-view__output" node_ref=output_node on:scroll=move|_|{if let(Some(a),Some(b))=(output_node.get(),source_node.get()){mirror(a.unchecked_ref(),b.unchecked_ref());}}>{move||if let Some(text)=result.get()["text"].as_str(){view!{<span>{text.to_owned()}</span>}.into_any()}else{view!{<span class="translation-view__output-empty">"The translation appears here."</span>}.into_any()}}</div>
                 <Show when=move||!result.get().is_null()><div class="translation-view__meta">{move||{let r=result.get();format!("{} sentences · {:.1} s",r["sentences"],r["ms"].as_f64().unwrap_or_default()/1000.0)}}</div></Show>
-                <Show when=move||mode.get()=="document"&&!result.get().is_null()&&!ui.workspace().is_null()><div class="translation-view__saverow"><button class="translation-view__btn" disabled=move||ui.busy.get()||!saved.get().is_empty() on:click={let save=save.clone();move|_|save.save()}>{move||if waiting.get()=="save"{"Saving…"}else{"Save to workspace"}}</button><span class="translation-view__saved" role="status">{move||if saved.get().is_empty(){String::new()}else{format!("Saved as {}",saved.get())}}</span></div></Show>
+                <Show when=move||mode.get()=="document"&&!result.get().is_null()&&!ui.workspace().is_null()><div class="translation-view__saverow"><button class="translation-view__btn" disabled=move||ui.busy.get()||!saved.get().is_empty() on:click={let save=save.clone();move|_|save.save()}>{move||if waiting.get()=="save"{"Saving…"}else if save_uncertain.get(){"Save another copy"}else{"Save to workspace"}}</button><span class="translation-view__saved" role="status">{move||if saved.get().is_empty(){String::new()}else{format!("Saved as {}",saved.get())}}</span></div></Show>
             </div></div>
         </section>
     }
