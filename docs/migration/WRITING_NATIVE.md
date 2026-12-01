@@ -2,7 +2,8 @@
 
 Source preparation on 2026-12-01 in the isolated Writing worktree. This does not
 enable a Writing screen or claim model-quality, language-detector, or native
-runtime parity. Rust compilation/tests are pending the sequential compiler slot.
+runtime parity. Rust compilation/reference tests and strict Clippy passed on
+2026-12-01 at `8b62c873`; exact logs/status are in `evidence/writing-language-20261201`.
 There are no dependency, lockfile, provider, desktop or account-data changes.
 
 `core::writing` ports the original six DE/EN instructions, exact prompt text,
@@ -18,7 +19,7 @@ retains the original first 2000 UTF-16 units, even if a surrogate pair is split;
 it must not be lossily converted and fed to a substitute detector. Original
 `detectResponseLanguage` uses ELD 2.0.3's large table and fallback rules. That
 detector is now ported as source in `core::language`, with compiler/reference
-validation pending. `prepare_detecting_language` uses that port with the original
+validation passed. `prepare_detecting_language` uses that port with the original
 English fallback. See LANGUAGE_NATIVE.md for data provenance and limitations.
 The estimate never bypasses the native
 model's exact tokenizer admission or authorizes silent truncation. Session,
@@ -41,7 +42,7 @@ Canonical fixture `native/crates/core/tests/fixtures/writing-original.json`:
 299620 bytes, SHA256
 `da8eccb79dce9b125f45b4716f17474395a7f7e1617716c6bb5e289b8702c8dd`.
 Git attributes preserve its bytes. Three Rust test groups are prepared against
-the actual capture; they have not run. Synthetic provider text is explicitly
+the actual capture passed, alongside two detector test groups. Synthetic provider text is explicitly
 not evidence of generated rewrite quality.
 
 ## Manual testing
