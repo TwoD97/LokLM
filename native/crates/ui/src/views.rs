@@ -58,8 +58,8 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
                 <nav class="sidebar__rail" aria-label="Main navigation">
-                    {["Library","Chat","Notes"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
-                    {["Calendar","Todos","Quiz","Transcription","Translation","Writing"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Library","Chat","Notes","Todos"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Calendar","Quiz","Transcription","Translation","Writing"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
@@ -74,6 +74,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                 <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui/></div>
                 <div class="native-view" hidden=move||tab.get()!="Chat"><Chat ui=ui/></div>
                 <div class="native-view" hidden=move||tab.get()!="Notes"><notes::Notes ui=ui active=Signal::derive(move||tab.get()=="Notes")/></div>
+                <div class="native-view" hidden=move||tab.get()!="Todos"><tasks::Tasks ui=ui active=Signal::derive(move||tab.get()=="Todos")/></div>
             </main>
         </div>
         <reader::Reader ui=ui/>
