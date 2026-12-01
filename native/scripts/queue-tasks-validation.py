@@ -1,4 +1,4 @@
-"""Validate Todos after the owned Mistral compiler exits; never overlap jobs.
+"""Validate Todos and Calendar after the owned Mistral compiler exits; never overlap jobs.
 
 No models, downloads, training, installer replacement, or automatic retries.
 Each build/native child owns its bounded kill-on-close Windows Job.
@@ -78,7 +78,7 @@ def main():
             raise RuntimeError('Source changed while queued; no build launched')
         build = output / 'build'
         commands = [('build', ['native/scripts/build-notes-preview.py', '--output', str(build)], 2500)]
-        for module in ('tasks', 'notes', 'markdown'):
+        for module in ('tasks', 'calendar', 'notes', 'markdown'):
             commands.append((module + '-ui', [f'native/scripts/supervise-{module}.py', '--build', str(build),
                                              '--output', str(output / (module + '-ui'))], 220))
         for phase, command, timeout in commands:

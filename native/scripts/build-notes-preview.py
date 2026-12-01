@@ -47,6 +47,7 @@ def main():
                     *sorted((ROOT / 'native/crates/ui').rglob('*.rs')), ROOT / 'native/crates/ui/Cargo.toml',
                     *sorted((ROOT / 'native/crates/core/src').rglob('*.rs')),
                     ROOT / 'native/crates/core/tests/organizer.rs',
+                    ROOT / 'native/crates/core/tests/settings.rs',
                     ROOT / 'native/crates/core/tests/fixtures/original-organizer-v1.json',
                     ROOT / 'native/desktop/src/main.rs', ROOT / 'src/renderer/src/organizer/organizer.css']
     before = {str(p.relative_to(ROOT)): sha(p) for p in source_paths}
@@ -69,8 +70,8 @@ def main():
         cargo = str(module.CARGO)
         common = ['--offline', '--locked', '--manifest-path', 'native/Cargo.toml', '--target', 'x86_64-pc-windows-msvc', '--release', '-j', '1']
         phases = [
-            ('core-organizer', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer'], ROOT, env),
-            ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--', '-D', 'warnings'], ROOT, env),
+            ('core-organizer', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings'], ROOT, env),
+            ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--', '-D', 'warnings'], ROOT, env),
             ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
             ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
             ('desktop-clippy', [cargo, 'clippy', *module.ARGV[2:-1], '1', '--', '-D', 'warnings'], ROOT, env),

@@ -11,6 +11,12 @@ pub struct DesktopSettings {
     pub theme: String,
     pub auto_lock_minutes: u64,
 }
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct OrganizerPreferences {
+    pub language: String,
+    pub week_starts_on: u8,
+}
 impl Default for DesktopSettings {
     fn default() -> Self {
         Self {
@@ -20,6 +26,24 @@ impl Default for DesktopSettings {
     }
 }
 impl Vault {
+    /// Only the two original display preferences; never expose other account settings.
+    /// Unreadable preferences do not make an otherwise valid organizer write fail.
+    pub fn organizer_preferences(&self) -> OrganizerPreferences {
+        let value = self.settings_object().unwrap_or(Value::Null);
+        OrganizerPreferences {
+            language: if value["basic"]["language"] == "en" {
+                "en"
+            } else {
+                "de"
+            }
+            .into(),
+            week_starts_on: if value["basic"]["weekStartsOn"] == 0 {
+                0
+            } else {
+                1
+            },
+        }
+    }
     fn settings_object(&self) -> Result<Value> {
         match self.body["kv"].get("user.settings") {
             None => Ok(json!({})),

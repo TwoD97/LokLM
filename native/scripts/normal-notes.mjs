@@ -66,9 +66,12 @@ try{
   await expect(body()).toHaveValue(reference.note.body)
   phases.push('read-original-account-organizer')
   await click('New note')
+  await title().fill('\uFEFF');await expect(page.getByRole('button',{name:'Save note',exact:true})).toBeDisabled()
+  await title().fill('\u0085');await expect(page.getByRole('button',{name:'Save note',exact:true})).toBeEnabled()
+  assert.deepEqual((await invoke({action:'organizer_list'})).organizer,reference.snapshot)
   const content='Private native note 5821\n😀 **literal** <script>window.__noteExecuted=true</script>'
   await title().fill('Native note');await body().fill(content);await page.keyboard.press('Control+s')
-  await expect(page.locator('.organizer__save-state')).toHaveText('Saved')
+  await expect(page.locator('.organizer[aria-label=Notes] .organizer__save-state')).toHaveText('Saved')
   let snapshot=(await invoke({action:'organizer_list'})).organizer
   const note=snapshot.notes.find(n=>n.title==='Native note');assert.equal(note.body,content)
   assert.deepEqual(snapshot.tasks,reference.snapshot.tasks);assert.deepEqual(snapshot.events,reference.snapshot.events)
@@ -84,7 +87,7 @@ try{
   phases.push('create-shortcut-search-literal-content-draft-retention-discard-confirmation')
   await invoke({action:'organizer_save',kind:'notes',input:{...note,body:'Concurrent revision'}})
   await body().fill('Stale draft');await click('Save note')
-  await expect(page.locator('.organizer [role=alert]')).toContainText('ORGANIZER_CONFLICT')
+  await expect(page.locator('.organizer[aria-label=Notes] [role=alert]')).toContainText('ORGANIZER_CONFLICT')
   await expect(body()).toHaveValue('Stale draft')
   assert.equal((await invoke({action:'organizer_list'})).organizer.notes.find(n=>n.id===note.id).body,'Concurrent revision')
   await click('Reload saved notes')

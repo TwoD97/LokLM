@@ -20,6 +20,20 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
     sessions.publish(sessions.epoch()).unwrap();
     let ticket = sessions.ticket().unwrap();
     assert_eq!(vault.desktop_settings().unwrap().auto_lock_minutes, 5);
+    assert_eq!(
+        serde_json::to_value(vault.organizer_preferences()).unwrap(),
+        json!({"language":"de","weekStartsOn":1})
+    );
+    let saved_preferences = vault.body["kv"]["user.settings"].clone();
+    vault.body["kv"]["user.settings"] = json!(
+        json!({"basic":{"language":"en","weekStartsOn":0},"advanced":{"private":"must-not-leak"}})
+            .to_string()
+    );
+    assert_eq!(
+        serde_json::to_value(vault.organizer_preferences()).unwrap(),
+        json!({"language":"en","weekStartsOn":0})
+    );
+    vault.body["kv"]["user.settings"] = saved_preferences;
     let settings = DesktopSettings {
         theme: "light".into(),
         auto_lock_minutes: 60,
@@ -71,6 +85,10 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
             .is_err()
     );
     vault.body["kv"]["user.settings"] = json!("not-json");
+    assert_eq!(
+        serde_json::to_value(vault.organizer_preferences()).unwrap(),
+        json!({"language":"de","weekStartsOn":1})
+    );
     assert!(
         vault
             .save_desktop_settings(&settings, &path, &ticket)

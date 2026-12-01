@@ -16,8 +16,9 @@ scoped. Results page in groups of 100 without truncating the stored collection.
 
 References: `src/renderer/src/organizer/TodosView.tsx`, `organizer.css`, and the
 original OrganizerService snapshot in the existing organizer fixture. Native
-labels remain English; due-date display is currently ISO rather than the
-original locale formatter. Calendar and the other original tools remain open.
+labels remain English; due dates now use the original locale formatter and
+the original separate Edit action is present. Calendar has a prepared source slice with its
+own pending acceptance; the other original tools remain open.
 
 Validation uses the actual normal native executable and a copy of the original
 synthetic encrypted account. The prepared `normal-tasks.mjs` verifies original
@@ -30,7 +31,7 @@ JavaScript syntax checks passed; this is not a compiler or runtime result.
 `queue-tasks-validation.py` waits for the recorded Mistral compiler's terminal
 state, zero owned descendants and an idle compiler/native process check. It
 freezes the source identity, then runs the bounded organizer/core/UI/native
-build followed sequentially by Todos, Notes and Markdown native acceptance.
+build followed sequentially by Todos, Calendar, Notes and Markdown native acceptance.
 Failures stop the queue without retry. A successful queue still requires image
 inspection and a separate packaging decision; no model is loaded.
 

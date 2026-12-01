@@ -4,10 +4,17 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
+mod calendar;
 mod notes;
-mod tasks;
+mod organizer_dates;
 mod reader;
+mod tasks;
 mod views;
+
+// Match the original renderer's ECMAScript trim, including BOM but not NEL.
+fn organizer_blank(value: &str) -> bool {
+    js_sys::JsString::from(value).trim().length() == 0
+}
 
 #[wasm_bindgen]
 unsafe extern "C" {

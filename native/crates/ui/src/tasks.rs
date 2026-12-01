@@ -28,6 +28,7 @@ struct Editor {
     error: RwSignal<String>,
     message: RwSignal<String>,
     loaded: RwSignal<bool>,
+    locale: RwSignal<&'static str>,
 }
 
 fn date_value(value: String) -> Value {
@@ -72,6 +73,7 @@ impl Editor {
             }
             match result {
                 Ok(value) => {
+                    editor.locale.set(if value["preferences"]["language"] == "en" { "en-GB" } else { "de-DE" });
                     if let Some(tasks) = value["organizer"]["tasks"].as_array() {
                         editor.tasks.set(tasks.clone());
                         editor.loaded.set(true);
@@ -122,7 +124,7 @@ impl Editor {
         }
     }
     fn save(&self) {
-        if !self.dirty() || self.title.get_untracked().trim().is_empty() {
+        if !self.dirty() || organizer_blank(&self.title.get_untracked()) {
             return;
         }
         let mut task = self.selected.get_untracked();
@@ -148,6 +150,7 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
         error: RwSignal::new(String::new()),
         message: RwSignal::new(String::new()),
         loaded: RwSignal::new(false),
+        locale: RwSignal::new("de-DE"),
     };
     let alive = editor.alive.clone();
     on_cleanup(move || alive.store(false, Ordering::SeqCst));
@@ -162,6 +165,7 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
         error,
         message,
         loaded,
+        locale,
         ..
     } = editor.clone();
     let pending = RwSignal::new(None::<Action>);
@@ -213,7 +217,7 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
         }
     });
     Effect::new(move |_| {
-        if active.get() && !loaded.get_untracked() && !ui.busy.get_untracked() {
+        if active.get() && !ui.busy.get_untracked() {
             initial.run("organizer_list", Value::Null, "");
         }
         if !active.get() {
@@ -233,13 +237,13 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
             <div class="organizer__todos">
                 <form class="organizer__quick-add" on:submit=move|event|{
                     event.prevent_default();
-                    if !loaded.get_untracked() || new_title.get_untracked().trim().is_empty() {return;}
+                    if !loaded.get_untracked() || organizer_blank(&new_title.get_untracked()) {return;}
                     if add.dirty() && filter.get_untracked()=="completed" {pending.set(Some(Action::Add));}
                     else {add.apply(Action::Add);}
                 }>
                     <label class="organizer__field organizer__grow">"New task"<input node_ref=new_input name="task-title" required maxlength="200" autocomplete="off" prop:value=move||new_title.get() disabled=move||ui.busy.get() on:input=move|e|new_title.set(event_target_value(&e))/></label>
                     <label class="organizer__field">"Due date"<input name="task-due" type="date" min="0001-01-01" max="9999-12-31" prop:value=move||new_due.get() disabled=move||ui.busy.get() on:input=move|e|new_due.set(event_target_value(&e))/></label>
-                    <button class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||new_title.get().trim().is_empty()>"Add task"</button>
+                    <button class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||organizer_blank(&new_title.get())>"Add task"</button>
                 </form>
                 <Show when=move||!error.get().is_empty()><p class="error" role="alert">{move||error.get()}</p></Show>
                 <p class="organizer__save-state" role="status">{move||if ui.busy.get(){"Working…".into()}else{message.get()}}</p>
@@ -258,8 +262,8 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
                         let completed=task["completed"]==true;
                         let now=js_sys::Date::new_0();let today=format!("{:04}-{:02}-{:02}",now.get_full_year(),now.get_month()+1,now.get_date());
                         let overdue=!completed&&!date.is_empty()&&date<today;
-                        let id=task["id"].clone();let toggle_task=task.clone();let choose_task=task.clone();let delete_task=task.clone();
-                        let toggle=rows.clone();let choose=rows.clone();let save=StoredValue::new(rows.clone());let cancel=save;let dirty_editor=save;
+                        let id=task["id"].clone();let toggle_task=task.clone();let choose_task=task.clone();let edit_task=task.clone();let delete_task=task.clone();
+                        let toggle=rows.clone();let choose=rows.clone();let edit=rows.clone();let save=StoredValue::new(rows.clone());let cancel=save;let dirty_editor=save;
                         view!{<li class=if completed{"is-completed"}else{""}>
                             <div class="organizer__task-row">
                                 <input type="checkbox" prop:checked=completed aria-label=format!("{} {label}",if completed{"Reopen"}else{"Complete"}) disabled=move||ui.busy.get()||!loaded.get() on:change=move|event|{
@@ -269,14 +273,15 @@ pub fn Tasks(ui: Ui, active: Signal<bool>) -> impl IntoView {
                                     if toggle.selected.get_untracked()["id"]==toggle_task["id"]&&toggle.dirty(){pending.set(Some(action));}else{toggle.apply(action);}
                                 }/>
                                 <button class="organizer__task-title" disabled=move||ui.busy.get() on:click=move|_|{let action=Action::Choose(choose_task.clone());if choose.dirty(){pending.set(Some(action));}else{choose.apply(action);}}>{label.clone()}</button>
-                                <span class=if overdue{"organizer__due is-overdue"}else{"organizer__due"}>{if overdue{"Overdue: "}else{""}}<time datetime=date.clone()>{date}</time></span>
+                                {(!date.is_empty()).then(||view!{<span class=if overdue{"organizer__due is-overdue"}else{"organizer__due"}>{if overdue{"Overdue: "}else{""}}<time datetime=date.clone()>{organizer_dates::label(&date,locale.get(),json!({"day":"numeric","month":"short","year":"numeric"}))}</time></span>})}
+                                <button class="organizer__icon" aria-label=format!("Edit task {label}") disabled=move||ui.busy.get() on:click=move|_|{let action=Action::Choose(edit_task.clone());if edit.dirty(){pending.set(Some(action));}else{edit.apply(action);}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 5 5M3 21l5-1L21 7a2.1 2.1 0 0 0-5-5L3 15z"/></svg></button>
                                 <button class="organizer__icon organizer__delete" aria-label=format!("Delete {label}") disabled=move||ui.busy.get()||!loaded.get() on:click=move|_|deleting.set(delete_task.clone())><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
                             </div>
                             <Show when=move||selected.get()["id"]==id>
                                 <form class="organizer__task-edit" on:submit=move|e|{e.prevent_default();if loaded.get_untracked(){save.with_value(Editor::save);}}>
                                     <label class="organizer__field organizer__grow">"Task title"<input name="edit-task-title" required maxlength="200" autocomplete="off" prop:value=move||title.get() disabled=move||ui.busy.get() on:input=move|e|title.set(event_target_value(&e))/></label>
                                     <label class="organizer__field">"Edit due date"<input name="edit-task-due" type="date" min="0001-01-01" max="9999-12-31" prop:value=move||due.get() disabled=move||ui.busy.get() on:input=move|e|due.set(event_target_value(&e))/></label>
-                                    <button class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||!dirty_editor.with_value(Editor::dirty)||title.get().trim().is_empty()>"Save task"</button>
+                                    <button class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||!dirty_editor.with_value(Editor::dirty)||organizer_blank(&title.get())>"Save task"</button>
                                     <button type="button" disabled=move||ui.busy.get() on:click=move|_|cancel.with_value(|ed|{if ed.dirty(){pending.set(Some(Action::Choose(Value::Null)));}else{ed.choose(Value::Null);}})>"Cancel edit"</button>
                                 </form>
                             </Show>

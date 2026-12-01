@@ -685,7 +685,7 @@ impl Runtime {
                     match request {
                         Request::Activity => Ok(json!({"active":true})),
                         Request::OrganizerList => Ok(
-                            json!({"organizer":live.vault.as_ref().ok_or(Error::Revoked)?.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                            json!({"organizer":live.vault.as_ref().ok_or(Error::Revoked)?.organizer(&ticket)?,"preferences":live.vault.as_ref().ok_or(Error::Revoked)?.organizer_preferences(),"epoch":ticket.epoch()}),
                         ),
                         Request::OrganizerSave { kind, input } => {
                             let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
@@ -696,7 +696,7 @@ impl Runtime {
                                 &ticket,
                             )?;
                             Ok(
-                                json!({"saved":saved,"organizer":vault.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                                json!({"saved":saved,"organizer":vault.organizer(&ticket)?,"preferences":vault.organizer_preferences(),"epoch":ticket.epoch()}),
                             )
                         }
                         Request::OrganizerDelete { kind, input } => {
@@ -708,7 +708,7 @@ impl Runtime {
                                 &ticket,
                             )?;
                             Ok(
-                                json!({"organizer":vault.organizer(&ticket)?,"epoch":ticket.epoch()}),
+                                json!({"organizer":vault.organizer(&ticket)?,"preferences":vault.organizer_preferences(),"epoch":ticket.epoch()}),
                             )
                         }
                         Request::SaveSettings { settings } => {
