@@ -86,8 +86,10 @@ def identity():
     return {'head': git('rev-parse', 'HEAD'), 'worktree': git('status', '--porcelain', '--untracked-files=all')}
 
 
-def ready(free_bytes, released, compiler_busy):
-    return released and compiler_busy is False and free_bytes >= 12 * 1024**3
+def ready(free_bytes, released, compiler_busy, admission_gib=12):
+    if admission_gib not in (10, 12):
+        raise ValueError('Only reviewed 10/12 GiB admission profiles are supported')
+    return released and compiler_busy is False and free_bytes >= admission_gib * 1024**3
 
 
 def compiler_busy():
@@ -103,11 +105,12 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--release-file', type=Path)
     parser.add_argument('--verify-only', action='store_true')
+    parser.add_argument('--admission-free-gib', type=int, choices=(10, 12), default=12)
     args = parser.parse_args()
     output = args.output.absolute()
     output.mkdir(parents=True)  # Never reuse evidence or an existing queue.
     state = {'state': 'verifying', 'compiler_limit_seconds': 5400, 'queue_limit_seconds': 43200,
-             'admission_free_gib': 12, 'stop_free_gib': 6, 'model_execution': False}
+             'admission_free_gib': args.admission_free_gib, 'stop_free_gib': 6, 'model_execution': False}
     def save():
         state['updated_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         temporary = output / 'queue.tmp'
@@ -137,9 +140,9 @@ def main():
                 raise TimeoutError('12-hour queue expired without starting compiler')
             free = supervisor.memory()
             released = args.release_file.is_file()
-            busy = compiler_busy() if released and free >= 12 * 1024**3 else None
+            busy = compiler_busy() if released and free >= args.admission_free_gib * 1024**3 else None
             state.update(free_bytes=free, ui_released=released, compiler_busy=busy)
-            if ready(free, released, busy):
+            if ready(free, released, busy, args.admission_free_gib):
                 stable_since = stable_since or time.monotonic()
                 if time.monotonic() - stable_since >= 30:
                     break

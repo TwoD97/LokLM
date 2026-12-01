@@ -74,6 +74,18 @@ Commits are scoped to this adapter. Unrelated JavaScript pre-commit hooks were
 not run during the source-only resource grant; no JavaScript/UI file was changed.
 # Compiler continuation pin, 2026-12-01
 
+The first resumed queue verified all caches but did not launch: host free memory
+was about 11.5 GiB, below its default 12 GiB admission. It was cancelled before
+compiler launch, with its record preserved. A reviewed optional
+`--admission-free-gib 10` profile retains the existing 6 GiB stop floor, one
+Cargo/CUDAFORGE/Rayon worker, two-CPU affinity and 90-minute bound. The prior
+continuation recorded initial free memory 19,834,499,072 bytes and minimum
+18,588,291,072 bytes (a 1.16 GiB observed decline, not an isolated-process peak or
+a guarantee for the remaining batch). No unrelated application is terminated.
+Only 10 or 12 GiB admission is accepted; default remains 12. Admission tests cover
+both profiles and reject an unreviewed lower threshold. SDK acceptance remains
+pending the actual compiler result.
+
 The continuation selects the installed Rust 1.95.0 compiler with commit
 `59807616e1fa2540724bfbac14d7976d7e4a3860`, matching the retained target's
 `.rustc_info.json`. It verifies that identity before cache admission and sets
