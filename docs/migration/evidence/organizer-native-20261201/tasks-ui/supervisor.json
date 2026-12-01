@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\normal-tasks.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\tasks-calendar-validation-20261201-r3\\build",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\tasks-calendar-validation-20261201-r3\\tasks-ui\\ui"
+  ],
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 18.563
+}

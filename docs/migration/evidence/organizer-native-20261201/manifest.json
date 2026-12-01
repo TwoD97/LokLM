@@ -1,0 +1,139 @@
+{
+  "source_commit": "0eafd0744d92aea53ec4d052589bc14fdcac2bd9",
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\tasks-calendar-validation-20261201-r3\\build\\loklm-native.exe",
+    "sha256": "69dffb01460f74acbd6772a0637b626194eaf70752009284903bc7335ae9f272",
+    "bytes": 53048320
+  },
+  "screenshots_inspected": 9,
+  "visual_review": "Readable light/dark tasks, calendar, notes and markdown; selected task filter and calendar date visible after ARIA correction",
+  "model_execution": false,
+  "packaged": false,
+  "files": [
+    {
+      "file": "queue.json",
+      "bytes": 814,
+      "sha256": "642c9819c4e56bb9b3bcaa6a3a48854ad0a9cad5eaa0f05e769ba16f263176ac"
+    },
+    {
+      "file": "build/result.json",
+      "bytes": 10298,
+      "sha256": "7779ca25a08cb8b2be04a460f5800d87a520c51de5ab1980e57017e0f381f672"
+    },
+    {
+      "file": "build/core-organizer.log",
+      "bytes": 1541,
+      "sha256": "1b0b3668f2e221ff86b174f0f258c3a24f75146462c8918eb4defeb2400abc56"
+    },
+    {
+      "file": "build/core-clippy.log",
+      "bytes": 698,
+      "sha256": "aac207d90b6b9ddfc40db8a25200df05c5d917ef96dd6ce1139ad39c122b20e0"
+    },
+    {
+      "file": "build/ui-clippy.log",
+      "bytes": 184,
+      "sha256": "140b76d5a0f5cbae580beefd788075d874c7ff5de62f03b9e087819071756510"
+    },
+    {
+      "file": "build/wasm.log",
+      "bytes": 383,
+      "sha256": "89f8d57071eaa18b39786d43d3990550301664abc532eea079d971029f08711d"
+    },
+    {
+      "file": "build/desktop-clippy.log",
+      "bytes": 971,
+      "sha256": "374f00619963c342bba0963ad9a7fefb43a45ca053a775a854b4d2139203372f"
+    },
+    {
+      "file": "build/native.log",
+      "bytes": 972,
+      "sha256": "490d68baeb13a9a54af1b70c7637d3ef7463dc5f64a0c8c79df6688febbd1300"
+    },
+    {
+      "file": "tasks-ui/supervisor.json",
+      "bytes": 777,
+      "sha256": "20ebcaf86f60c4b4a4f56d6572e943d2f6d0f9dded3f33ad92fdf8ad7d3353c1"
+    },
+    {
+      "file": "tasks-ui/ui/result.json",
+      "bytes": 6067,
+      "sha256": "4910a4a0a403d0b1f7cef12314b67463148be88b1824b553e9350baf15f699e3"
+    },
+    {
+      "file": "calendar-ui/supervisor.json",
+      "bytes": 783,
+      "sha256": "0f9cf31a635574cc7915ec3f1a449317fbdf08299b9c6cd93d363519bd388e96"
+    },
+    {
+      "file": "calendar-ui/ui/result.json",
+      "bytes": 6189,
+      "sha256": "dcde43d5ca09e4701ee533dc85201916376fed2cf06404babca26ac98f5cf250"
+    },
+    {
+      "file": "notes-ui/supervisor.json",
+      "bytes": 777,
+      "sha256": "b3925a2b60c8a4992bb834ad54d5040f726a3e5e737de5af645de45e5d29b1b1"
+    },
+    {
+      "file": "notes-ui/ui/result.json",
+      "bytes": 6079,
+      "sha256": "1c48513854366f50615f7896a3a44ab4b7614fe1df0c69220950178e2014a905"
+    },
+    {
+      "file": "markdown-ui/supervisor.json",
+      "bytes": 783,
+      "sha256": "7b6a3575b3ec8bc9600e56611138e91967b082be5f22229c5d212e198ea33205"
+    },
+    {
+      "file": "markdown-ui/ui/result.json",
+      "bytes": 6139,
+      "sha256": "dfff0ffee2f2c1d7147b70fb8337eadec3eaa1f5f0f5ea511d62d1e677d2be69"
+    },
+    {
+      "file": "tasks-ui/ui/tasks-light.png",
+      "bytes": 99352,
+      "sha256": "03988a7ee8eda42f3fdc6ad471ff28f528397779bcd57c5ba378edc74fc8f3cb"
+    },
+    {
+      "file": "tasks-ui/ui/tasks-dark.png",
+      "bytes": 99418,
+      "sha256": "b8b5a67720597b7746417d7a9e9c6d305b9454f4fe5fba869242dc321f07de6f"
+    },
+    {
+      "file": "calendar-ui/ui/calendar-light.png",
+      "bytes": 125147,
+      "sha256": "790466346e50a61b3277ce0e389d0810be428d454a7ae7cad6d3887925fc7e25"
+    },
+    {
+      "file": "calendar-ui/ui/calendar-dark.png",
+      "bytes": 124746,
+      "sha256": "e586752f9b172b648995773b36fb21266a46dd8f0282acab208dee4ce60cd1e1"
+    },
+    {
+      "file": "notes-ui/ui/notes-light.png",
+      "bytes": 93288,
+      "sha256": "e2f52f04d09931feaa63ee822f72afae90d06157922f7b0d7dbe5cd2773d89eb"
+    },
+    {
+      "file": "notes-ui/ui/notes-dark.png",
+      "bytes": 94122,
+      "sha256": "1cae7e2f7eb288c17166bfd6293c763628a47e3102a99e2ace07e731a0d3dcd4"
+    },
+    {
+      "file": "markdown-ui/ui/markdown-light.png",
+      "bytes": 113585,
+      "sha256": "7fde856ea6dc6bdd3c3d948e5243867a827694e7d83b89566c3da2163f2b6e70"
+    },
+    {
+      "file": "markdown-ui/ui/markdown-dark.png",
+      "bytes": 114269,
+      "sha256": "99d82ecd59fdcc8d66b8f2a96b37c4e9765c01ef582a69eed700ea9f583ef6ac"
+    },
+    {
+      "file": "markdown-ui/ui/markdown-dark-code.png",
+      "bytes": 115294,
+      "sha256": "788230eaff3fab875c9a72a6ea9acff67941c53085d154ac139a101d4994723a"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "state": "checks_passed_screenshot_review_pending",
+  "source": {
+    "head": "0eafd0744d92aea53ec4d052589bc14fdcac2bd9",
+    "worktree": "?? docs/migration/evidence/gpu-document-integration-20261125/normal-build/__pycache__/\n?? docs/migration/evidence/gpu-document-integration-20261125/supervisor-helpers/__pycache__/"
+  },
+  "compiler": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\mistral-fb4cdc3-sm120a\\resume-after-notes-20261201-r2",
+  "model_execution": false,
+  "packaged": false,
+  "screenshots_inspected": false,
+  "compiler_released": true,
+  "updated_utc": "2026-12-01T19:51:05Z",
+  "phase": "markdown-ui",
+  "child_pid": null,
+  "build_exit_code": 0,
+  "tasks-ui_exit_code": 0,
+  "calendar-ui_exit_code": 0,
+  "notes-ui_exit_code": 0,
+  "markdown-ui_exit_code": 0
+}

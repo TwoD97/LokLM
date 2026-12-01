@@ -1,8 +1,11 @@
 # Native Calendar
 
-Source preparation on 2026-12-01. Compiler, native acceptance, screenshot review
-and packaging are pending. The accepted Notes executable `324f9c08…c6ee` remains
-separate; it does not contain this Calendar or the new Todos screen.
+Validated on 2026-12-01 at source `0eafd074`. The normal executable is
+53,048,320 bytes, SHA256 `69dffb01460f74acbd6772a0637b626194eaf70752009284903bc7335ae9f272`.
+Four core organizer/settings tests, strict application Clippy, WASM/native builds
+and actual Todos/Calendar/Notes/Markdown native workflows pass. All nine saved
+screenshots were inspected. Exact evidence is in `evidence/organizer-native-20261201`.
+Packaging and new model acceptance remain pending; earlier binaries are preserved.
 
 The implementation ports `src/renderer/src/organizer/CalendarView.tsx` and
 `organizerDates.ts`, reusing the original `organizer.css` and existing encrypted
@@ -33,7 +36,15 @@ cross-view task completion, discard/keep, stale revision refusal, deletion,
 lock/restart, original AuthService readback and German/Sunday preferences. Only
 a copied synthetic encrypted account is used. It checks original fixture hashes,
 unrelated records, unloaded models, and captures light/dark screenshots. These
-are planned assertions, not passed results.
+passed in the recorded native run, with zero owned processes after each supervisor.
+
+Earlier attempts are retained under `native/artifacts/tasks-calendar-validation-20261201`
+and `-r2`: strict UI Clippy found an extra clone, then the real calendar selector
+found boolean ARIA serialization. The final source emits literal true/false strings,
+and both theme screenshots confirm the selected task filter and calendar date.
+Existing dependency warnings and repeated stable-rustup text in cached build logs
+are retained; the measured compiler is pinned 1.95.0, but the origin of that text
+remains unresolved. No warning-free dependency or no-toolchain-network claim is made.
 
 The fresh `queue-tasks-validation.py` run waits for Mistral's recorded terminal
 state and zero owned compiler processes. It then builds once and runs Todos,

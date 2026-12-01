@@ -1,8 +1,11 @@
 # Native Todos
 
-Source preparation on 2026-12-01; compilation and native acceptance pending.
-The accepted Notes executable `324f9c08…c6ee` is preserved separately and does
-not contain this Todos screen. No new installer or model acceptance is claimed.
+Validated on 2026-12-01 in the same normal executable as Calendar, SHA256
+`69dffb01460f74acbd6772a0637b626194eaf70752009284903bc7335ae9f272`.
+Its actual native workflow and light/dark screenshot review pass, including
+literal ARIA true/false selected-filter states. See CALENDAR_NATIVE.md and
+`evidence/organizer-native-20261201` for shared compiler/build and regression evidence.
+Earlier binaries remain preserved. No new installer or model acceptance is claimed.
 
 The UI uses the existing original-schema encrypted account organizer API and
 the original `organizer.css`. It adds quick entry, optional due dates, open/all/
