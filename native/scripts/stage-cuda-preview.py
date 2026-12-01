@@ -107,7 +107,16 @@ def plan(manifest, root=ROOT):
         if key in binaries and reviewed[key] != row:
             raise ValueError('PE review describes different runtime files')
     inventory_path = verify(manifest['inventory'], root)
-    for package in inventory['packages']:
+    embedded = inventory.get('embeddedAssets', [])
+    eld = root / 'native/crates/core/vendor/eld-original/PROVENANCE.json'
+    if eld.exists():
+        notices = [asset for asset in embedded if asset.get('name') == 'eld' and asset.get('version') == '2.0.3']
+        if len(notices) != 1:
+            raise ValueError('Embedded ELD notices are missing from the package inventory')
+        names = {PurePosixPath(row['path']).name for row in notices[0]['texts']}
+        if not {'LICENSE', 'PROVENANCE.json', 'LOKLM-CHANGES.txt'} <= names:
+            raise ValueError('Embedded ELD notice set is incomplete')
+    for package in [*inventory['packages'], *embedded]:
         for notice in package['texts']:
             rel = destination(notice['path'])
             payload.append({**notice, 'path': str(inventory_path.parent / str(rel)),

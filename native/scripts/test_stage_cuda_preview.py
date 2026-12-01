@@ -76,6 +76,26 @@ class PreviewTests(unittest.TestCase):
         module.stage(self.write_manifest(), self.output, validate_only=True, root=self.root)
         self.assertFalse(self.output.exists())
 
+    def test_embedded_eld_notices_are_required_and_copied(self):
+        self.file('native/crates/core/vendor/eld-original/PROVENANCE.json', b'{}')
+        with self.assertRaisesRegex(ValueError, 'ELD notices'):
+            module.plan(self.manifest, self.root)
+        texts = []
+        for name in ('LICENSE', 'PROVENANCE.json', 'LOKLM-CHANGES.txt'):
+            row = self.file('inventory/eld-2.0.3/' + name, b'original notice ' + name.encode())
+            texts.append({**row, 'path': 'eld-2.0.3/' + name})
+        self.change_record('inventory', lambda d: d.update(embeddedAssets=[
+            {'name': 'eld', 'version': '2.0.3', 'texts': texts}]))
+        manifest = self.write_manifest()
+        module.stage(manifest, self.output, root=self.root)
+        for row in texts:
+            self.assertEqual((self.output / 'licenses/dependencies' / row['path']).read_bytes(),
+                             (self.root / 'inventory' / row['path']).read_bytes())
+        module.verify_package(manifest, self.output, root=self.root)
+        (self.output / 'licenses/dependencies/eld-2.0.3/LICENSE').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'differs'):
+            module.verify_package(manifest, self.output, root=self.root)
+
     def test_verify_package_rejects_extra_dll_and_changed_notice(self):
         manifest = self.write_manifest()
         module.stage(manifest, self.output, root=self.root)

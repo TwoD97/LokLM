@@ -83,7 +83,7 @@ WASM and normal native compilation. Existing dependency warnings remain recorded
 An initial redundant standalone CUDA build was interrupted; its incomplete output
 is preserved separately and is not accepted evidence.
 
-Native UI acceptance passed five phases and both light/dark screenshots were
+Native UI acceptance passed four recorded phases and both light/dark screenshots were
 inspected. Positive rewriting and clipboard responses in that UI run were
 explicit in-page adapters. Real backend empty/readiness/invalid-mode/locked
 rejections passed. No actual OS clipboard was touched.
