@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:/Program Files/nodejs/node.exe",
+    "--import",
+    "file:///E:/Projects/4Ie/LokLM/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-quiz-core-20261201\\native\\scripts\\capture-quiz-ui-reference.mjs",
+    "E:/Projects/4Ie/LokLM",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-quiz-core-20261201\\docs\\migration\\evidence\\quiz-ui-reference-20261201"
+  ],
+  "exit_code": 0,
+  "seconds": 0.531,
+  "timeout": 60
+}

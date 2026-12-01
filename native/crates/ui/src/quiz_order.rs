@@ -1,0 +1,116 @@
+//! Original renderer ordering, including JavaScript number coercion. The one
+//! intentional divergence clamps rand()==1 to the last valid index.
+pub fn shuffle<T: Clone>(input: &[T], seed: f64) -> Vec<T> {
+    let mut state = if seed.is_finite() {
+        seed.trunc().rem_euclid(4_294_967_296.0) as u32
+    } else {
+        0
+    };
+    let mut output = input.to_vec();
+    for i in (1..output.len()).rev() {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let j = ((f64::from(state) / f64::from(u32::MAX)) * (i + 1) as f64).floor() as usize;
+        output.swap(i, j.min(i));
+    }
+    output
+}
+pub fn options(length: usize, attempt: i64, question: i64) -> Vec<usize> {
+    // Keep these as two f64 operations, just like original JS multiplication
+    // followed by addition (large safe IDs can produce an inexact seed).
+    shuffle(
+        &(0..length).collect::<Vec<_>>(),
+        attempt as f64 * 31.0 + question as f64,
+    )
+}
+pub fn score_tone(percent: i64) -> &'static str {
+    if percent >= 80 {
+        "good"
+    } else if percent >= 50 {
+        "mid"
+    } else {
+        "low"
+    }
+}
+pub fn duration(start: i64, end: Option<i64>) -> String {
+    let Some(end) = end else {
+        return "—".into();
+    };
+    let secs = end.saturating_sub(start).max(0);
+    format!("{}:{:02}", secs / 60, secs % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{Value, json};
+    fn fixture() -> Value {
+        serde_json::from_str(include_str!(
+            "../../../../docs/migration/evidence/quiz-ui-reference-20261201/fixture.json"
+        ))
+        .unwrap()
+    }
+    #[test]
+    fn ordinary_original_helpers_match_and_permutations_preserve_membership() {
+        let mut count = 0;
+        for row in fixture()["records"].as_array().unwrap() {
+            let id = row["id"].as_str().unwrap();
+            if row["referenceDefect"] == true {
+                continue;
+            }
+            if id.starts_with("shuffle-") {
+                let input: Vec<i64> = serde_json::from_value(row["input"].clone()).unwrap();
+                let actual = shuffle(&input, row["seed"].as_f64().unwrap());
+                assert_eq!(json!(actual), row["result"], "{id}");
+                let mut sorted = actual;
+                sorted.sort();
+                let mut original = input;
+                original.sort();
+                assert_eq!(sorted, original);
+            } else if id.starts_with("options-") {
+                let actual = options(
+                    4,
+                    row["attemptId"].as_i64().unwrap(),
+                    row["questionId"].as_i64().unwrap(),
+                );
+                assert_eq!(json!(actual), row["result"], "{id}");
+                let mut sorted = actual;
+                sorted.sort();
+                assert_eq!(sorted, [0, 1, 2, 3]);
+            } else if id.starts_with("tone-") {
+                assert_eq!(
+                    score_tone(row["pct"].as_i64().unwrap()),
+                    row["result"].as_str().unwrap()
+                );
+            } else if id.starts_with("duration-") {
+                assert_eq!(
+                    duration(
+                        row["startedAt"].as_i64().unwrap(),
+                        row["finishedAt"].as_i64()
+                    ),
+                    row["result"].as_str().unwrap()
+                );
+            }
+            count += 1;
+        }
+        assert_eq!(count, 31);
+    }
+    #[test]
+    fn original_endpoint_failure_is_preserved_and_only_invalid_index_is_clamped() {
+        let captured = fixture();
+        let row = captured["records"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["referenceDefect"] == true)
+            .unwrap();
+        assert_eq!(row["seed"], 653637408);
+        assert_eq!(row["result"], json!([12, 13, 11, null, 14]));
+        let actual = shuffle(&[11, 12, 13, 14], 653637408.0);
+        assert_eq!(actual, [12, 13, 11, 14]);
+        let mut sorted = actual;
+        sorted.sort();
+        assert_eq!(sorted, [11, 12, 13, 14]);
+        assert!(shuffle::<u8>(&[], 1.0).is_empty());
+        assert_eq!(shuffle(&[7], 1.0), [7]);
+    }
+}

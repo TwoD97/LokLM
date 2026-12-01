@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "id": "shuffle-1",
+      "seed": 1,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        14,
+        13,
+        12,
+        11
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-2",
+      "seed": 2,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        13,
+        14,
+        12,
+        11
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-31",
+      "seed": 31,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        12,
+        13,
+        14,
+        11
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-2147483647",
+      "seed": 2147483647,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        11,
+        12,
+        14,
+        13
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-2147483648",
+      "seed": 2147483648,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        12,
+        11,
+        14,
+        13
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-4294967295",
+      "seed": 4294967295,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        12,
+        13,
+        14,
+        11
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-9007199254740991",
+      "seed": 9007199254740991,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        12,
+        13,
+        14,
+        11
+      ],
+      "undefinedPositions": [],
+      "referenceDefect": false
+    },
+    {
+      "id": "shuffle-653637408",
+      "seed": 653637408,
+      "input": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "result": [
+        12,
+        13,
+        11,
+        null,
+        14
+      ],
+      "undefinedPositions": [
+        3
+      ],
+      "referenceDefect": true
+    },
+    {
+      "id": "options-1-1",
+      "attemptId": 1,
+      "questionId": 1,
+      "seed": 32,
+      "result": [
+        2,
+        1,
+        3,
+        0
+      ]
+    },
+    {
+      "id": "options-1-12",
+      "attemptId": 1,
+      "questionId": 12,
+      "seed": 43,
+      "result": [
+        3,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "options-1-9007199254740991",
+      "attemptId": 1,
+      "questionId": 9007199254740991,
+      "seed": 9007199254741022,
+      "result": [
+        1,
+        3,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "options-2-1",
+      "attemptId": 2,
+      "questionId": 1,
+      "seed": 63,
+      "result": [
+        0,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "options-2-12",
+      "attemptId": 2,
+      "questionId": 12,
+      "seed": 74,
+      "result": [
+        3,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "options-2-9007199254740991",
+      "attemptId": 2,
+      "questionId": 9007199254740991,
+      "seed": 9007199254741052,
+      "result": [
+        0,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "options-2147483648-1",
+      "attemptId": 2147483648,
+      "questionId": 1,
+      "seed": 66571993089,
+      "result": [
+        1,
+        0,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "options-2147483648-12",
+      "attemptId": 2147483648,
+      "questionId": 12,
+      "seed": 66571993100,
+      "result": [
+        0,
+        1,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "options-2147483648-9007199254740991",
+      "attemptId": 2147483648,
+      "questionId": 9007199254740991,
+      "seed": 9007265826734080,
+      "result": [
+        1,
+        0,
+        3,
+        2
+      ]
+    },
+    {
+      "id": "options-9007199254740991-1",
+      "attemptId": 9007199254740991,
+      "questionId": 1,
+      "seed": 279223176896970720,
+      "result": [
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "options-9007199254740991-12",
+      "attemptId": 9007199254740991,
+      "questionId": 12,
+      "seed": 279223176896970720,
+      "result": [
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "options-9007199254740991-9007199254740991",
+      "attemptId": 9007199254740991,
+      "questionId": 9007199254740991,
+      "seed": 288230376151711700,
+      "result": [
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "tone-0",
+      "pct": 0,
+      "result": "low"
+    },
+    {
+      "id": "tone-49",
+      "pct": 49,
+      "result": "low"
+    },
+    {
+      "id": "tone-50",
+      "pct": 50,
+      "result": "mid"
+    },
+    {
+      "id": "tone-79",
+      "pct": 79,
+      "result": "mid"
+    },
+    {
+      "id": "tone-80",
+      "pct": 80,
+      "result": "good"
+    },
+    {
+      "id": "tone-100",
+      "pct": 100,
+      "result": "good"
+    },
+    {
+      "id": "tone-150",
+      "pct": 150,
+      "result": "good"
+    },
+    {
+      "id": "duration-null",
+      "startedAt": 100,
+      "finishedAt": null,
+      "result": "—"
+    },
+    {
+      "id": "duration-90",
+      "startedAt": 100,
+      "finishedAt": 90,
+      "result": "0:00"
+    },
+    {
+      "id": "duration-100",
+      "startedAt": 100,
+      "finishedAt": 100,
+      "result": "0:00"
+    },
+    {
+      "id": "duration-161",
+      "startedAt": 100,
+      "finishedAt": 161,
+      "result": "1:01"
+    },
+    {
+      "id": "duration-3700",
+      "startedAt": 100,
+      "finishedAt": 3700,
+      "result": "60:00"
+    }
+  ],
+  "endpointSeed": 653637408,
+  "componentExecution": false
+}

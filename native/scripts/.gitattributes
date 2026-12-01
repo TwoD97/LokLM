@@ -3,3 +3,6 @@ test_audit_upstream_notices.py text eol=lf
 package-windows.ps1 text eol=lf
 package-license-input.ps1 text eol=lf
 test-package-license-input.ps1 text eol=lf
+
+capture-quiz-workspace-reference.mjs -text
+capture-quiz-ui-reference.mjs -text

@@ -1,0 +1,23 @@
+node:internal/modules/cjs/loader:2012
+  return process.dlopen(module, path.toNamespacedPath(filename));
+                 ^
+
+Error: The module '\\?\E:\Projects\4Ie\LokLM\node_modules\.pnpm\better-sqlite3-multiple-cip_d51b49d0cdf73bf3b11a1141f474b8d1\node_modules\better-sqlite3-multiple-ciphers\build\Release\better_sqlite3.node'
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 146. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing
+the module (for instance, using `npm rebuild` or `npm install`).
+    at Object..node (node:internal/modules/cjs/loader:2012:18)
+    at Module.load (node:internal/modules/cjs/loader:1577:32)
+    at Module._load (node:internal/modules/cjs/loader:1379:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1600:12)
+    at require (node:internal/modules/helpers:153:16)
+    at bindings (E:\Projects\4Ie\LokLM\node_modules\.pnpm\bindings@1.5.0\node_modules\bindings\bindings.js:112:48)
+    at new Database (E:\Projects\4Ie\LokLM\node_modules\.pnpm\better-sqlite3-multiple-cip_d51b49d0cdf73bf3b11a1141f474b8d1\node_modules\better-sqlite3-multiple-ciphers\lib\database.js:48:64)
+    at WorkspaceDb.open (E:\Projects\4Ie\LokLM\src\main\db\sqlite\WorkspaceDb.ts:182:16)
+    at <anonymous> (C:\Users\denys\orca\workspaces\LokLM\loklm-quiz-core-20261201\native\scripts\capture-quiz-workspace-reference.mjs:24:24) {
+  code: 'ERR_DLOPEN_FAILED'
+}
+
+Node.js v24.17.0

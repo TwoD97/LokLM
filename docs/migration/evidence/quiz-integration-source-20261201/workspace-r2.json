@@ -1,0 +1,20 @@
+{
+  "command": [
+    "E:\\Projects\\4Ie\\LokLM\\node_modules\\.pnpm\\electron@42.4.0\\node_modules\\electron\\dist\\electron.exe",
+    "--import",
+    "file:///E:/Projects/4Ie/LokLM/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-quiz-core-20261201\\native\\scripts\\capture-quiz-workspace-reference.mjs",
+    "E:/Projects/4Ie/LokLM",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-quiz-core-20261201\\docs\\migration\\evidence\\quiz-workspace-reference-20261201-r2"
+  ],
+  "exit_code": 0,
+  "seconds": 1.39,
+  "timeout": 60,
+  "runtime": {
+    "executable": "E:\\Projects\\4Ie\\LokLM\\node_modules\\.pnpm\\electron@42.4.0\\node_modules\\electron\\dist\\electron.exe",
+    "node": "24.16.0",
+    "electron": "42.4.0",
+    "modules": "146",
+    "runAsNode": "1"
+  }
+}
