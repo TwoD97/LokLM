@@ -23,7 +23,7 @@ await mkdir(join(vault,'workspaces','ws-1'),{recursive:true})
 await copyFile(join(fixture,'original-v6.vault'),join(vault,'loklm.vault'))
 await copyFile(join(fixture,'original-meta.db'),join(vault,'workspaces','ws-1','meta.db'))
 let child,browser,page,launches=0
-const errors=[],phases=[]
+const errors=[],phases=[],external=[]
 const invoke=input=>page.evaluate(input=>window.__TAURI__.core.invoke('dispatch',{input}),input)
 const click=name=>page.getByRole('button',{name,exact:true}).click()
 const source=()=>page.getByRole('textbox',{name:'Your text',exact:true})
@@ -52,6 +52,7 @@ async function launch(){
   browser=await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
   page=browser.contexts()[0].pages()[0]
   page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>{if(/^https?:/.test(r.url())&&!['tauri.localhost','ipc.localhost'].includes(new URL(r.url()).hostname))external.push(new URL(r.url()).origin)})
   await unlock()
 }
 async function close(){
@@ -163,10 +164,11 @@ try{
   phases.push('copy-late-errors-navigation-lock-restart-ephemeral-text-real-locked-backend-no-model')
   await close()
   assert.deepEqual(errors,[])
+  assert.deepEqual(external,[])
   assert.deepEqual(await Promise.all(['original-v6.vault','original-meta.db'].map(n=>readFile(join(fixture,n)))),originals)
-  await writeFile(join(output,'result.json'),JSON.stringify({passed:true,phases,errors,executable:build.executable,source:build.source_sha256,originalFixtureHashes:originals.map(hash),scope:'Real normal native backend readiness/empty/lock/invalid-mode checks. Positive Writing results and clipboard use disclosed in-page adapters; no model quality, GPU execution or OS clipboard proof. Screenshots require inspection.'},null,2))
+  await writeFile(join(output,'result.json'),JSON.stringify({passed:true,phases,errors,external,executable:build.executable,source:build.source_sha256,originalFixtureHashes:originals.map(hash),scope:'Real normal native backend readiness/empty/lock/invalid-mode checks. Positive Writing results and clipboard use disclosed in-page adapters; no model quality, GPU execution or OS clipboard proof. Screenshots require inspection.'},null,2))
 }catch(error){
-  await writeFile(join(output,'failure.json'),JSON.stringify({error:String(error),stack:error.stack,phases,errors},null,2))
+  await writeFile(join(output,'failure.json'),JSON.stringify({error:String(error),stack:error.stack,phases,errors,external},null,2))
   if(page&&!page.isClosed())await page.screenshot({path:join(output,'failure.png'),fullPage:true}).catch(()=>{})
   throw error
 }finally{await close()}

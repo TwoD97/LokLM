@@ -73,6 +73,39 @@ Git attributes preserve its bytes. Three Rust test groups are prepared against
 the actual capture passed, alongside two detector test groups. Synthetic provider text is explicitly
 not evidence of generated rewrite quality.
 
+## Accepted checks and remaining quality gaps (2026-12-01)
+
+The normal CUDA executable is 56,643,584 bytes, SHA256
+`d3a4c5760cd1edc121137ccb89fd0f999ca4ba6dc81b188aa337e086a127b313`.
+Evidence is in `evidence/writing-native-20261201/manifest.json`. The build passed
+9 core, 30 inference and 13 desktop tests, strict application/core/UI Clippy,
+WASM and normal native compilation. Existing dependency warnings remain recorded.
+An initial redundant standalone CUDA build was interrupted; its incomplete output
+is preserved separately and is not accepted evidence.
+
+Native UI acceptance passed five phases and both light/dark screenshots were
+inspected. Positive rewriting and clipboard responses in that UI run were
+explicit in-page adapters. Real backend empty/readiness/invalid-mode/locked
+rejections passed. No actual OS clipboard was touched.
+
+A separate actual pinned Qwen3.5-4B CUDA run completed all twelve DE/EN rewrites,
+cancel (170 ms), lock (165 ms) and a clean subsequent request. No private thinking
+was published and the meeting identifier, weekday and time survived in every
+sample. This was on RTX 5090 with background desktop GPU use, not an isolated
+performance benchmark or target GTX 1080 Ti acceptance.
+
+Manual review is **not a general quality pass**: English Concise was unchanged;
+German Concise unnecessarily changed register; German Expand added unsupported
+report-purpose/details and a grammatical error. All original outputs and the
+per-case review are retained. The captured original Writing prompts remain
+unchanged; no weak output was relabeled or edited into a pass. Real native GUI
+positive-model IPC, on-demand model readiness, full localization/settings parity,
+and broader rewriting quality remain open.
+
+The first GPU preflight rejected ordinary WDDM desktop processes. The corrected
+supervisor retains that inventory, checks free VRAM and known model workloads,
+and explicitly declines exclusive-performance claims. It never stops other apps.
+
 ## Manual testing
 
 1. From this worktree, use the existing Node/tsx loader and run

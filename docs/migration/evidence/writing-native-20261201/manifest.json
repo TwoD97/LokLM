@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "normal_executable_sha256": "d3a4c5760cd1edc121137ccb89fd0f999ca4ba6dc81b188aa337e086a127b313",
+  "normal_executable_bytes": 56643584,
+  "normal_build_source": "86248c72",
+  "real_gpu_functional_smoke": true,
+  "real_native_ui_positive_model_path": false,
+  "general_writing_quality_pass": false,
+  "actual_os_clipboard_tested": false,
+  "full_parity": false,
+  "screenshots_manually_inspected": [
+    "ui/writing-light.png",
+    "ui/writing-dark.png"
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 9,
+      "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
+    },
+    {
+      "path": "build/core-clippy.log",
+      "bytes": 698,
+      "sha256": "df1d5e3a6df4dba2b6eb7e465575c1931028a3017472d8e359f54c6a623699c5"
+    },
+    {
+      "path": "build/core-organizer-writing.log",
+      "bytes": 2426,
+      "sha256": "749dc60a7ff5654a4bb2cde507e06f9c4c90e60f7fcc5ec731fb93e628cf7e54"
+    },
+    {
+      "path": "build/desktop-clippy.log",
+      "bytes": 971,
+      "sha256": "95d107cc9ce72ee063016db49f3248fbeec8246e5b4fcf2f1a276bc11743bb6a"
+    },
+    {
+      "path": "build/inference-desktop-clippy.log",
+      "bytes": 1339,
+      "sha256": "c61120f64c056be1b3faf84bf484cdb95892c7ba3145959f4a8908fa3d983014"
+    },
+    {
+      "path": "build/inference-desktop-tests.log",
+      "bytes": 5727,
+      "sha256": "c8d41b232c5698dafa7d36936df4f2ba5500188461840ece676da64093b941ac"
+    },
+    {
+      "path": "build/native.log",
+      "bytes": 972,
+      "sha256": "9182fedecfaee8d0f4af4d549a43b59f333ab21f2dc0ac1b2b108bc78500677e"
+    },
+    {
+      "path": "build/result.json",
+      "bytes": 14866,
+      "sha256": "50565d4d9dfd0791ffaed84b5bcce5dbbc1bee492de22c23c034e2b2ca1ab61d"
+    },
+    {
+      "path": "build/ui-clippy.log",
+      "bytes": 185,
+      "sha256": "1608c0d85c5447a102d7beab4ebf02af00b26405f15139c3ab1e76443e171f4e"
+    },
+    {
+      "path": "build/wasm.log",
+      "bytes": 383,
+      "sha256": "f0ead32531afbae4551c58ef9b28e7f36a14e53c51c1c58cc07253c5ca1dff6d"
+    },
+    {
+      "path": "gpu/build.log",
+      "bytes": 857,
+      "sha256": "6bfb59fd95ea243f6360efe4de27c8bb59e2d7cadfe9a4506448ce45589fa7cb"
+    },
+    {
+      "path": "gpu/clippy.log",
+      "bytes": 857,
+      "sha256": "778a90b341a8bdf8066ef46817e07649a7a3924d47e0d7e5fc59040818fb23b9"
+    },
+    {
+      "path": "gpu/quality-review.json",
+      "bytes": 5232,
+      "sha256": "9f696392ca9561b7ac376e884b27eca1b532c1caff71cb0bf84563492f4d976c"
+    },
+    {
+      "path": "gpu/result.json",
+      "bytes": 27809,
+      "sha256": "82d9bdc5125d71b2e653c59f1501d803915a00b8b683f5d549212685cc309aee"
+    },
+    {
+      "path": "gpu/runtime.log",
+      "bytes": 11406,
+      "sha256": "e3de1515f5cf1aa88fad53fa7151559e263559cd6e7f76eb08a114c95888aaaa"
+    },
+    {
+      "path": "gpu-preflight-failed.json",
+      "bytes": 11219,
+      "sha256": "691c7961a968e565aa619b452b84aa35c54edebbf6fe9875e3735fbd3291bc52"
+    },
+    {
+      "path": "interrupted-build.json",
+      "bytes": 520,
+      "sha256": "8a82ac65f62400a275750cb15d652f22e4e8c46971f0736d2080c1e93bac81de"
+    },
+    {
+      "path": "ui/output.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ui/result.json",
+      "bytes": 9082,
+      "sha256": "a0d194a3ef8d22f3275d848adc0f9a9ce7f27eff07c22ab2bebedabdb8bb4367"
+    },
+    {
+      "path": "ui/supervisor.json",
+      "bytes": 755,
+      "sha256": "1585176b094b79d759252b440b0afef1db27f72347da6057a859ebf1c66cb29f"
+    },
+    {
+      "path": "ui/writing-dark.png",
+      "bytes": 93208,
+      "sha256": "d8dd3b79ea7e6f4099992f29788f2b8859554eb5b1b2ab591ae888e9f08bb0c7"
+    },
+    {
+      "path": "ui/writing-light.png",
+      "bytes": 93149,
+      "sha256": "3ac4a770ae15dac59f9964e69c5b2e6b8de29b704547a05738df7003587b166b"
+    }
+  ]
+}

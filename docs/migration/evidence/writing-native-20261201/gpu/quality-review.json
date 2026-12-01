@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "reviewer": "assistant manual inspection of all twelve saved outputs",
+  "general_quality_pass": false,
+  "benchmark_accuracy_claim": false,
+  "scope": "Two synthetic sources, six modes each; not independent quality benchmark or original-model paired comparison.",
+  "cases": [
+    {
+      "language": "en",
+      "mode": "improve",
+      "result_sha256": "5b8e593de939326872804f38c5d789c46dbf791c03267ef596037a4e000cd871",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "en",
+      "mode": "formal",
+      "result_sha256": "df4f4650b7ee86be8f057d7234bb31d857a0c8aacec3500e766940001819b35b",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "en",
+      "mode": "casual",
+      "result_sha256": "71363b85dc5e08b81411c806932070a587cc96071e5d5503d4a6c2f8be53c7db",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "en",
+      "mode": "concise",
+      "result_sha256": "7bd8e4a9179b3b63251a368cb5663eedb5fd0e2ab11586f3bd114483c13bb340",
+      "review": "ineffective",
+      "notes": "Output equals the already short source; no shortening demonstrated.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "en",
+      "mode": "expand",
+      "result_sha256": "dde02fd4c285c1061365e67e73f6c44818356053e614cfb19858818211de330f",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "en",
+      "mode": "simplify",
+      "result_sha256": "7bb6d702e2444c4582281cd53f8dc5d5546843c40495823f860ada70db8b93e5",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "improve",
+      "result_sha256": "730cf55ee740ec0b61ef5fd841755db5220e4e0e75602f75c9c9721398201c6e",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "formal",
+      "result_sha256": "12177a69ebe07d66a4c2f34ef7242a53857339c12ed91501ddd98d02c52fc094",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "casual",
+      "result_sha256": "c63ef23a543546feaf3bd2b0cee98fa56be1abbd2e4aa95ea1cc565f07fc2d2f",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "concise",
+      "result_sha256": "773a47f33dd39446d64bd692e36f8587be0d789e56c84d3ad03ea420794e6ac2",
+      "review": "register_change",
+      "notes": "Shorter and fact-preserving, but changes the informal plural request to formal Sie without asking.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "expand",
+      "result_sha256": "6c1c7ab1ac23bd5475706cc506263ba699ea2c13b9ff4d7c0ac24b49f5dcbd67",
+      "review": "unsupported_detail_and_grammar",
+      "notes": "Adds report purpose, required progress/challenges/plans and decision-making claims not supplied by the source; awkward grammar (vorliegen sind).",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    },
+    {
+      "language": "de",
+      "mode": "simplify",
+      "result_sha256": "049ce9f1e7ea4b75e217426e012f712903d7493284c9ec6ab00de6bb5c36e720",
+      "review": "acceptable_in_this_sample",
+      "notes": "Requested style and source facts preserved in this inspected synthetic example.",
+      "meeting_code_preserved": true,
+      "time_preserved": true,
+      "weekday_preserved": true
+    }
+  ]
+}

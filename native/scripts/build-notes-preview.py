@@ -43,7 +43,8 @@ def main():
     env['PATH'] = 'C:/Users/denys/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130;' + env['PATH']
     env['NO_COLOR'] = 'true'
     report = {'state': 'preflight', 'phases': [], 'model_execution': False, 'toolchain': toolchain}
-    source_paths = [ROOT / 'native/Cargo.lock', ROOT / 'native/index.html', ROOT / 'native/style.css',
+    source_paths = [ROOT / 'native/Cargo.lock', ROOT / 'native/Cargo.toml', ROOT / 'native/index.html', ROOT / 'native/style.css',
+                    ROOT / 'native/crates/core/Cargo.toml', ROOT / 'native/crates/inference/Cargo.toml', ROOT / 'native/desktop/Cargo.toml',
                     *sorted((ROOT / 'native/crates/ui').rglob('*.rs')), ROOT / 'native/crates/ui/Cargo.toml',
                     *sorted((ROOT / 'native/crates/core/src').rglob('*.rs')),
                     ROOT / 'native/crates/core/tests/organizer.rs',
@@ -79,8 +80,11 @@ def main():
         phases = [
             ('core-organizer-writing', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language'], ROOT, env),
             ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language', '--', '-D', 'warnings'], ROOT, env),
-            ('inference-tests', [cargo, 'test', *common, '-p', 'loklm-inference', '--lib', '--features', 'gpu-cuda'], ROOT, env),
-            ('inference-clippy', [cargo, 'clippy', *common, '-p', 'loklm-inference', '--lib', '--features', 'gpu-cuda', '--', '-D', 'warnings'], ROOT, env),
+            # Keep the application roots/host dependency features selected. A
+            # standalone inference root selects a different bindgen/walkdir
+            # graph and needlessly rebuilds the same CUDA backend from scratch.
+            ('inference-desktop-tests', [cargo, 'test', *common, '-p', 'loklm-native', '-p', 'loklm-inference', '--lib', '--bin', 'loklm-native', '--no-default-features', '--features', 'loklm-native/gpu-cuda'], ROOT, env),
+            ('inference-desktop-clippy', [cargo, 'clippy', *common, '-p', 'loklm-native', '-p', 'loklm-inference', '--lib', '--bin', 'loklm-native', '--no-default-features', '--features', 'loklm-native/gpu-cuda', '--', '-D', 'warnings'], ROOT, env),
             ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
             ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
             ('desktop-clippy', [cargo, 'clippy', *module.ARGV[2:-1], '1', '--', '-D', 'warnings'], ROOT, env),
@@ -100,6 +104,8 @@ def main():
                     child.wait(timeout=10)
                     raise
                 while child.poll() is None:
+                    if (output / 'cancel').exists():
+                        raise RuntimeError('Coordinator cancelled this attempt; partial logs/cache retained')
                     if time.monotonic() - started > 2400:
                         raise TimeoutError('40-minute tests/build limit')
                     if memory() < 5 * 1024**3:

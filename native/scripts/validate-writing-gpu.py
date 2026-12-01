@@ -51,6 +51,7 @@ def main():
     env.update(CARGO_BUILD_JOBS='1', RUST_TEST_THREADS='1', CMAKE_BUILD_PARALLEL_LEVEL='1',
                LOKLM_WRITING_GPU_SUPERVISED='1')
     sources = {**parent['source_sha256'],
+               'native/crates/inference/Cargo.toml': sha(ROOT / 'native/crates/inference/Cargo.toml'),
                'native/crates/inference/examples/writing.rs': sha(ROOT / 'native/crates/inference/examples/writing.rs')}
     report = dict(state='preflight', model_execution=False, phases=[], source_sha256=sources,
                   model_sha256=model_sha, registry_index=args.registry_index, layers=33,
@@ -67,20 +68,41 @@ def main():
         limits.basic.affinity = 3
         checked(k.SetInformationJobObject(job, 9, C.byref(limits), C.sizeof(limits)))
         common = ['--offline', '--locked', '--manifest-path', 'native/Cargo.toml',
-                  '-p', 'loklm-inference', '--features', 'gpu-cuda',
+                  '-p', 'loklm-native', '-p', 'loklm-inference', '--no-default-features',
+                  '--features', 'loklm-native/gpu-cuda', '--bin', 'loklm-native',
                   '--target', 'x86_64-pc-windows-msvc', '--release', '--example', 'writing', '-j', '1']
         commands = [('clippy', [tools['cargo'], 'clippy', *common, '--', '-D', 'warnings']),
                     ('build', [tools['cargo'], 'build', *common])]
         for phase in ['clippy', 'build', 'runtime']:
             if phase == 'runtime':
-                # Refuse overlapping CUDA applications. Query only PIDs/memory;
-                # no desktop contents, process command lines or model discovery.
+                # WDDM reports ordinary desktop applications as C+G with N/A
+                # per-process memory. Preserve that inventory, but do not equate
+                # every desktop process with a training/inference workload.
                 check = subprocess.run(['C:/Windows/System32/nvidia-smi.exe',
                     '--query-compute-apps=pid,used_memory', '--format=csv,noheader,nounits'],
                     capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
                 report['gpu_process_preflight'] = dict(exit_code=check.returncode, output=check.stdout.strip())
-                if check.returncode or check.stdout.strip():
-                    raise RuntimeError('GPU runtime deferred: another compute process exists or inventory failed')
+                if check.returncode:
+                    raise RuntimeError('GPU process inventory failed')
+                capacity = subprocess.run(['C:/Windows/System32/nvidia-smi.exe',
+                    '--query-gpu=index,name,memory.free,utilization.gpu', '--format=csv,noheader,nounits'],
+                    capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+                report['gpu_capacity_preflight'] = dict(exit_code=capacity.returncode, output=capacity.stdout.strip())
+                rows = [line.split(',') for line in capacity.stdout.splitlines() if line.strip()]
+                # Current supervised fixture supports the single installed GPU.
+                # Registry identity/admission is separately validated by the loader.
+                if capacity.returncode or len(rows) != 1 or len(rows[0]) != 4 or int(rows[0][2]) < 12288:
+                    raise RuntimeError('Need one inventoried GPU with at least 12 GiB free VRAM')
+                workload = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+                    "@(Get-CimInstance Win32_Process | Where-Object { "
+                    "$_.Name -match '^(ollama|llama-server|vllm|loklm-native|writing)\\.exe$' -or "
+                    "($_.Name -match '^python(w)?\\.exe$' -and $_.CommandLine -match "
+                    "'train_lora|recover_deltanet|hf_runner|vllm') }).Count"],
+                    capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+                if workload.returncode or workload.stdout.strip() != '0':
+                    raise RuntimeError('Another known model workload exists or process check failed')
+                report['known_windows_model_workloads'] = 0
+                report['exclusive_gpu_performance_measurement'] = False
                 wsl = subprocess.run(['wsl.exe', '-e', 'pgrep', '-af',
                     'training[.]train_lora|training[.]macro_v3[.]recover_deltanet|training[.]eval[.]hf_runner'],
                     capture_output=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
