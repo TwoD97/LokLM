@@ -72,3 +72,18 @@ measurement is supplied by this source-preparation milestone.
 
 Commits are scoped to this adapter. Unrelated JavaScript pre-commit hooks were
 not run during the source-only resource grant; no JavaScript/UI file was changed.
+# Compiler continuation pin, 2026-12-01
+
+The continuation selects the installed Rust 1.95.0 compiler with commit
+`59807616e1fa2540724bfbac14d7976d7e4a3860`, matching the retained target's
+`.rustc_info.json`. It verifies that identity before cache admission and sets
+process-only `RUSTUP_TOOLCHAIN`, `RUSTC`, `RUSTDOC` and the executable search path.
+It does not install a toolchain or alter rustup defaults. CUDA source, flags,
+dependencies and completed cache assertions remain unchanged. This source change
+does not establish SDK compiler or runtime acceptance.
+
+Manual testing: run `scripts/continue_sdk.py --verify-only --output <fresh-dir>`
+with the installed pin, inspect `queue.json` for the exact compiler identity and
+61 verified quant kernels; no compiler build should start. The existing admission
+unit test covers release, memory, active-compiler and unknown-compiler states.
+

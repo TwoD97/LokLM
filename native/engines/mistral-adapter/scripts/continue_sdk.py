@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +21,25 @@ PINS = {
     'completed-cache-identity.json': 'fd90b7237cb621809a8fe9b7f9d988efbb56be57a221342b0c9e79c060d0ad28',
     'native-stage-progress.json': 'afb018b69ee46600225923d7e3446790bd0146f512cf4070a95311b10c498476',
 }
+RUST_VERSION = '1.95.0-x86_64-pc-windows-msvc'
+RUST_COMMIT = '59807616e1fa2540724bfbac14d7976d7e4a3860'
+
+
+def pin_compiler():
+    # Match the retained target's measured compiler. Never follow moving stable
+    # or ask rustup to install/update a toolchain while resuming native caches.
+    binary = Path('C:/Users/denys/.rustup/toolchains') / RUST_VERSION / 'bin'
+    for name in ('cargo.exe', 'rustc.exe', 'rustdoc.exe'):
+        if not (binary / name).is_file():
+            raise RuntimeError('Pinned compiler missing: ' + str(binary / name))
+    version = subprocess.check_output([str(binary / 'rustc.exe'), '-Vv'], text=True, timeout=15,
+                                      creationflags=subprocess.CREATE_NO_WINDOW)
+    if 'commit-hash: ' + RUST_COMMIT not in version or 'release: 1.95.0' not in version:
+        raise RuntimeError('Pinned compiler identity mismatch')
+    os.environ.update(RUSTUP_TOOLCHAIN=RUST_VERSION, RUSTC=str(binary / 'rustc.exe'),
+                      RUSTDOC=str(binary / 'rustdoc.exe'),
+                      PATH=str(binary) + ';' + os.environ.get('PATH', ''))
+    return {'version': RUST_VERSION, 'rustc_verbose': version, 'cargo': str(binary / 'cargo.exe')}
 
 
 def digest(path):
@@ -94,6 +114,7 @@ def main():
         temporary.write_text(json.dumps(state, indent=2) + '\n')
         temporary.replace(output / 'queue.json')
     try:
+        state['toolchain'] = pin_compiler()
         supervisor = load_supervisor()
         state['source'] = identity()
         state['pinned_sources'] = supervisor.verify()
