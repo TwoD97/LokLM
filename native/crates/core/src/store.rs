@@ -185,7 +185,7 @@ fn hash_revision_row(
     Ok(())
 }
 
-fn read_document_revision(
+pub(crate) fn read_document_revision(
     db: &Connection,
     document: i64,
     owner: std::sync::Arc<()>,
@@ -445,6 +445,8 @@ fn validate_vector_input_schema(db: &Connection) -> Result<()> {
 pub struct Store {
     pub(crate) db: Connection,
     input_owner: std::sync::Arc<()>,
+    pub(crate) quiz_generations:
+        std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<()>>>,
 }
 
 fn document_scope(ids: &[i64]) -> Result<Option<String>> {
@@ -463,6 +465,10 @@ fn document_scope(ids: &[i64]) -> Result<Option<String>> {
 }
 
 impl Store {
+    /// Connection-bound snapshot identity for other encrypted workspace modules.
+    pub(crate) fn input_owner(&self) -> std::sync::Arc<()> {
+        self.input_owner.clone()
+    }
     /// Exact lookup for the replacement picker, not a paged library search.
     /// The final revision transaction must still repeat its collision check.
     pub fn replacement_path_owner(&self, path: &str, ticket: &Ticket) -> Result<Option<i64>> {
@@ -982,6 +988,7 @@ impl Store {
         Ok(Self {
             db,
             input_owner: std::sync::Arc::new(()),
+            quiz_generations: std::sync::Mutex::new(std::collections::HashMap::new()),
         })
     }
     pub fn list(&self, ticket: &Ticket) -> Result<Vec<Document>> {

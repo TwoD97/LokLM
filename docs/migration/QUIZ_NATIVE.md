@@ -1,4 +1,17 @@
-# Native Quiz deterministic core
+# Native Quiz implementation and evidence
+
+## Current status — source integration, not runtime acceptance
+
+The isolated branch now contains the code-only encrypted persistence, scoped IPC,
+original-style Quiz UI and additive fixed-schema generation path described in
+[the integration ledger](QUIZ_PERSISTENCE_UI_PLAN.md). It merged root integration
+head `9a24fe66187c50acf6a035f766316bf67a638294` at
+`40e12c7156330ec67592e666a609b719dbcaf4a7`, preserving newer Translation.
+The seven passing tests below validate the earlier pure core only. New storage,
+UI, inference and desktop tests, WASM/native builds and actual GPU generation
+are **pending**; no usable release or full Quiz parity is claimed from source.
+
+## Historical pure-core slice
 
 Source preparation on 2026-12-01 in isolated branch
 `TwoD97/loklm-quiz-core-20261201`, based on `f6fdfd0b`. This adds only a pure core
@@ -146,7 +159,7 @@ process-local `HUSKY=0` because the repository hook also launches broad pnpm
 typechecking outside the released compiler slot. That hook was not run and is
 not included in the validation claims above.
 
-## Manual testing
+## Historical pure-core manual testing
 
 1. After obtaining an exclusive compiler slot, use the pinned Rust 1.95.0
    toolchain, locked/offline dependencies and one build/test worker in this

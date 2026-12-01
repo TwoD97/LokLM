@@ -18,6 +18,8 @@ pub mod ordered_json;
 pub mod organizer;
 pub mod qa;
 pub mod quiz;
+#[cfg(feature = "storage")]
+pub mod quiz_store;
 pub mod retrieval;
 pub mod session;
 #[cfg(feature = "storage")]

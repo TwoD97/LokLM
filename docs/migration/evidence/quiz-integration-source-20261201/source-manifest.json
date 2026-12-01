@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "baselineMerge": "40e12c7156330ec67592e666a609b719dbcaf4a7",
+  "rootIntegration": "9a24fe66187c50acf6a035f766316bf67a638294",
+  "scope": "Code-only source snapshot; no integration compilation/test/native/model/GPU acceptance",
+  "hashNote": "Baseline hashes are reconstructed from Git HEAD blob bytes, not captured before-edit filesystem hashes. Working hashes are exact current filesystem bytes (line endings can differ from Git blobs).",
+  "files": [
+    {
+      "path": "native/.gitattributes",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "0198e7227b7ae50f6f6b7d1c48c818786f21783a7c0b34ba860a7616f343ce82",
+      "bytes": 56
+    },
+    {
+      "path": "native/scripts/.gitattributes",
+      "baselineGitBlobSha256": "cf154f94e87d1305b563dd890432ff18f3433b6eb97172da5f1aae13656f3345",
+      "workingFileSha256": "5570fc332d27f9708d2c8e6d6986beacfd260a26ec5c330a4e4f23797de74390",
+      "bytes": 279
+    },
+    {
+      "path": "native/crates/core/src/lib.rs",
+      "baselineGitBlobSha256": "b7af94e7d8bb74698bbb7c5b8ddb77fcbc778014588ef5bcb1f490f4f275cb4e",
+      "workingFileSha256": "ecd4a831110ce9467b4f499163a479fa5e6a628dc4baee51a6ed70ead340303d",
+      "bytes": 1639
+    },
+    {
+      "path": "native/crates/core/src/store.rs",
+      "baselineGitBlobSha256": "1270b3506e199fff7e7832d003552ec98ef5133937dabad7d463db7e8d9129be",
+      "workingFileSha256": "a4e8f3fe14d3213a48ca6a8f8df6d03f8857a49033764be27f129fd926e0593e",
+      "bytes": 55101
+    },
+    {
+      "path": "native/crates/core/src/quiz_store.rs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "a7caa7efdab7cbb85dea6332137a88f57afe58e634db5a28fcec9d2d9b8ca949",
+      "bytes": 30687
+    },
+    {
+      "path": "native/crates/core/tests/quiz_store.rs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "532759762d233d958108d3a2ad9c7041827addeb4fcb6382a40ea27b240faae7",
+      "bytes": 21144
+    },
+    {
+      "path": "native/crates/inference/src/llama.rs",
+      "baselineGitBlobSha256": "3d5f4ba2db3df13658de3a9af45e2d4378078b6983ab7e3be01d292f2216c6a6",
+      "workingFileSha256": "9ebb627860ac6bf47551dba4d52c898b1cf3cc7b320c00f0c6113299709be91c",
+      "bytes": 39977
+    },
+    {
+      "path": "native/desktop/src/main.rs",
+      "baselineGitBlobSha256": "f1d19f51d81087678c71a5cd21b08ec3ea8b8c83f0fbc66241917fc6210403be",
+      "workingFileSha256": "990993c999a6eb0d11956226ef82b59fab1732374e3ab3499820894300659a1c",
+      "bytes": 97325
+    },
+    {
+      "path": "native/desktop/src/quiz.rs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "45f8ef5842878ea465479999bab25858f3a690842b08f7a11c59ca3a4e3a97f7",
+      "bytes": 15990
+    },
+    {
+      "path": "native/crates/ui/src/lib.rs",
+      "baselineGitBlobSha256": "46994a351bb08304c8fec7e9584a8ffed99fcef25083f566ef07500f2bfa186b",
+      "workingFileSha256": "6f022c344d5b380797e6acce96dab90137ed8a0375f794046dc6c9162197193b",
+      "bytes": 63
+    },
+    {
+      "path": "native/crates/ui/src/main.rs",
+      "baselineGitBlobSha256": "725f77125d12f930b3760c55701e9f53410a3ae549cb035bb458d23010376c9c",
+      "workingFileSha256": "edc295f4ec71cf6acbb8ab269f986b27982717dfa5b2592801af7c47b34698c2",
+      "bytes": 33395
+    },
+    {
+      "path": "native/crates/ui/src/views.rs",
+      "baselineGitBlobSha256": "74187226f04754c045d5b84ec76264fbdf4a30d0df26d11b5f6ab82936069b18",
+      "workingFileSha256": "10f0c7e50be3e503ea0a36a46b39446e84a29e56005b8844e5bdee04cc4e2354",
+      "bytes": 32425
+    },
+    {
+      "path": "native/crates/ui/src/quiz.rs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "20ed0c5b2a128548f6b575df2a76b637baa4e8e20873418291dec9da97306224",
+      "bytes": 35311
+    },
+    {
+      "path": "native/crates/ui/src/quiz_order.rs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "4e95db399fc2a13de2528d67796d512157edcbece51bae4a8a0cce8ad1bbf0dc",
+      "bytes": 4205
+    },
+    {
+      "path": "native/quiz-reference.css",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "354e6ba2083d9aec20d081c147f2fec9cc0ebd577f40e9128d062abc4ee659c9",
+      "bytes": 15202
+    },
+    {
+      "path": "native/quiz-reference-dict.json",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "db6956c36a9e4d41eff85db7e2122e2987226ecaa89a38795eeca2e3cc48ba79",
+      "bytes": 5582
+    },
+    {
+      "path": "native/index.html",
+      "baselineGitBlobSha256": "588eb3014e508a37ae42b530b4a761442161be8b3831e4fb8a4e574b26cf2816",
+      "workingFileSha256": "0aef0ca917f2c10b68661f0e1282488b6aac23cdfb82e6bd39a0751e8b8d793b",
+      "bytes": 982
+    },
+    {
+      "path": "native/scripts/capture-quiz-workspace-reference.mjs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "3827567fadb8b3257975b002a5ac039fb8f85fc4a0ce471095342c79a6dd7a97",
+      "bytes": 6142
+    },
+    {
+      "path": "native/scripts/capture-quiz-ui-reference.mjs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "9e81691a31d5db62d8041974dd4389b575987802c22bf38c44858d18fa964ae2",
+      "bytes": 4748
+    },
+    {
+      "path": "native/scripts/normal-quiz.mjs",
+      "baselineGitBlobSha256": null,
+      "workingFileSha256": "619248e4c147000a34a9c1bc34cf5e682e56edbc0e4021d9c20f6649333425aa",
+      "bytes": 11794
+    }
+  ],
+  "preserved": {
+    "native\\Cargo.lock": "4e053e7d19906b279401830e6302b00728602fb57a9f0462efed18050290bcc5",
+    "native\\crates\\core\\src\\schema.sql": "4ee3304f1e9843282abbfad7e82929da77b4778821d6cd27efa276fab19cffc1",
+    "native\\crates\\core\\src\\quiz.rs": "a2711186a7b1b1949fb6910dc384d5dbd8573382bdcd9ce96df67548c3562bd5",
+    "native\\crates\\core\\tests\\quiz.rs": "338ea0691f9fbae7a8f021d7041b948dee65593abcf6962f35a9db4e62580ccb",
+    "docs\\migration\\evidence\\quiz-reference-20261201\\fixture.json": "68e267137b61539f5f7c277c86021897a1739981387b9bff833a7feebcdc8ec9"
+  },
+  "checks": {
+    "pinnedRustfmt": "passed; formatting/parser only, no type checking",
+    "nodeCheck": [
+      "native/scripts/normal-quiz.mjs",
+      "native/scripts/capture-quiz-workspace-reference.mjs",
+      "native/scripts/capture-quiz-ui-reference.mjs"
+    ],
+    "referenceManifestHashes": "matched",
+    "originalCheckoutStatus": "clean",
+    "integrationTests": "not run",
+    "compiler": "not run",
+    "model": "not run",
+    "GPU": "not run",
+    "nativeUI": "not run",
+    "fixtureArgon2Export": "source prepared, not run",
+    "stagedWhitespace": "Default check reports verbatim -text CRLF assets; command-local core.whitespace=cr-at-eol check required, no reference normalization."
+  },
+  "sourceFailures": [
+    {
+      "tool": "rustfmt",
+      "first": "New native/crates/ui/src/quiz.rs contained invalid UTF-8 byte 183 at its middle-dot progress label; formatter exited 1.",
+      "followup": "Encoding repair exposed doubled CR and missing final closing delimiter; formatter exited 1.",
+      "repair": "UTF-8/LF source and final brace repaired; final formatter exited 0. No compiler/test failure claimed."
+    }
+  ],
+  "commitHook": "Process-local HUSKY=0 required by source-only scheduling; broad pnpm typecheck hook deferred."
+}

@@ -191,6 +191,22 @@ pub struct CheckedGeneration {
     pub output_tokens: usize,
     pub thoughts: ThoughtCounts,
 }
+/// Buffered original Quiz result; raw model text is never published or retained.
+pub struct QuizGeneration {
+    pub unit: loklm_core::quiz::UnitResult,
+    pub prompt_tokens: usize,
+    pub output_tokens: usize,
+}
+fn quiz_grammar() -> Result<String> {
+    let schema = serde_json::to_string(&loklm_core::quiz::question_list_schema())
+        .map_err(|_| fail("Quiz schema serialization failed"))?;
+    let grammar = llama_cpp_2::json_schema_to_grammar(&schema)
+        .map_err(|_| fail("Quiz schema compilation failed"))?;
+    if grammar.is_empty() || grammar.len() > 2_097_152 {
+        return Err(fail("Quiz grammar exceeds bounds"));
+    }
+    Ok(grammar)
+}
 struct GenerationInput<'a> {
     system: &'a str,
     prompt: &'a str,
@@ -657,6 +673,51 @@ impl Model {
         Ok(result.raw.to_string())
     }
 
+    /// One original Quiz unit, fixed schema and exact 2624-token ceiling. This
+    /// never accepts caller GBNF/schema, clips material or retries another path.
+    /// The ordinary verified closed-think framing has no private decode stage.
+    pub fn generate_quiz(
+        &self,
+        language: Language,
+        unit: &loklm_core::quiz::Unit,
+        accepted_stems: &[String],
+        ticket: &Ticket,
+    ) -> Result<Option<QuizGeneration>> {
+        ticket.check()?;
+        let Some(plan) = loklm_core::quiz::prepare_unit(language, unit)
+            .map_err(|_| fail("Quiz unit preparation failed"))?
+        else {
+            return Ok(None);
+        };
+        if !matches!(self.kind, ModelKind::Qwen4B) {
+            return Err(fail("Quiz generation requires the verified Qwen4B profile"));
+        }
+        let grammar = quiz_grammar()?;
+        let generated = self.generate_inner(
+            GenerationInput {
+                system: "",
+                prompt: &plan.prompt,
+                max_output: loklm_core::quiz::MAX_OUTPUT_TOKENS,
+                window: 8192,
+                margin: loklm_core::qa::CONTEXT_PACK_MARGIN_TOKENS,
+                grammar: Some(&grammar),
+                bounded_thoughts: false,
+                utility_penalties: false,
+            },
+            ticket,
+            |_| Ok(()),
+        )?;
+        ticket.check()?;
+        let parsed = loklm_core::quiz::parse_unit_questions(&generated.raw, unit, accepted_stems)
+            .map_err(|_| fail("Quiz response validation failed"))?;
+        ticket.check()?;
+        Ok(Some(QuizGeneration {
+            unit: parsed,
+            prompt_tokens: generated.prompt_tokens,
+            output_tokens: generated.output_tokens,
+        }))
+    }
+
     /// Buffered structured generation. Syntax constraints do not establish
     /// relevance, completeness or entailment. The original default checked path
     /// likewise does not mechanically certify these semantic properties.
@@ -862,6 +923,16 @@ impl Model {
 mod tests {
     use super::*;
     use loklm_core::session::Sessions;
+    #[test]
+    fn quiz_fixed_schema_compiles_and_exact_output_admission_is_not_utility_clamped() {
+        let grammar = quiz_grammar().unwrap();
+        assert!(grammar.lines().any(|line| line.starts_with("root ::=")));
+        assert_eq!(loklm_core::quiz::MAX_OUTPUT_TOKENS, 2624);
+        let margin = loklm_core::qa::CONTEXT_PACK_MARGIN_TOKENS;
+        let boundary = 8192 - 2624 - margin;
+        assert!(admit_tokens(boundary, 2624, 8192, margin).is_ok());
+        assert!(admit_tokens(boundary + 1, 2624, 8192, margin).is_err());
+    }
     #[test]
     fn implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend() {
         let sessions = Sessions::default();

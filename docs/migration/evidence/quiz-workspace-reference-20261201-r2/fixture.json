@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "scope": "Original encrypted WorkspaceDb; public synthetic key/data only; no Auth or model",
+  "keyHex": "4242424242424242424242424242424242424242424242424242424242424242",
+  "workspaceId": 71,
+  "records": [
+    {
+      "id": "create-generating",
+      "value": {
+        "id": 1,
+        "workspaceId": 71,
+        "name": "Synthetic ALPHA-47",
+        "documentIds": [
+          1,
+          2
+        ],
+        "questionCount": 0,
+        "status": "generating",
+        "error": null,
+        "language": "en",
+        "createdAt": 1796164156
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "colliding-local-ids",
+      "value": {
+        "first": {
+          "id": 1,
+          "workspaceId": 71,
+          "name": "Synthetic ALPHA-47",
+          "documentIds": [
+            1,
+            2
+          ],
+          "questionCount": 0,
+          "status": "generating",
+          "error": null,
+          "language": "en",
+          "createdAt": 1796164156
+        },
+        "other": {
+          "id": 1,
+          "workspaceId": 72,
+          "name": "Other workspace",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "status": "generating",
+          "error": null,
+          "language": "de",
+          "createdAt": 1796164156
+        }
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "ready",
+      "value": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 71,
+          "name": "Synthetic ALPHA-47",
+          "documentIds": [
+            1,
+            2
+          ],
+          "questionCount": 2,
+          "status": "ready",
+          "error": null,
+          "language": "en",
+          "createdAt": 1796164156
+        },
+        "questions": [
+          {
+            "id": 1,
+            "deckId": 1,
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source says Monday.",
+            "sourceChunkIds": [
+              101,
+              102
+            ],
+            "themeTitle": "Timing"
+          },
+          {
+            "id": 2,
+            "deckId": 1,
+            "ordinal": 1,
+            "stem": "Which code identifies this source?",
+            "options": [
+              "BETA-28",
+              "GAMMA-30",
+              "ALPHA-47",
+              "DELTA-40"
+            ],
+            "correctIndex": 2,
+            "explanation": "The synthetic source identifies ALPHA-47.",
+            "sourceChunkIds": [
+              102
+            ],
+            "themeTitle": "Identity"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "finished",
+      "value": {
+        "id": 2,
+        "deckId": 1,
+        "startedAt": 1796164156,
+        "finishedAt": 1796164156,
+        "score": 2,
+        "answers": [
+          {
+            "questionId": 2,
+            "selectedIndex": 2,
+            "correct": true
+          },
+          {
+            "questionId": 1,
+            "selectedIndex": 0,
+            "correct": true
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "summary",
+      "value": [
+        {
+          "id": 1,
+          "workspaceId": 71,
+          "name": "Synthetic ALPHA-47",
+          "documentIds": [
+            1,
+            2
+          ],
+          "questionCount": 2,
+          "status": "ready",
+          "error": null,
+          "language": "en",
+          "createdAt": 1796164156,
+          "attemptCount": 1,
+          "lastScore": 2,
+          "lastFinishedAt": 1796164156
+        }
+      ],
+      "referenceDefect": false
+    },
+    {
+      "id": "history-includes-unfinished",
+      "value": [
+        {
+          "id": 2,
+          "deckId": 1,
+          "startedAt": 1796164156,
+          "finishedAt": 1796164156,
+          "score": 2,
+          "answers": [
+            {
+              "questionId": 2,
+              "selectedIndex": 2,
+              "correct": true
+            },
+            {
+              "questionId": 1,
+              "selectedIndex": 0,
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "deckId": 1,
+          "startedAt": 1796164156,
+          "finishedAt": null,
+          "score": null,
+          "answers": []
+        }
+      ],
+      "referenceDefect": false
+    },
+    {
+      "id": "partial-original-acceptance",
+      "value": {
+        "id": 3,
+        "deckId": 1,
+        "startedAt": 1796164156,
+        "finishedAt": 1796164156,
+        "score": 7,
+        "answers": [
+          {
+            "questionId": 2,
+            "selectedIndex": 2,
+            "correct": true
+          }
+        ]
+      },
+      "referenceDefect": true
+    },
+    {
+      "id": "overwrite-finished-original",
+      "value": {
+        "id": 3,
+        "deckId": 1,
+        "startedAt": 1796164156,
+        "finishedAt": 1796164156,
+        "score": 0,
+        "answers": []
+      },
+      "referenceDefect": true
+    },
+    {
+      "id": "legacy-two-options-original",
+      "value": {
+        "deck": {
+          "id": 2,
+          "workspaceId": 71,
+          "name": "Synthetic legacy persistence shape",
+          "documentIds": [],
+          "questionCount": 1,
+          "status": "ready",
+          "error": null,
+          "language": "de",
+          "createdAt": 1796164156
+        },
+        "questions": [
+          {
+            "id": 3,
+            "deckId": 2,
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "one",
+              "two"
+            ],
+            "correctIndex": 1,
+            "explanation": "The synthetic source says Monday.",
+            "sourceChunkIds": [],
+            "themeTitle": "Timing"
+          }
+        ]
+      },
+      "referenceDefect": true
+    },
+    {
+      "id": "delete-cascade",
+      "value": {
+        "deck": null,
+        "attempt": null,
+        "questions": []
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "reset-count",
+      "value": 1,
+      "referenceDefect": false
+    },
+    {
+      "id": "interrupted",
+      "value": {
+        "id": 4,
+        "workspaceId": 71,
+        "name": "Interrupted",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "status": "failed",
+        "error": "Generation was interrupted (app closed or locked). Retry to regenerate.",
+        "language": "en",
+        "createdAt": 1796164156
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "reopened-ready",
+      "value": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 71,
+          "name": "Synthetic ALPHA-47",
+          "documentIds": [
+            1,
+            2
+          ],
+          "questionCount": 2,
+          "status": "ready",
+          "error": null,
+          "language": "en",
+          "createdAt": 1796164156
+        },
+        "questions": [
+          {
+            "id": 1,
+            "deckId": 1,
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source says Monday.",
+            "sourceChunkIds": [
+              101,
+              102
+            ],
+            "themeTitle": "Timing"
+          },
+          {
+            "id": 2,
+            "deckId": 1,
+            "ordinal": 1,
+            "stem": "Which code identifies this source?",
+            "options": [
+              "BETA-28",
+              "GAMMA-30",
+              "ALPHA-47",
+              "DELTA-40"
+            ],
+            "correctIndex": 2,
+            "explanation": "The synthetic source identifies ALPHA-47.",
+            "sourceChunkIds": [
+              102
+            ],
+            "themeTitle": "Identity"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "reopened-history",
+      "value": [
+        {
+          "id": 3,
+          "deckId": 1,
+          "startedAt": 1796164156,
+          "finishedAt": 1796164156,
+          "score": 0,
+          "answers": []
+        },
+        {
+          "id": 2,
+          "deckId": 1,
+          "startedAt": 1796164156,
+          "finishedAt": 1796164156,
+          "score": 2,
+          "answers": [
+            {
+              "questionId": 2,
+              "selectedIndex": 2,
+              "correct": true
+            },
+            {
+              "questionId": 1,
+              "selectedIndex": 0,
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "deckId": 1,
+          "startedAt": 1796164156,
+          "finishedAt": null,
+          "score": null,
+          "answers": []
+        }
+      ],
+      "referenceDefect": false
+    }
+  ]
+}

@@ -7,6 +7,7 @@ use wasm_bindgen_futures::{JsFuture, spawn_local};
 mod calendar;
 mod notes;
 mod organizer_dates;
+mod quiz;
 mod reader;
 mod tasks;
 mod translation;

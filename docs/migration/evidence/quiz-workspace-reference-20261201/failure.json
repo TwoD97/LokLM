@@ -1,0 +1,10 @@
+{
+  "error": "Error: The module '\\\\?\\E:\\Projects\\4Ie\\LokLM\\node_modules\\.pnpm\\better-sqlite3-multiple-cip_d51b49d0cdf73bf3b11a1141f474b8d1\\node_modules\\better-sqlite3-multiple-ciphers\\build\\Release\\better_sqlite3.node'\nwas compiled against a different Node.js version using\nNODE_MODULE_VERSION 146. This version of Node.js requires\nNODE_MODULE_VERSION 137. Please try re-compiling or re-installing\nthe module (for instance, using `npm rebuild` or `npm install`).",
+  "sourceHashes": {
+    "src/main/db/sqlite/WorkspaceDb.ts": "0acb3818e28c861c79a88a30dc1c27c7dedad49aece71cc829849c2c4079fac1",
+    "src/main/db/sqlite/schema.sql.ts": "fb657e89dc5c5462708c90e7e9f7b7a67564306012e75b3a572da855484b25a5",
+    "src/shared/quiz.ts": "837e12369b9f876ec68b3973c135611694004330f631efce5e84cc5dfc7470c6"
+  },
+  "modelExecution": false,
+  "authExecution": false
+}

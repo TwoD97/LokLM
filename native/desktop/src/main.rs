@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod answers;
 mod document_revisions;
+mod quiz;
 use loklm_core::{
     Error, Result,
     session::{Sessions, Ticket},
@@ -111,7 +112,7 @@ struct Live {
     conversation: Option<i64>,
     last_activity: Instant,
     failures: Vec<Instant>,
-    generator: Option<loklm_inference::Model>,
+    generator: Option<Arc<loklm_inference::Model>>,
     embedder: Option<loklm_inference::Model>,
     reranker: Option<loklm_inference::Model>,
     gpu: GpuSession,
@@ -134,6 +135,8 @@ struct Runtime {
     active: Mutex<Option<Ticket>>,
     cancellations: AtomicU64,
     pending_auth: AtomicUsize,
+    quiz_job: Mutex<Option<quiz::Job>>,
+    quiz_serial: AtomicU64,
 }
 struct AuthGuard(Arc<Runtime>);
 impl Drop for AuthGuard {
@@ -144,6 +147,11 @@ impl Drop for AuthGuard {
 #[derive(Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 enum Request {
+    Quiz {
+        workspace: u64,
+        #[serde(flatten)]
+        request: quiz::Request,
+    },
     Status,
     Activity,
     OrganizerList,
@@ -514,8 +522,8 @@ impl Runtime {
     }
     fn gpu_status(live: &Live) -> Value {
         let device_json = |id: DeviceId| json!({"backend":gpu_backend_name(id.backend),"registry_index":id.ordinal});
-        let loaded = |model: &Option<loklm_inference::Model>| {
-            model.as_ref().map(|model| {
+        let loaded = |model: Option<&loklm_inference::Model>| {
+            model.map(|model| {
                 let report = model.gpu_load_report();
                 json!({"device":device_json(report.request().device),"name":report.device_name(),
                     "requested_layers":report.request().requested_layers,
@@ -530,7 +538,7 @@ impl Runtime {
                 "name":d.name(),"description":d.description(),"hardware_id":d.hardware_id(),
                 "integrated":d.integrated(),"free_bytes":d.free_bytes(),"total_bytes":d.total_bytes(),
                 "memory_is_reserved":false})).collect::<Vec<_>>(),
-            "loaded":{"generator":loaded(&live.generator),"embedding":loaded(&live.embedder),"reranker":loaded(&live.reranker)},
+            "loaded":{"generator":loaded(live.generator.as_deref()),"embedding":loaded(live.embedder.as_ref()),"reranker":loaded(live.reranker.as_ref())},
             "acceptance":"gpu_runtime_validation_pending"})
     }
     fn require_workspace(live: &Live, workspace: u64) -> Result<()> {
@@ -580,7 +588,8 @@ impl Runtime {
         if file.exists() && !std::fs::canonicalize(&file)?.starts_with(&scope) {
             return Err(Error::Revoked);
         }
-        let store = Store::open(&file, &key, !file.exists())?;
+        let mut store = Store::open(&file, &key, !file.exists())?;
+        store.quiz_reconcile_interrupted(&self.sessions.ticket()?)?;
         if live.workspace != Some(id) {
             live.retire_gpu()?;
         }
@@ -601,6 +610,26 @@ impl Runtime {
             && self.cancellations.load(Ordering::SeqCst) != admitted
         {
             return Err(Error::Revoked);
+        }
+        // The Quiz lease permits read/navigation requests during decode, not
+        // simultaneous model use or model replacement. Recheck under Live so a
+        // queued request cannot race admission of the owned Quiz job.
+        if matches!(
+            request,
+            Request::Ask { .. }
+                | Request::WriteText { .. }
+                | Request::TranslateText { .. }
+                | Request::Index
+                | Request::LoadModel { .. }
+                | Request::UnloadModels
+                | Request::DiscoverGpu { .. }
+                | Request::SelectGpu { .. }
+        ) && quiz::busy(self)
+        {
+            return Err(Error::Invalid(
+                "Wait for the quiz operation to finish stopping before using or replacing models"
+                    .into(),
+            ));
         }
         match request {
             Request::Status => Ok(self.status(&live)),
@@ -704,6 +733,9 @@ impl Runtime {
                         return Err(Error::Revoked);
                     }
                     match request {
+                        Request::Quiz { workspace, request } => {
+                            quiz::request(self, &mut live, workspace, request, &ticket)
+                        }
                         Request::Activity => Ok(json!({"active":true})),
                         Request::OrganizerList => Ok(
                             json!({"organizer":live.vault.as_ref().ok_or(Error::Revoked)?.organizer(&ticket)?,"preferences":live.vault.as_ref().ok_or(Error::Revoked)?.organizer_preferences(),"epoch":ticket.epoch()}),
@@ -744,6 +776,7 @@ impl Runtime {
                             Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
                         }
                         Request::CreateWorkspace { name } => {
+                            quiz::retire(self);
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
                             let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
                             if let Err(e) = ticket
@@ -765,6 +798,7 @@ impl Runtime {
                             self.workspace_view(&live, &ticket)
                         }
                         Request::SelectWorkspace { id } => {
+                            quiz::retire(self);
                             self.open_workspace(&mut live, id)?;
                             self.workspace_view(&live, &ticket)
                         }
@@ -1080,7 +1114,7 @@ impl Runtime {
                                 // must not publish a model into a cancelled or locked session.
                                 ticket.check()?;
                                 if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
-                                    live.generator = Some(model);
+                                    live.generator = Some(Arc::new(model));
                                 } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
                                     live.reranker = Some(model);
                                 } else {
@@ -1702,6 +1736,27 @@ async fn dispatch(
     if window.label() != "main" {
         return Err("Unauthorized window".into());
     }
+    if matches!(
+        input,
+        Request::Close
+            | Request::Lock
+            | Request::Cancel
+            | Request::CreateWorkspace { .. }
+            | Request::SelectWorkspace { .. }
+            | Request::LoadModel { .. }
+            | Request::UnloadModels
+            | Request::DiscoverGpu { .. }
+            | Request::SelectGpu { .. }
+    ) {
+        quiz::retire(&state);
+    }
+    if let Request::Quiz {
+        workspace,
+        request: quiz::Request::Cancel { deck, operation },
+    } = &input
+    {
+        return quiz::cancel(&state, *workspace, *deck, *operation).map_err(|e| e.to_string());
+    }
     if matches!(input, Request::Close) {
         window
             .close()
@@ -1728,6 +1783,25 @@ async fn dispatch(
     let state = state.inner().clone();
     let admitted = state.cancellations.load(Ordering::SeqCst);
     let auth_epoch = state.sessions.epoch();
+    if let Request::Quiz {
+        workspace,
+        request:
+            quiz::Request::Generate {
+                deck,
+                revision,
+                stream,
+            },
+    } = input
+    {
+        return tauri::async_runtime::spawn_blocking(move || {
+            quiz::generate(
+                state, workspace, deck, revision, stream, app, admitted, auth_epoch,
+            )
+        })
+        .await
+        .map_err(|_| "Quiz operation stopped".to_string())?
+        .map_err(|e| e.to_string());
+    }
     let auth = if matches!(
         input,
         Request::Register { .. } | Request::Unlock { .. } | Request::Recover { .. }
@@ -1789,6 +1863,8 @@ fn main() {
                 active: Mutex::new(None),
                 cancellations: AtomicU64::new(0),
                 pending_auth: AtomicUsize::new(0),
+                quiz_job: Mutex::new(None),
+                quiz_serial: AtomicU64::new(0),
             });
             app.manage(runtime.clone());
             let handle = app.handle().clone();
@@ -1812,6 +1888,7 @@ fn main() {
                         .unwrap_or(true);
                     if expired {
                         runtime.sessions.revoke();
+                        quiz::retire(&runtime);
                         let _ = runtime.perform(
                             Request::Lock,
                             &handle,
@@ -1827,6 +1904,7 @@ fn main() {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 let runtime = window.state::<Arc<Runtime>>();
                 runtime.sessions.revoke();
+                quiz::retire(&runtime);
                 if let Ok(mut live) = runtime.live.lock() {
                     live.store = None;
                     let _ = live.retire_gpu();
