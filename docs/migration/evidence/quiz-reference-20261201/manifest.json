@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "scope": "Actual original deterministic helpers/service with explicitly synthetic in-memory provider/store. Defect observations are not desired native behavior. No Auth, native GUI, GPU, quality or persistence acceptance.",
+  "modelExecution": false,
+  "networkExecution": false,
+  "databaseExecution": false,
+  "sourceHashes": {
+    "src/main/services/quiz/QuizService.ts": "dbbac2010a13df075a5ff4fbb40fb4b2ecec02e29fb1c8078e1752d2870910c4",
+    "src/main/services/quiz/units.ts": "6ae7803e768d21e09f06c3aed63578a19d3ea04df61f0ce1f2757a6724b654f6",
+    "src/main/services/quiz/generation.ts": "df6ae440aa3a2f753f3b10a208771a807de251240262e76bdf21e729c55c7510",
+    "src/main/services/quiz/prompts.ts": "161b2d287e7ddda7c9f3af48e3de0c03f5a5b4a8bb0ae3f96e41019f429026e3",
+    "src/main/services/quiz/jsonSalvage.ts": "d7b2bddf8e90d99f896645a2c1bc3738ebd4509066fd344496d2ad13790ea5d4",
+    "src/main/services/quiz/scoring.ts": "1d8ffeb07a09c3fbe6a42cd9e014cc3da5e20665902f1acdd097dbf418e59ef7",
+    "src/main/services/quiz/types.ts": "94fb74e7447dacb75e15146a61f76509c401ad29fc55712e1bb8a618cceec1ef",
+    "src/main/services/llm/prompt.ts": "5dc684cddf4e5e78a4ac13a96a40dd56c2861b54a883f35801d9b83d37c51e94",
+    "src/shared/quiz.ts": "837e12369b9f876ec68b3973c135611694004330f631efce5e84cc5dfc7470c6"
+  },
+  "counts": {
+    "prompts": 4,
+    "plans": 15,
+    "parsing": 25,
+    "normalization": 12,
+    "scoring": 8,
+    "inputValidation": 11,
+    "unitGeneration": 7,
+    "service": 12
+  },
+  "fixture": {
+    "file": "fixture.json",
+    "bytes": 157962,
+    "sha256": "68e267137b61539f5f7c277c86021897a1739981387b9bff833a7feebcdc8ec9"
+  },
+  "script": {
+    "file": "native/scripts/capture-quiz-reference.mjs",
+    "sha256": "4cdf1d40ebc88d6c4144e2c571221a40608a24432cd58615c2c468e0a1bd74b7"
+  },
+  "validation": "Source hashes matched audited originals before and after execution; explicit capture assertions passed. Run under a 60-second external timeout; no production implementation."
+}

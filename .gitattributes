@@ -51,3 +51,6 @@ tests/evals/native-calibration/fixtures/ab-fresh-validation-20261006/** text eol
 # Prospective AR validation: register byte protection before any authored payload.
 tests/evals/native-calibration/ar-fresh-validation-20261006.* text eol=lf
 tests/evals/native-calibration/fixtures/ar-fresh-validation-20261006/** text eol=lf
+
+# Original Quiz capture script is bound by its exact evidence hash.
+native/scripts/capture-quiz-reference.mjs text eol=lf

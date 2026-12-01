@@ -1,0 +1,4830 @@
+{
+  "schema": 1,
+  "modelExecution": false,
+  "networkExecution": false,
+  "databaseExecution": false,
+  "scope": "Actual original deterministic helpers/service with explicitly synthetic in-memory provider/store. Defect observations are not desired native behavior. No Auth, native GUI, GPU, quality or persistence acceptance.",
+  "sourceHashes": {
+    "src/main/services/quiz/QuizService.ts": "dbbac2010a13df075a5ff4fbb40fb4b2ecec02e29fb1c8078e1752d2870910c4",
+    "src/main/services/quiz/units.ts": "6ae7803e768d21e09f06c3aed63578a19d3ea04df61f0ce1f2757a6724b654f6",
+    "src/main/services/quiz/generation.ts": "df6ae440aa3a2f753f3b10a208771a807de251240262e76bdf21e729c55c7510",
+    "src/main/services/quiz/prompts.ts": "161b2d287e7ddda7c9f3af48e3de0c03f5a5b4a8bb0ae3f96e41019f429026e3",
+    "src/main/services/quiz/jsonSalvage.ts": "d7b2bddf8e90d99f896645a2c1bc3738ebd4509066fd344496d2ad13790ea5d4",
+    "src/main/services/quiz/scoring.ts": "1d8ffeb07a09c3fbe6a42cd9e014cc3da5e20665902f1acdd097dbf418e59ef7",
+    "src/main/services/quiz/types.ts": "94fb74e7447dacb75e15146a61f76509c401ad29fc55712e1bb8a618cceec1ef",
+    "src/main/services/llm/prompt.ts": "5dc684cddf4e5e78a4ac13a96a40dd56c2861b54a883f35801d9b83d37c51e94",
+    "src/shared/quiz.ts": "837e12369b9f876ec68b3973c135611694004330f631efce5e84cc5dfc7470c6"
+  },
+  "node": "v24.17.0",
+  "unicode": "17.0",
+  "counts": {
+    "prompts": 4,
+    "plans": 15,
+    "parsing": 25,
+    "normalization": 12,
+    "scoring": 8,
+    "inputValidation": 11,
+    "unitGeneration": 7,
+    "service": 12
+  },
+  "questionSchema": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 8,
+    "items": {
+      "type": "object",
+      "properties": {
+        "stem": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 220
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "correct_index": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 280
+        },
+        "source_chunk_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "budgets": {
+    "perQuestion": 320,
+    "maxQuestions": 8,
+    "maxTokens": 2624
+  },
+  "prompts": [
+    {
+      "input": {
+        "language": "en",
+        "docTitle": "Synthetic lecture",
+        "unitTitle": "Section",
+        "groundingBlock": "[chunk:1] ALPHA-47 starts Monday at 10:30."
+      },
+      "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think"
+    },
+    {
+      "input": {
+        "language": "en",
+        "docTitle": "Überblick 😀 <literal>",
+        "unitTitle": "Zeit & Ort",
+        "groundingBlock": "[chunk:7] ALPHA-47 beginnt Montag um 10:30.\n[chunk:9] „Änderung“ 😀"
+      },
+      "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Überblick 😀 <literal>\nSection: Zeit & Ort\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:7] ALPHA-47 beginnt Montag um 10:30.\n[chunk:9] „Änderung“ 😀\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think"
+    },
+    {
+      "input": {
+        "language": "de",
+        "docTitle": "Synthetic lecture",
+        "unitTitle": "Section",
+        "groundingBlock": "[chunk:1] ALPHA-47 starts Monday at 10:30."
+      },
+      "prompt": "Du schreibst Multiple-Choice-Fragen für eine Studierende.\n\nDokument: Synthetic lecture\nAbschnitt: Section\n\nQuellmaterial (jeder Eintrag ist ein zitierbarer Chunk — nutze NUR dieses Material):\n[chunk:1] ALPHA-47 starts Monday at 10:30.\n\nAnforderungen:\n- Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens 8). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge.\n- Keine Füllfragen: jede Frage muss eine eigenständige, prüfungswürdige Information testen. Wenn das Material nur eine Kernaussage hat, schreibe nur eine Frage.\n- Alle Fragen klar voneinander verschieden, ausschließlich auf dem Quellmaterial oben basierend.\n- Teste Verständnis oder Anwendung, NICHT triviales Auswendiglernen.\n- Jede Frage hat genau 4 Antwortmöglichkeiten — ALLE VIER MÜSSEN UNTERSCHIEDLICH sein (keine Duplikate, keine Umformulierungen derselben Antwort), alle plausibel, genau EINE richtig.\n- Die richtige Antwort muss eine inhaltliche Aussage sein — niemals \"alle/keine der genannten\".\n- Die Erklärung muss begründen, warum die richtige Antwort stimmt, und sich auf das Material stützen.\n- \"source_chunk_ids\" enthält nur Chunk-IDs, die oben tatsächlich vorkommen, primär zuerst.\n\nAntworte AUSSCHLIESSLICH mit einem JSON-Array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nKein Vorspann, kein Code-Block, keine zusätzlichen Felder.\n\n/no_think"
+    },
+    {
+      "input": {
+        "language": "de",
+        "docTitle": "Überblick 😀 <literal>",
+        "unitTitle": "Zeit & Ort",
+        "groundingBlock": "[chunk:7] ALPHA-47 beginnt Montag um 10:30.\n[chunk:9] „Änderung“ 😀"
+      },
+      "prompt": "Du schreibst Multiple-Choice-Fragen für eine Studierende.\n\nDokument: Überblick 😀 <literal>\nAbschnitt: Zeit & Ort\n\nQuellmaterial (jeder Eintrag ist ein zitierbarer Chunk — nutze NUR dieses Material):\n[chunk:7] ALPHA-47 beginnt Montag um 10:30.\n[chunk:9] „Änderung“ 😀\n\nAnforderungen:\n- Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens 8). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge.\n- Keine Füllfragen: jede Frage muss eine eigenständige, prüfungswürdige Information testen. Wenn das Material nur eine Kernaussage hat, schreibe nur eine Frage.\n- Alle Fragen klar voneinander verschieden, ausschließlich auf dem Quellmaterial oben basierend.\n- Teste Verständnis oder Anwendung, NICHT triviales Auswendiglernen.\n- Jede Frage hat genau 4 Antwortmöglichkeiten — ALLE VIER MÜSSEN UNTERSCHIEDLICH sein (keine Duplikate, keine Umformulierungen derselben Antwort), alle plausibel, genau EINE richtig.\n- Die richtige Antwort muss eine inhaltliche Aussage sein — niemals \"alle/keine der genannten\".\n- Die Erklärung muss begründen, warum die richtige Antwort stimmt, und sich auf das Material stützen.\n- \"source_chunk_ids\" enthält nur Chunk-IDs, die oben tatsächlich vorkommen, primär zuerst.\n\nAntworte AUSSCHLIESSLICH mit einem JSON-Array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nKein Vorspann, kein Code-Block, keine zusätzlichen Felder.\n\n/no_think"
+    }
+  ],
+  "plans": [
+    {
+      "id": "empty",
+      "input": [],
+      "result": {
+        "units": []
+      }
+    },
+    {
+      "id": "single",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 300,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sorted",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 3,
+              "document_id": 1,
+              "ordinal": 3,
+              "text": "third",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": null,
+              "language": null
+            },
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "first",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": null,
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "second",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": null,
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "first",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": null,
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "second",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": null,
+                "language": null
+              },
+              {
+                "id": 3,
+                "document_id": 1,
+                "ordinal": 3,
+                "text": "third",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": null,
+                "language": null
+              }
+            ],
+            "tokens": 900,
+            "title": "Synthetic lecture"
+          }
+        ]
+      }
+    },
+    {
+      "id": "section-change",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "A",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "B",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "A",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 300,
+            "title": "A"
+          },
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "B",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 300,
+            "title": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "null-heading",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "A",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "null",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": null,
+              "language": null
+            },
+            {
+              "id": 3,
+              "document_id": 1,
+              "ordinal": 3,
+              "text": "B",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "A",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "null",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": null,
+                "language": null
+              }
+            ],
+            "tokens": 600,
+            "title": "A"
+          },
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 3,
+                "document_id": 1,
+                "ordinal": 3,
+                "text": "B",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 300,
+            "title": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "exact-budget",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "A",
+              "token_count": 900,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "B",
+              "token_count": 900,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "A",
+                "token_count": 900,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "B",
+                "token_count": 900,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 1800,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "overflow-budget",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "A",
+              "token_count": 1000,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "B",
+              "token_count": 1000,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "A",
+                "token_count": 1000,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 1000,
+            "title": "Section"
+          },
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "B",
+                "token_count": 1000,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 1000,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "oversized-single-original-limit-gap",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "oversized",
+              "token_count": 4000,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "oversized",
+                "token_count": 4000,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 4000,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "small-leading-cross-section",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "tiny",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "large",
+              "token_count": 1800,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "tiny",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "large",
+                "token_count": 1800,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 1900,
+            "title": "B"
+          }
+        ]
+      }
+    },
+    {
+      "id": "small-trailing-cross-section",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "large",
+              "token_count": 1800,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "tiny",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "large",
+                "token_count": 1800,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "tiny",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 1900,
+            "title": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "all-small",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "one",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "two",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B"
+              ],
+              "language": null
+            },
+            {
+              "id": 3,
+              "document_id": 1,
+              "ordinal": 3,
+              "text": "three",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "C"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "one",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "two",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              },
+              {
+                "id": 3,
+                "document_id": 1,
+                "ordinal": 3,
+                "text": "three",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "C"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 300,
+            "title": "A"
+          }
+        ]
+      }
+    },
+    {
+      "id": "separate-docs",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "A",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        },
+        {
+          "docId": 2,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "B",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "A",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 100,
+            "title": "Section"
+          },
+          {
+            "docId": 2,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "B",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 100,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "whitespace",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "﻿ \t",
+              "token_count": 10,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "",
+              "token_count": 10,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "",
+                "token_count": 10,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 10,
+            "title": "Section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "utf16-fallback",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "😀abc",
+              "token_count": null,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": null,
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "😀abc",
+                "token_count": null,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": null,
+                "language": null
+              }
+            ],
+            "tokens": 2,
+            "title": "Synthetic lecture"
+          }
+        ]
+      }
+    },
+    {
+      "id": "largest-heading",
+      "input": [
+        {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "tiny",
+              "token_count": 100,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "A",
+                "small"
+              ],
+              "language": null
+            },
+            {
+              "id": 2,
+              "document_id": 1,
+              "ordinal": 2,
+              "text": "large",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "B",
+                "largest"
+              ],
+              "language": null
+            }
+          ]
+        }
+      ],
+      "result": {
+        "units": [
+          {
+            "docId": 1,
+            "docTitle": "Synthetic lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "tiny",
+                "token_count": 100,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A",
+                  "small"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "large",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B",
+                  "largest"
+                ],
+                "language": null
+              }
+            ],
+            "tokens": 400,
+            "title": "largest"
+          }
+        ]
+      }
+    }
+  ],
+  "parsing": [
+    {
+      "id": "valid",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "fenced",
+      "raw": "```json\n[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]\n```",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "prose-without-array",
+      "raw": "prefix {\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]} suffix",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "truncated-tail",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"cut",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "malformed-balanced-stops",
+      "raw": "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}{bad}{\"stem\":\"second\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}",
+        "{bad}",
+        "{\"stem\":\"second\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "braces-in-string",
+      "raw": "[{\"stem\":\"Literal { brace } and \\\"quote\\\" \\\\ slash\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "Literal { brace } and \"quote\" \\ slash",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"Literal { brace } and \\\"quote\\\" \\\\ slash\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "empty-stem",
+      "raw": "[{\"stem\":\" ﻿\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\" ﻿\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "empty-explanation",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "wrong-options-count",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"A\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"A\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "nonstring-option",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"A\",\"B\",7,\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"A\",\"B\",7,\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "normalized-duplicate-option",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Ａ!\",\"a\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Ａ!\",\"a\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "index-string",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":\"0\",\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":\"0\",\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "index-fraction",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0.5,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0.5,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "index-range",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":4,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":4,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "lazy-en",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"All of the above are correct\",\"B\",\"C\",\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"All of the above are correct\",\"B\",\"C\",\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "lazy-de",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Keine der genannten Antworten\",\"B\",\"C\",\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Keine der genannten Antworten\",\"B\",\"C\",\"D\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "lazy-distractor",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"All of the above\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "All of the above",
+            "B",
+            "C"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"All of the above\",\"B\",\"C\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "filtered-citations",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1,99,1,\"2\",2,1.5]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1,
+            1,
+            2
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1,99,1,\"2\",2,1.5]}"
+      ]
+    },
+    {
+      "id": "missing-ids-fallback",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\"}]",
+      "allowed": [
+        2,
+        1
+      ],
+      "referenceDefect": true,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            2
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\"}"
+      ]
+    },
+    {
+      "id": "wrong-ids-fallback",
+      "raw": "[{\"stem\":\"Valid-looking stem\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[999]}]",
+      "allowed": [
+        2,
+        1
+      ],
+      "referenceDefect": true,
+      "result": [
+        {
+          "stem": "Valid-looking stem",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            2
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"Valid-looking stem\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[999]}"
+      ]
+    },
+    {
+      "id": "fallback-no-allowed",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [],
+      "referenceDefect": false,
+      "result": [],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "schema-minimum-not-rechecked",
+      "raw": "[{\"stem\":\"x\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"y\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1
+      ],
+      "referenceDefect": true,
+      "result": [
+        {
+          "stem": "x",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "y",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"x\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"y\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "schema-maximum-not-rechecked",
+      "raw": "[{\"stem\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"options\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"b\",\"c\",\"d\"],\"correct_index\":0,\"explanation\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\",\"source_chunk_ids\":[1],\"extra\":\"retained input ignored\"}]",
+      "allowed": [
+        1
+      ],
+      "referenceDefect": true,
+      "result": [
+        {
+          "stem": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "options": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b",
+            "c",
+            "d"
+          ],
+          "correctIndex": 0,
+          "explanation": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"options\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"b\",\"c\",\"d\"],\"correct_index\":0,\"explanation\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\",\"source_chunk_ids\":[1],\"extra\":\"retained input ignored\"}"
+      ]
+    },
+    {
+      "id": "invalid-then-valid",
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ]
+        }
+      ],
+      "objects": [
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}",
+        "{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}"
+      ]
+    },
+    {
+      "id": "not-object",
+      "raw": "[null,1,\"text\"]",
+      "allowed": [
+        1,
+        2
+      ],
+      "referenceDefect": false,
+      "result": [],
+      "objects": []
+    }
+  ],
+  "normalization": [
+    {
+      "input": "ＡLPHA！",
+      "result": "alpha"
+    },
+    {
+      "input": "alpha",
+      "result": "alpha"
+    },
+    {
+      "input": "Straße",
+      "result": "straße"
+    },
+    {
+      "input": "STRASSE",
+      "result": "strasse"
+    },
+    {
+      "input": "café",
+      "result": "café"
+    },
+    {
+      "input": "café",
+      "result": "café"
+    },
+    {
+      "input": "Ä Ö Ü",
+      "result": "ä ö ü"
+    },
+    {
+      "input": "１２３",
+      "result": "123"
+    },
+    {
+      "input": "😀!",
+      "result": ""
+    },
+    {
+      "input": "﻿ A  B ",
+      "result": "a b"
+    },
+    {
+      "input": "a_b-c",
+      "result": "a b c"
+    },
+    {
+      "input": "İ",
+      "result": "i"
+    }
+  ],
+  "scoring": [
+    {
+      "id": "complete",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 0
+        },
+        {
+          "questionId": 12,
+          "selectedIndex": 2
+        }
+      ],
+      "referenceDefect": false,
+      "result": {
+        "scored": [
+          {
+            "questionId": 11,
+            "selectedIndex": 0,
+            "correct": true
+          },
+          {
+            "questionId": 12,
+            "selectedIndex": 2,
+            "correct": true
+          }
+        ],
+        "score": 2
+      }
+    },
+    {
+      "id": "wrong",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 1
+        },
+        {
+          "questionId": 12,
+          "selectedIndex": 0
+        }
+      ],
+      "referenceDefect": false,
+      "result": {
+        "scored": [
+          {
+            "questionId": 11,
+            "selectedIndex": 1,
+            "correct": false
+          },
+          {
+            "questionId": 12,
+            "selectedIndex": 0,
+            "correct": false
+          }
+        ],
+        "score": 0
+      }
+    },
+    {
+      "id": "partial",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 0
+        }
+      ],
+      "referenceDefect": true,
+      "result": {
+        "scored": [
+          {
+            "questionId": 11,
+            "selectedIndex": 0,
+            "correct": true
+          }
+        ],
+        "score": 1
+      }
+    },
+    {
+      "id": "empty",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [],
+      "referenceDefect": true,
+      "result": {
+        "scored": [],
+        "score": 0
+      }
+    },
+    {
+      "id": "duplicate-inflates",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 0
+        },
+        {
+          "questionId": 11,
+          "selectedIndex": 0
+        },
+        {
+          "questionId": 11,
+          "selectedIndex": 0
+        }
+      ],
+      "referenceDefect": true,
+      "result": {
+        "scored": [
+          {
+            "questionId": 11,
+            "selectedIndex": 0,
+            "correct": true
+          },
+          {
+            "questionId": 11,
+            "selectedIndex": 0,
+            "correct": true
+          },
+          {
+            "questionId": 11,
+            "selectedIndex": 0,
+            "correct": true
+          }
+        ],
+        "score": 3
+      }
+    },
+    {
+      "id": "foreign-question",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 999,
+          "selectedIndex": 0
+        }
+      ],
+      "referenceDefect": false,
+      "error": "Question 999 does not belong to this attempt"
+    },
+    {
+      "id": "index-range",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 4
+        }
+      ],
+      "referenceDefect": false,
+      "error": "Invalid selectedIndex 4 for question 11"
+    },
+    {
+      "id": "index-fraction",
+      "questions": [
+        {
+          "id": 11,
+          "correctIndex": 0
+        },
+        {
+          "id": 12,
+          "correctIndex": 2
+        }
+      ],
+      "answers": [
+        {
+          "questionId": 11,
+          "selectedIndex": 0.5
+        }
+      ],
+      "referenceDefect": false,
+      "error": "Invalid selectedIndex 0.5 for question 11"
+    }
+  ],
+  "inputValidation": [
+    {
+      "id": "valid",
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "result": "accepted"
+    },
+    {
+      "id": "empty-name",
+      "input": {
+        "workspaceId": 1,
+        "name": "﻿ ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "error": "Quiz name must be 1–128 characters"
+    },
+    {
+      "id": "name-128",
+      "input": {
+        "workspaceId": 1,
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "result": "accepted"
+    },
+    {
+      "id": "name-129",
+      "input": {
+        "workspaceId": 1,
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "error": "Quiz name must be 1–128 characters"
+    },
+    {
+      "id": "astral-64",
+      "input": {
+        "workspaceId": 1,
+        "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "result": "accepted"
+    },
+    {
+      "id": "astral-65",
+      "input": {
+        "workspaceId": 1,
+        "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "error": "Quiz name must be 1–128 characters"
+    },
+    {
+      "id": "no-docs",
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic ",
+        "documentIds": [],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "error": "Select at least one document"
+    },
+    {
+      "id": "fraction-workspace",
+      "input": {
+        "workspaceId": 1.5,
+        "name": " Synthetic ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": false,
+      "error": "workspaceId is required"
+    },
+    {
+      "id": "unchecked-doc-ids",
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic ",
+        "documentIds": [
+          "bad",
+          -1,
+          1,
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": true,
+      "result": "accepted"
+    },
+    {
+      "id": "negative-workspace",
+      "input": {
+        "workspaceId": -1,
+        "name": " Synthetic ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "referenceDefect": true,
+      "result": "accepted"
+    },
+    {
+      "id": "unsupported-language",
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic ",
+        "documentIds": [
+          1
+        ],
+        "language": "zz"
+      },
+      "referenceDefect": true,
+      "result": "accepted"
+    }
+  ],
+  "unitGeneration": [
+    {
+      "id": "valid",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        }
+      ]
+    },
+    {
+      "id": "deck-dedup",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": [
+          "WHEN DOES ALPHA 47 START"
+        ]
+      },
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": []
+    },
+    {
+      "id": "batch-dedup",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"WHEN DOES ALPHA 47 START!\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        }
+      ]
+    },
+    {
+      "id": "cap-eight",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "[{\"stem\":\"Question 0\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 1\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 2\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 3\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 4\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 5\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 6\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 7\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 8\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":\"Question 9\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]}]",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "stem": "Question 0",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 1",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 2",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 3",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 4",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 5",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 6",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        },
+        {
+          "stem": "Question 7",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        }
+      ]
+    },
+    {
+      "id": "invalid-no-retry",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "not JSON",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": []
+    },
+    {
+      "id": "truncated-prefix",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [
+            {
+              "id": 1,
+              "document_id": 1,
+              "ordinal": 1,
+              "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+              "token_count": 300,
+              "page_from": null,
+              "page_to": null,
+              "heading_path": [
+                "Section"
+              ],
+              "language": null
+            }
+          ],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "[{\"stem\":\"When does ALPHA-47 start?\",\"options\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Friday\"],\"correct_index\":0,\"explanation\":\"The synthetic source states Monday.\",\"source_chunk_ids\":[1]},{\"stem\":",
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "options": {
+            "maxTokens": 2624,
+            "noThink": true,
+            "jsonSchema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 220
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 140
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "correct_index": {
+                    "enum": [
+                      0,
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 280
+                  },
+                  "source_chunk_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": [
+        {
+          "stem": "When does ALPHA-47 start?",
+          "options": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Friday"
+          ],
+          "correctIndex": 0,
+          "explanation": "The synthetic source states Monday.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Section"
+        }
+      ]
+    },
+    {
+      "id": "empty-no-call",
+      "input": {
+        "language": "en",
+        "unit": {
+          "docId": 1,
+          "docTitle": "Synthetic lecture",
+          "chunks": [],
+          "tokens": 300,
+          "title": "Section"
+        },
+        "acceptedStems": []
+      },
+      "raw": "unused",
+      "calls": [],
+      "result": []
+    }
+  ],
+  "service": [
+    {
+      "id": "success",
+      "config": {},
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "missing-and-empty",
+      "config": {
+        "ids": [
+          99,
+          2,
+          1
+        ],
+        "documents": [
+          {
+            "id": 2,
+            "title": "Empty",
+            "chunks": []
+          },
+          {
+            "id": 1,
+            "title": "The lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          99,
+          2,
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          99,
+          2,
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "warning",
+          "message": "Document 99 not found, skipping."
+        },
+        {
+          "type": "warning",
+          "message": "\"Empty\" has no indexable content."
+        },
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              99,
+              2,
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            99,
+            2,
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "empty-plan",
+      "config": {
+        "documents": []
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 0
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "warning",
+          "message": "Document 1 not found, skipping."
+        },
+        {
+          "type": "error",
+          "message": "no indexable content in selected documents"
+        }
+      ],
+      "calls": [],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "failed",
+          "error": "no indexable content in selected documents"
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "language": "en",
+          "status": "failed",
+          "error": "no indexable content in selected documents",
+          "createdAt": 0
+        },
+        "questions": []
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "invalid-no-retry",
+      "config": {
+        "raw": "not JSON"
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "error",
+          "message": "no questions accepted by validation"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "failed",
+          "error": "no questions accepted by validation"
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "language": "en",
+          "status": "failed",
+          "error": "no questions accepted by validation",
+          "createdAt": 0
+        },
+        "questions": []
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "provider-error",
+      "config": {
+        "providerError": true
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "error",
+          "message": "Synthetic provider failure"
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "failed",
+          "error": "Synthetic provider failure"
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "language": "en",
+          "status": "failed",
+          "error": "Synthetic provider failure",
+          "createdAt": 0
+        },
+        "questions": []
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "pre-aborted",
+      "config": {
+        "preAborted": true
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "error",
+          "message": "cancelled"
+        }
+      ],
+      "calls": [],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "failed",
+          "error": "cancelled"
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "language": "en",
+          "status": "failed",
+          "error": "cancelled",
+          "createdAt": 0
+        },
+        "questions": []
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "abort-returning-last-provider-original-gap",
+      "config": {
+        "abortDuringProvider": true
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The synthetic lecture\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": true
+    },
+    {
+      "id": "iterator-closed-at-unit-original-gap",
+      "config": {
+        "closeAtUnit": true
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        }
+      ],
+      "calls": [],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 0,
+          "language": "en",
+          "status": "generating",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": []
+      },
+      "referenceDefect": true
+    },
+    {
+      "id": "auto-german",
+      "config": {
+        "documents": [
+          {
+            "id": 1,
+            "title": "Übersicht",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "de",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Du schreibst Multiple-Choice-Fragen für eine Studierende.\n\nDokument: Übersicht\nAbschnitt: Section\n\nQuellmaterial (jeder Eintrag ist ein zitierbarer Chunk — nutze NUR dieses Material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nAnforderungen:\n- Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens 8). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge.\n- Keine Füllfragen: jede Frage muss eine eigenständige, prüfungswürdige Information testen. Wenn das Material nur eine Kernaussage hat, schreibe nur eine Frage.\n- Alle Fragen klar voneinander verschieden, ausschließlich auf dem Quellmaterial oben basierend.\n- Teste Verständnis oder Anwendung, NICHT triviales Auswendiglernen.\n- Jede Frage hat genau 4 Antwortmöglichkeiten — ALLE VIER MÜSSEN UNTERSCHIEDLICH sein (keine Duplikate, keine Umformulierungen derselben Antwort), alle plausibel, genau EINE richtig.\n- Die richtige Antwort muss eine inhaltliche Aussage sein — niemals \"alle/keine der genannten\".\n- Die Erklärung muss begründen, warum die richtige Antwort stimmt, und sich auf das Material stützen.\n- \"source_chunk_ids\" enthält nur Chunk-IDs, die oben tatsächlich vorkommen, primär zuerst.\n\nAntworte AUSSCHLIESSLICH mit einem JSON-Array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nKein Vorspann, kein Code-Block, keine zusätzlichen Felder.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "de"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "de",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "explicit-english-over-german",
+      "config": {
+        "language": "en",
+        "documents": [
+          {
+            "id": 1,
+            "title": "Übersicht",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "Synthetic ALPHA-47 starts Monday at 10:30.",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "en"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: Übersicht\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] Synthetic ALPHA-47 starts Monday at 10:30.\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "auto-unknown-default",
+      "config": {
+        "documents": [
+          {
+            "id": 1,
+            "title": "XYZ",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "XYZ",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "Section"
+                ],
+                "language": null
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 1
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Section"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Section",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: XYZ\nSection: Section\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] XYZ\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "Section"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Section"
+          }
+        ]
+      },
+      "referenceDefect": false
+    },
+    {
+      "id": "multiple-units-dedup",
+      "config": {
+        "documents": [
+          {
+            "id": 1,
+            "title": "The lecture",
+            "chunks": [
+              {
+                "id": 1,
+                "document_id": 1,
+                "ordinal": 1,
+                "text": "first",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "A"
+                ],
+                "language": null
+              },
+              {
+                "id": 2,
+                "document_id": 1,
+                "ordinal": 2,
+                "text": "second",
+                "token_count": 300,
+                "page_from": null,
+                "page_to": null,
+                "heading_path": [
+                  "B"
+                ],
+                "language": null
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "workspaceId": 1,
+        "name": " Synthetic deck ",
+        "documentIds": [
+          1
+        ],
+        "language": "auto"
+      },
+      "estimate": {
+        "unitCount": 2
+      },
+      "created": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Synthetic deck",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 0,
+        "language": "en",
+        "status": "generating",
+        "error": null,
+        "createdAt": 0
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 2
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 2,
+          "unitTitle": "A"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "A",
+          "unitIndex": 1,
+          "unitTotal": 2
+        },
+        {
+          "type": "unit",
+          "unitIndex": 2,
+          "unitTotal": 2,
+          "unitTitle": "B"
+        },
+        {
+          "type": "done",
+          "deckId": 1
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The lecture\nSection: A\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:1] first\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        },
+        {
+          "prompt": "Write multiple-choice questions for a learner.\n\nDocument: The lecture\nSection: B\n\nSource material (each entry is a citable chunk — use ONLY this material):\n[chunk:2] second\n\nRequirements:\n- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most 8). YOU decide the count from the content — not from the text length.\n- No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.\n- All questions clearly distinct from each other, grounded solely in the source material above.\n- Test understanding or application, NOT trivial recall.\n- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.\n- The correct answer must be a substantive statement — never \"all/none of the above\".\n- The explanation must justify the correct answer using the material.\n- \"source_chunk_ids\" lists only chunk ids that actually appear above, primary first.\n\nReply with ONLY a JSON array:\n[\n  {\n    \"stem\": \"...\",\n    \"options\": [\"A\", \"B\", \"C\", \"D\"],\n    \"correct_index\": 0,\n    \"explanation\": \"...\",\n    \"source_chunk_ids\": [1, 2]\n  }\n]\n\nNo preamble, no code fences, no extra fields.\n\n/no_think",
+          "maxTokens": 2624,
+          "noThink": true,
+          "jsonSchema": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "stem": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 220
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 140
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "correct_index": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 280
+                },
+                "source_chunk_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "signalPresent": true
+        }
+      ],
+      "operations": [
+        {
+          "method": "createDeck",
+          "input": {
+            "workspaceId": 1,
+            "name": "Synthetic deck",
+            "documentIds": [
+              1
+            ],
+            "questionCount": 0,
+            "language": "en"
+          }
+        },
+        {
+          "method": "insertQuestions",
+          "items": [
+            {
+              "ordinal": 0,
+              "stem": "When does ALPHA-47 start?",
+              "options": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Friday"
+              ],
+              "correctIndex": 0,
+              "explanation": "The synthetic source states Monday.",
+              "sourceChunkIds": [
+                1
+              ],
+              "themeTitle": "A"
+            }
+          ]
+        },
+        {
+          "method": "updateDeckQuestionCount",
+          "count": 1
+        },
+        {
+          "method": "setDeckStatus",
+          "status": "ready",
+          "error": null
+        }
+      ],
+      "finalState": {
+        "deck": {
+          "id": 1,
+          "workspaceId": 1,
+          "name": "Synthetic deck",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "language": "en",
+          "status": "ready",
+          "error": null,
+          "createdAt": 0
+        },
+        "questions": [
+          {
+            "ordinal": 0,
+            "stem": "When does ALPHA-47 start?",
+            "options": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Friday"
+            ],
+            "correctIndex": 0,
+            "explanation": "The synthetic source states Monday.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "A"
+          }
+        ]
+      },
+      "referenceDefect": false
+    }
+  ],
+  "diagnosticWarnings": [
+    "[quiz] validateQuestion rejected all items: empty-stem",
+    "[quiz] validateQuestion rejected all items: empty-explanation",
+    "[quiz] validateQuestion rejected all items: options-length=3",
+    "[quiz] validateQuestion rejected all items: empty-option",
+    "[quiz] validateQuestion rejected all items: options-not-distinct=3",
+    "[quiz] validateQuestion rejected all items: correct_index=\"0\"",
+    "[quiz] validateQuestion rejected all items: correct_index=0.5",
+    "[quiz] validateQuestion rejected all items: correct_index=4",
+    "[quiz] validateQuestion rejected all items: lazy-correct-option",
+    "[quiz] validateQuestion rejected all items: lazy-correct-option",
+    "[quiz] validateQuestion rejected all items: no-fallback-chunk",
+    "[quiz] no valid questions for unit \"Section\"; raw: not JSON",
+    "[quiz] no valid questions for unit \"Section\"; raw: not JSON"
+  ]
+}
