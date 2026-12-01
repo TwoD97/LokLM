@@ -1,5 +1,35 @@
 # Windows installer candidate
 
+## Current artifact boundary — 2026-12-01
+
+The accepted local installer and portable package are still the 2026-11-29
+artifacts documented below and in the
+[closure record](evidence/windows-cuda-preview-20261129/closure.json):
+`E:/LokLM-Releases/LokLM-Native-Preview-0.1.0-CUDA-sm120a-setup.exe` and
+`E:/LokLM-Releases/Windows-CUDA-Preview-20261129/`. Later source and normal
+executable acceptance do not update these packages or extend their acceptance.
+
+The newer Writing normal executable is 56,643,584 bytes, source `86248c72`,
+SHA256 `d3a4c5760cd1edc121137ccb89fd0f999ca4ba6dc81b188aa337e086a127b313`.
+Its [manifest](evidence/writing-native-20261201/manifest.json) records successful
+build/native UI checks and a separate actual CUDA Writing smoke. Positive UI
+rewrite/copy checks used adapters; real native GUI positive-model IPC, actual OS
+clipboard and general Writing quality remain unaccepted. Earlier
+[Notes](ORGANIZER_NATIVE.md) and [Calendar/Todos](CALENDAR_NATIVE.md) acceptance
+belongs to their own binaries. None of these newer binaries has replaced the
+released installer/portable. Translation remains separate-branch, uncompiled
+source and is not included in the accepted artifacts.
+
+Packaging gates still include a packaged GPU inference retest, clean-host and
+future-version upgrade checks, interactive uninstall deletion-checkbox acceptance,
+40 unresolved dependency notice texts and public distribution review. Full
+original feature and Mistral parity, equivalent UI framework performance and
+GTX 1080 Ti acceptance also remain open; the existing `120a-real` local package
+was accepted on RTX 5090. The earlier
+[GPU document runtime](GPU_DOCUMENT_INTEGRATION.md) and newer
+[Writing checks](WRITING_NATIVE.md) do not close these gates. Historical sections
+below preserve their original dates, failures and validation boundaries.
+
 ## Current local CUDA preview — 2026-11-29
 
 The local Windows preview milestone is accepted. Installer:

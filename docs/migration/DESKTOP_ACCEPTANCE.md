@@ -4,7 +4,46 @@ Base: `a90cc25`, branch `TwoD97/loklm-rust-release`. This ledger separates code
 from exercised workflows. Earlier evidence retains its original artifact/source
 identity; it does not certify a newly built executable. This is not full parity.
 
-## Latest validated checkpoints — 2026-11-21
+## Current acceptance overlay — 2026-12-01
+
+This overlay separates shipped local artifacts from newer tested executables.
+The sections below it are historical records, including their then-current
+"newest", "missing" and remaining-gate statements; they retain their original
+source/binary scope and do not override the dated evidence here.
+
+| Scope | Recorded acceptance | Boundary |
+|---|---|---|
+| Existing Windows local preview, 2026-11-29 | Unsigned installer `E:/LokLM-Releases/LokLM-Native-Preview-0.1.0-CUDA-sm120a-setup.exe` and portable `E:/LokLM-Releases/Windows-CUDA-Preview-20261129/`; portable UI, current-user install, installed UI, same-version reinstall and `/UPDATE` uninstall passed | Accepted local preview only; these artifacts have not been refreshed with the later organizer or Writing binaries |
+| GPU document revision integration | Five phases, three actual checked GPU answers and six model loads; refresh/reindex/restart provenance and separate normal reopen passed | Original GPU phases used the disclosed picker adapter; normal reopen loaded no model. This is not a packaged GPU inference retest |
+| Native organizer, 2026-12-01 | Notes acceptance, followed by Todos/Calendar/Notes/Markdown native workflows on the Calendar executable; saved screenshots inspected | Separate earlier executable identities, no model load; those workflows were not all rerun on the later Writing executable |
+| Newer normal Writing executable, 2026-12-01 | Source `86248c72`, 56,643,584 bytes, SHA256 `d3a4c5760cd1edc121137ccb89fd0f999ca4ba6dc81b188aa337e086a127b313`; build checks and four native UI phases passed, both screenshots inspected | Positive UI rewriting/copy used explicit in-page adapters; no actual OS clipboard or positive native GUI model IPC acceptance |
+| Separate actual Writing GPU run | Twelve DE/EN Qwen3.5-4B rewrites, cancellation, lock and a clean subsequent request completed on RTX 5090 | Functional smoke only; not a general quality or performance pass, nor GTX 1080 Ti acceptance |
+
+Exact evidence: [local preview closure](evidence/windows-cuda-preview-20261129/closure.json),
+[GPU integration](GPU_DOCUMENT_INTEGRATION.md), [Notes](ORGANIZER_NATIVE.md),
+[Calendar and Todos](CALENDAR_NATIVE.md), and
+[Writing manifest](evidence/writing-native-20261201/manifest.json).
+The packaged normal executable remains SHA256
+`c9128508bb60d85ae60b63e9d7d944d703283737474e56829880bcaca0155e56`;
+its installed payload differs only by Tauri's recorded three-byte `UNK` to `NSS`
+bundle marker, with installed SHA256
+`217859bed91fe2a4f983faf19388dddf74ef894d02e284d355fd4f559e7ba6a7`.
+
+Open gates remain: packaged GPU inference retest; clean-host/future-version
+upgrade and interactive uninstall deletion-checkbox acceptance; 40 unresolved
+dependency notice texts and public distribution review; full original feature,
+localization/settings and Mistral engine parity; matched UI framework performance;
+and GTX 1080 Ti support/acceptance (the existing package targets `120a-real`).
+Writing additionally needs positive real native GUI model IPC, OS clipboard,
+on-demand provider loading and broader quality acceptance. Its
+[saved review](evidence/writing-native-20261201/gpu/quality-review.json) records
+unchanged English Concise output, German Concise register change and unsupported
+details/grammar in German Expand; these are not relabeled as passes. See
+[Writing boundaries](WRITING_NATIVE.md). Translation remains uncompiled source
+on a separate branch, outside these accepted binaries and released packages.
+No full-parity or public-release acceptance is claimed.
+
+## Historical validated checkpoints — 2026-11-21
 
 The newest normal executable is the common-only GPU-settings candidate,
 SHA256 `49757ea7cf303729d92d847aa45b997e4d20ca1871ba6cc20f9d66a7b8d564cc`,
