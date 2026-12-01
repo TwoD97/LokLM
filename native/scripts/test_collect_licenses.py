@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import hashlib
 from unittest.mock import patch
 
 
@@ -110,6 +111,35 @@ class NoticeProvenanceTests(unittest.TestCase):
         report = json.loads((output / 'manifest.json').read_text())
         self.assertEqual(report['desktopFeatures'], ['gpu-cuda'])
         self.assertFalse(report['nativeRuntimeLibrariesIncluded'])
+
+    def test_embedded_eld_is_collected_and_changed_data_rejected(self):
+        root = self.native / 'crates/core/vendor/eld-original'
+        root.mkdir(parents=True)
+        generated = {}
+        for name in ['LICENSE', 'metadata.json', 'ngrams.bin', 'unicode-flags.bin']:
+            data = ('Synthetic ' + name).encode()
+            (root / name).write_bytes(data)
+            generated[name] = {'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+        (root / 'PROVENANCE.json').write_text(json.dumps({
+            'source': 'Synthetic original ELD', 'generated': generated,
+            'sourceHashes': {'LICENSE': generated['LICENSE']['sha256']}}))
+        output = self.native / 'artifacts/embedded'
+        with patch.object(collector, 'graph', return_value={}), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(collector.collect(output), 0)
+        report = json.loads((output / 'manifest.json').read_text())
+        self.assertEqual(report['embeddedAssets'][0]['name'], 'eld')
+        self.assertEqual((output / 'eld-2.0.3/LICENSE').read_bytes(), (root / 'LICENSE').read_bytes())
+        self.assertTrue((output / 'eld-2.0.3/LOKLM-CHANGES.txt').exists())
+        (root / 'ngrams.bin').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'differs from recorded provenance'):
+            collector.embedded_notices(self.native / 'artifacts/rejected')
+
+    def test_embedded_detector_without_notice_fails(self):
+        source = self.native / 'crates/core/src/language.rs'
+        source.parent.mkdir(parents=True)
+        source.write_text('// detector')
+        with self.assertRaisesRegex(ValueError, 'notice/provenance is missing'):
+            collector.embedded_notices(self.native / 'artifacts/rejected')
 
 
 if __name__ == '__main__':

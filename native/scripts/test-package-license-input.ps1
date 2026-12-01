@@ -40,6 +40,20 @@ try {
         throw 'Selected inventory resource differs from the verified directory.'
     }
     $passed++
+    # Non-Cargo compiled assets must be checked just like dependency notices.
+    $embeddedPath = Join-Path $inventoryRoot 'ELD-LICENSE'
+    [IO.File]::WriteAllText($embeddedPath, 'Embedded terms', [Text.UTF8Encoding]::new($false))
+    $embeddedHash = (Get-FileHash -LiteralPath $embeddedPath -Algorithm SHA256).Hash
+    $embeddedManifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
+    $embeddedManifest | Add-Member -NotePropertyName embeddedAssets -NotePropertyValue @(@{
+        name='eld';version='2.0.3';texts=@(@{path='ELD-LICENSE';bytes=14;sha256=$embeddedHash})
+    })
+    $embeddedManifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifestPath -Encoding utf8
+    Resolve-PackageLicenseInput -NativeRoot $native -InventoryManifest $manifestPath -ExpectedLockHash $expectedLock | Out-Null
+    $passed++
+    [IO.File]::WriteAllText($embeddedPath, 'Changed terms!', [Text.UTF8Encoding]::new($false))
+    Check-Rejection 'changed after inventory'
+    Remove-Item -LiteralPath $embeddedPath
     Write-TestManifest -Lock ('b' * 64)
     Check-Rejection 'lockfile'
     Write-TestManifest -Bytes 16

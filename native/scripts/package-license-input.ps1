@@ -40,7 +40,11 @@ function Resolve-PackageLicenseInput {
         throw 'Dependency inventory does not match the admitted build lockfile.'
     }
     $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    foreach ($package in $inventory.packages) {
+    $noticeOwners = @($inventory.packages)
+    if ($inventory.PSObject.Properties['embeddedAssets']) {
+        $noticeOwners += @($inventory.embeddedAssets)
+    }
+    foreach ($package in $noticeOwners) {
         foreach ($entry in $package.texts) {
             if ([IO.Path]::IsPathRooted($entry.path) -or $entry.path.Contains(':')) {
                 throw 'Inventory notice paths must be relative without alternate streams.'

@@ -76,6 +76,55 @@ def notice_files(package):
     return ('registry' if package['source'] else 'third-party-path'), result
 
 
+def embedded_notices(output):
+    """ELD tables are compiled by include_bytes!, outside Cargo's package graph."""
+    root = NATIVE / 'crates/core/vendor/eld-original'
+    if not root.exists():
+        if (NATIVE / 'crates/core/src/language.rs').exists():
+            raise ValueError('ELD source is present but its notice/provenance is missing')
+        return [], 0
+    provenance = json.loads((root / 'PROVENANCE.json').read_text(encoding='utf-8'))
+    expected_names = {'LICENSE', 'metadata.json', 'ngrams.bin', 'unicode-flags.bin'}
+    if set(provenance['generated']) != expected_names:
+        raise ValueError('Unexpected ELD artifact inventory')
+    for name in sorted(expected_names):
+        path = root / name
+        if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError('External ELD artifact path')
+        data = path.read_bytes()
+        expected = provenance['generated'][name]
+        if len(data) != expected['bytes'] or digest(data) != expected['sha256']:
+            raise ValueError('ELD artifact differs from recorded provenance: ' + name)
+    license_data = (root / 'LICENSE').read_bytes()
+    if digest(license_data) != provenance['sourceHashes']['LICENSE']:
+        raise ValueError('ELD original license hash differs')
+    text_sources = {
+        'LICENSE': license_data,
+        'PROVENANCE.json': (root / 'PROVENANCE.json').read_bytes(),
+        'LOKLM-CHANGES.txt': (
+            'ELD 2.0.3 L60 by Nito T. M.; Apache-2.0.\n'
+            'LokLM ports the detector to Rust and converts the original tables to\n'
+            'sorted binary byte-key/score and BMP Unicode/lowercase tables.\n'
+            'All 60 languages and scores are retained. The source and derived\n'
+            'artifact hashes and transformation record are in PROVENANCE.json.\n'
+        ).encode('utf-8'),
+    }
+    texts, total = [], 0
+    for name, data in text_sources.items():
+        if len(data) > MAX_FILE or total + len(data) > MAX_TOTAL:
+            raise ValueError('Embedded notices exceed copy budget')
+        destination = output / 'eld-2.0.3' / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        total += len(data)
+        texts.append({'path': destination.relative_to(output).as_posix(),
+                      'bytes': len(data), 'sha256': digest(data)})
+    return [{'name': 'eld', 'version': '2.0.3', 'declaredLicense': 'Apache-2.0',
+             'source': provenance['source'], 'noticeProvenance': 'embedded-original-npm-data',
+             'scopes': ['x86_64-pc-windows-msvc'], 'texts': texts,
+             'artifacts': provenance['generated']}], total
+
+
 def collect(output, *, cuda=False):
     artifact_root = (NATIVE / 'artifacts').resolve()
     output = output.resolve()
@@ -124,6 +173,11 @@ def collect(output, *, cuda=False):
         if not texts:
             report['missingText'].append({'name': package['name'], 'version': package['version'],
                                           'declaredLicense': package['license']})
+    embedded, embedded_bytes = embedded_notices(output)
+    if total + embedded_bytes > MAX_TOTAL:
+        raise ValueError('Combined notices exceed copy budget')
+    report['embeddedAssets'] = embedded
+    total += embedded_bytes
     report['packageCount'] = len(packages)
     report['copiedBytes'] = total
     report['allPackagesHaveSomeText'] = not report['missingText']
