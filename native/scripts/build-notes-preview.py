@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+from pinned_rust import configure as pinned_rust
 
 ROOT = Path(__file__).resolve().parents[2]
 HELPERS = ROOT / 'docs/migration/evidence/gpu-document-integration-20261125/supervisor-helpers'
@@ -33,12 +34,15 @@ def main():
     spec.loader.exec_module(module)
     env = os.environ.copy()
     env.update(module.configuration())
+    toolchain = pinned_rust(env)
+    module.CARGO = Path(toolchain['cargo'])
+    module.ARGV[0] = toolchain['cargo']
     env['CARGO_BUILD_JOBS'] = '1'
     env['RUST_TEST_THREADS'] = '1'
     env['CMAKE_BUILD_PARALLEL_LEVEL'] = '1'
     env['PATH'] = 'C:/Users/denys/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130;' + env['PATH']
     env['NO_COLOR'] = 'true'
-    report = {'state': 'preflight', 'phases': [], 'model_execution': False}
+    report = {'state': 'preflight', 'phases': [], 'model_execution': False, 'toolchain': toolchain}
     source_paths = [ROOT / 'native/Cargo.lock', ROOT / 'native/index.html', ROOT / 'native/style.css',
                     *sorted((ROOT / 'native/crates/ui').rglob('*.rs')), ROOT / 'native/crates/ui/Cargo.toml',
                     *sorted((ROOT / 'native/crates/core/src').rglob('*.rs')),

@@ -1,0 +1,191 @@
+{
+  "scope": "Encrypted account Notes and existing Markdown on normal CUDA executable; no model execution",
+  "source_base_commit": "7eb8640488da9b1a57cd128b42479e170df77dc1",
+  "executable": {
+    "path": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\notes-pinned-validation-20261201-r3\\loklm-native.exe",
+    "sha256": "324f9c082ec0a77af1ce62f515c0283a49f5c38832f199cffc14d93eb614c6ee",
+    "bytes": 52961792
+  },
+  "accepted": true,
+  "screenshots_inspected": [
+    "notes-light.png",
+    "notes-dark.png",
+    "markdown-light.png",
+    "markdown-dark.png",
+    "markdown-dark-code.png"
+  ],
+  "visual_findings": "Readable labels/content and original theme styling; literal Notes body and formatted assistant text; no clipped action controls in inspected normal viewport. Minimum viewport and localized labels remain separate.",
+  "files": [
+    {
+      "path": "build-core-clippy.log",
+      "bytes": 698,
+      "sha256": "4ca2daaa75184abbba42faeb93b2a4d1d70afa0f7c34ce36cce5763c3370a86f"
+    },
+    {
+      "path": "build-core-organizer.log",
+      "bytes": 1194,
+      "sha256": "708cc56eba9182c970200aa503783a82ca41e4ed663308d5bedaafe905ea6a18"
+    },
+    {
+      "path": "build-desktop-clippy.log",
+      "bytes": 6992,
+      "sha256": "443e1b924d91327f80d0ba901edb484b44188ecebc5aa5e6acc8e78130e52274"
+    },
+    {
+      "path": "build-native.log",
+      "bytes": 1340,
+      "sha256": "1eb3d6e5121720434854948aa9bb10d0c71a36931fc32b3e7f26c1dff69f6845"
+    },
+    {
+      "path": "build-ui-clippy.log",
+      "bytes": 184,
+      "sha256": "ae51bd0756ac8fa96676a86cb31b2a860c0c439d06ee8b60e092153efaacc6c3"
+    },
+    {
+      "path": "build-wasm.log",
+      "bytes": 383,
+      "sha256": "1313f3a92cb48d248402daa1610af76aca9c7ded540aca865eaa38f28d17cd7c"
+    },
+    {
+      "path": "build.json",
+      "bytes": 9750,
+      "sha256": "97429b59a4372b99371f5e50252771cd5b132f5da695e8c04ad7a85316e84e63"
+    },
+    {
+      "path": "compile-failure-1/result.json",
+      "bytes": 7020,
+      "sha256": "35a144e147744c9270687a984a0ce72e1733a3e0f24ccc094802156810465f07"
+    },
+    {
+      "path": "compile-failure-1/ui-clippy.log",
+      "bytes": 6415,
+      "sha256": "24066bc850f92913673c66ffd0a213a22da11ca5a988d33207b393da7cb42d78"
+    },
+    {
+      "path": "compile-failure-2/result.json",
+      "bytes": 7013,
+      "sha256": "62ca7b25ecb781f87400f5df1b5bf43ee4b3ee18f5c9e9d9a4302da2e63d4f41"
+    },
+    {
+      "path": "compile-failure-2/ui-clippy.log",
+      "bytes": 1737,
+      "sha256": "cbb3e39ff2696dcb03ef8793817abfff4c18f95d72b423c5343fad8ae5e4a912"
+    },
+    {
+      "path": "markdown-dark-code.png",
+      "bytes": 115292,
+      "sha256": "3e5411c7bfe2164681953258f057c6a2f6338d41e212af55c317e82104d20103"
+    },
+    {
+      "path": "markdown-dark.png",
+      "bytes": 114286,
+      "sha256": "0bddcc933771f10ba682d009b0614668f7d7aaf85c366a9c753a1c986f3a795d"
+    },
+    {
+      "path": "markdown-light.png",
+      "bytes": 113591,
+      "sha256": "55dbbad549454cf981cf4cf5e33e306a0ff83d42e91c22a28e617fd699b1ecf4"
+    },
+    {
+      "path": "markdown-output.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "markdown-supervisor.json",
+      "bytes": 750,
+      "sha256": "5449574024a5b23ad8db668c7144dd03ffe184b4638b2b0d15ced3990d5cc6de"
+    },
+    {
+      "path": "markdown-ui.json",
+      "bytes": 5674,
+      "sha256": "a1c35f1ac330bda399e6ac377ac62409c94af5ec75f5fe72fbc8f180368ae740"
+    },
+    {
+      "path": "notes-dark.png",
+      "bytes": 94142,
+      "sha256": "8075b64a6bbbf4bb49af8293f2c661684eae521bf23017652dc45a331f4723e9"
+    },
+    {
+      "path": "notes-light.png",
+      "bytes": 93302,
+      "sha256": "73e584f4fe8ac986a9cf3c2fd505d639ea0c559a43930ee6f8bbed186596722f"
+    },
+    {
+      "path": "notes-output.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "notes-supervisor.json",
+      "bytes": 748,
+      "sha256": "b53c695e650f5a9e07249dd4f1ac4872b2b6177dc75da952514abe48a522f7f2"
+    },
+    {
+      "path": "notes-ui.json",
+      "bytes": 5614,
+      "sha256": "e68775ed24359b69d61315970b208cedee81c0d3c1eb5e95ffdeff1d41f7bf26"
+    },
+    {
+      "path": "search-locator-failure/failure.json",
+      "bytes": 551,
+      "sha256": "9ca809f920d634d19f3dca38921f09e894aa6ad10d4c801c43b1f6bca7d0200c"
+    },
+    {
+      "path": "search-locator-failure/failure.png",
+      "bytes": 94975,
+      "sha256": "37407c58365858ac84108d7dc323c8ed82e6084e5f1cf4761aa1ffe76092089f"
+    },
+    {
+      "path": "search-locator-failure/output.log",
+      "bytes": 375,
+      "sha256": "5e8d23a4d8428720955d3d3b7716913fa827a54d220ea644bdb712dc9413bdfd"
+    },
+    {
+      "path": "search-locator-failure/supervisor.json",
+      "bytes": 745,
+      "sha256": "cf1c87314e7a31564f25045be6a80e63e91344fc2222df24e3fcf880b1519bc6"
+    }
+  ],
+  "validation_scripts": [
+    {
+      "path": "native/scripts/build-notes-preview.py",
+      "sha256": "76ada0955553bd404fbf00e23b168fb8e93edf23b3b1197999894ff67de54e29"
+    },
+    {
+      "path": "native/scripts/pinned_rust.py",
+      "sha256": "35b9d6210f10fe5cebe0778d1eaad9e94d159f2f43b79fd0c3723442e7302b24"
+    },
+    {
+      "path": "native/scripts/queue-notes-validation.py",
+      "sha256": "2a5e3de04fb80facc07cc81388b156657007b28023c048609d946bf2a988aae1"
+    },
+    {
+      "path": "native/scripts/normal-notes.mjs",
+      "sha256": "c0f778841f6a9544a6b68a779c98c5b2c8f0754ef24ebfd17353d3247de7a960"
+    },
+    {
+      "path": "native/scripts/supervise-notes.py",
+      "sha256": "b3b8d466a5ed07f4cfb307501421662865fe3f378c17878aa6d5e7836c49b30a"
+    },
+    {
+      "path": "native/scripts/normal-markdown.mjs",
+      "sha256": "023626a521082891be511982dd49dfddbb58770dabaf558e330896fd6e40b5a5"
+    },
+    {
+      "path": "native/scripts/supervise-markdown.py",
+      "sha256": "4a838684b0ecfe02ae201c1f02378bd8cef3c00068358e3f345d081f5301365d"
+    }
+  ],
+  "retained_findings": [
+    "Initial UI compilation required braces around the greater-than predicate and an explicit dialog Event type.",
+    "Initial native test used textbox for an HTML searchbox; corrected selector, unchanged executable and assertions.",
+    "Core logs replay identical stable-channel update text including the same temporary filename. Live Cargo/rustc paths and recorded compiler identity are Rust 1.95.0. Origin of that header remains unexplained; offline toolchain-update absence is not claimed.",
+    "Existing vendored cc::Tool::env and disabled Mtmd warnings remain; strict application checks passed, dependencies are not described as warning-free."
+  ],
+  "remaining": [
+    "Tasks/Calendar UI and other original feature parity",
+    "New binary not repackaged into released installer",
+    "GPU/runtime regression for this new binary and full Mistral integration"
+  ]
+}

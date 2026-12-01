@@ -166,7 +166,7 @@ pub fn Notes(ui: Ui, active: Signal<bool>) -> impl IntoView {
                             view!{<button class=move||if selected.get()["id"]==id{"organizer__note-item is-selected"}else{"organizer__note-item"} disabled=move||ui.busy.get() on:click=move|_|{if dirty(){pending.set(Some(note.clone()));}else{ed.choose(note.clone());}}><strong>{label}</strong><span>{preview}</span><time>{date.chars().take(10).collect::<String>()}</time></button>}
                         }).collect_view()}
                     </div>
-                    <Show when=move||filtered.get().len()>visible.get()><button on:click=move|_|visible.update(|n|*n+=100)>"Show more notes"</button></Show>
+                    <Show when=move||{filtered.get().len()>visible.get()}><button on:click=move|_|visible.update(|n|*n+=100)>"Show more notes"</button></Show>
                     <p class="organizer__list-count">{move||format!("{} notes",notes.get().len())}</p>
                     <button disabled=move||ui.busy.get() on:click=move|_|reload_editor.run("organizer_list")>"Reload saved notes"</button>
                 </aside>
@@ -178,7 +178,7 @@ pub fn Notes(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     <div class="organizer__editor-actions"><button type="submit" class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||!dirty()||title.get().trim().is_empty()>"Save note"</button><Show when=move||!selected.get().is_null()><button type="button" class="organizer__delete" disabled=move||ui.busy.get() on:click=move|_|deleting.set(true)>"Delete note"</button></Show></div>
                 </form>
             </div>
-            <dialog node_ref=dialog class="native-settings" aria-label="Confirm note change" on:cancel=move|_|{pending.set(None);deleting.set(false);}>
+            <dialog node_ref=dialog class="native-settings" aria-label="Confirm note change" on:cancel=move|_:web_sys::Event|{pending.set(None);deleting.set(false);}>
                 <p>{move||if deleting.get(){"Delete this saved note?"}else{"Discard unsaved changes to this draft?"}}</p>
                 <button disabled=move||ui.busy.get() on:click=move|_|{if deleting.get(){confirm_editor.run("organizer_delete");}else if let Some(note)=pending.get_untracked(){confirm_editor.choose(note);}pending.set(None);deleting.set(false);}>{move||if deleting.get(){"Confirm deletion"}else{"Discard changes"}}</button>
                 <button autofocus on:click=move|_|{pending.set(None);deleting.set(false);}>"Keep note"</button>

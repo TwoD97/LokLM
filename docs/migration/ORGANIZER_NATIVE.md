@@ -1,8 +1,17 @@
 # Native account organizer
 
-Source implementation, 2026-11-30. Compiler and native acceptance are pending;
-this is not part of the released installer. Heavy validation waits for Macro's
-active DeltaNet run **and paired evaluation** to exit, plus 12 GiB free host RAM.
+Notes native acceptance completed on 2026-12-01. The normal CUDA executable is
+52,961,792 bytes, SHA256
+`324f9c082ec0a77af1ce62f515c0283a49f5c38832f199cffc14d93eb614c6ee`.
+The three core organizer test groups, strict core/UI/desktop application checks,
+WASM/native builds, copied-vault Notes workflow and existing Markdown workflow
+passed. Five light/dark screenshots were inspected. Both native supervisors
+reported zero owned processes after cleanup; no model was loaded. Evidence is
+under `evidence/notes-native-20261201/manifest.json`.
+
+This new binary is not yet part of the released installer. The existing portable
+preview was hash-verified unchanged. Full original feature and Mistral parity are
+still incomplete.
 
 The original OrganizerService stores all notes/tasks/calendar events in the
 encrypted account KV string `organizer.v1`, independent of workspaces. The Rust
@@ -44,7 +53,18 @@ It uses exclusive output creation; no original fixture or real account changed.
 Three Rust test groups cover original snapshot/input equality, encrypted reopen,
 task/event preservation, stale updates/deletes, failed writes, revocation, corrupt
 data, duplicate IDs, leap dates and canonical timestamp extremes. These tests are
-**not run yet**. Rust formatting, JS syntax and source whitespace checks passed.
+passed against the pinned Rust 1.95.0 compiler. Initial UI compilation caught a
+view-macro comparison boundary and a missing dialog event type; both were fixed.
+The first native run stopped on a test locator using `textbox` for a `searchbox`.
+Correcting that selector allowed the same executable to pass all assertions.
+Original failures and final logs are preserved separately.
+
+Core command logs contain identical stable-channel update text, including the
+same temporary filename. The recorded compiler identity and inspected live
+Cargo/rustc paths are Rust 1.95.0. The origin of that text is unresolved, so this
+report does not claim that toolchain updating was fully offline. Existing vendor
+deprecation/disabled-module warnings remain; dependency warning-free acceptance
+is not inferred from strict application checks.
 
 `build-notes-preview.py` schedules core tests/Clippy, WASM UI Clippy/build and a
 normal CUDA-cache application rebuild with one build/test thread and no model

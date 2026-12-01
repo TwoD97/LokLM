@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from pinned_rust import configure as pinned_rust
 
 ROOT = Path(__file__).resolve().parents[2]
 MACRO = Path('E:/Projects/second-brain/.runtime/lora/macro-v3/experiments/macro-v3-4b-20261130-deltanet1276-recovery1')
@@ -97,6 +98,7 @@ def main():
         if query.returncode != 1:
             raise RuntimeError('WSL training/evaluation process remains or process check failed')
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+        state['toolchain'] = pinned_rust(env)
         commands = [
             ('build', [sys.executable, '-B', 'native/scripts/build-notes-preview.py', '--output', str(output / 'build')], 2500),
             ('notes-ui', [sys.executable, '-B', 'native/scripts/supervise-notes.py', '--build', str(output / 'build'), '--output', str(output / 'notes-ui')], 220),

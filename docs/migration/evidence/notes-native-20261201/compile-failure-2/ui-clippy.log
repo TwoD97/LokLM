@@ -1,0 +1,20 @@
+    Checking loklm-ui v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\ui)
+error[E0283]: type annotations needed
+   --> crates\ui\src\notes.rs:181:109
+    |
+181 | ...   <dialog node_ref=dialog class="native-settings" aria-label="Confirm note change" on:cancel=move|_|{pending.set(None);deleting...
+    |                                                                                        --             ^
+    |                                                                                        |
+    |                                                                                        type must be known at this point
+    |
+    = note: cannot satisfy `_: std::convert::From<wasm_bindgen::JsValue>`
+    = note: required for `HtmlElement<Dialog, (Class<&str>, NodeRefAttr<Dialog, ...>, ...), ...>` to implement `OnAttribute<Custom<_>, {closure@notes.rs:181:104}>`
+    = note: the full name for the type has been written to 'C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\target\wasm32-unknown-unknown\debug\deps\loklm_ui-094641f39c620713.long-type-4254740775595534178.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+help: consider giving this closure parameter an explicit type
+    |
+181 |             <dialog node_ref=dialog class="native-settings" aria-label="Confirm note change" on:cancel=move|_: /* Type */|{pending.set(None);deleting.set(false);}>
+    |                                                                                                              ++++++++++++
+
+For more information about this error, try `rustc --explain E0283`.
+error: could not compile `loklm-ui` (bin "loklm-ui") due to 1 previous error
