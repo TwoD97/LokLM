@@ -1,0 +1,12 @@
+
+running 7 tests
+test checked_preparation_requires_a_bundle_and_live_ticket ... ok
+test checked_preparation_uses_original_ordered_schema_and_rejects_untrusted_envelopes ... ok
+test family_name_or_similar_quant_is_not_baseline_identity ... ok
+test memory_admission_refuses_unknown_stale_wrong_device_and_overflow ... ok
+test token_admission_uses_combined_actual_budget_without_truncation ... ok
+test unsupported_baselines_and_checked_composition_never_admit ... ok
+test vector_domain_never_reuses_llama_or_other_backend_profiles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+

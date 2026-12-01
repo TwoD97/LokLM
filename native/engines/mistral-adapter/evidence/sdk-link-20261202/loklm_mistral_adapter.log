@@ -1,0 +1,10 @@
+
+running 5 tests
+test stream::tests::every_split_hides_private_text_and_partial_delimiters ... ok
+test stream::tests::final_text_omits_reasoning_and_rejects_late_content ... ok
+test stream::tests::result_requires_successful_terminal_and_exact_final_usage ... ok
+test stream::tests::stream_does_not_commit_output_after_revocation_or_callback_failure ... ok
+test transport::tests::cancellation_drops_a_pending_wait_without_gpu_or_model ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

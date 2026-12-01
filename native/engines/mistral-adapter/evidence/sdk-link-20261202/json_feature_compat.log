@@ -1,0 +1,7 @@
+
+running 2 tests
+test existing_vector_fingerprint_bytes_are_feature_independent ... ok
+test ordered_schema_and_duplicate_key_rejection_survive_feature_unification ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
