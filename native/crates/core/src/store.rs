@@ -1014,6 +1014,83 @@ impl Store {
     ) -> Result<i64> {
         self.import_text_bytes(path, title, text.as_bytes(), ticket)
     }
+    /// Persist the only generated source before any parsing/embedding. A failed
+    /// later reindex leaves an encrypted, recoverable document with its source.
+    pub fn create_generated_markdown(
+        &mut self,
+        title: &str,
+        text: &str,
+        ticket: &Ticket,
+    ) -> Result<i64> {
+        ticket.check()?;
+        if title.is_empty()
+            || title.contains('\0')
+            || title.encode_utf16().count() > 4096
+            || text.len() > 16 * 1024 * 1024
+            || crate::writing::source(text).is_err()
+        {
+            return Err(Error::Invalid(
+                "Invalid generated document title or text".into(),
+            ));
+        }
+        let mut bytes = crate::crypto::random::<16>();
+        bytes[6] = (bytes[6] & 15) | 64;
+        bytes[8] = (bytes[8] & 63) | 128;
+        let hex = hex::encode(bytes);
+        let source = format!(
+            "loklm-generated:{}-{}-{}-{}-{}.md",
+            &hex[..8],
+            &hex[8..12],
+            &hex[12..16],
+            &hex[16..20],
+            &hex[20..]
+        );
+        let tx = self.db.transaction()?;
+        tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash,generated_text) VALUES(?1,?2,'text/markdown',?3,'pending',0,?4,?5)", params![title,source,text.len() as i64,hex::encode(Sha256::digest(text.as_bytes())),text])?;
+        let id = tx.last_insert_rowid();
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()?;
+        Ok(id)
+    }
+    /// Original translation source is indexed chunk text joined by blank lines,
+    /// including any original overlap. Never re-open a source path or truncate.
+    pub fn translation_document_text(&self, id: i64, ticket: &Ticket) -> Result<(String, String)> {
+        ticket.check()?;
+        let title: String =
+            self.db
+                .query_row("SELECT title FROM documents WHERE id=?1", [id], |r| {
+                    r.get(0)
+                })?;
+        let mut statement = self.db.prepare("SELECT text,length(CAST(text AS BLOB)) FROM chunks WHERE document_id=?1 ORDER BY ordinal")?;
+        let mut rows = statement.query([id])?;
+        let mut text = String::new();
+        let mut units = 0usize;
+        let mut count = 0usize;
+        while let Some(row) = rows.next()? {
+            ticket.check()?;
+            let bytes: usize = row.get(1)?;
+            if bytes > 800_000 || count >= 50_000 {
+                return Err(Error::Invalid(
+                    "Document exceeds translation input limit".into(),
+                ));
+            }
+            let chunk: String = row.get(0)?;
+            units += chunk.encode_utf16().count() + if count == 0 { 0 } else { 2 };
+            if units > crate::translation::MAX_INPUT_UNITS {
+                return Err(Error::Invalid(
+                    "Document exceeds translation input limit".into(),
+                ));
+            }
+            if count > 0 {
+                text.push_str("\n\n");
+            }
+            text.push_str(&chunk);
+            count += 1;
+        }
+        ticket.check()?;
+        Ok((title, text))
+    }
     /// Node-compatible UTF-8 decoding; provenance hashes original bytes, not decoded text.
     pub fn import_text_bytes(
         &mut self,

@@ -612,12 +612,39 @@ impl Model {
         max_output: usize,
         ticket: &Ticket,
     ) -> Result<String> {
+        self.generate_utility_profile(system, prompt, max_output.clamp(1, 2048), 8192, ticket)
+    }
+
+    /// Original translation utility context/output ceiling. Exact tokenizer
+    /// admission and complete-output checks remain mandatory in generate_inner.
+    pub fn generate_translation(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
+        ticket.check()?;
+        if !(1..=2176).contains(&max_output) {
+            return Err(fail("Invalid translation output budget"));
+        }
+        self.generate_utility_profile(system, prompt, max_output, 4096, ticket)
+    }
+
+    fn generate_utility_profile(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        window: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
         let result = self.generate_inner(
             GenerationInput {
                 system,
                 prompt,
-                max_output: max_output.clamp(1, 2048),
-                window: 8192,
+                max_output,
+                window,
                 margin: 0,
                 grammar: None,
                 bounded_thoughts: false,
