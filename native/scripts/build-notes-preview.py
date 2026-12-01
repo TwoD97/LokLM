@@ -48,8 +48,15 @@ def main():
                     *sorted((ROOT / 'native/crates/core/src').rglob('*.rs')),
                     ROOT / 'native/crates/core/tests/organizer.rs',
                     ROOT / 'native/crates/core/tests/settings.rs',
+                    ROOT / 'native/crates/core/tests/writing.rs',
+                    ROOT / 'native/crates/core/tests/language.rs',
+                    *sorted(p for p in (ROOT / 'native/crates/core/vendor/eld-original').rglob('*') if p.is_file()),
+                    ROOT / 'native/crates/core/tests/fixtures/writing-original.json',
+                    ROOT / 'native/crates/core/tests/fixtures/language-original.json',
+                    *sorted((ROOT / 'native/crates/inference/src').rglob('*.rs')),
                     ROOT / 'native/crates/core/tests/fixtures/original-organizer-v1.json',
-                    ROOT / 'native/desktop/src/main.rs', ROOT / 'src/renderer/src/organizer/organizer.css']
+                    ROOT / 'native/desktop/src/main.rs', ROOT / 'src/renderer/src/organizer/organizer.css',
+                    ROOT / 'src/renderer/src/writing/writing.css']
     before = {str(p.relative_to(ROOT)): sha(p) for p in source_paths}
     report['source_sha256'] = before
     old_exe = Path('E:/LokLM-Releases/Windows-CUDA-Preview-20261129/loklm-native.exe')
@@ -70,8 +77,10 @@ def main():
         cargo = str(module.CARGO)
         common = ['--offline', '--locked', '--manifest-path', 'native/Cargo.toml', '--target', 'x86_64-pc-windows-msvc', '--release', '-j', '1']
         phases = [
-            ('core-organizer', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings'], ROOT, env),
-            ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--', '-D', 'warnings'], ROOT, env),
+            ('core-organizer-writing', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language'], ROOT, env),
+            ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language', '--', '-D', 'warnings'], ROOT, env),
+            ('inference-tests', [cargo, 'test', *common, '-p', 'loklm-inference', '--lib', '--features', 'gpu-cuda'], ROOT, env),
+            ('inference-clippy', [cargo, 'clippy', *common, '-p', 'loklm-inference', '--lib', '--features', 'gpu-cuda', '--', '-D', 'warnings'], ROOT, env),
             ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
             ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
             ('desktop-clippy', [cargo, 'clippy', *module.ARGV[2:-1], '1', '--', '-D', 'warnings'], ROOT, env),

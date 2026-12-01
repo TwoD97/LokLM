@@ -261,6 +261,10 @@ enum Request {
         workspace: Option<u64>,
     },
     UnloadModels,
+    WriteText {
+        text: String,
+        mode: loklm_core::writing::Mode,
+    },
     Index,
     Ask {
         workspace: u64,
@@ -1073,6 +1077,34 @@ impl Runtime {
                         Request::UnloadModels => {
                             live.unload_models();
                             Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
+                        }
+                        Request::WriteText { text, mode } => {
+                            use loklm_core::{qa, writing};
+                            let text = Zeroizing::new(text);
+                            let writing_error = |error: writing::WritingError| {
+                                Error::Invalid(format!("{}: {error}", error.code()))
+                            };
+                            writing::source(&text).map_err(writing_error)?;
+                            let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
+                                "model_not_ready: Load the selected generation model in Settings first.".into()
+                            ))?;
+                            let (plan, detected) =
+                                writing::prepare_detecting_language(&text, mode, 8192)
+                                    .map_err(writing_error)?;
+                            ticket.check()?;
+                            // Original default bundled 4B utility context inherits the English,
+                            // standard non-code system. Configurable provider settings remain a
+                            // separate migration gate; the rewrite prompt uses detected language.
+                            let raw = Zeroizing::new(model.generate_utility(
+                                qa::system_prompt(qa::Language::En, qa::Depth::Standard, false),
+                                &plan.prompt,
+                                plan.max_tokens,
+                                &ticket,
+                            )?);
+                            let result =
+                                writing::finish(&raw, detected, mode).map_err(writing_error)?;
+                            ticket.check()?;
+                            Ok(json!({"writing":result,"epoch":ticket.epoch()}))
                         }
                         Request::Index => {
                             let Live {
