@@ -42,3 +42,16 @@ also remain failures. No model or training job was started by this checkpoint.
    source/cache identity and active jobs. A repeated check must use a fresh output
    directory; retain these logs. A check pass must not be reported as linked tests
    or real-model acceptance.
+
+## Next link gate, prepared but not run
+
+`scripts/link_sdk.py --output <fresh-output>` prepares the next actual Cargo
+test-binary link using `test --no-run`, the same pinned CUDA/source configuration,
+one build worker and two allowed CPUs. It refuses another compiler/native UI,
+requires 10 GiB available memory and 20 GiB disk, and stops at 90 minutes or
+6 GiB free memory. It never executes a test binary or initializes a model/device.
+It closes only its owned Windows Job and reports any remaining helper cleanup.
+The source is syntax-reviewed only; this gate has not been launched or passed.
+Run it only after desktop/Writing validation releases resources, inspect its
+exact command/source/lock result, then review the selected test binaries before
+a separate no-device execution. Do not equate `--no-run` with tests passing.
