@@ -1,7 +1,4 @@
-use loklm_core::{
-    qa::Language,
-    writing::{self, Mode},
-};
+use loklm_core::writing::{self, Mode};
 use serde_json::{Value, json};
 
 fn fixture() -> Value {
@@ -44,14 +41,9 @@ fn original_service_budgets_and_cleanup_match_actual_capture() {
             assert_eq!(row["callCount"], 0);
             continue;
         }
-        let language: Language = row["result"]["detected"]
-            .as_str()
-            .map(|_| serde_json::from_value(row["result"]["detected"].clone()).unwrap())
-            .unwrap_or(Language::En);
-        let plan = writing::prepare(
+        let plan = writing::prepare_detecting_language(
             text,
             mode,
-            language,
             row["context"].as_u64().unwrap() as usize,
         );
         if row["error"]["code"] == "too_long" {
@@ -59,7 +51,7 @@ fn original_service_budgets_and_cleanup_match_actual_capture() {
             assert_eq!(row["callCount"], 0);
             continue;
         }
-        let plan = plan.unwrap();
+        let (plan, language) = plan.unwrap();
         assert_eq!(serde_json::to_value(plan).unwrap(), row["call"], "{id}");
         assert_eq!(row["callCount"], 1, "{id}");
         let output = writing::finish(row["raw"].as_str().unwrap(), language, mode);
