@@ -1,0 +1,11 @@
+{
+  "source_stability_final_check_run": false,
+  "inference_tests_accepted": false,
+  "owner_pid": 496,
+  "owner_created": "2026-12-01T20:02:05.3210120Z",
+  "state": "coordinator_interrupted",
+  "native_build_accepted": false,
+  "source_head": "451bc8b5ddb2a75aaf525172379b149e13923172",
+  "reason": "Standalone inference root selected a second bindgen/walkdir feature graph and cold CUDA build; retain partial cache and validate with the application graph",
+  "stopped_utc": "2026-12-01T20:27:34.2291982Z"
+}
