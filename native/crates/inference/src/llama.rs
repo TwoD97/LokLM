@@ -31,8 +31,8 @@ mod stream;
 pub use bounded::ThoughtCounts;
 #[path = "llama_gpu.rs"]
 mod gpu;
-pub use gpu::{GpuLoadReport, GpuLoadRequest};
 pub(crate) use gpu::enumerate_registered_gpu_devices;
+pub use gpu::{GpuLoadReport, GpuLoadRequest};
 
 fn chat_tokens(
     model: &LlamaModel,
@@ -199,6 +199,7 @@ struct GenerationInput<'a> {
     margin: usize,
     grammar: Option<&'a str>,
     bounded_thoughts: bool,
+    utility_penalties: bool,
 }
 struct Generated {
     raw: Zeroizing<String>,
@@ -592,6 +593,7 @@ impl Model {
                 margin: 0,
                 grammar: None,
                 bounded_thoughts: false,
+                utility_penalties: false,
             },
             ticket,
             emit,
@@ -599,6 +601,33 @@ impl Model {
         let answer = result.raw.to_string();
         ticket.check()?;
         Ok(answer)
+    }
+
+    /// Stateless utility generation, retaining the original utility repetition
+    /// window/penalties. Uses the same exact admission and observed GPU context.
+    pub fn generate_utility(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
+        let result = self.generate_inner(
+            GenerationInput {
+                system,
+                prompt,
+                max_output: max_output.clamp(1, 2048),
+                window: 8192,
+                margin: 0,
+                grammar: None,
+                bounded_thoughts: false,
+                utility_penalties: true,
+            },
+            ticket,
+            |_| Ok(()),
+        )?;
+        ticket.check()?;
+        Ok(result.raw.to_string())
     }
 
     /// Buffered structured generation. Syntax constraints do not establish
@@ -644,6 +673,7 @@ impl Model {
                     .max(context.context_tokens().div_ceil(10)),
                 grammar: Some(&grammar),
                 bounded_thoughts: true,
+                utility_penalties: false,
             },
             ticket,
             |_| Err(fail("Structured output must remain buffered")),
@@ -695,6 +725,14 @@ impl Model {
             let constraint = LlamaSampler::grammar(&model, grammar, "root")
                 .map_err(|_| fail("Checked grammar initialization failed"))?;
             LlamaSampler::chain([constraint, LlamaSampler::greedy()], true)
+        } else if input.utility_penalties {
+            LlamaSampler::chain(
+                [
+                    LlamaSampler::penalties(model.vocab().n_tokens(), 256, 1.1, 0.15, 0.0),
+                    LlamaSampler::greedy(),
+                ],
+                true,
+            )
         } else {
             LlamaSampler::greedy()
         };
