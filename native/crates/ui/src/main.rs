@@ -10,6 +10,7 @@ mod organizer_dates;
 mod reader;
 mod tasks;
 mod views;
+mod writing;
 
 // Match the original renderer's ECMAScript trim, including BOM but not NEL.
 fn organizer_blank(value: &str) -> bool {
