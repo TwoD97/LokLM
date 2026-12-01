@@ -568,7 +568,8 @@ impl Runtime {
             .unwrap_or_default();
         json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
     }
-    fn open_workspace(&self, live: &mut Live, id: u64) -> Result<()> {
+    fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
+        ticket.check()?;
         let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
         let (dir, key) = vault.workspace_key(id)?;
         let root = self.root.join("workspaces");
@@ -589,14 +590,42 @@ impl Runtime {
             return Err(Error::Revoked);
         }
         let mut store = Store::open(&file, &key, !file.exists())?;
-        store.quiz_reconcile_interrupted(&self.sessions.ticket()?)?;
+        store.quiz_reconcile_interrupted(ticket)?;
+        ticket.check()?;
+        Ok(store)
+    }
+    fn publish_workspace(
+        &self,
+        live: &mut Live,
+        id: u64,
+        store: Store,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
         if live.workspace != Some(id) {
             live.retire_gpu()?;
         }
+        // Only a validated, prepared transition retires current work. Failed
+        // target lookup/open leaves the old workspace and Quiz untouched.
+        quiz::retire(self);
         live.store = Some(store);
         live.workspace = Some(id);
         live.conversation = None;
         Ok(())
+    }
+    fn open_workspace(&self, live: &mut Live, id: u64, ticket: &Ticket) -> Result<()> {
+        ticket.check()?;
+        live.vault
+            .as_ref()
+            .ok_or(Error::Revoked)?
+            .workspace_key(id)?;
+        // Selecting the current workspace must not replace its Store identity
+        // or reconcile an actively owned Quiz as if it were an interrupted job.
+        if live.workspace == Some(id) && live.store.is_some() {
+            return Ok(());
+        }
+        let store = self.prepare_workspace(live, id, ticket)?;
+        self.publish_workspace(live, id, store, ticket)
     }
     fn perform(
         &self,
@@ -776,30 +805,34 @@ impl Runtime {
                             Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
                         }
                         Request::CreateWorkspace { name } => {
-                            quiz::retire(self);
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
                             let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
-                            if let Err(e) = ticket
-                                .check()
-                                .and_then(|_| self.open_workspace(&mut live, id))
-                                .and_then(|_| {
-                                    live.vault
-                                        .as_ref()
-                                        .unwrap()
-                                        .persist(&self.root.join("loklm.vault"))
-                                })
-                            {
-                                live.vault.as_mut().unwrap().body = old;
-                                live.store = None;
-                                live.workspace = None;
-                                live.conversation = None;
-                                return Err(e);
-                            }
+                            let prepared =
+                                self.prepare_workspace(&live, id, &ticket)
+                                    .and_then(|store| {
+                                        ticket.check()?;
+                                        live.vault
+                                            .as_ref()
+                                            .unwrap()
+                                            .persist(&self.root.join("loklm.vault"))?;
+                                        Ok(store)
+                                    });
+                            let store = match prepared {
+                                Ok(store) => store,
+                                Err(error) => {
+                                    live.vault.as_mut().unwrap().body = old;
+                                    // No Live replacement has occurred. Keep the
+                                    // old connection, conversation and Quiz owner.
+                                    return Err(error);
+                                }
+                            };
+                            // The vault entry is durable now. Cancellation may
+                            // prevent selection, but must not undo it only in RAM.
+                            self.publish_workspace(&mut live, id, store, &ticket)?;
                             self.workspace_view(&live, &ticket)
                         }
                         Request::SelectWorkspace { id } => {
-                            quiz::retire(self);
-                            self.open_workspace(&mut live, id)?;
+                            self.open_workspace(&mut live, id, &ticket)?;
                             self.workspace_view(&live, &ticket)
                         }
                         Request::RefreshWorkspace { workspace } => {
@@ -1726,6 +1759,9 @@ impl Runtime {
         }
     }
 }
+fn globally_retires_quiz(request: &Request) -> bool {
+    matches!(request, Request::Close | Request::Lock | Request::Cancel)
+}
 #[tauri::command]
 async fn dispatch(
     input: Request,
@@ -1736,18 +1772,7 @@ async fn dispatch(
     if window.label() != "main" {
         return Err("Unauthorized window".into());
     }
-    if matches!(
-        input,
-        Request::Close
-            | Request::Lock
-            | Request::Cancel
-            | Request::CreateWorkspace { .. }
-            | Request::SelectWorkspace { .. }
-            | Request::LoadModel { .. }
-            | Request::UnloadModels
-            | Request::DiscoverGpu { .. }
-            | Request::SelectGpu { .. }
-    ) {
+    if globally_retires_quiz(&input) {
         quiz::retire(&state);
     }
     if let Request::Quiz {
@@ -1922,6 +1947,24 @@ fn main() {
 #[cfg(test)]
 mod document_revision_request_tests {
     use super::*;
+
+    #[test]
+    fn scoped_or_fallible_requests_cannot_cancel_quiz_before_admission() {
+        for value in [
+            json!({"action":"select_gpu","revision":0,"backend":"cuda","registry_index":0,"workspace":99}),
+            json!({"action":"load_model","kind":"generator","gpu_revision":0,"workspace":99}),
+            json!({"action":"discover_gpu","workspace":99}),
+            json!({"action":"select_workspace","id":99}),
+            json!({"action":"create_workspace","name":""}),
+            json!({"action":"unload_models"}),
+        ] {
+            let request: Request = serde_json::from_value(value).unwrap();
+            assert!(!globally_retires_quiz(&request));
+        }
+        for request in [Request::Close, Request::Lock, Request::Cancel] {
+            assert!(globally_retires_quiz(&request));
+        }
+    }
 
     #[test]
     fn explicit_actions_require_workspace_document_and_expected_revision() {

@@ -186,13 +186,7 @@ pub(super) fn request(
             // Hold the exact owner slot across deletion so publication cannot
             // race the cascade. This is the same Live -> slot lock order as commit.
             let slot = runtime.quiz_job.lock().map_err(|_| Error::Revoked)?;
-            if let Some(job) = slot
-                .as_ref()
-                .filter(|j| j.workspace == workspace && j.deck == deck)
-            {
-                job.ticket.cancel();
-            }
-            store.quiz_delete(deck, &revision, ticket)?;
+            delete_after_validation(store, &slot, workspace, deck, &revision, ticket)?;
             json!({"deleted":deck})
         }
         Request::Start { deck, revision } => {
@@ -217,6 +211,26 @@ pub(super) fn request(
     value["quiz_job"] = job_status;
     value["quiz_language"] = json!(language);
     Ok(value)
+}
+
+fn delete_after_validation(
+    store: &mut Store,
+    slot: &Option<Job>,
+    workspace: u64,
+    deck: i64,
+    revision: &str,
+    ticket: &Ticket,
+) -> Result<()> {
+    // A stale or rejected request must not stop another valid operation.
+    // The caller retains Live and the slot lock across both steps.
+    store.quiz_delete(deck, revision, ticket)?;
+    if let Some(job) = slot
+        .as_ref()
+        .filter(|j| j.workspace == workspace && j.deck == deck)
+    {
+        job.ticket.cancel();
+    }
+    Ok(())
 }
 
 fn owns(slot: &Option<Job>, job: &Job) -> Result<()> {
@@ -416,6 +430,45 @@ pub(super) fn generate(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn rejected_deletion_preserves_live_job_then_valid_deletion_retires_it() {
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let mut store = Store::open(std::path::Path::new(":memory:"), &[0x42; 32], true).unwrap();
+        let document = store
+            .import_text(
+                "synthetic.txt",
+                "Synthetic",
+                "The synthetic ALPHA-47 project starts on Monday.",
+                &ticket,
+            )
+            .unwrap();
+        let deck = store
+            .quiz_create("Synthetic quiz", &[document], "en", &ticket)
+            .unwrap();
+        let job = Job {
+            workspace: 1,
+            deck: deck.deck.id,
+            operation: 1,
+            ticket: sessions.ticket().unwrap(),
+            gpu_revision: 1,
+        };
+        let slot = Some(job.clone());
+        assert!(
+            delete_after_validation(&mut store, &slot, 1, deck.deck.id, &"0".repeat(64), &ticket)
+                .is_err()
+        );
+        assert!(job.ticket.check().is_ok());
+        assert_eq!(
+            store.quiz_get(deck.deck.id, &ticket).unwrap().revision,
+            deck.revision
+        );
+        delete_after_validation(&mut store, &slot, 1, deck.deck.id, &deck.revision, &ticket)
+            .unwrap();
+        assert!(job.ticket.check().is_err());
+        assert!(store.quiz_get(deck.deck.id, &ticket).is_err());
+    }
     #[test]
     fn nested_quiz_requests_require_explicit_scope_and_completion_payload() {
         let valid = json!({"action":"quiz","command":"finish","workspace":1,"deck":2,"attempt":3,"revision":"a".repeat(64),"answers":[{"questionId":4,"selectedIndex":0}]});
