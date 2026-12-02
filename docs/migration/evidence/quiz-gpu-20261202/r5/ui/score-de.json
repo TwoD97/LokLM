@@ -1,0 +1,78 @@
+{
+  "receipt": {
+    "answers": [
+      {
+        "correct": true,
+        "questionId": 10,
+        "selectedIndex": 0
+      },
+      {
+        "correct": true,
+        "questionId": 11,
+        "selectedIndex": 1
+      },
+      {
+        "correct": true,
+        "questionId": 12,
+        "selectedIndex": 2
+      },
+      {
+        "correct": true,
+        "questionId": 13,
+        "selectedIndex": 3
+      },
+      {
+        "correct": true,
+        "questionId": 14,
+        "selectedIndex": 0
+      }
+    ],
+    "deckId": 3,
+    "finishedAt": 1796198848,
+    "id": 2,
+    "score": 5,
+    "startedAt": 1796198848
+  },
+  "history": {
+    "items": [
+      {
+        "answers": [
+          {
+            "correct": true,
+            "questionId": 10,
+            "selectedIndex": 0
+          },
+          {
+            "correct": true,
+            "questionId": 11,
+            "selectedIndex": 1
+          },
+          {
+            "correct": true,
+            "questionId": 12,
+            "selectedIndex": 2
+          },
+          {
+            "correct": true,
+            "questionId": 13,
+            "selectedIndex": 3
+          },
+          {
+            "correct": true,
+            "questionId": 14,
+            "selectedIndex": 0
+          }
+        ],
+        "deckId": 3,
+        "finishedAt": 1796198848,
+        "id": 2,
+        "score": 5,
+        "startedAt": 1796198848
+      }
+    ],
+    "offset": 0,
+    "pageSize": 50,
+    "total": 1
+  },
+  "scope": "Answers use model-labelled correctIndex; verifies scoring/persistence only, not correctness"
+}

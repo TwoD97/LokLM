@@ -29,6 +29,21 @@ compiler mismatch does not establish that r4 literally emitted `[{}]`.
 Factual question quality, useful distractors and valid source grounding remain
 separate checks after syntactically valid generation.
 
+## Property order follow-up
+
+The r10 compiler input used serde_json's sorted object keys, so its native
+question grammar emitted correct_index before the stem and options. The
+original grammar declares stem, options, correct_index, explanation, then
+source_chunk_ids. The follow-up serializer preserves every schema value but
+writes these five properties in that original order; it rejects property-set
+drift. The native compiler test now checks both value equivalence and emitted
+rule order. An independent source review found no blocker. Compiler/runtime
+validation is pending in a new build; r10 and r5 remain historical artifacts.
+
+The r5 actual model run produced eleven questions, but independent review found
+only five correct answer keys. Changing emission order restores original
+conditioning; it is not evidence that ordering caused or fixes those errors.
+
 ## Manual testing
 
 1. In the reviewed offline native build environment, run the inference Quiz

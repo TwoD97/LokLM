@@ -1,0 +1,16 @@
+{
+  "supervisor.json": "81cfaa283cec039181e0388a65339f19db3f86067aaf510d86eefaaa12011056",
+  "ui/result.json": "6c87fdffc1cabddb078e73d45da93bf93e5d1fd5f96c9094da32c663f046fa9c",
+  "ui/picker.json": "d1632d939188b1a8e652c4033c7d6d9328db7433e94e544e3442fb93c6dda3fb",
+  "ui/load-model.json": "8d0bbb5c53858900aaaf4b5601b8ee5d8af07c76fbb021e9a085508df6410f31",
+  "ui/generation-2.json": "cfa62c95bb5e05a64b4a732bb2b1dc48ab81692131ab04fa642df70e47ed1aa5",
+  "ui/generation-3.json": "3033b3696711d50237681f244e5e62d759522d3bcb96b7073a4eca02ab565db6",
+  "ui/generation-4.json": "7ac01e1071fc2e5834845cf4729597ab3360482eb12b7344dd5765b18b02afd8",
+  "ui/generation-5.json": "304c92fb4683572a1f03b5d3a2cc029efbb2fd4a9623fbadff5b8b315753d4da",
+  "ui/quality-review-en.json": "60c69687327e76882c78cde3d10272b3c4de23e6e842e70e71b21f2f2f80484b",
+  "ui/quality-review-de.json": "80ec1b51a9c531a5ca1b115bdf5b0c7555d58224bd44af08066c03d993ca026a",
+  "ui/score-en.json": "bf5d8a37bb6ed9472deb09c11d95e193e906d13720cfd98ba8b3d33ce0f24789",
+  "ui/score-de.json": "faa4ade2685c60ebd66c5fc9b1784d912bc6a1b33aee9e46071c8ffbc0ccf326",
+  "ui/quiz-after-retirement.png": "1be08a8d55b048711fb6841e5460350112c6b0688c8690e8cb7ead53304beeb5",
+  "independent-quality-review.json": "166a563215a849bee7db90f05af213fa99c5990b9b4a0ccc0058b427262135e3"
+}

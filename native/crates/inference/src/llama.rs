@@ -197,25 +197,88 @@ pub struct QuizGeneration {
     pub prompt_tokens: usize,
     pub output_tokens: usize,
 }
+const QUIZ_PROPERTY_ORDER: [&str; 5] = [
+    "stem",
+    "options",
+    "correct_index",
+    "explanation",
+    "source_chunk_ids",
+];
 fn quiz_compiler_schema() -> serde_json::Value {
     let mut schema = loklm_core::quiz::question_list_schema();
     // The original node-llama-cpp GbnfJsonSchema dialect requires every declared
     // object property. The native JSON Schema compiler follows `required`, so
     // forwarding the original object unchanged incorrectly admits [{}]. Keep
     // the captured original schema intact and translate only at this boundary.
-    schema["items"]["required"] = serde_json::json!([
-        "stem",
-        "options",
-        "correct_index",
-        "explanation",
-        "source_chunk_ids"
-    ]);
+    schema["items"]["required"] = serde_json::json!(QUIZ_PROPERTY_ORDER);
     schema["items"]["additionalProperties"] = serde_json::json!(false);
     schema
 }
+fn quiz_compiler_json() -> Result<String> {
+    let schema = quiz_compiler_schema();
+    let root = schema
+        .as_object()
+        .ok_or_else(|| fail("Quiz schema object missing"))?;
+    let item = schema["items"]
+        .as_object()
+        .ok_or_else(|| fail("Quiz item schema missing"))?;
+    let properties = item["properties"]
+        .as_object()
+        .ok_or_else(|| fail("Quiz properties missing"))?;
+    if properties.len() != QUIZ_PROPERTY_ORDER.len()
+        || QUIZ_PROPERTY_ORDER
+            .iter()
+            .any(|key| !properties.contains_key(*key))
+    {
+        return Err(fail("Quiz declared properties changed"));
+    }
+    // Both grammar compilers preserve property declaration order. Generate the
+    // question/options before choosing its answer index, as the original does.
+    // Encode every key/value through serde_json; only object ordering is custom.
+    let pair = |key: &str, value: String| format!("{}:{value}", serde_json::json!(key));
+    let properties_json = format!(
+        "{{{}}}",
+        QUIZ_PROPERTY_ORDER
+            .iter()
+            .map(|key| pair(key, properties[*key].to_string()))
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    let item_json = format!(
+        "{{{}}}",
+        item.iter()
+            .map(|(key, value)| {
+                pair(
+                    key,
+                    if key == "properties" {
+                        properties_json.clone()
+                    } else {
+                        value.to_string()
+                    },
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    Ok(format!(
+        "{{{}}}",
+        root.iter()
+            .map(|(key, value)| {
+                pair(
+                    key,
+                    if key == "items" {
+                        item_json.clone()
+                    } else {
+                        value.to_string()
+                    },
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    ))
+}
 fn quiz_grammar() -> Result<String> {
-    let schema = serde_json::to_string(&quiz_compiler_schema())
-        .map_err(|_| fail("Quiz schema serialization failed"))?;
+    let schema = quiz_compiler_json()?;
     let grammar = llama_cpp_2::json_schema_to_grammar(&schema)
         .map_err(|_| fail("Quiz schema compilation failed"))?;
     if grammar.is_empty() || grammar.len() > 2_097_152 {
@@ -954,6 +1017,10 @@ mod tests {
         let original = loklm_core::quiz::question_list_schema();
         assert!(original["items"].get("required").is_none());
         let mut compiled = quiz_compiler_schema();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&quiz_compiler_json().unwrap()).unwrap(),
+            compiled
+        );
         let item = compiled["items"].as_object_mut().unwrap();
         let required = item.remove("required").unwrap();
         assert_eq!(
@@ -990,6 +1057,18 @@ mod tests {
                 "{item_rule}"
             );
         }
+        let positions: Vec<_> = QUIZ_PROPERTY_ORDER
+            .iter()
+            .map(|field| {
+                item_rule
+                    .find(&format!("item-{}-kv", field.replace('_', "-")))
+                    .unwrap()
+            })
+            .collect();
+        assert!(
+            positions.windows(2).all(|pair| pair[0] < pair[1]),
+            "{item_rule}"
+        );
     }
     #[test]
     fn implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend() {

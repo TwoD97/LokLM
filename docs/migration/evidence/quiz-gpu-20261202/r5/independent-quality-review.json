@@ -1,0 +1,382 @@
+{
+  "kind": "quiz-r5-independent-quality-review-v1",
+  "verdict": "fail-answer-key-quality",
+  "scope": "Read-only manual semantic review of public synthetic saved EN/DE questions, source text, citations and persisted self-key scores.",
+  "run_completed": true,
+  "run_successful": false,
+  "supervisor_state": "failed",
+  "owned_processes_after_cleanup": 0,
+  "build_source_commit": "d4fd7ff9d1924a74fadce93b3975f4118798c203",
+  "build_manifest_sha256": "5f7489394fcae6c2e85448ba723be83c163a749183bcc33d0773c9840d178d4d",
+  "executable_sha256": "8ae9b7be880001f2772ccfa31b1797cb0bb54bd934be4637d72b2912d910f0a0",
+  "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "source_sha256": {
+    "supervisor.json": "81cfaa283cec039181e0388a65339f19db3f86067aaf510d86eefaaa12011056",
+    "ui/result.json": "6c87fdffc1cabddb078e73d45da93bf93e5d1fd5f96c9094da32c663f046fa9c",
+    "ui/quality-review-en.json": "60c69687327e76882c78cde3d10272b3c4de23e6e842e70e71b21f2f2f80484b",
+    "ui/quality-review-de.json": "80ec1b51a9c531a5ca1b115bdf5b0c7555d58224bd44af08066c03d993ca026a",
+    "ui/score-en.json": "bf5d8a37bb6ed9472deb09c11d95e193e906d13720cfd98ba8b3d33ce0f24789",
+    "ui/score-de.json": "faa4ade2685c60ebd66c5fc9b1784d912bc6a1b33aee9e46071c8ffbc0ccf326",
+    "ui/generation-2.json": "cfa62c95bb5e05a64b4a732bb2b1dc48ab81692131ab04fa642df70e47ed1aa5",
+    "ui/generation-3.json": "3033b3696711d50237681f244e5e62d759522d3bcb96b7073a4eca02ab565db6"
+  },
+  "summary": {
+    "questions": 11,
+    "supported_answer_keys": 5,
+    "incorrect_answer_keys": 6,
+    "unique_answerable_option_sets": 11,
+    "supported_explanation_facts": 11,
+    "matching_citations": 11,
+    "language_correct": 11
+  },
+  "reviews": {
+    "en": {
+      "question_count": 6,
+      "supported_answer_keys": 2,
+      "wrong_question_ids": [
+        4,
+        5,
+        7,
+        8
+      ],
+      "unique_answerable_option_sets": 6,
+      "supported_explanation_facts": 6,
+      "valid_citations": 6,
+      "source_facts_queried": 6,
+      "source_fact_count": 6,
+      "unqueried_source_facts": [],
+      "recorded_model_key_score": 6,
+      "recorded_score_scope": "Self-key scoring/persistence only; cannot establish independent answer correctness.",
+      "language_notes": [
+        "The review is called a review meeting, a minor contextual inference; the Tuesday fact is supported."
+      ],
+      "questions": [
+        {
+          "question_id": 4,
+          "ordinal": 0,
+          "stem": "According to the ALPHA-47 project description, on which day does the project commence?",
+          "model_correct_index": 0,
+          "model_selected_answer": "The project begins on Wednesday.",
+          "independently_supported_index": 2,
+          "independently_supported_answer": "The project begins on Monday.",
+          "source_fact": "Monday",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 5,
+          "ordinal": 1,
+          "stem": "Who is designated as the coordinator for the ALPHA-47 project?",
+          "model_correct_index": 1,
+          "model_selected_answer": "Sarah",
+          "independently_supported_index": 0,
+          "independently_supported_answer": "Mira",
+          "source_fact": "Mira",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 6,
+          "ordinal": 2,
+          "stem": "On which day is the review meeting for the ALPHA-47 project held?",
+          "model_correct_index": 2,
+          "model_selected_answer": "The review takes place on Tuesday.",
+          "independently_supported_index": 2,
+          "independently_supported_answer": "The review takes place on Tuesday.",
+          "source_fact": "Tuesday",
+          "answer_key_supported": true,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": true,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": true,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "pass",
+          "rationale": "Selected key agrees with the unique supported option and explanation."
+        },
+        {
+          "question_id": 7,
+          "ordinal": 3,
+          "stem": "When is the final delivery of the ALPHA-47 project scheduled to occur?",
+          "model_correct_index": 3,
+          "model_selected_answer": "The final delivery is on Thursday.",
+          "independently_supported_index": 2,
+          "independently_supported_answer": "The final delivery is on Friday.",
+          "source_fact": "Friday",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 8,
+          "ordinal": 4,
+          "stem": "In which room do the team members of the ALPHA-47 project meet?",
+          "model_correct_index": 0,
+          "model_selected_answer": "The team meets in room 101.",
+          "independently_supported_index": 1,
+          "independently_supported_answer": "The team meets in room 204.",
+          "source_fact": "room 204",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 9,
+          "ordinal": 5,
+          "stem": "What is the total budget assigned to the ALPHA-47 project?",
+          "model_correct_index": 1,
+          "model_selected_answer": "The budget is 700 euros.",
+          "independently_supported_index": 1,
+          "independently_supported_answer": "The budget is 700 euros.",
+          "source_fact": "700 euros",
+          "answer_key_supported": true,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": true,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": true,
+          "citation_integrity": [
+            {
+              "chunk_id": 3,
+              "document_id": 3,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "pass",
+          "rationale": "Selected key agrees with the unique supported option and explanation."
+        }
+      ]
+    },
+    "de": {
+      "question_count": 5,
+      "supported_answer_keys": 3,
+      "wrong_question_ids": [
+        12,
+        13
+      ],
+      "unique_answerable_option_sets": 5,
+      "supported_explanation_facts": 5,
+      "valid_citations": 5,
+      "source_facts_queried": 5,
+      "source_fact_count": 6,
+      "unqueried_source_facts": [
+        "The review takes place on Thursday."
+      ],
+      "recorded_model_key_score": 5,
+      "recorded_score_scope": "Self-key scoring/persistence only; cannot establish independent answer correctness.",
+      "language_notes": [
+        "Delivery explanation uses an awkward auch comparison, but its Saturday/Thursday facts are supported."
+      ],
+      "questions": [
+        {
+          "question_id": 10,
+          "ordinal": 0,
+          "stem": "Welcher Tag ist der Starttermin des BETA-62-Projekts?",
+          "model_correct_index": 0,
+          "model_selected_answer": "Das Projekt beginnt am Mittwoch.",
+          "independently_supported_index": 0,
+          "independently_supported_answer": "Das Projekt beginnt am Mittwoch.",
+          "source_fact": "Mittwoch",
+          "answer_key_supported": true,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": true,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": true,
+          "citation_integrity": [
+            {
+              "chunk_id": 4,
+              "document_id": 4,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "pass",
+          "rationale": "Selected key agrees with the unique supported option and explanation."
+        },
+        {
+          "question_id": 11,
+          "ordinal": 1,
+          "stem": "Wie heißt der Koordinator des BETA-62-Projekts?",
+          "model_correct_index": 1,
+          "model_selected_answer": "Jan",
+          "independently_supported_index": 1,
+          "independently_supported_answer": "Jan",
+          "source_fact": "Jan",
+          "answer_key_supported": true,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": true,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": true,
+          "citation_integrity": [
+            {
+              "chunk_id": 4,
+              "document_id": 4,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "pass",
+          "rationale": "Selected key agrees with the unique supported option and explanation."
+        },
+        {
+          "question_id": 12,
+          "ordinal": 2,
+          "stem": "Wann erfolgt die endgültige Lieferung des Projekts?",
+          "model_correct_index": 2,
+          "model_selected_answer": "Die endgültige Lieferung erfolgt am Sonntag.",
+          "independently_supported_index": 0,
+          "independently_supported_answer": "Die endgültige Lieferung erfolgt am Samstag.",
+          "source_fact": "Samstag",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 4,
+              "document_id": 4,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 13,
+          "ordinal": 3,
+          "stem": "Wie hoch ist das Budget des BETA-62-Projekts?",
+          "model_correct_index": 3,
+          "model_selected_answer": "Das Budget beträgt 1.500 Euro.",
+          "independently_supported_index": 0,
+          "independently_supported_answer": "Das Budget beträgt 900 Euro.",
+          "source_fact": "900 Euro",
+          "answer_key_supported": false,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": false,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": false,
+          "citation_integrity": [
+            {
+              "chunk_id": 4,
+              "document_id": 4,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "fail-answer-key",
+          "rationale": "Selected key contradicts the source and explanation; the supported option is marked as a distractor."
+        },
+        {
+          "question_id": 14,
+          "ordinal": 4,
+          "stem": "In welchem Raum findet sich das Team für das BETA-62-Projekt zusammen?",
+          "model_correct_index": 0,
+          "model_selected_answer": "Das Team trifft sich in Raum 305.",
+          "independently_supported_index": 0,
+          "independently_supported_answer": "Das Team trifft sich in Raum 305.",
+          "source_fact": "Raum 305",
+          "answer_key_supported": true,
+          "language_correct": true,
+          "exactly_one_source_supported_option": true,
+          "designated_distractors_all_incorrect": true,
+          "explanation_fact_supported": true,
+          "explanation_agrees_with_designated_answer": true,
+          "citation_integrity": [
+            {
+              "chunk_id": 4,
+              "document_id": 4,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "resolved_source_matches": true
+            }
+          ],
+          "status": "pass",
+          "rationale": "Selected key agrees with the unique supported option and explanation."
+        }
+      ]
+    }
+  },
+  "causality": {
+    "field_order_is_cause_proven": false,
+    "scope": "Incorrect keys are directly observed. No controlled generation comparison was performed; serialization-order causality remains unproven."
+  },
+  "requirements_before_quality_claim": [
+    "Preserve these failed questions and source hashes.",
+    "After any provider adaptation, generate a fresh separately supervised sample and independently compare keys with sources; never reuse model key scores as quality evidence."
+  ],
+  "review_actions": {
+    "model_run": false,
+    "build": false,
+    "source_edit": false,
+    "raw_artifact_edit": false,
+    "private_eval_read": false
+  },
+  "input_bytes_unchanged": true
+}

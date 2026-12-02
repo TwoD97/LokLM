@@ -1,4 +1,4 @@
-# Quiz GPU diagnostic results — 2 December 2026
+# Quiz GPU diagnostic results â€” 2 December 2026
 
 The normal Quiz build and six no-model UI phases passed. Actual GPU Quiz
 acceptance remains **failed**, separately from that normal acceptance.
@@ -36,7 +36,7 @@ is included.
    rejection reasons were not exposed, so the precise cause remains under
    diagnosis. Elapsed 58.14 seconds, zero owned processes after cleanup.
 
-The temporary system-awake request was restored after the bounded r2–r4 jobs;
+The temporary system-awake request was restored after the bounded r2â€“r4 jobs;
 it neither changes the power plan nor prevents explicit manual sleep. Historical
 installers and prior accepted normal UI artifacts remain unchanged.
 
@@ -53,3 +53,29 @@ installers and prior accepted normal UI artifacts remain unchanged.
    not proof that questions were valid or that all later cancellation/UI phases
    passed. Preserve any first failure and verify zero owned processes after
    cleanup before another run.
+
+## r10 build, normal r2, and actual GPU r5
+
+The r10 build at d4fd7ff9 passed 59 core, 2 host UI order, 32 inference and
+17 desktop tests, strict application Clippy, release WASM and normal CUDA build.
+The normal executable is 57,157,632 bytes, SHA256
+8ae9b7be880001f2772ccfa31b1797cb0bb54bd934be4637d72b2912d910f0a0.
+Normal UI r2 passed all six phases in 18.531 seconds with zero owned processes
+remaining. Its inspected screenshot confirms readable German paging labels.
+
+Actual GPU r5 completed English/German generation, citation/persisted scoring,
+cancellation and lock retirement phases, then failed at close with a page
+teardown exception. All owned processes were closed; no matching child exit
+receipt was retained, so graceful exit zero is not asserted retroactively.
+The separate harness correction requires exact child exit evidence before
+accepting that specific close teardown. R5 remains failed.
+
+Independent review found only 5/11 correct answer keys (English 2/6, German
+3/5). All questions had one supported option and supported explanation/source,
+but six keys selected the wrong option. Self-scoring against generated keys is
+only a scoring-mechanism check. German generation covered five of six source
+facts. These results do not meet factual release acceptance.
+
+Exact selected synthetic artifacts and SHA256 inventories are retained under
+r5, build-r10 and normal-r2. No encrypted vault, browser profile or private
+model text is included. Original input fixtures and prior results are unchanged.
