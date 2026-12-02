@@ -1820,7 +1820,16 @@ async fn dispatch(
     {
         return tauri::async_runtime::spawn_blocking(move || {
             quiz::generate(
-                state, workspace, deck, revision, stream, app, admitted, auth_epoch,
+                state,
+                quiz::GenerationInput {
+                    workspace,
+                    deck,
+                    revision,
+                    stream,
+                },
+                app,
+                admitted,
+                auth_epoch,
             )
         })
         .await

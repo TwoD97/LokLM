@@ -264,16 +264,26 @@ fn current(
     Ok(())
 }
 
+pub(super) struct GenerationInput {
+    pub workspace: u64,
+    pub deck: i64,
+    pub revision: String,
+    pub stream: tauri::ipc::JavaScriptChannelId,
+}
+
 pub(super) fn generate(
     runtime: Arc<Runtime>,
-    workspace: u64,
-    deck: i64,
-    revision: String,
-    stream: tauri::ipc::JavaScriptChannelId,
+    input: GenerationInput,
     app: tauri::AppHandle,
     admitted: u64,
     epoch: u64,
 ) -> Result<Value> {
+    let GenerationInput {
+        workspace,
+        deck,
+        revision,
+        stream,
+    } = input;
     let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
     let (job, generation, model) = {
         let mut live = runtime.live.lock().map_err(|_| Error::Revoked)?;
