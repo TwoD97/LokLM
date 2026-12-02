@@ -1,0 +1,110 @@
+{
+  "kind": "quiz-grammar-independent-source-review-v1",
+  "installed_version": "3.18.1",
+  "workspace_lock_version": "3.21.1",
+  "installed_is_exact_workspace_version": false,
+  "model_loaded": false,
+  "native_compiler_executed": false,
+  "original_schema": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 8,
+    "items": {
+      "type": "object",
+      "properties": {
+        "stem": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 220
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "correct_index": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 280
+        },
+        "source_chunk_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "original_grammar": "root ::= \"[\" whitespace-b-1-4-rule rule3 ( comma-whitespace-b-1-4-rule rule3 ){0,7} whitespace-b-0-4-rule \"]\" \"\\n\\n\\n\\n\" [\\n]*\nstring-char-rule ::= [^\"\\\\\\x7F\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt] | \"\\\\u\" [0-9a-fA-F]{4}\nstring-8-220-rule ::= \"\\\"\" ( string-char-rule ){8,220} \"\\\"\"\ncomma-whitespace-b-2-4-rule ::= \",\" ([\\n] (\" \"{8} | \"\\t\\t\") | [ ]?)\nstring-1-140-rule ::= \"\\\"\" ( string-char-rule ){1,140} \"\\\"\"\ncomma-whitespace-b-3-4-rule ::= \",\" ([\\n] (\" \"{12} | \"\\t\"{3}) | [ ]?)\nwhitespace-b-3-4-rule ::= [\\n] (\" \"{12} | \"\\t\"{3}) | [ ]?\nwhitespace-b-2-4-rule ::= [\\n] (\" \"{8} | \"\\t\\t\") | [ ]?\nrule0 ::= \"[\" whitespace-b-3-4-rule string-1-140-rule ( comma-whitespace-b-3-4-rule string-1-140-rule ){3} whitespace-b-2-4-rule \"]\"\nrule1 ::= ( \"0\" | \"1\" | \"2\" | \"3\" )\nstring-8-280-rule ::= \"\\\"\" ( string-char-rule ){8,280} \"\\\"\"\ninteger-number-rule ::= \"-\"? (\"0\" | [1-9] [0-9]{0,15}) ([eE] [-+]? (\"0\" | [1-9] [0-9]{0,15}))?\nrule2 ::= \"[\" whitespace-b-3-4-rule integer-number-rule ( comma-whitespace-b-3-4-rule integer-number-rule )* whitespace-b-2-4-rule \"]\"\nwhitespace-b-1-4-rule ::= [\\n] (\"    \" | \"\\t\") | [ ]?\nrule3 ::= \"{\" whitespace-b-2-4-rule \"\\\"stem\\\"\" \":\" [ ]? string-8-220-rule comma-whitespace-b-2-4-rule \"\\\"options\\\"\" \":\" [ ]? rule0 comma-whitespace-b-2-4-rule \"\\\"correct_index\\\"\" \":\" [ ]? rule1 comma-whitespace-b-2-4-rule \"\\\"explanation\\\"\" \":\" [ ]? string-8-280-rule comma-whitespace-b-2-4-rule \"\\\"source_chunk_ids\\\"\" \":\" [ ]? rule2 whitespace-b-1-4-rule \"}\"\ncomma-whitespace-b-1-4-rule ::= \",\" ([\\n] (\"    \" | \"\\t\") | [ ]?)\nwhitespace-b-0-4-rule ::= [\\n] | [ ]?",
+  "minimal_schema": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 1,
+    "items": {
+      "type": "object",
+      "properties": {
+        "stem": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "minimal_grammar": "root ::= \"[\" whitespace-b-1-4-rule rule0 whitespace-b-0-4-rule \"]\" \"\\n\\n\\n\\n\" [\\n]*\nstring-char-rule ::= [^\"\\\\\\x7F\\x00-\\x1F] | \"\\\\\" [\"\\\\/bfnrt] | \"\\\\u\" [0-9a-fA-F]{4}\nstring-1-rule ::= \"\\\"\" ( string-char-rule )+ \"\\\"\"\nwhitespace-b-2-4-rule ::= [\\n] (\" \"{8} | \"\\t\\t\") | [ ]?\nwhitespace-b-1-4-rule ::= [\\n] (\"    \" | \"\\t\") | [ ]?\nrule0 ::= \"{\" whitespace-b-2-4-rule \"\\\"stem\\\"\" \":\" [ ]? string-1-rule whitespace-b-1-4-rule \"}\"\ncomma-whitespace-b-1-4-rule ::= \",\" ([\\n] (\"    \" | \"\\t\") | [ ]?)\nwhitespace-b-0-4-rule ::= [\\n] | [ ]?",
+  "schema_validator_checks": [
+    {
+      "id": "empty_object",
+      "accepted": false,
+      "error": "Missing keys: \"stem\", \"options\", \"correct_index\", \"explanation\", \"source_chunk_ids\""
+    },
+    {
+      "id": "missing_citation",
+      "accepted": false,
+      "error": "Missing keys: \"source_chunk_ids\""
+    },
+    {
+      "id": "complete",
+      "accepted": true
+    }
+  ],
+  "source_sha256": {
+    "src/main/services/quiz/prompts.ts": "263e9a791324e698360c22a017cfb73307546c13931de37200d6cb922837fbbf",
+    "pnpm-lock.yaml": "2a094e4cb2b82be63a747e22d5c61ba230abac5329441dd4adead0833680f72a",
+    "patches/node-llama-cpp.patch": "c23a97dfe9680785f37f73eef21569377c83fc8c1f10f67ab93059ec6dad77a3",
+    "native/crates/core/src/quiz.rs": "4ed5f1374d7c8ca6c7843b5a91c3be5cdd2fae6a67e5bd21ddf42a948b3e0f2c",
+    "native/crates/inference/src/llama.rs": "74e95ff0d2858c0f8df6887e756f23fb3cd6d3c764c196d9e9bdfd5968b9c644",
+    "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/llama.cpp/common/json-schema.cpp": "68ba2adbb6e0578c0d89e99cc9a9a7aa9c0b554b555bcd3908da71789045509d",
+    "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/llama.cpp/common/json-schema-to-grammar.cpp": "d5a82fff5d611abd1198ff27c328b20376ffe9f110b4771d579c8bd20c70541f"
+  },
+  "installed_source_sha256": {
+    "package.json": "b75ffa4e24f545871c00f5fb977c6a3b63a4793cf65f2f266b862f8fa44867db",
+    "dist/utils/gbnfJson/getGbnfGrammarForGbnfJsonSchema.js": "43933979ce1b9d51346b3b87766c53a3a70eccb6fdc1d150e5559c3f5c68ab69",
+    "dist/utils/gbnfJson/utils/getGbnfJsonTerminalForGbnfJsonSchema.js": "f5564f445b4ed21996b52e7f31469f12c7ee3e0c7a10c8ec3cd1317e3bd8cde0",
+    "dist/utils/gbnfJson/utils/validateObjectAgainstGbnfSchema.js": "fe72f816614467d8a555edd57a2e04faf53c482ee9962069e6111ab235e68689",
+    "dist/utils/gbnfJson/terminals/GbnfObjectMap.js": "bedeae7088a652569828e95f5392c7cfcdfc2b19d32aba9f3405b0113faae011"
+  },
+  "native_static_findings": {
+    "required_missing_means_optional": true,
+    "empty_object_allowed": true,
+    "additional_properties_default_for_declared_properties": "forbidden already",
+    "grammar_evidence": "json-schema.cpp 136-151 leaves required empty; json-schema-to-grammar.cpp 739-791 wraps every optional field branch in )?."
+  },
+  "official_pinned_compiler": "https://raw.githubusercontent.com/withcatai/node-llama-cpp/v3.21.1/src/utils/gbnfJson/utils/getGbnfJsonTerminalForGbnfJsonSchema.ts",
+  "r4_raw_output_available": false,
+  "actual_r4_cause_proven": false
+}

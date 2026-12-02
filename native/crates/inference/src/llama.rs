@@ -197,8 +197,24 @@ pub struct QuizGeneration {
     pub prompt_tokens: usize,
     pub output_tokens: usize,
 }
+fn quiz_compiler_schema() -> serde_json::Value {
+    let mut schema = loklm_core::quiz::question_list_schema();
+    // The original node-llama-cpp GbnfJsonSchema dialect requires every declared
+    // object property. The native JSON Schema compiler follows `required`, so
+    // forwarding the original object unchanged incorrectly admits [{}]. Keep
+    // the captured original schema intact and translate only at this boundary.
+    schema["items"]["required"] = serde_json::json!([
+        "stem",
+        "options",
+        "correct_index",
+        "explanation",
+        "source_chunk_ids"
+    ]);
+    schema["items"]["additionalProperties"] = serde_json::json!(false);
+    schema
+}
 fn quiz_grammar() -> Result<String> {
-    let schema = serde_json::to_string(&loklm_core::quiz::question_list_schema())
+    let schema = serde_json::to_string(&quiz_compiler_schema())
         .map_err(|_| fail("Quiz schema serialization failed"))?;
     let grammar = llama_cpp_2::json_schema_to_grammar(&schema)
         .map_err(|_| fail("Quiz schema compilation failed"))?;
@@ -932,6 +948,48 @@ mod tests {
         let boundary = 8192 - 2624 - margin;
         assert!(admit_tokens(boundary, 2624, 8192, margin).is_ok());
         assert!(admit_tokens(boundary + 1, 2624, 8192, margin).is_err());
+    }
+    #[test]
+    fn quiz_compiler_translation_requires_original_properties_without_mutating_reference() {
+        let original = loklm_core::quiz::question_list_schema();
+        assert!(original["items"].get("required").is_none());
+        let mut compiled = quiz_compiler_schema();
+        let item = compiled["items"].as_object_mut().unwrap();
+        let required = item.remove("required").unwrap();
+        assert_eq!(
+            item.remove("additionalProperties"),
+            Some(serde_json::json!(false))
+        );
+        let mut names: Vec<_> = required
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n.as_str().unwrap())
+            .collect();
+        names.sort_unstable();
+        let mut properties: Vec<_> = original["items"]["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        properties.sort_unstable();
+        assert_eq!(names, properties);
+        assert_eq!(compiled, original);
+        // The actual native compiler must emit all five key/value rules in the
+        // item production, rather than wrapping the properties in an optional group.
+        let grammar = quiz_grammar().unwrap();
+        let item_rule = grammar
+            .lines()
+            .find(|line| line.starts_with("item ::="))
+            .unwrap();
+        assert!(!item_rule.contains('?'), "{item_rule}");
+        for field in names {
+            assert!(
+                item_rule.contains(&format!("item-{}-kv", field.replace('_', "-"))),
+                "{item_rule}"
+            );
+        }
     }
     #[test]
     fn implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend() {
