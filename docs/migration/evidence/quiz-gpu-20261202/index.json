@@ -1,0 +1,61 @@
+{
+  "runs": [
+    {
+      "run": 1,
+      "state": "failed",
+      "elapsed_seconds": 2739.312,
+      "owned_processes_after_cleanup": 0,
+      "sha256": {
+        "supervisor.json": "43bb9137c8c39bd0266ade22599de82fed2e83c1da11138b554ebc7ab05b1a76",
+        "ui/picker.json": "09aa4c350e8f689656fdd74ec8ac3dbfa61ddcd420df0da8c1f713571e5ae8ab"
+      }
+    },
+    {
+      "run": 2,
+      "state": "failed",
+      "elapsed_seconds": 53.61,
+      "owned_processes_after_cleanup": 0,
+      "sha256": {
+        "supervisor.json": "67f7c853312e03e54cb2d096cfacafbd92743d58698f6db771524d403513531b",
+        "ui/picker.json": "c01393bd36e51f58dce71ad2bec851fa98251e136bb6000fb573bdc9e31bfb15",
+        "ui/load-model.json": "97a2dd8d9238ab6e8cf79ad4742281bde0bdb6f006b145b8a7189f47daf46c0e",
+        "ui/result.json": "771eda392c09e92432ce8dee9bf95e82d9cda9e5f5d4c09bc5994c218dfcd2d2",
+        "ui/failure-before-cleanup.json": "b45f5cbdeab61d0b9a3ce5ec40fcfb4d81b16c656ebb5ccc1955c3a67d09a3e8"
+      }
+    },
+    {
+      "run": 3,
+      "state": "failed",
+      "elapsed_seconds": 23.797,
+      "owned_processes_after_cleanup": 0,
+      "sha256": {
+        "supervisor.json": "2f6784e7488399b13bb458a9e9fe8ca63eb0894d04f69cdd6b5e8a988e766362",
+        "ui/picker.json": "77aaddf873a49fca76b7b90823e0293187a2e9af5c0641f694887c5c24402d1c",
+        "ui/load-model.json": "d9ef09cf00e9481113343964a1a61cc1f2fa929140492c0cbf185d21d9ab0a5f",
+        "ui/result.json": "681e25542480eb07968e50ececbc0910c8146451d9ad303a6bc69afc141b68bb",
+        "ui/failure-before-cleanup.json": "d8681786a67b95871485f82f6239451943abe62f73af7565caf457aa68c953ce"
+      }
+    },
+    {
+      "run": 4,
+      "state": "failed",
+      "elapsed_seconds": 58.14,
+      "owned_processes_after_cleanup": 0,
+      "sha256": {
+        "supervisor.json": "2bbe6cc3fb187012f9e70e09984f93786ad3ac42a8a2ca12440694f02d0c8e42",
+        "ui/picker.json": "a65fd347aceb35b6840e993d583b7bfcc700e5fb154a5c78360e04e005fd43b8",
+        "ui/load-model.json": "c651a93a7605fea74fef6f114a6f049eee9b7868723dd0036cc095e267037c85",
+        "ui/result.json": "e387a4c3494580ca93ed8fa2fd598fe7cbae4307abb09a2a455ded038d82c63e",
+        "ui/failure-before-cleanup.json": "f7a377fd5e4f9df328f9013d5bac5caa3b4dd93cebf241509d203e9b4eebc618",
+        "ui/generation-2.json": "929514e815e1e6a7bd704b045cbf85301a01848ea8c4f205aa00b041423dbbda",
+        "ui/source-en.json": "ca279508adefbac2ce3aa99fab6d8e8f7a28e23f9e2c7ae62899743875f96315"
+      }
+    }
+  ],
+  "application_source": "1b6f2dc38140b4c1bf2c72c282e6cf2e2c36aeda",
+  "binary_sha256": "8908232aeebff5e4c4eca5bf79d4fcdbf0db6c64d42fe0646ca184fa7335255f",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "fixture": "public synthetic Quiz data",
+  "gpu_quiz_acceptance": false,
+  "quality_review_complete": false
+}

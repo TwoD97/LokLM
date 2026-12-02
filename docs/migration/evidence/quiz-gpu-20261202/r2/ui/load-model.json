@@ -1,0 +1,8 @@
+{
+  "state": "rejected",
+  "requestedAt": 1796191373885,
+  "workspace": 1,
+  "gpuRevision": 3,
+  "settledAt": 1796191419075,
+  "error": "Error: page.evaluate: Target page, context or browser has been closed"
+}

@@ -1,0 +1,5 @@
+{
+  "code": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\quiz_model_picker.py\", line 155, in <module>\r\n    main()\r\n  File \"C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\quiz_model_picker.py\", line 151, in main\r\n    print(json.dumps(drive(Win32(), args.pid, str(args.model))))\r\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\quiz_model_picker.py\", line 141, in drive\r\n    raise TimeoutError('Exact owned model picker was not available within bound')\r\nTimeoutError: Exact owned model picker was not available within bound\r\n"
+}
