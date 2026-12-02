@@ -1,0 +1,6 @@
+2026-12-02T07:57:59.024136Z  INFO Starting trunk 0.21.14
+2026-12-02T07:57:59.025121Z  INFO starting build
+   Compiling loklm-ui v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\ui)
+    Finished `release` profile [optimized] target(s) in 1m 31s
+2026-12-02T07:59:34.337275Z  INFO applying new distribution
+2026-12-02T07:59:34.349399Z  INFO success
