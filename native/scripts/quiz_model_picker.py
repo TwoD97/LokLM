@@ -20,7 +20,9 @@ def choose_dialog(rows, pid):
     if not matches:
         return None
     row = matches[0]
-    if not row['owners'] or any(owner_pid != pid for owner_pid in row['owners']):
+    # Actual r3 normal-app picker is ownerless. Its unique exact title/class and
+    # freshly spawned process PID remain mandatory; any foreign owner rejects.
+    if any(owner_pid != pid for owner_pid in row['owners']):
         raise RuntimeError('Dialog owner chain does not belong exclusively to spawned app')
     return row['hwnd']
 
@@ -29,8 +31,25 @@ def choose_controls(rows):
     # Explorer classic filename ComboBoxEx32/ComboBox ID 1148, or legacy Edit 1152.
     combos = {r['hwnd'] for r in rows if r['id'] == 1148
               and r['class'] in ('ComboBoxEx32', 'ComboBox')}
+    by_handle = {r['hwnd']: r for r in rows}
+
+    def observed_edit_1148(row):
+        # Actual r3: Edit1148 -> ComboBox1148 -> ComboBoxEx32 1148 -> dialog.
+        # Do not admit a bare Edit1148 or an address/search field by ID alone.
+        parents = row.get('parents', [])
+        if row['id'] != 1148 or len(parents) != 3:
+            return False
+        for index, role in enumerate(('ComboBox', 'ComboBoxEx32')):
+            parent = by_handle.get(parents[index], {})
+            if not (parent.get('class') == role and parent.get('id') == 1148
+                    and parent.get('pid') == row['pid'] and parent.get('visible')
+                    and parent.get('enabled') and parent.get('parents') == parents[index + 1:]):
+                return False
+        return True
+
     edits = [r for r in rows if r['class'] == 'Edit' and r['visible'] and r['enabled']
-             and ((r['id'] == 1152) or (r['id'] == 1001 and combos.intersection(r['parents'])))]
+             and ((r['id'] == 1152) or (r['id'] == 1001 and combos.intersection(r['parents']))
+                  or observed_edit_1148(r))]
     buttons = [r for r in rows if r['id'] == 1 and r['class'] == 'Button'
                and r['visible'] and r['enabled']]
     if len(edits) != 1 or len(buttons) != 1:

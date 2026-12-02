@@ -1,6 +1,9 @@
-# Normal Quiz real-model acceptance — source prepared
+# Normal Quiz real-model acceptance
 
-This separate harness has not run against a native app, Windows picker or model.
+Current status: three actual attempts stopped in picker/admission handling;
+successful model loading and Quiz generation remain unproven. The r3-backed
+picker correction below is source/mock-tested only and awaits a separately
+granted runtime attempt. Earlier source-preparation evidence is retained below.
 It does not replace `normal-quiz.mjs`: that seeded no-model UI harness is unchanged.
 The new source uses the same explicitly prepared synthetic fixture, copied into a
 fresh private vault. No original fixture bytes, user vaults, schema or production
@@ -13,11 +16,12 @@ GPU/picker APIs are changed. Only an explicitly assigned native/GPU slot may run
   admission probes and cancellation/lock evidence.
 - `native/scripts/quiz_model_picker.py`: narrow Win32 OS picker driver. Exact
   spawned app PID, exact `Select Qwen3.5-4B-Q4_K_M.gguf` title, unique visible
-  `#32770`, exclusively same-PID owner chain, filename Edit/Combo ID and enabled
+  `#32770`, empty or exclusively same-PID owner chain, filename Edit/Combo ID and enabled
   Open Button ID 1 are required. It writes the already hashed absolute path,
   reads it back exactly, revalidates ownership/handles, then invokes Open.
   No keyboard, focus, clipboard, coordinates, general UI automation or picker
-  bypass. Modern DirectUI/unsupported controls fail closed; actual compatibility
+  bypass. Unsupported filename controls still fail closed; r3's exact 1148
+  Edit/ComboBox/ComboBoxEx32 hierarchy is now recognized. Successful selection
   remains untested. The helper is an owned descendant of the supervisor Job.
 - `native/scripts/supervise-quiz-gpu.py`: passed normal CUDA binary and explicit
   full source commit plus coordinator-approved build-manifest SHA256,
@@ -214,3 +218,53 @@ snapshot and independent load result if selection still fails. Preserve that
 attempt; do not broaden control admission until its actual metadata explains
 the mismatch. Require supervisor `execution_state.restored:true` and zero owned
 processes after cleanup. Manual sleep remains outside this guard's guarantee.
+
+## r3 observed ownerless picker and filename hierarchy
+
+The r3 attempt failed after 23.797 seconds and released all owned processes.
+Root's prior `0d2f2536` class-buffer repair remains intact. Its actual hidden
+self-owned STATIC-window diagnostic had shown GetClassNameW's 32768-character
+buffer returning ERROR_INSUFFICIENT_BUFFER; the repaired helper uses 512 and
+rejects failed/truncated class reads. This follow-up does not alter that fix.
+
+Retained input:
+`native/artifacts/quiz-gpu-20261202-r3/ui/picker.json`, SHA256
+`77aaddf873a49fca76b7b90823e0293187a2e9af5c0641f694887c5c24402d1c`.
+Its nested stdout JSON proves one visible enabled exact-title `#32770` dialog
+HWND 723082 in freshly spawned PID 46352 with an empty owner chain. It reports:
+
+- Edit ID 1148, HWND 526498, parent chain `[657566, 526492, 723082]`;
+- ComboBox ID 1148, HWND 657566, parent chain `[526492, 723082]`;
+- ComboBoxEx32 ID 1148, HWND 526492, parent chain `[723082]`;
+- enabled visible Open Button ID 1, HWND 3016900, parent `[723082]`.
+
+The three filename controls are visible/enabled and share PID 46352. The capture
+also distinguishes the unrelated address control ID 41477. No file-list text
+was read for this decision, and the original r3 evidence remains untouched.
+
+Admission now accepts an empty owner chain only after the existing unique,
+visible, exact class/title/spawned-PID match. Every foreign owner still rejects.
+The new Edit1148 case requires the exact two parent roles, all three control
+IDs 1148, same PID, visibility/enabled state and consistent full parent chains.
+A bare Edit1148, reversed/missing/different parent, foreign PID, address field,
+duplicate candidate or unsupported role remains rejected. Existing known 1001
+and 1152 cases, exact path readback, final ownership recheck and Open ID 1 checks
+are preserved. This is a real OS picker compatibility correction, not a bypass.
+
+Only `quiz_model_picker.py`, `test_quiz_gpu_harness.py` and this document changed
+in main. Seventeen focused mocked tests passed in 0.033 seconds; diff check
+passed. No native/model/UI/Cargo execution occurred in this follow-up. Application
+source/build remains frozen; localization commit `969ad66` remains isolated.
+
+Working-byte hashes before → after:
+
+- picker: `9d733d3dc2d3732dab154ac104876690ad0112fa638457298aff594374b0812c`
+  → `6f4a016b1641b9e3a688e1cb47ddc03328bd7850c1a2c4cc6a60f1f9d9b674f1`
+- focused tests: `054edaa742290dc2b697a0c6dd6da30378588c85f29375d8c9ff9f615db78687`
+  → `e2c981e1198b8f36fade28e4914eecf6df1be003b18626d52280f527e43c9576`
+
+Manual testing remains queued: run the existing bounded supervisor in a fresh
+output directory using the approved unchanged application manifest. Expect the
+exact owned picker to accept the pinned filename, then require an actual model
+load receipt before evaluating generation. Any next failure is new evidence;
+retain it rather than changing owner/control rules without its actual metadata.

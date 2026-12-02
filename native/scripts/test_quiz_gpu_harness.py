@@ -27,6 +27,14 @@ def controls():
             dict(hwnd=22,pid=42,id=1,**{'class':'Button'},visible=True,enabled=True,parents=[10])]
 
 
+def observed_r3_controls():
+    # Exact retained metadata subset; no file-list text or new OS call.
+    return [dict(hwnd=526492,pid=46352,id=1148,**{'class':'ComboBoxEx32'},visible=True,enabled=True,parents=[723082]),
+            dict(hwnd=657566,pid=46352,id=1148,**{'class':'ComboBox'},visible=True,enabled=True,parents=[526492,723082]),
+            dict(hwnd=526498,pid=46352,id=1148,**{'class':'Edit'},visible=True,enabled=True,parents=[657566,526492,723082]),
+            dict(hwnd=3016900,pid=46352,id=1,**{'class':'Button'},visible=True,enabled=True,parents=[723082])]
+
+
 class PickerTests(unittest.TestCase):
     def test_class_read_uses_bounded_buffer_and_surfaces_failure(self):
         class Api:
@@ -81,8 +89,28 @@ class PickerTests(unittest.TestCase):
     def test_exact_owned_dialog_only_and_ambiguity_fails(self):
         self.assertEqual(picker.choose_dialog([dialog(),dialog(pid=99)],42),10)
         self.assertIsNone(picker.choose_dialog([dialog(pid=99),dialog(title='Other')],42))
-        for rows in ([dialog(),dialog(hwnd=11)], [dialog(owners=[])], [dialog(owners=[42,99])]):
+        self.assertEqual(picker.choose_dialog([dialog(owners=[])],42),10)
+        for rows in ([dialog(),dialog(hwnd=11)], [dialog(owners=[]),dialog(hwnd=11,owners=[])],
+                     [dialog(owners=[99])], [dialog(owners=[42,99])]):
             with self.assertRaises(RuntimeError):picker.choose_dialog(rows,42)
+
+    def test_exact_r3_ownerless_dialog_and_1148_hierarchy_are_admitted(self):
+        captured=dialog(hwnd=723082,pid=46352,owners=[])
+        self.assertEqual(picker.choose_dialog([captured],46352),723082)
+        self.assertEqual(picker.choose_controls(observed_r3_controls()),(526498,3016900))
+        for changes in ({'pid':99},{'title':'Open'},{'class':'Other'},{'visible':False}):
+            self.assertIsNone(picker.choose_dialog([dict(captured,**changes)],46352))
+
+    def test_edit_1148_requires_observed_parent_roles_ids_scope_and_visibility(self):
+        changes=[(2,{'parents':[723082]}),(2,{'parents':[526492,657566,723082]}),
+                 (1,{'class':'DirectUIHWND'}),(1,{'id':41477}),(1,{'pid':99}),
+                 (0,{'visible':False}),(0,{'enabled':False}),(0,{'parents':[12345]}),
+                 (2,{'enabled':False}),(2,{'id':41477})]
+        for index,change in changes:
+            rows=observed_r3_controls();rows[index].update(change)
+            with self.subTest(change=change),self.assertRaises(RuntimeError):picker.choose_controls(rows)
+        rows=observed_r3_controls();rows.append(dict(rows[2],hwnd=123456))
+        with self.assertRaises(RuntimeError):picker.choose_controls(rows)
 
     def test_only_known_filename_and_open_roles_are_admitted(self):
         self.assertEqual(picker.choose_controls(controls()),(21,22))
