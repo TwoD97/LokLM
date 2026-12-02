@@ -173,7 +173,17 @@ def job_api(root):
     return module
 
 
-def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False, model_execution=False):
+def thread_execution_state(flags):
+    """Lazy Windows binding: no OS call during import or --plan."""
+    import ctypes
+    call = ctypes.WinDLL('kernel32', use_last_error=True).SetThreadExecutionState
+    call.argtypes = [ctypes.c_uint32]
+    call.restype = ctypes.c_uint32
+    return int(call(flags))
+
+
+def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False, model_execution=False,
+              execution_state=None):
     """One Job for all phases, with suspended admission and unconditional cleanup.
 
     Injectable low-level API/process/clock calls support synthetic contract tests.
@@ -182,7 +192,15 @@ def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False, mod
     report = {'state': 'starting', 'phases': [], 'model_execution': model_execution}
     started = time.monotonic()
     job = child = None
+    previous_state = None
+    change_state = execution_state or getattr(api, 'execution_state', thread_execution_state)
     try:
+        previous_state = change_state(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+        if not previous_state:
+            previous_state = None
+            raise RuntimeError('SetThreadExecutionState acquisition failed')
+        report['execution_state'] = {'requested_flags': 0x80000001, 'previous_flags': previous_state,
+                                     'restored': False, 'prevents_manual_sleep': False}
         job = api.k.CreateJobObjectW(None, None)
         api.checked(job)
         if api.memory() < START_RAM:
@@ -254,6 +272,16 @@ def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False, mod
             if job:
                 try:
                     api.checked(api.k.CloseHandle(job))
+                except BaseException as exc:
+                    cleanup_errors.append(str(exc))
+            if not job:
+                report['owned_processes_after_cleanup'] = 0
+            # Same supervising thread; restore only after the owned Job is closed.
+            if previous_state is not None:
+                try:
+                    if not change_state(previous_state):
+                        raise RuntimeError('SetThreadExecutionState restoration failed')
+                    report['execution_state']['restored'] = True
                 except BaseException as exc:
                     cleanup_errors.append(str(exc))
         if cleanup_errors:

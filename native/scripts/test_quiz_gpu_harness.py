@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -27,6 +28,41 @@ def controls():
 
 
 class PickerTests(unittest.TestCase):
+    def test_win32_enumeration_checks_pid_before_reading_any_foreign_title(self):
+        api=object.__new__(picker.Win32);api.owned_pid=42;api.callback=lambda callback:callback
+        api.pid=lambda hwnd:42 if hwnd==2 else 99
+        seen=[]
+        def text(hwnd,method='GetWindowTextW'):
+            self.assertEqual(hwnd,2);seen.append((hwnd,method))
+            return picker.TITLE if method=='GetWindowTextW' else '#32770'
+        api.text=text;api.chain=lambda *args:[42]
+        api.u=SimpleNamespace(EnumWindows=lambda callback,_:[callback(hwnd,0) for hwnd in (1,2)],
+                              IsWindowVisible=lambda _:1,IsWindowEnabled=lambda _:1,GetDlgCtrlID=lambda _:0)
+        rows=api.rows();self.assertEqual(len(rows),1);self.assertEqual(rows[0]['pid'],42)
+        self.assertEqual(len(seen),2)
+
+    def test_timeout_snapshot_excludes_foreign_titles_and_all_child_text(self):
+        class Windows:
+            def rows(self,parent=None):
+                if parent is None:return [dialog(title='Owned different dialog'),dialog(pid=99,title='PRIVATE FOREIGN TITLE')]
+                return [dict(row,title='PRIVATE FILE LIST') for row in controls()] + [dict(controls()[0],pid=99,title='FOREIGN FILE')]
+        snapshot=picker.owned_snapshot(Windows(),42)
+        encoded=json.dumps(snapshot)
+        self.assertIn('Owned different dialog',encoded)
+        self.assertNotIn('PRIVATE',encoded);self.assertNotIn('FOREIGN',encoded)
+        self.assertEqual(len(snapshot['windows']),1)
+        self.assertEqual(len(snapshot['windows'][0]['controls']),3)
+
+    def test_snapshot_metadata_is_bounded(self):
+        class Windows:
+            def rows(self,parent=None):
+                return [dialog(hwnd=n,title='x'*1000) for n in range(20)] if parent is None else controls()*50
+        snapshot=picker.owned_snapshot(Windows(),42)
+        self.assertEqual(len(snapshot['windows']),16);self.assertTrue(snapshot['truncated'])
+        for row in snapshot['windows']:
+            self.assertEqual(len(row['title']),256);self.assertEqual(len(row['controls']),128)
+            self.assertTrue(row['controls_truncated'])
+
     def test_exact_owned_dialog_only_and_ambiguity_fails(self):
         self.assertEqual(picker.choose_dialog([dialog(),dialog(pid=99)],42),10)
         self.assertIsNone(picker.choose_dialog([dialog(pid=99),dialog(title='Other')],42))

@@ -40,6 +40,24 @@ const report={state:'running',model_execution:true,model:{path:model,sha256:mode
   quality:'pending independent source/answer/language review',
   gpuProof:'Actual load placement retained. Per-decode GPU evidence is enforced inside Model::generate_quiz but not exposed by normal Quiz IPC; no independent kernel/full-offload measurement claimed.'}
 let child,browser,page,nativeLog
+// BEGIN PURE LIFECYCLE HELPERS (mock-tested without importing this harness).
+async function cleanupBound(promise,label,ms=2000){
+  let timer
+  try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(`Cleanup deadline: ${label}`)),ms)})])}
+  finally{clearTimeout(timer)}
+}
+function observeLoad(promise,receipt,persist){
+  return promise.then(async value=>{
+    Object.assign(receipt,{state:'resolved',settledAt:Date.now(),value})
+    await persist(receipt);return value
+  },async error=>{
+    Object.assign(receipt,{state:'rejected',settledAt:Date.now(),error:String(error)})
+    try{await persist(receipt)}catch(writeError){receipt.persistenceError=String(writeError)}
+    throw error
+  })
+}
+// END PURE LIFECYCLE HELPERS
+const persist=(name,value)=>cleanupBound(writeFile(join(output,name),JSON.stringify(value,null,2)),name,3000)
 async function bounded(promise,label,max=300000){
   const ms=Math.min(max,deadline-Date.now());assert.ok(ms>0,`Deadline before ${label}`)
   let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(`Deadline: ${label}`)),ms)})])}finally{clearTimeout(timer)}
@@ -56,6 +74,7 @@ async function unlock(){
 async function launch(){
   const webview=join(output,'webview')
   nativeLog=createWriteStream(join(output,'native.log'),{flags:'wx'})
+  nativeLog.on('error',error=>{report.nativeLogError=String(error)})
   child=spawn(exe,[],{cwd:buildDir,windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,
     LOKLM_NATIVE_DATA_DIR:vault,WEBVIEW2_USER_DATA_FOLDER:webview,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=0 --remote-debugging-address=127.0.0.1'}})
@@ -72,19 +91,26 @@ async function launch(){
   await unlock()
 }
 async function close(){
-  if(page&&!page.isClosed())await Promise.race([page.evaluate(()=>window.__TAURI__.core.invoke('dispatch',{input:{action:'close'}})).catch(()=>{}),sleep(5000)])
-  if(child&&child.exitCode===null)await Promise.race([new Promise(r=>child.once('exit',r)),sleep(10000)])
-  await Promise.race([browser?.close().catch(()=>{}),sleep(5000)])
-  assert.ok(!child||child.exitCode!==null,'App failed graceful closure; owned supervisor must clean descendants')
-  if(nativeLog)await new Promise(r=>nativeLog.end(r))
+  const failures=[]
+  async function attempt(promise,label,ms){try{await cleanupBound(promise,label,ms)}catch(error){failures.push(String(error))}}
+  if(page&&!page.isClosed())await attempt(page.evaluate(()=>window.__TAURI__.core.invoke('dispatch',{input:{action:'close'}})),'close dispatch',5000)
+  if(child&&child.exitCode===null)await attempt(new Promise(r=>child.once('exit',r)),'app exit',10000)
+  if(browser)await attempt(browser.close(),'browser close',5000)
+  child?.stdout?.unpipe(nativeLog);child?.stderr?.unpipe(nativeLog)
+  if(nativeLog){await attempt(new Promise((resolve,reject)=>{nativeLog.once('error',reject);nativeLog.end(resolve)}),'native log close',2000);nativeLog.destroy()}
+  if(child&&child.exitCode===null)failures.push('App still running; supervisor must clean its owned tree')
+  if(failures.length)throw new Error(failures.join('; '))
 }
 async function picker(){
   assert.ok(process.env.LOKLM_QUIZ_PICKER_PYTHON)
   const p=spawn(process.env.LOKLM_QUIZ_PICKER_PYTHON,['-B','native/scripts/quiz_model_picker.py','--pid',String(child.pid),'--model',model],
     {windowsHide:true,stdio:['ignore','pipe','pipe']})
-  let stdout='',stderr='';p.stdout.on('data',b=>stdout+=b);p.stderr.on('data',b=>stderr+=b)
-  const code=await bounded(new Promise((resolve,reject)=>{p.once('error',reject);p.once('exit',resolve)}),'owned picker',35000)
-  await writeFile(join(output,'picker.json'),JSON.stringify({code,stdout,stderr},null,2))
+  let stdout='',stderr='',code=null,pickerError
+  p.stdout.on('data',b=>stdout=(stdout+b).slice(0,2*1024*1024));p.stderr.on('data',b=>stderr=(stderr+b).slice(0,16*1024))
+  try{code=await bounded(new Promise((resolve,reject)=>{p.once('error',reject);p.once('exit',resolve)}),'owned picker',35000)}
+  catch(error){pickerError=String(error)}
+  await persist('picker.json',{code,stdout,stderr,error:pickerError})
+  if(pickerError)throw new Error(pickerError)
   assert.equal(code,0,stderr);return JSON.parse(stdout)
 }
 async function load(){
@@ -95,7 +121,9 @@ async function load(){
   const selected=(await invoke({action:'select_gpu',workspace:seed.workspace,revision:found.gpu.revision,backend:'cuda',registry_index:registryIndex})).status
   assert.deepEqual(selected.gpu.selected,matches[0].device)
   // Start real production IPC, then drive only the exact app-owned OS picker.
-  const loading=invoke({action:'load_model',workspace:seed.workspace,kind:'generator',gpu_revision:selected.gpu.revision})
+  report.loadModel={state:'pending',requestedAt:Date.now(),workspace:seed.workspace,gpuRevision:selected.gpu.revision}
+  const loading=observeLoad(invoke({action:'load_model',workspace:seed.workspace,kind:'generator',gpu_revision:selected.gpu.revision}),
+    report.loadModel,receipt=>persist('load-model.json',receipt))
   loading.catch(()=>{})
   report.picker=await picker();const loaded=await loading
   assert.equal(loaded.message,'Model loaded');const placement=loaded.status.gpu.loaded.generator
@@ -246,12 +274,21 @@ try{
   await page.screenshot({path:join(output,'quiz-after-retirement.png'),fullPage:true,animations:'disabled'})
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.external,[])
   report.state='mechanics_passed_quality_review_pending'
-}catch(error){report.state='failed';report.error=String(error);report.stack=error.stack;throw error}
+}catch(error){
+  report.state='failed';report.error=String(error);report.stack=error.stack
+  // Persist the original outcome before any modal close or log-drain attempt.
+  try{await persist('failure-before-cleanup.json',report)}catch(writeError){report.earlyReportError=String(writeError)}
+}
 finally{
   try{await close();report.gracefulClose=true}catch(error){report.state='failed';report.cleanupError=String(error)}
-  const unchanged=await Promise.all(['loklm.vault',join('workspaces','ws-1','meta.db')].map(n=>readFile(join(fixture,'vault',n))))
-  report.fixtureUnchanged=unchanged.every((b,i)=>b.equals(originals[i]))
-  if(!report.fixtureUnchanged)report.state='failed'
-  await writeFile(join(output,'result.json'),JSON.stringify(report,null,2))
-  if(report.state==='failed')process.exitCode=1
+  try{
+    const unchanged=await cleanupBound(Promise.all(['loklm.vault',join('workspaces','ws-1','meta.db')].map(n=>readFile(join(fixture,'vault',n)))),'fixture verification',3000)
+    report.fixtureUnchanged=unchanged.every((b,i)=>b.equals(originals[i]))
+    if(!report.fixtureUnchanged)report.state='failed'
+  }catch(error){report.state='failed';report.fixtureCheckError=String(error)}
+  if(report.nativeLogError)report.state='failed'
+  try{await persist('result.json',report)}catch(error){report.state='failed';process.stderr.write(`Final report failed: ${String(error)}\n`)}
+  // A modal browser/load promise may retain handles. The supervisor owns and
+  // terminates remaining descendants; never wait indefinitely for those handles.
+  process.exit(report.state==='failed'?1:0)
 }

@@ -153,3 +153,64 @@ After the reviewed source-pin follow-up it is
 `c947ea5805c1f8da6ffe8c1044a426e0fa1b485349df09bf3b3a9661ad7df1b8`.
 The unchanged seeded `normal-quiz.mjs` SHA256 is
 `619248e4c147000a34a9c1bc34cf5e682e56edbc0e4021d9c20f6649333425aa`.
+
+## First native attempt and scoped supervisor repair
+
+Coordinator evidence from the first actual main-tree GPU attempt is preserved:
+the owned picker timed out after 30 seconds, BEFORE the recorded host sleep
+interval 06:05:40–06:50:36. The attempt later reached its whole 1245-second
+supervisor deadline and released all owned processes. No loaded model was proven.
+Sleep cannot explain the earlier picker mismatch. That first failure is not
+replaced or reclassified by the following source-only repair.
+
+Actual build/native owned jobs now acquire
+`SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)` on the supervising
+thread and restore its returned previous state after Job cleanup in `finally`.
+API acquisition/restoration failures fail the report. Import and `--plan` do
+not load/call this Windows binding. No display, away-mode or power-plan request
+is introduced. This prevents idle system sleep while the owned job is active;
+it cannot prevent manual sleep. The primary contract is
+[Microsoft SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate).
+
+Picker admission remains exact and unchanged. Failed picker runs emit a bounded
+snapshot of at most 16 top-level windows owned by the spawned app PID, with
+256-character captions and at most 128 control metadata records each. PID is
+checked BEFORE any top-level caption read. Foreign captions and all child text
+(including file-list contents) are excluded. Controls expose only handles,
+class/ID, visibility/enabled state and bounded parent metadata. Unsupported
+layouts still fail; this diagnostic does not authorize a picker bypass.
+
+The actual `load_model` response/rejection is observed and written independently
+to `load-model.json`, even while the picker remains pending. A pending result is
+recorded as pending rather than inferred success/failure. `picker.json` retains
+the helper diagnostic. `failure-before-cleanup.json` is written before modal
+close attempts; `result.json` includes final cleanup state. Close dispatch,
+app exit, browser close, native log closure, fixture verification and report
+writes have separate short bounds. The harness explicitly exits after reporting
+so pending IPC timers cannot retain it indefinitely; the supervisor remains
+responsible for terminating every remaining owned descendant.
+
+Only lightweight mocks/static checks ran for this repair: 19 shared Python
+contracts (0.066 seconds), 14 picker/GPU contracts (0.028 seconds), four exact
+extracted JS lifecycle-helper tests (89.2319 ms), Node syntax and diff checks.
+No Windows power/picker API, compiler, native app, model or GPU was executed.
+The earlier application pagination commit `969ad66` is preserved, and main's
+frozen application build/source is untouched.
+
+Repair source hashes (before → after, working bytes):
+
+- preview_validation.py:
+  `c947ea5805c1f8da6ffe8c1044a426e0fa1b485349df09bf3b3a9661ad7df1b8` →
+  `fbf997e142e69d49957c1282cc92516a8198614c6f6f718133ae542a2c40b1d8`
+- quiz_model_picker.py:
+  `e68dc50abbf2d86104e37f57495ccff62bd44f5bae8915958aabffa16574dc3b` →
+  `8530376f2383e0779a726505ce745cd94ebb94af30df9209b7c8590028a221b6`
+- normal-quiz-gpu.mjs:
+  `5f45f6302b8554dbeb38e797505e061338efaa274cf409f3626a048f839beeac` →
+  `40c92693bda449f3d93858960581ba073e888af2efe9f835d3bfb01304d2c092`
+
+For the next separately granted runtime attempt, first inspect the owned-window
+snapshot and independent load result if selection still fails. Preserve that
+attempt; do not broaden control admission until its actual metadata explains
+the mismatch. Require supervisor `execution_state.restored:true` and zero owned
+processes after cleanup. Manual sleep remains outside this guard's guarantee.
