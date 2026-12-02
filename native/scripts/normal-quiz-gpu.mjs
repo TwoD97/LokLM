@@ -6,6 +6,7 @@ import {createReadStream,createWriteStream} from 'node:fs'
 import {cp,mkdir,readFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {resolve,join} from 'node:path'
+import {assertQuizPublication} from './quiz-gpu-assertions.mjs'
 
 assert.equal(process.env.LOKLM_QUIZ_GPU_SUPERVISED,'1')
 assert.equal(process.argv.length,7,'build fixture freshOutput pinnedModel registryIndex')
@@ -19,7 +20,9 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const fileHash=async path=>{const h=createHash('sha256');for await(const b of createReadStream(path)){assert.ok(Date.now()<deadline);h.update(b)}return h.digest('hex')}
 const modelSha=await fileHash(model)
 assert.equal(modelSha,'00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4')
-const build=JSON.parse(await readFile(join(buildDir,'result.json'),'utf8'))
+const manifestBytes=await readFile(join(buildDir,'result.json'))
+assert.equal(sha(manifestBytes),process.env.LOKLM_QUIZ_GPU_BUILD_MANIFEST_SHA256,'Build receipt differs from approved content')
+const build=JSON.parse(manifestBytes.toString('utf8'))
 assert.equal(build.state,'passed');assert.equal(build.normal_executable,true);assert.deepEqual(build.features,['gpu-cuda'])
 assert.equal(build.source_commit,process.env.LOKLM_QUIZ_GPU_SOURCE_COMMIT);assert.equal(build.source_unchanged,true)
 const exe=join(buildDir,'loklm-native.exe');assert.equal(await fileHash(exe),build.executable.sha256)
@@ -32,7 +35,7 @@ await mkdir(output);const vault=join(output,'vault')
 await cp(join(fixture,'vault'),vault,{recursive:true,errorOnExist:true,force:false})
 const report={state:'running',model_execution:true,model:{path:model,sha256:modelSha},
   executable:build.executable,registryIndex,fixtureHashes:originals.map(sha),phases:[],generations:[],errors:[],external:[],
-  buildSourceCommit:build.source_commit,buildManifestSha256:await fileHash(join(buildDir,'result.json')),
+  buildSourceCommit:build.source_commit,buildManifestSha256:sha(manifestBytes),
   modelGraphSource:Object.fromEntries(Object.entries(build.source_sha256??{}).filter(([p])=>/native[\\/]crates[\\/]inference[\\/]|native[\\/]desktop[\\/]src[\\/]quiz.rs/.test(p))),
   quality:'pending independent source/answer/language review',
   gpuProof:'Actual load placement retained. Per-decode GPU evidence is enforced inside Model::generate_quiz but not exposed by normal Quiz IPC; no independent kernel/full-offload measurement claimed.'}
@@ -140,7 +143,14 @@ async function generate(view,retirement=null,probeAdmission=false){
       const state=await bounded(page.evaluate(()=>window.__realQuiz),'generation state',10000)
       Object.assign(record,state)
       if(state.settled&&(!state.retirement||state.retirement.settled)&&(!state.admission||state.admission.settled))break
-      if(!retirement){const poll=await api('get',{deck:view.deck.id});record.polls.push({status:poll.quiz.deck.status,questionCount:poll.quiz.questions.length,job:poll.quiz_job})}
+      if(!retirement){
+        const poll=await api('get',{deck:view.deck.id})
+        // Retain the observation before asserting, including malformed partial
+        // publication, so a failed run cannot erase the offending receipt.
+        record.polls.push({observedAt:Date.now(),status:poll.quiz.deck.status,
+          questionCount:poll.quiz.questions.length,storedQuestionCount:poll.quiz.deck.questionCount,job:poll.quiz_job})
+        assertQuizPublication(poll.quiz)
+      }
       await sleep(500)
     }
     assert.ok(record.events.length>0)
@@ -154,7 +164,17 @@ async function generate(view,retirement=null,probeAdmission=false){
       assert.ok(record.retirement?.settled);assert.equal(record.retirement.error,undefined)
       assert.ok(record.error,'Cancellation lost publication race: not accepted as cancellation proof')
       assert.equal(record.result,null);assert.ok(!record.events.some(e=>e.type==='done'))
-    }else{assert.equal(record.error,null);assert.ok(record.result);assert.equal(record.result.quiz.deck.status,'ready')}
+    }else{
+      assert.equal(record.error,null);assert.ok(record.result)
+      assertQuizPublication(record.result.quiz,{requireReady:true})
+      record.finalPersisted=await api('get',{deck:view.deck.id})
+      assertQuizPublication(record.finalPersisted.quiz,{requireReady:true})
+      assert.deepEqual(record.finalPersisted.quiz,record.result.quiz)
+      for(const poll of record.polls.filter(p=>p.status==='ready'))assert.equal(poll.questionCount,record.result.quiz.questions.length)
+      record.publicationCoverage=record.polls.some(p=>p.status!=='ready')
+        ?'non-ready observations contained zero questions; final ready count consistent'
+        :'timing-inconclusive: no non-ready poll observed; final ready count consistent'
+    }
     if(probeAdmission){
       assert.ok(record.admission?.settled);assert.equal(record.admission.error,null)
       assert.equal(record.admission.probes.length,4)

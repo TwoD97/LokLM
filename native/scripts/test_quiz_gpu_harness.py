@@ -1,6 +1,7 @@
 """Synthetic only: no Win32 calls, subprocess, compiler, model, UI or Argon2."""
 import contextlib
 import ctypes
+import hashlib
 import importlib.util
 import io
 import json
@@ -99,14 +100,50 @@ class SupervisorTests(unittest.TestCase):
         with patch.object(module,'sha',side_effect=AssertionError('hash')), \
              patch.object(module,'run_native',side_effect=AssertionError('runtime')), \
              patch.object(Path,'read_text',side_effect=AssertionError('read')), \
+             patch.object(Path,'read_bytes',side_effect=AssertionError('read')), \
              patch.object(Path,'mkdir',side_effect=AssertionError('write')), \
              patch.object(module.shutil,'which',return_value='NODE'), contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(module.main(['--build','C:/build','--fixture','C:/fixture','--output','C:/fresh',
                 '--model','C:/models/Qwen3.5-4B-Q4_K_M.gguf','--registry-index','0',
-                '--source-commit','a'*40,'--plan']),0)
+                '--source-commit','a'*40,'--build-manifest-sha256','b'*64,'--plan']),0)
         plan=json.loads(out.getvalue());self.assertFalse(plan['model_execution']);self.assertTrue(plan['requested_model_execution'])
         self.assertEqual(plan['timeout_seconds'],1245)
         self.assertNotIn('--import',plan['argv'])
+        self.assertEqual(plan['approved_build_manifest_sha256'],'b'*64)
+
+    def test_build_approval_binds_actual_dirty_source_map_not_only_head(self):
+        module=self.wrapper()
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'result.json'
+            receipt={'source_commit':'a'*40,'source_unchanged':True,'source_sha256':{'source.rs':'original'}}
+            raw=json.dumps(receipt).encode();path.write_bytes(raw)
+            approved=hashlib.sha256(raw).hexdigest()
+            self.assertEqual(module.approved_build(Path(directory),approved),receipt)
+            receipt['source_sha256']['source.rs']='dirty-but-unchanged-during-build'
+            path.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(RuntimeError,'approved SHA256'):
+                module.approved_build(Path(directory),approved)
+
+    def test_source_pins_reject_pre_admission_and_post_cleanup_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);source=root/'harness.py';source.write_text('reviewed')
+            pins={'harness.py':p.sha(source)};phase=p.Phase('model',('FAKE',),root,{})
+            source.write_text('changed before admission')
+            with patch.object(p,'run_owned',side_effect=AssertionError('must not launch')), \
+                 patch.object(p,'stage_runtime_dlls',side_effect=AssertionError('must not stage')), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(p.run_native(phase,root,root/'pre',model_execution=True,source_pins=pins),1)
+            source.write_text('reviewed')
+            def runtime(*args,**kwargs):
+                source.write_text('changed during run')
+                return {'state':'passed','model_execution':True,'owned_processes_after_cleanup':0}
+            with patch.object(p,'run_owned',side_effect=runtime),patch.object(p,'stage_runtime_dlls'), \
+                 patch.object(p,'job_api',return_value='mock'),contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(p.run_native(phase,root,root/'post',model_execution=True,source_pins=pins),1)
+            result=json.loads((root/'post/supervisor.json').read_text())
+            self.assertFalse(result['harness_source_unchanged'])
+            self.assertEqual(result['harness_source_sha256'],pins)
+            self.assertEqual(result['harness_source_sha256_after'],{'harness.py':p.sha(source)})
 
     def test_model_flag_and_longer_bound_preserve_owned_cleanup(self):
         api=FakeApi();child=FakeChild(api)
