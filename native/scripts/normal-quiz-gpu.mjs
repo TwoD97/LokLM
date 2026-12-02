@@ -56,6 +56,42 @@ function observeLoad(promise,receipt,persist){
     throw error
   })
 }
+async function closeOwnedApp(page,child,receipt,{dispatchMs=5000,exitMs=10000}={}){
+  receipt.closeTeardownObserved=false;receipt.closeTeardownAccepted=false;receipt.closeDispatched=false
+  if(!child||!Number.isSafeInteger(child.pid)||child.pid<=0)throw new Error('No matching spawned app child for close')
+  const pid=child.pid
+  receipt.closeChildPid=pid
+  if(child.exitCode!==null||child.signalCode!=null){
+    receipt.childExit={pid,code:child.exitCode,signal:child.signalCode??null,observedAt:Date.now(),observedVia:'child-process-state-before-close'}
+    throw new Error('Spawned app exited before close dispatch')
+  }
+  if(!page||page.isClosed())throw new Error('App page closed before close dispatch')
+  let onExit
+  const exited=new Promise(resolve=>{
+    onExit=(code,signal)=>{
+      receipt.childExit={pid,code,signal:signal??null,observedAt:Date.now(),observedVia:'spawned-child-exit-event'}
+      resolve(receipt.childExit)
+    }
+    // Subscribe before dispatch so immediate normal teardown cannot lose exit.
+    child.once('exit',onExit)
+  })
+  let dispatchError
+  try{
+    receipt.closeDispatched=true;receipt.closeRequestedAt=Date.now()
+    try{
+      await cleanupBound(page.evaluate(()=>window.__TAURI__.core.invoke('dispatch',{input:{action:'close'}})),'close dispatch',dispatchMs)
+    }catch(error){
+      dispatchError=error;receipt.closeDispatchError=String(error)
+      receipt.closeTeardownObserved=error?.message==='page.evaluate: Target page, context or browser has been closed'
+    }
+    const exit=await cleanupBound(exited,'app exit',exitMs)
+    if(child.pid!==pid||exit.pid!==pid||exit.code!==0||exit.signal!==null||child.exitCode!==0||child.signalCode!=null){
+      throw new Error('Matching spawned app did not confirm exit code 0 without signal')
+    }
+    if(dispatchError&&!receipt.closeTeardownObserved)throw dispatchError
+    receipt.closeTeardownAccepted=receipt.closeTeardownObserved
+  }finally{child.removeListener('exit',onExit)}
+}
 // END PURE LIFECYCLE HELPERS
 const persist=(name,value)=>cleanupBound(writeFile(join(output,name),JSON.stringify(value,null,2)),name,3000)
 async function bounded(promise,label,max=300000){
@@ -93,8 +129,7 @@ async function launch(){
 async function close(){
   const failures=[]
   async function attempt(promise,label,ms){try{await cleanupBound(promise,label,ms)}catch(error){failures.push(String(error))}}
-  if(page&&!page.isClosed())await attempt(page.evaluate(()=>window.__TAURI__.core.invoke('dispatch',{input:{action:'close'}})),'close dispatch',5000)
-  if(child&&child.exitCode===null)await attempt(new Promise(r=>child.once('exit',r)),'app exit',10000)
+  await attempt(closeOwnedApp(page,child,report),'owned app close',17000)
   if(browser)await attempt(browser.close(),'browser close',5000)
   child?.stdout?.unpipe(nativeLog);child?.stderr?.unpipe(nativeLog)
   if(nativeLog){await attempt(new Promise((resolve,reject)=>{nativeLog.once('error',reject);nativeLog.end(resolve)}),'native log close',2000);nativeLog.destroy()}

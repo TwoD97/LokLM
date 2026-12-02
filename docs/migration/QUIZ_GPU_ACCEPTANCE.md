@@ -268,3 +268,58 @@ output directory using the approved unchanged application manifest. Expect the
 exact owned picker to accept the pinned filename, then require an actual model
 load receipt before evaluating generation. Any next failure is new evidence;
 retain it rather than changing owner/control rules without its actual metadata.
+
+## r5 close teardown receipt correction (harness only)
+
+The original r5 report remains failed and untouched:
+`native/artifacts/quiz-gpu-20261202-r5/ui/result.json`, SHA256
+`6c87fdffc1cabddb078e73d45da93bf93e5d1fd5f96c9094da32c663f046fa9c`.
+It retained all four GPU workflow phases and an empty page-error list, then
+`cleanupError = Error: Error: page.evaluate: Target page, context or browser has been closed`.
+Its `native.log` is zero bytes (last-write UTC 2026-12-02 08:05:08); no child exit
+code was recorded. Supervisor cleanup reached zero owned processes after
+148.859 seconds. None of those facts establishes a graceful app exit code of 0,
+so this fix does not retrospectively upgrade r5 or its question quality.
+
+The existing no-model `normal-quiz.mjs` ignores close-dispatch rejections and only
+requires a non-null exit code. This GPU harness now uses a stricter independent
+helper: subscribe to the exact spawned child's exit event before issuing close,
+then accept the exact observed Playwright teardown message only when that child
+was live at dispatch and confirms exit code 0 without a signal. Both event data
+and the child object's final PID/exit state must agree. Prior app exit/page closure,
+foreign/changed child identity, nonzero or signal exit, dispatch/exit timeout,
+unrelated dispatch rejection, browser-detach failure and log-close failure remain
+failures. The bounded supervisor still owns final process-tree cleanup.
+
+New reports retain `closeChildPid`, `closeDispatched`, `closeRequestedAt`,
+`closeDispatchError` when present, `closeTeardownObserved`,
+`closeTeardownAccepted`, and `childExit` (PID, code, signal, timestamp, observation
+source). An observed teardown alone is not acceptance. Existing `gracefulClose`
+is true only after app, browser and log cleanup all finish successfully.
+
+Validation: `node --test --test-concurrency=1 native/scripts/test-quiz-gpu-lifecycle.mjs`
+passed 15 tests in 94.358 ms; `node --check native/scripts/normal-quiz-gpu.mjs`
+and scoped `git diff --check` passed. Tests execute the exact marked helper and
+outer close function with fake process/page/browser/log objects, without loading
+Playwright, the native app, a model or the GPU. No application, grammar, core,
+no-model harness or historical evidence changed.
+
+Working-byte hashes before → after:
+
+- `normal-quiz-gpu.mjs`:
+  `86275412c04661613a8c48927001eb31977f5c73f9737860d9453f8998d7dc30`
+  → `e3b12cc8cd1ae4cced4aa0573dd3214a9fcd29539a63d56075775b8899232abf`
+- `test-quiz-gpu-lifecycle.mjs`:
+  `763c7921b137ebd4db5f5623a9ac1273d41b960802f4fd42f93454b7b14b435e`
+  → `37b7ee0b3d60a4f1edfbcb8b5044b4404c966395cf8ba0ceb9210c7c5a4ce233`
+
+Manual testing remains scheduled separately:
+
+1. Run the existing GPU supervisor with an approved build/manifest and a fresh
+   output directory. Complete all workflow phases, then close normally. Expect a
+   matching spawned-child exit-0 receipt and either a normal close response or the
+   exact teardown message with `closeTeardownAccepted: true`.
+2. Inspect the final report and supervisor receipt. Any unrelated close failure,
+   nonzero exit, timeout or residual owned process must still fail the run. Review
+   generated question correctness independently; lifecycle acceptance does not
+   establish answer quality.
