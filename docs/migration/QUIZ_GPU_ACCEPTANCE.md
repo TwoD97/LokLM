@@ -20,18 +20,25 @@ GPU/picker APIs are changed. Only an explicitly assigned native/GPU slot may run
   bypass. Modern DirectUI/unsupported controls fail closed; actual compatibility
   remains untested. The helper is an owned descendant of the supervisor Job.
 - `native/scripts/supervise-quiz-gpu.py`: passed normal CUDA binary and explicit
-  full source commit, executable/model hashes, fresh output, explicit registered
+  full source commit plus coordinator-approved build-manifest SHA256,
+  executable/model hashes, fresh output, explicit registered
   CUDA device and 120–1800 second runtime budget. Uses the shared Job runner;
   no compiler probes/build or model downloads.
 - `native/scripts/preview_validation.py`: additive keyword arguments
   `run_owned(..., model_execution=False)` and
-  `run_native(..., model_execution=False, limit=NATIVE_LIMIT)`. Existing no-model
+  `run_native(..., model_execution=False, limit=NATIVE_LIMIT, source_pins=None)`. Existing no-model
   callers retain their flags, phase order, argv/env and bounds. Model supervision
   passes true explicitly, with a 45-second cleanup allowance beyond the inner
   deadline. Existing host RAM admission/stop thresholds and Job teardown remain.
+  Optional separate harness source pins are verified before admission and after
+  cleanup; a changed/missing source fails acceptance. The GPU wrapper pins its
+  own script, JS harness, pure assertions, picker, shared runner, pinned_rust and
+  Job helper. These current harness bytes are not called historical build bytes.
 - `native/scripts/test_quiz_gpu_harness.py`: pure/mock ownership, ambiguity,
   unsupported controls, filename readback failure, ownership change, deadline,
   plan purity and model flag/cleanup contracts.
+- `native/scripts/quiz-gpu-assertions.mjs` and its dedicated Node test: pure
+  non-ready atomic-publication and final ready-count checks, no app imports.
 
 ## Evidence and limits
 
@@ -42,6 +49,14 @@ registry index, loads generator through normal production IPC and the real OS
 picker, and retains the actual 33-layer load-placement report. Build manifest
 hash, source commit, inference/Quiz source hashes, native process log and complete
 parsed progress/response receipts identify the implementation used.
+The explicitly approved manifest hash binds the build receipt's actual source
+map, including any dirty-but-stable build inputs. HEAD and `source_unchanged`
+alone do not prove a clean build or bind those inputs to the named commit.
+The coordinator must review the concrete receipt before supplying its digest;
+this harness does not infer that approval from the commit label. The manifest is
+read/hash-checked as one byte snapshot in the supervisor and rechecked by the JS
+harness before app launch. Current harness before/after pins are recorded
+separately in `supervisor.json`.
 
 Normal Quiz IPC does not export the inference layer's per-decode GPU report. Its
 internal decode admission/proof checks are not independent instrumentation from
@@ -59,6 +74,12 @@ model-labelled correct answer, explanation and exact cited text go into
 Scoring selects the model's own `correctIndex`: this proves persistence/scoring
 mechanics only. It cannot prove the answer, distractors, explanation or language
 is correct. Success remains `mechanics_passed_quality_review_pending`.
+Every observed pending/generating/failed poll must expose zero questions and a
+zero stored question count; observations are retained before assertions. Ready
+polls and the final reply/fresh persisted read must have matching nonzero counts.
+A run with no non-ready observations is labelled timing-inconclusive, not
+atomic-visibility coverage. These sampled checks cannot prove the absence of an
+unobserved transient.
 
 During the EN generation's `starting` event the harness sends a stale-revision
 delete, foreign-workspace GPU selection, current-workspace selection and invalid
@@ -93,7 +114,7 @@ No broad quality/parity or performance claim follows from either harness.
 2. Inspect the side-effect-free plan:
 
    ```text
-   python -B native/scripts/supervise-quiz-gpu.py --build <passed-build> --fixture <prepared-fixture> --output <fresh-output> --model <absolute-known-Qwen3.5-4B-Q4_K_M.gguf> --registry-index <reviewed-index> --source-commit <full-build-source-commit> --seconds 1200 --plan
+   python -B native/scripts/supervise-quiz-gpu.py --build <passed-build> --fixture <prepared-fixture> --output <fresh-output> --model <absolute-known-Qwen3.5-4B-Q4_K_M.gguf> --registry-index <reviewed-index> --source-commit <full-build-source-commit> --build-manifest-sha256 <approved-result.json-SHA256> --seconds 1200 --plan
    ```
 
 3. In the granted slot, run that command without `--plan`. Expect the real owned
@@ -105,6 +126,8 @@ No broad quality/parity or performance claim follows from either harness.
    mechanics state, fixture unchanged, actual load report, DE/EN receipts,
    cancellation/lock records and every admission probe's overlap classification.
    An inconclusive overlap is still an open acceptance case.
+   Also require `harness_source_unchanged:true` and inspect its independent
+   before/after source maps against the reviewed harness revision.
 5. Review each quality JSON against the exact authored and cited source: language,
    stem, all four options, uniquely correct supported answer and explanation.
    Record a separate review artifact; do not alter captured model/source evidence.
@@ -113,14 +136,20 @@ No broad quality/parity or performance claim follows from either harness.
 
 ## Source-only checks
 
-Nine dedicated synthetic tests passed on the final run (0.011 seconds); no Win32 or
-subprocess calls were executed. Existing 17 shared supervision tests passed
-(0.080 seconds), including exact Translation phase argv/env/order and cleanup.
+Initial source commit `ab910afd` passed nine dedicated synthetic tests and 17
+shared tests. Independent source review then found the missing partial-publication
+assertion and the commit-only provenance gap; that historical source is preserved.
+The follow-up passed 11 dedicated synthetic tests (0.050 seconds), 17 shared
+tests (0.067 seconds), and five pure Node publication tests (90.9871 ms).
+No Win32 or subprocess calls were executed by those mocked tests. Shared checks
+include exact Translation phase argv/env/order and cleanup.
 Node syntax check passed; no app/model/provider was imported or executed by it.
 `git diff --check` also passed. No compiler/model/Argon2/native app was run.
 The shared runner's captured pre-edit SHA256 was
 `c43cc3f76896cf9fa118ec673613fdab0d754b138a51b1289e134852e8fd69af`;
-its new SHA256 is
+its initial `ab910afd` SHA256 was
 `43f7fbabba5c489cb4168146c5b0f6fb9c82b606ae21ba6c6d57d0085ef6245b`.
+After the reviewed source-pin follow-up it is
+`c947ea5805c1f8da6ffe8c1044a426e0fa1b485349df09bf3b3a9661ad7df1b8`.
 The unchanged seeded `normal-quiz.mjs` SHA256 is
 `619248e4c147000a34a9c1bc34cf5e682e56edbc0e4021d9c20f6649333425aa`.

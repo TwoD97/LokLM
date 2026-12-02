@@ -343,16 +343,29 @@ def stage_runtime_dlls(build):
             raise RuntimeError('Runtime DLL does not match accepted preview')
 
 
-def run_native(phase, build, output, *, model_execution=False, limit=NATIVE_LIMIT):
+def run_native(phase, build, output, *, model_execution=False, limit=NATIVE_LIMIT, source_pins=None):
     output = Path(output)
     output.mkdir()
     report = {'state': 'starting', 'model_execution': model_execution, 'command': list(phase.argv)}
+    source_pins = dict(source_pins or {})
+    if source_pins:
+        report['harness_source_sha256'] = source_pins
     try:
+        if any(sha(phase.cwd / path) != digest for path, digest in source_pins.items()):
+            raise RuntimeError('Harness source changed before native admission')
         stage_runtime_dlls(build)
         report.update(run_owned((phase,), output, job_api(phase.cwd), limit=limit,
                                 quiescent=True, model_execution=model_execution))
     except BaseException as exc:
         report.update(state='failed', error=str(exc))
+    if source_pins:
+        try:
+            after = {path: sha(phase.cwd / path) for path in source_pins}
+            report.update(harness_source_sha256_after=after, harness_source_unchanged=after == source_pins)
+            if after != source_pins:
+                report.update(state='failed', source_error='Harness source changed during native acceptance')
+        except BaseException as exc:
+            report.update(state='failed', harness_source_unchanged=False, source_error=str(exc))
     (output / 'supervisor.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
     return 0 if report['state'] == 'passed' else 1
