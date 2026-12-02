@@ -37,8 +37,9 @@ original grammar declares stem, options, correct_index, explanation, then
 source_chunk_ids. The follow-up serializer preserves every schema value but
 writes these five properties in that original order; it rejects property-set
 drift. The native compiler test now checks both value equivalence and emitted
-rule order. An independent source review found no blocker. Compiler/runtime
-validation is pending in a new build; r10 and r5 remain historical artifacts.
+rule order. An independent source review found no blocker. The r11 compiler checks and r6 runtime phases passed; r10 and r5 remain
+historical artifacts. The separate factual result is recorded in
+QUIZ_GPU_RESULTS_20261202.md.
 
 The r5 actual model run produced eleven questions, but independent review found
 only five correct answer keys. Changing emission order restores original

@@ -79,3 +79,43 @@ facts. These results do not meet factual release acceptance.
 Exact selected synthetic artifacts and SHA256 inventories are retained under
 r5, build-r10 and normal-r2. No encrypted vault, browser profile or private
 model text is included. Original input fixtures and prior results are unchanged.
+
+## Original-order r11 build and r6 follow-up
+
+Source e9db2d207148a95b7ff40eb26b412832b09e0a05 passed the same 59 core,
+2 host UI, 32 inference and 17 desktop tests, strict application Clippy,
+release WASM and normal CUDA build in 256.563 seconds. Sources stayed fixed,
+old preview stayed unchanged and zero build processes remained. New normal
+executable: 57,162,240 bytes, SHA256
+b2a56aa20940ed3f0b3552579f781c038dec2cf4f00ff860948bade83a5cb72e.
+Build manifest SHA256:
+2803831218626eb91645c0ed2026270e416aaf36c3f62fe4d71134b41c3df4b3.
+Normal UI r3 passed all six phases in 18.532 seconds with an inspected readable
+results screenshot and zero owned processes. The coordinator resumed after a
+host pause by inspecting these completed jobs; no build was repeated.
+
+Actual GPU r6 passed all four runtime phases in 123.531 seconds. The helper
+observed the same spawned child exit with code zero/no signal, so the exact
+post-close page teardown was accepted with explicit evidence. Source pins stayed
+unchanged and zero owned processes remained. No other teardown exception was
+ignored. English and German generation, source links, persisted scoring,
+cancellation and lock retirement all completed.
+
+Independent factual review is 7/9 fully supported questions (English 5/5,
+German 2/4). All nine answer keys point at the intended primary fact, but that
+coarse measure is insufficient: German question 9 invents coordinator duties,
+and question 10 calls Saturday the day after a Thursday review. Both selected
+options are invalid as complete statements. Explanations/citations are grounded;
+there are no repeated tested facts. English covers five of six source facts;
+German targets four of six but only two yield fully supported questions.
+
+This is a same-source, single-run observation following the original-order
+repair, not statistical proof of improvement or attribution to one change.
+R5's 5/11 result remains intact. No heuristic answer-key rewriting was added.
+Factual quality, wider document coverage, GTX1080Ti performance and full rewrite
+acceptance remain open. No new installer was produced by this validation.
+
+Evidence is under build-r11, normal-r3 and r6 with exact hash inventories.
+The independent r6 quality review SHA256 is
+728da51121a3d74d66b0eac1d9cfe864c8389859feb22804af2f07851c326c3e.
+It preserves both coarse key alignment and strict complete-answer validity.
