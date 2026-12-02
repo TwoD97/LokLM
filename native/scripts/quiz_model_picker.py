@@ -62,8 +62,15 @@ class Win32:
         return value.value
 
     def text(self, hwnd, method='GetWindowTextW'):
-        buf = ctypes.create_unicode_buffer(32768)
-        getattr(self.u, method)(hwnd, buf, len(buf)); return buf.value
+        # GetClassNameW rejects a 32768-character buffer (ERROR_INSUFFICIENT_BUFFER).
+        # A failed class read must not silently look like an absent dialog.
+        buf = ctypes.create_unicode_buffer(512 if method == 'GetClassNameW' else 32768)
+        ctypes.set_last_error(0)
+        count = getattr(self.u, method)(hwnd, buf, len(buf))
+        error = ctypes.get_last_error()
+        if (not count and (error or method == 'GetClassNameW')) or count >= len(buf) - 1:
+            raise RuntimeError(f'{method} failed or truncated (error {error})')
+        return buf.value
 
     def chain(self, hwnd, owner=False):
         result = []; seen = {hwnd}

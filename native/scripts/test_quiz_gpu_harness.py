@@ -28,6 +28,21 @@ def controls():
 
 
 class PickerTests(unittest.TestCase):
+    def test_class_read_uses_bounded_buffer_and_surfaces_failure(self):
+        class Api:
+            def GetClassNameW(self, hwnd, buf, size):
+                self.size = size
+                buf.value = 'Static'
+                return 6
+        api = Api()
+        holder = type('Holder', (), {'u': api})()
+        with patch.object(ctypes, 'set_last_error', create=True), patch.object(ctypes, 'get_last_error', return_value=0, create=True):
+            self.assertEqual(picker.Win32.text(holder, 1, 'GetClassNameW'), 'Static')
+            self.assertEqual(api.size, 512)
+            with patch.object(api, 'GetClassNameW', return_value=0):
+                with self.assertRaisesRegex(RuntimeError, 'GetClassNameW failed'):
+                    picker.Win32.text(holder, 1, 'GetClassNameW')
+
     def test_win32_enumeration_checks_pid_before_reading_any_foreign_title(self):
         api=object.__new__(picker.Win32);api.owned_pid=42;api.callback=lambda callback:callback
         api.pid=lambda hwnd:42 if hwnd==2 else 99
