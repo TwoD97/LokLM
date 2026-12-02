@@ -1,0 +1,1362 @@
+{
+  "deck": 3,
+  "language": "de",
+  "retirement": null,
+  "events": [
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 1,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 2,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 3,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 4,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "deckId": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "done",
+      "workspace": 1
+    }
+  ],
+  "polls": [
+    {
+      "observedAt": 1796227648799,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227649312,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227649826,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227650331,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227650850,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227651357,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227651873,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227652390,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227652906,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227653424,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227653940,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227654460,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227654965,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227655485,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227656003,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227656521,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227657040,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227657559,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227658080,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227658598,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227659118,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227659635,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227660141,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227660645,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227661164,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227661682,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227662199,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227662704,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227663209,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227663725,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227664241,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227664755,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227665273,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227665791,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227666310,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227666828,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227667347,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227667865,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227668385,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227668904,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227669418,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227669938,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227670457,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227670976,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227671494,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227672013,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227672534,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227673048,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227673565,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227674083,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227674595,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227675109,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227675623,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227676129,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227676638,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227677153,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227677666,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227678182,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227678697,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227679208,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227679717,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227680233,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227680744,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227681260,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227681776,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227682296,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227682809,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227683325,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227683845,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227684365,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227684885,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227685402,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227685909,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227686427,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227686941,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227687459,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227687979,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227688498,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227689016,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227689521,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227690040,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227690556,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227691071,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227691577,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227692097,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227692614,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227693133,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227693648,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227694164,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796227694682,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    }
+  ],
+  "startedAt": "2026-12-02T16:07:28.792Z",
+  "settled": true,
+  "result": {
+    "epoch": 0,
+    "operation": 2,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796227648,
+        "documentIds": [
+          4
+        ],
+        "error": null,
+        "id": 3,
+        "language": "de",
+        "name": "Real de Quiz",
+        "questionCount": 4,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Das Material besagt explizit: 'Der Koordinator heißt Jan'. Die anderen Rollen (Projektleiter, Budgetverantwortlicher, Raumverantwortlicher) werden im Text nicht erwähnt.",
+          "id": 9,
+          "options": [
+            "Der Projektleiter, der die endgültige Lieferung koordiniert.",
+            "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+            "Der Budgetverantwortliche, der die Finanzmittel verwaltet.",
+            "Der Raumverantwortliche, der die Meeting-Orte bereitstellt."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-62-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 2,
+          "deckId": 3,
+          "explanation": "Der Text gibt an: 'Die endgültige Lieferung erfolgt am Samstag'. Der Projektstart ist am Mittwoch und die Prüfung am Donnerstag.",
+          "id": 10,
+          "options": [
+            "Am Mittwoch, dem Projektstarttag.",
+            "Am Donnerstag, dem Prüfungstag.",
+            "Am Samstag, dem Tag nach der Prüfung.",
+            "Am Sonntag, dem Tag nach der Lieferung."
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Wie lautet der genaue Termin für die endgültige Lieferung des BETA-62-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 3,
+          "explanation": "Laut Dokument trifft sich das Team 'in Raum 305'.",
+          "id": 11,
+          "options": [
+            "Im Raum 305.",
+            "Im Raum 405.",
+            "Im Raum 205.",
+            "Im Raum 105."
+          ],
+          "ordinal": 2,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "In welchem Raum findet sich das Team für die Besprechungen des BETA-62-Projekts zusammen?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Das Material listet das Budget als '900 Euro' auf.",
+          "id": 12,
+          "options": [
+            "800 Euro.",
+            "900 Euro.",
+            "1.000 Euro.",
+            "1.100 Euro."
+          ],
+          "ordinal": 3,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welcher Betrag ist als Budget für das BETA-62-Projekt festgelegt?",
+          "themeTitle": "BETA-62-Projekt"
+        }
+      ],
+      "revision": "dd9f601718f4cd19ae10e0a6c9ad0939d49565dc6bbc7f38ac5cc7afe5d06afb"
+    },
+    "workspace": 1
+  },
+  "error": null,
+  "admission": null,
+  "finalPersisted": {
+    "epoch": 0,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796227648,
+        "documentIds": [
+          4
+        ],
+        "error": null,
+        "id": 3,
+        "language": "de",
+        "name": "Real de Quiz",
+        "questionCount": 4,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Das Material besagt explizit: 'Der Koordinator heißt Jan'. Die anderen Rollen (Projektleiter, Budgetverantwortlicher, Raumverantwortlicher) werden im Text nicht erwähnt.",
+          "id": 9,
+          "options": [
+            "Der Projektleiter, der die endgültige Lieferung koordiniert.",
+            "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+            "Der Budgetverantwortliche, der die Finanzmittel verwaltet.",
+            "Der Raumverantwortliche, der die Meeting-Orte bereitstellt."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-62-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 2,
+          "deckId": 3,
+          "explanation": "Der Text gibt an: 'Die endgültige Lieferung erfolgt am Samstag'. Der Projektstart ist am Mittwoch und die Prüfung am Donnerstag.",
+          "id": 10,
+          "options": [
+            "Am Mittwoch, dem Projektstarttag.",
+            "Am Donnerstag, dem Prüfungstag.",
+            "Am Samstag, dem Tag nach der Prüfung.",
+            "Am Sonntag, dem Tag nach der Lieferung."
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Wie lautet der genaue Termin für die endgültige Lieferung des BETA-62-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 3,
+          "explanation": "Laut Dokument trifft sich das Team 'in Raum 305'.",
+          "id": 11,
+          "options": [
+            "Im Raum 305.",
+            "Im Raum 405.",
+            "Im Raum 205.",
+            "Im Raum 105."
+          ],
+          "ordinal": 2,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "In welchem Raum findet sich das Team für die Besprechungen des BETA-62-Projekts zusammen?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Das Material listet das Budget als '900 Euro' auf.",
+          "id": 12,
+          "options": [
+            "800 Euro.",
+            "900 Euro.",
+            "1.000 Euro.",
+            "1.100 Euro."
+          ],
+          "ordinal": 3,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welcher Betrag ist als Budget für das BETA-62-Projekt festgelegt?",
+          "themeTitle": "BETA-62-Projekt"
+        }
+      ],
+      "revision": "dd9f601718f4cd19ae10e0a6c9ad0939d49565dc6bbc7f38ac5cc7afe5d06afb"
+    },
+    "quiz_job": null,
+    "quiz_language": "de",
+    "workspace": 1
+  },
+  "publicationCoverage": "non-ready observations contained zero questions; final ready count consistent"
+}

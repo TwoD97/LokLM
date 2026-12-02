@@ -1,0 +1,18 @@
+{
+  "supervisor.json": "125aef9ded113be80fcccf84b09eba322bf72855f0c7f6d16254793c6cdc10a6",
+  "ui/result.json": "25fe1c43fcca769592c06e0cd390c6c1f9292dd705043728d7c542284edc2ae0",
+  "ui/picker.json": "11c044c6e2b783fe1ff425c0601359829468432b22d26d8e7b8f8be128489f4c",
+  "ui/load-model.json": "6976d798cfbb886ca1bfabbc5d83104484e098450a6540b4b570b36b6b569446",
+  "ui/source-en.json": "625257044357aec923d64ba4036d22b4b30f5318f5a8c7255b6c66168a41d158",
+  "ui/source-de.json": "8a0b9bf28b8c6df7ad28dab18c02a0e5893f0f04f269c675da7ac38596b0ff2c",
+  "ui/generation-2.json": "aa022ab87af1545e26ab3dfd4e063b6a59b32c8bebe93cbe346a2030fcbad6b1",
+  "ui/generation-3.json": "fc9dd0f3f32b2becf76f0184160ec1a7d0770ae01480eb2f03f104a3fe308fd2",
+  "ui/generation-4.json": "0fda7b1b271696b0ee5e2b08d3fdcc9913a499439d723bd62958d4b280ed5da9",
+  "ui/generation-5.json": "17b8fed948981bb7729da5da35377b76487b39c129aafd4eda5ce5ee0e16eef1",
+  "ui/quality-review-en.json": "7c5e5d2befac718282b05dfec59458dea15f3586cf9337cacac10934f3cfe10d",
+  "ui/quality-review-de.json": "66a0296d7ecfdab1d4a6e5dfa00709710f8c59ce2cfe340aee0314997b660c67",
+  "ui/score-en.json": "230b45ffea07cd44424b7389d97b82e19a1c01adf4f77e94cc8544d12fa2a6b9",
+  "ui/score-de.json": "074c7d6bf1385b75f660a968e5962faa6ce611beed7781ef62b049d04054c712",
+  "ui/quiz-after-retirement.png": "b521933ef49272247c9eac7c1bc3da67d125110bb9729ce6cf13314d002c5110",
+  "independent-quality-review.json": "728da51121a3d74d66b0eac1d9cfe864c8389859feb22804af2f07851c326c3e"
+}

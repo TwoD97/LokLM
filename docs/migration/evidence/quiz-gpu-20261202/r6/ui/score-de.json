@@ -1,0 +1,68 @@
+{
+  "receipt": {
+    "answers": [
+      {
+        "correct": true,
+        "questionId": 9,
+        "selectedIndex": 1
+      },
+      {
+        "correct": true,
+        "questionId": 10,
+        "selectedIndex": 2
+      },
+      {
+        "correct": true,
+        "questionId": 11,
+        "selectedIndex": 0
+      },
+      {
+        "correct": true,
+        "questionId": 12,
+        "selectedIndex": 1
+      }
+    ],
+    "deckId": 3,
+    "finishedAt": 1796227695,
+    "id": 2,
+    "score": 4,
+    "startedAt": 1796227695
+  },
+  "history": {
+    "items": [
+      {
+        "answers": [
+          {
+            "correct": true,
+            "questionId": 9,
+            "selectedIndex": 1
+          },
+          {
+            "correct": true,
+            "questionId": 10,
+            "selectedIndex": 2
+          },
+          {
+            "correct": true,
+            "questionId": 11,
+            "selectedIndex": 0
+          },
+          {
+            "correct": true,
+            "questionId": 12,
+            "selectedIndex": 1
+          }
+        ],
+        "deckId": 3,
+        "finishedAt": 1796227695,
+        "id": 2,
+        "score": 4,
+        "startedAt": 1796227695
+      }
+    ],
+    "offset": 0,
+    "pageSize": 50,
+    "total": 1
+  },
+  "scope": "Answers use model-labelled correctIndex; verifies scoring/persistence only, not correctness"
+}

@@ -1,0 +1,58 @@
+{
+  "state": "passed",
+  "model_execution": true,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\normal-quiz-gpu.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-native-validation-20261202-r11",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-fixture-20261202-r1",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-gpu-20261202-r6\\ui",
+    "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+    "0"
+  ],
+  "harness_source_sha256": {
+    "native/scripts/supervise-quiz-gpu.py": "ffca719f539e9d1ce7404e8b14de8571807dc8766f3309aa84d1d97f8b2a1c67",
+    "native/scripts/normal-quiz-gpu.mjs": "e3b12cc8cd1ae4cced4aa0573dd3214a9fcd29539a63d56075775b8899232abf",
+    "native/scripts/quiz-gpu-assertions.mjs": "2f08d242da69f79cc687a127495897e942b8c33c92f355dff543e8acafee007e",
+    "native/scripts/quiz_model_picker.py": "6f4a016b1641b9e3a688e1cb47ddc03328bd7850c1a2c4cc6a60f1f9d9b674f1",
+    "native/scripts/preview_validation.py": "fbf997e142e69d49957c1282cc92516a8198614c6f6f718133ae542a2c40b1d8",
+    "native/scripts/pinned_rust.py": "35b9d6210f10fe5cebe0778d1eaad9e94d159f2f43b79fd0c3723442e7302b24",
+    "docs/migration/evidence/gpu-document-integration-20261125/supervisor-helpers/job_api.py": "620c298d490ad95486e25cf303fafa33d46e796972d6386702cd401e4df5bcf9"
+  },
+  "phases": [
+    {
+      "name": "quiz-real-model",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\normal-quiz-gpu.mjs",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-native-validation-20261202-r11",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-fixture-20261202-r1",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-gpu-20261202-r6\\ui",
+        "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+        "0"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 123.531
+    }
+  ],
+  "execution_state": {
+    "requested_flags": 2147483649,
+    "previous_flags": 2147483648,
+    "restored": true,
+    "prevents_manual_sleep": false
+  },
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 123.531,
+  "harness_source_sha256_after": {
+    "native/scripts/supervise-quiz-gpu.py": "ffca719f539e9d1ce7404e8b14de8571807dc8766f3309aa84d1d97f8b2a1c67",
+    "native/scripts/normal-quiz-gpu.mjs": "e3b12cc8cd1ae4cced4aa0573dd3214a9fcd29539a63d56075775b8899232abf",
+    "native/scripts/quiz-gpu-assertions.mjs": "2f08d242da69f79cc687a127495897e942b8c33c92f355dff543e8acafee007e",
+    "native/scripts/quiz_model_picker.py": "6f4a016b1641b9e3a688e1cb47ddc03328bd7850c1a2c4cc6a60f1f9d9b674f1",
+    "native/scripts/preview_validation.py": "fbf997e142e69d49957c1282cc92516a8198614c6f6f718133ae542a2c40b1d8",
+    "native/scripts/pinned_rust.py": "35b9d6210f10fe5cebe0778d1eaad9e94d159f2f43b79fd0c3723442e7302b24",
+    "docs/migration/evidence/gpu-document-integration-20261125/supervisor-helpers/job_api.py": "620c298d490ad95486e25cf303fafa33d46e796972d6386702cd401e4df5bcf9"
+  },
+  "harness_source_unchanged": true
+}

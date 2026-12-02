@@ -1,0 +1,39 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\normal-quiz.mjs",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-native-validation-20261202-r11",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-fixture-20261202-r1",
+    "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-normal-20261202-r3\\ui"
+  ],
+  "phases": [
+    {
+      "name": "native-acceptance",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--import",
+        "file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\scripts\\normal-quiz.mjs",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-native-validation-20261202-r11",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-fixture-20261202-r1",
+        "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-normal-20261202-r3\\ui"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 18.532
+    }
+  ],
+  "execution_state": {
+    "requested_flags": 2147483649,
+    "previous_flags": 2147483648,
+    "restored": true,
+    "prevents_manual_sleep": false
+  },
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 18.532
+}

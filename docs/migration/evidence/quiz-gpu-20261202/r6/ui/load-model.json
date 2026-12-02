@@ -1,0 +1,113 @@
+{
+  "state": "resolved",
+  "requestedAt": 1796227582492,
+  "workspace": 1,
+  "gpuRevision": 3,
+  "settledAt": 1796227611916,
+  "value": {
+    "message": "Model loaded",
+    "status": {
+      "backup": false,
+      "epoch": 0,
+      "gpu": {
+        "acceptance": "gpu_runtime_validation_pending",
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "devices": [
+          {
+            "description": "NVIDIA GeForce RTX 5090",
+            "device": {
+              "backend": "cuda",
+              "registry_index": 0
+            },
+            "free_bytes": 32499564544,
+            "hardware_id": "0000:01:00.0",
+            "integrated": false,
+            "memory_is_reserved": false,
+            "name": "CUDA0",
+            "total_bytes": 34162343936
+          }
+        ],
+        "inventory_current": true,
+        "loaded": {
+          "embedding": null,
+          "generator": {
+            "allocated_weight_bytes": 2729969664,
+            "device": {
+              "backend": "cuda",
+              "registry_index": 0
+            },
+            "execution_proof": "not_reported_by_status",
+            "full_offload_proven": false,
+            "name": "CUDA0",
+            "observation": "load_placement",
+            "requested_layers": 33,
+            "weight_regions": 426
+          },
+          "reranker": null
+        },
+        "revision": 3,
+        "selected": {
+          "backend": "cuda",
+          "registry_index": 0
+        }
+      },
+      "models": {
+        "embedding": false,
+        "generator": true,
+        "reranker": false
+      },
+      "registered": true,
+      "settings": {
+        "autoLockMinutes": 15,
+        "theme": "system"
+      },
+      "unlocked": true,
+      "workspace": 1,
+      "workspaces": [
+        {
+          "id": 1,
+          "name": "Synthetic DE/EN"
+        }
+      ]
+    }
+  }
+}

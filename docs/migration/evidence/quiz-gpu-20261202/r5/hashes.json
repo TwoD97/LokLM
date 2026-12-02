@@ -12,5 +12,7 @@
   "ui/score-en.json": "bf5d8a37bb6ed9472deb09c11d95e193e906d13720cfd98ba8b3d33ce0f24789",
   "ui/score-de.json": "faa4ade2685c60ebd66c5fc9b1784d912bc6a1b33aee9e46071c8ffbc0ccf326",
   "ui/quiz-after-retirement.png": "1be08a8d55b048711fb6841e5460350112c6b0688c8690e8cb7ead53304beeb5",
-  "independent-quality-review.json": "166a563215a849bee7db90f05af213fa99c5990b9b4a0ccc0058b427262135e3"
+  "independent-quality-review.json": "166a563215a849bee7db90f05af213fa99c5990b9b4a0ccc0058b427262135e3",
+  "ui/source-en.json": "937a7e1eb7ec862386c9011ec39c35f8dbda740786cefb5ca84e7af48679c4b8",
+  "ui/source-de.json": "da9b907e3df87ad8904663cb2f34d3f111ce5ad323316bd353694edf637fb22a"
 }

@@ -1,0 +1,339 @@
+{
+  "language": "de",
+  "sourceText": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.\n",
+  "questions": [
+    {
+      "question": {
+        "correctIndex": 1,
+        "deckId": 3,
+        "explanation": "Das Material besagt explizit: 'Der Koordinator heißt Jan'. Die anderen Rollen (Projektleiter, Budgetverantwortlicher, Raumverantwortlicher) werden im Text nicht erwähnt.",
+        "id": 9,
+        "options": [
+          "Der Projektleiter, der die endgültige Lieferung koordiniert.",
+          "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+          "Der Budgetverantwortliche, der die Finanzmittel verwaltet.",
+          "Der Raumverantwortliche, der die Meeting-Orte bereitstellt."
+        ],
+        "ordinal": 0,
+        "sourceChunkIds": [
+          4
+        ],
+        "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-62-Projekts?",
+        "themeTitle": "BETA-62-Projekt"
+      },
+      "selectedModelAnswer": "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 4,
+                "document_id": 4,
+                "heading_path": [
+                  "BETA-62-Projekt"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+                "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+                "title": "Synthetic Quiz GPU de (de).md"
+              }
+            ],
+            "document": {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "1c744890824d864e45a49d63f13f5e8dc91fa76cba7020df71ae7edddc2fab57",
+            "document_id": 4,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 4,
+            "document_id": 4,
+            "heading_path": [
+              "BETA-62-Projekt"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+            "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+            "title": "Synthetic Quiz GPU de (de).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    },
+    {
+      "question": {
+        "correctIndex": 2,
+        "deckId": 3,
+        "explanation": "Der Text gibt an: 'Die endgültige Lieferung erfolgt am Samstag'. Der Projektstart ist am Mittwoch und die Prüfung am Donnerstag.",
+        "id": 10,
+        "options": [
+          "Am Mittwoch, dem Projektstarttag.",
+          "Am Donnerstag, dem Prüfungstag.",
+          "Am Samstag, dem Tag nach der Prüfung.",
+          "Am Sonntag, dem Tag nach der Lieferung."
+        ],
+        "ordinal": 1,
+        "sourceChunkIds": [
+          4
+        ],
+        "stem": "Wie lautet der genaue Termin für die endgültige Lieferung des BETA-62-Projekts?",
+        "themeTitle": "BETA-62-Projekt"
+      },
+      "selectedModelAnswer": "Am Samstag, dem Tag nach der Prüfung.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 4,
+                "document_id": 4,
+                "heading_path": [
+                  "BETA-62-Projekt"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+                "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+                "title": "Synthetic Quiz GPU de (de).md"
+              }
+            ],
+            "document": {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "1c744890824d864e45a49d63f13f5e8dc91fa76cba7020df71ae7edddc2fab57",
+            "document_id": 4,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 4,
+            "document_id": 4,
+            "heading_path": [
+              "BETA-62-Projekt"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+            "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+            "title": "Synthetic Quiz GPU de (de).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    },
+    {
+      "question": {
+        "correctIndex": 0,
+        "deckId": 3,
+        "explanation": "Laut Dokument trifft sich das Team 'in Raum 305'.",
+        "id": 11,
+        "options": [
+          "Im Raum 305.",
+          "Im Raum 405.",
+          "Im Raum 205.",
+          "Im Raum 105."
+        ],
+        "ordinal": 2,
+        "sourceChunkIds": [
+          4
+        ],
+        "stem": "In welchem Raum findet sich das Team für die Besprechungen des BETA-62-Projekts zusammen?",
+        "themeTitle": "BETA-62-Projekt"
+      },
+      "selectedModelAnswer": "Im Raum 305.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 4,
+                "document_id": 4,
+                "heading_path": [
+                  "BETA-62-Projekt"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+                "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+                "title": "Synthetic Quiz GPU de (de).md"
+              }
+            ],
+            "document": {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "1c744890824d864e45a49d63f13f5e8dc91fa76cba7020df71ae7edddc2fab57",
+            "document_id": 4,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 4,
+            "document_id": 4,
+            "heading_path": [
+              "BETA-62-Projekt"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+            "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+            "title": "Synthetic Quiz GPU de (de).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    },
+    {
+      "question": {
+        "correctIndex": 1,
+        "deckId": 3,
+        "explanation": "Das Material listet das Budget als '900 Euro' auf.",
+        "id": 12,
+        "options": [
+          "800 Euro.",
+          "900 Euro.",
+          "1.000 Euro.",
+          "1.100 Euro."
+        ],
+        "ordinal": 3,
+        "sourceChunkIds": [
+          4
+        ],
+        "stem": "Welcher Betrag ist als Budget für das BETA-62-Projekt festgelegt?",
+        "themeTitle": "BETA-62-Projekt"
+      },
+      "selectedModelAnswer": "900 Euro.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 4,
+                "document_id": 4,
+                "heading_path": [
+                  "BETA-62-Projekt"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+                "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+                "title": "Synthetic Quiz GPU de (de).md"
+              }
+            ],
+            "document": {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "1c744890824d864e45a49d63f13f5e8dc91fa76cba7020df71ae7edddc2fab57",
+            "document_id": 4,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 4,
+            "document_id": 4,
+            "heading_path": [
+              "BETA-62-Projekt"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:2135602f-b4ce-416d-9f65-34db12a05a85.md",
+            "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+            "title": "Synthetic Quiz GPU de (de).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    }
+  ],
+  "qualityAccepted": false
+}

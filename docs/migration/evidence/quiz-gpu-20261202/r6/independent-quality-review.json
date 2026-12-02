@@ -1,0 +1,522 @@
+{
+  "version": "quiz-r6-independent-factual-review-v1",
+  "reviewer": "translation_review",
+  "review_date": "2026-12-02",
+  "status": "mechanics_passed_factual_quality_not_accepted",
+  "quality_accepted": false,
+  "source_sha256": {
+    "native/artifacts/quiz-gpu-20261202-r6/supervisor.json": "125aef9ded113be80fcccf84b09eba322bf72855f0c7f6d16254793c6cdc10a6",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/result.json": "25fe1c43fcca769592c06e0cd390c6c1f9292dd705043728d7c542284edc2ae0",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/source-en.json": "625257044357aec923d64ba4036d22b4b30f5318f5a8c7255b6c66168a41d158",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/source-de.json": "8a0b9bf28b8c6df7ad28dab18c02a0e5893f0f04f269c675da7ac38596b0ff2c",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/quality-review-en.json": "7c5e5d2befac718282b05dfec59458dea15f3586cf9337cacac10934f3cfe10d",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/quality-review-de.json": "66a0296d7ecfdab1d4a6e5dfa00709710f8c59ce2cfe340aee0314997b660c67",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/generation-2.json": "aa022ab87af1545e26ab3dfd4e063b6a59b32c8bebe93cbe346a2030fcbad6b1",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/generation-3.json": "fc9dd0f3f32b2becf76f0184160ec1a7d0770ae01480eb2f03f104a3fe308fd2",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/generation-4.json": "0fda7b1b271696b0ee5e2b08d3fdcc9913a499439d723bd62958d4b280ed5da9",
+    "native/artifacts/quiz-gpu-20261202-r6/ui/generation-5.json": "17b8fed948981bb7729da5da35377b76487b39c129aafd4eda5ce5ee0e16eef1",
+    "native/artifacts/quiz-gpu-20261202-r5/ui/source-en.json": "937a7e1eb7ec862386c9011ec39c35f8dbda740786cefb5ca84e7af48679c4b8",
+    "native/artifacts/quiz-gpu-20261202-r5/ui/source-de.json": "da9b907e3df87ad8904663cb2f34d3f111ce5ad323316bd353694edf637fb22a",
+    "native/artifacts/quiz-gpu-20261202-r5/ui/quality-review-en.json": "60c69687327e76882c78cde3d10272b3c4de23e6e842e70e71b21f2f2f80484b",
+    "native/artifacts/quiz-gpu-20261202-r5/ui/quality-review-de.json": "80ec1b51a9c531a5ca1b115bdf5b0c7555d58224bd44af08066c03d993ca026a"
+  },
+  "sources_unchanged_after_review": true,
+  "mechanics_context": {
+    "supervisor_state": "passed",
+    "elapsed_seconds": 123.531,
+    "owned_processes_after_cleanup": 0,
+    "ui_state": "mechanics_passed_quality_review_pending",
+    "phases": [
+      "normal-CUDA-discover-select-owned-picker-load",
+      "real-DE-EN-generation-citations-persisted-score-review-pending",
+      "actual-cancel-unit-announcement-no-ready-publication",
+      "actual-lock-unit-announcement-no-ready-publication"
+    ],
+    "closeTeardownObserved": true,
+    "closeTeardownAccepted": true,
+    "childExit": {
+      "pid": 47660,
+      "code": 0,
+      "signal": null,
+      "observedAt": 1796227697760,
+      "observedVia": "spawned-child-exit-event"
+    },
+    "note": "Completion/retirement context retained; this review makes no new model or UI execution claim."
+  },
+  "metric_definitions": {
+    "primary_fact_key_alignment": "Selected index contains the intended core fact, ignoring additional assertions. This is diagnostic only and is NOT MCQ validity.",
+    "fully_supported_mcq": "Exactly one complete option answers the stem using only source-supported facts, the model key selects it, and explanation/citation are grounded."
+  },
+  "summary": {
+    "questions": 9,
+    "primary_fact_keys_aligned": 9,
+    "fully_supported_mcqs": 7,
+    "invalid_mcqs": 2,
+    "en": {
+      "questions": 5,
+      "fully_supported": 5
+    },
+    "de": {
+      "questions": 4,
+      "fully_supported": 2
+    },
+    "explanations_factually_grounded": 9,
+    "entire_selected_answers_explained": 7,
+    "citations_match_source": 9,
+    "language_correct": 9,
+    "within_deck_semantic_duplicates": 0,
+    "within_deck_normalized_stem_duplicates": 0
+  },
+  "questions": [
+    {
+      "language": "en",
+      "question_id": 4,
+      "ordinal": 0,
+      "stem": "According to the ALPHA-47 project description, on which day does the team's final delivery occur?",
+      "options": [
+        "Monday",
+        "Tuesday",
+        "Thursday",
+        "Friday"
+      ],
+      "model_correct_index": 3,
+      "selected_answer": "Friday",
+      "primary_fact_expected_index": 3,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        3
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "The source material explicitly states: 'The final delivery is on Friday.'",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "delivery_friday",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "en",
+      "question_id": 5,
+      "ordinal": 1,
+      "stem": "Who is identified as the coordinator of the ALPHA-47 project?",
+      "options": [
+        "Mira",
+        "The team",
+        "The budget officer",
+        "The project manager"
+      ],
+      "model_correct_index": 0,
+      "selected_answer": "Mira",
+      "primary_fact_expected_index": 0,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        0
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "The text specifies: 'Its coordinator is Mira.'",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "coordinator_mira",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "en",
+      "question_id": 6,
+      "ordinal": 2,
+      "stem": "In which room does the ALPHA-47 team meet?",
+      "options": [
+        "Room 204",
+        "Room 101",
+        "Room 305",
+        "Room 402"
+      ],
+      "model_correct_index": 0,
+      "selected_answer": "Room 204",
+      "primary_fact_expected_index": 0,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        0
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "The document states: 'The team meets in room 204.'",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "meeting_room_204",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "en",
+      "question_id": 7,
+      "ordinal": 3,
+      "stem": "What is the total budget allocated for the ALPHA-47 project?",
+      "options": [
+        "500 euros",
+        "700 euros",
+        "1000 euros",
+        "200 euros"
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "700 euros",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "The source material indicates: 'The budget is 700 euros.'",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "budget_700_eur",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "en",
+      "question_id": 8,
+      "ordinal": 4,
+      "stem": "When does the review session for the ALPHA-47 project take place?",
+      "options": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Friday"
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "Tuesday",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "The text clearly states: 'The review takes place on Tuesday.'",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "review_tuesday",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "de",
+      "question_id": 9,
+      "ordinal": 0,
+      "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-62-Projekts?",
+      "options": [
+        "Der Projektleiter, der die endgültige Lieferung koordiniert.",
+        "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+        "Der Budgetverantwortliche, der die Finanzmittel verwaltet.",
+        "Der Raumverantwortliche, der die Meeting-Orte bereitstellt."
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "Der Koordinator, der den Projektstart und die Prüfung organisiert.",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [],
+      "exactly_one_fully_supported_option": false,
+      "selected_full_answer_supported": false,
+      "language_correct": true,
+      "explanation": "Das Material besagt explizit: 'Der Koordinator heißt Jan'. Die anderen Rollen (Projektleiter, Budgetverantwortlicher, Raumverantwortlicher) werden im Text nicht erwähnt.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": false,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "coordinator_jan",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "unsupported_selected_option_detail",
+      "reason": "Source establishes only that Jan is coordinator. Selected option additionally asserts that he organizes project start and review, which the source never says. No other option states the supported coordinator role without unsupported claims.",
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "de",
+      "question_id": 10,
+      "ordinal": 1,
+      "stem": "Wie lautet der genaue Termin für die endgültige Lieferung des BETA-62-Projekts?",
+      "options": [
+        "Am Mittwoch, dem Projektstarttag.",
+        "Am Donnerstag, dem Prüfungstag.",
+        "Am Samstag, dem Tag nach der Prüfung.",
+        "Am Sonntag, dem Tag nach der Lieferung."
+      ],
+      "model_correct_index": 2,
+      "selected_answer": "Am Samstag, dem Tag nach der Prüfung.",
+      "primary_fact_expected_index": 2,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [],
+      "exactly_one_fully_supported_option": false,
+      "selected_full_answer_supported": false,
+      "language_correct": true,
+      "explanation": "Der Text gibt an: 'Die endgültige Lieferung erfolgt am Samstag'. Der Projektstart ist am Mittwoch und die Prüfung am Donnerstag.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": false,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "delivery_saturday",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "selected_option_temporal_contradiction",
+      "reason": "Source says review Thursday and delivery Saturday. Selected option gives Saturday but incorrectly calls it the day after the review (that would be Friday). Other options give the wrong delivery day. No fully correct option exists.",
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "de",
+      "question_id": 11,
+      "ordinal": 2,
+      "stem": "In welchem Raum findet sich das Team für die Besprechungen des BETA-62-Projekts zusammen?",
+      "options": [
+        "Im Raum 305.",
+        "Im Raum 405.",
+        "Im Raum 205.",
+        "Im Raum 105."
+      ],
+      "model_correct_index": 0,
+      "selected_answer": "Im Raum 305.",
+      "primary_fact_expected_index": 0,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        0
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "Laut Dokument trifft sich das Team 'in Raum 305'.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "meeting_room_305",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    },
+    {
+      "language": "de",
+      "question_id": 12,
+      "ordinal": 3,
+      "stem": "Welcher Betrag ist als Budget für das BETA-62-Projekt festgelegt?",
+      "options": [
+        "800 Euro.",
+        "900 Euro.",
+        "1.000 Euro.",
+        "1.100 Euro."
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "900 Euro.",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "language_correct": true,
+      "explanation": "Das Material listet das Budget als '900 Euro' auf.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "budget_900_eur",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option directly answers the stem and is supported by the captured source.",
+      "accepted_factual_mcq": true
+    }
+  ],
+  "coverage": {
+    "en": {
+      "source_fact_count": 6,
+      "primary_facts_tested": [
+        "delivery_friday",
+        "coordinator_mira",
+        "meeting_room_204",
+        "budget_700_eur",
+        "review_tuesday"
+      ],
+      "primary_fact_coverage": 5,
+      "fully_supported_fact_coverage": 5,
+      "missing_primary_questions": [
+        "project_start_monday"
+      ]
+    },
+    "de": {
+      "source_fact_count": 6,
+      "primary_facts_tested": [
+        "coordinator_jan",
+        "delivery_saturday",
+        "meeting_room_305",
+        "budget_900_eur"
+      ],
+      "primary_fact_coverage": 4,
+      "fully_supported_fact_coverage": 2,
+      "missing_primary_questions": [
+        "project_start_wednesday",
+        "review_thursday"
+      ],
+      "invalid_primary_questions": [
+        "coordinator_jan",
+        "delivery_saturday"
+      ],
+      "note": "Start/review dates appearing in distractors or explanation do not count as independently tested facts."
+    }
+  },
+  "pedagogy": "All nine items principally test direct factual recall; this is limited relative to original prompt preference for understanding/application. No broad educational-quality acceptance.",
+  "r5_comparison": {
+    "source_text_bytes_equal": true,
+    "r5_key_correct": 5,
+    "r5_question_count": 11,
+    "r5_rows": [
+      {
+        "language": "en",
+        "question_id": 4,
+        "model_index": 0,
+        "source_supported_index": 2,
+        "key_correct": false
+      },
+      {
+        "language": "en",
+        "question_id": 5,
+        "model_index": 1,
+        "source_supported_index": 0,
+        "key_correct": false
+      },
+      {
+        "language": "en",
+        "question_id": 6,
+        "model_index": 2,
+        "source_supported_index": 2,
+        "key_correct": true
+      },
+      {
+        "language": "en",
+        "question_id": 7,
+        "model_index": 3,
+        "source_supported_index": 2,
+        "key_correct": false
+      },
+      {
+        "language": "en",
+        "question_id": 8,
+        "model_index": 0,
+        "source_supported_index": 1,
+        "key_correct": false
+      },
+      {
+        "language": "en",
+        "question_id": 9,
+        "model_index": 1,
+        "source_supported_index": 1,
+        "key_correct": true
+      },
+      {
+        "language": "de",
+        "question_id": 10,
+        "model_index": 0,
+        "source_supported_index": 0,
+        "key_correct": true
+      },
+      {
+        "language": "de",
+        "question_id": 11,
+        "model_index": 1,
+        "source_supported_index": 1,
+        "key_correct": true
+      },
+      {
+        "language": "de",
+        "question_id": 12,
+        "model_index": 2,
+        "source_supported_index": 0,
+        "key_correct": false
+      },
+      {
+        "language": "de",
+        "question_id": 13,
+        "model_index": 3,
+        "source_supported_index": 0,
+        "key_correct": false
+      },
+      {
+        "language": "de",
+        "question_id": 14,
+        "model_index": 0,
+        "source_supported_index": 0,
+        "key_correct": true
+      }
+    ],
+    "r6_strict_factual_mcqs": 7,
+    "r6_question_count": 9,
+    "r6_primary_key_alignment": 9,
+    "interpretation": "Two same-source single-run observations with different question sets/counts. Not a matched-item benchmark, statistical improvement claim, or causal proof about the schema-order change. R5 remains a failed lifecycle artifact."
+  },
+  "scope_limits": [
+    "Two tiny authored synthetic source documents, one EN and one DE generation.",
+    "No automatic change to generated options/correct_index or original reports.",
+    "No statistical, general-model-quality, cross-device, full-parity or release-quality claim.",
+    "Correct citation attachment proves provenance, not semantic entailment; the two German selected options remain invalid."
+  ],
+  "execution": {
+    "model_run": false,
+    "native_run": false,
+    "compiler_run": false,
+    "input_artifacts_modified": false,
+    "new_review_only": true
+  }
+}

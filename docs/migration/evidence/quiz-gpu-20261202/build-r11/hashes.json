@@ -1,0 +1,12 @@
+{
+  "result.json": "2803831218626eb91645c0ed2026270e416aaf36c3f62fe4d71134b41c3df4b3",
+  "inference-desktop-tests.log": "51822fb5e22b23984954b9c354f434d03868e6ef638f060f7d7062392ab67fde",
+  "inference-desktop-clippy.log": "3bd60306862e6f3c8fe43623f0320c6654467a385a988fc63275ef93313ca1b0",
+  "desktop-clippy.log": "b098133bd8ac5bcb844b3cd6e3224c1056cbb92f0e678fdbc414be4e4b639502",
+  "core-quiz-storage.log": "0ca7fb5849d6669e473477d994aaa10c8202f8a7e985cac09d84e39e4a1b66b6",
+  "core-clippy.log": "aac207d90b6b9ddfc40db8a25200df05c5d917ef96dd6ce1139ad39c122b20e0",
+  "ui-clippy.log": "a7642a0867425c6137f6fda230ee0c5445d5148745ccd7b4f5b0b4f2b4540d91",
+  "ui-quiz-order.log": "57f729688f08afe35e0f89cb6fdcc7ad5bc77339eb3ff05fd19651b1301583dd",
+  "wasm.log": "5cb7e5a8f05c5e997d67d9410602f210137ac520c5a3e11fb61cf66d2b7ba89a",
+  "native.log": "c7e357355df44ea1d5858227d452072ce18ada066670908ee93820eea1fb1897"
+}

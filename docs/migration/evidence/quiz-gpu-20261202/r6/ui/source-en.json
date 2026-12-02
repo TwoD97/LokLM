@@ -1,0 +1,80 @@
+{
+  "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.\n",
+  "sha256": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+  "saved": {
+    "documents": [
+      {
+        "byte_size": null,
+        "chunk_count": 1,
+        "content_hash": "synthetic-original-v1",
+        "id": 1,
+        "mime_type": "text/markdown",
+        "source_path": "synthetic://Berlin.md",
+        "title": "Berlin / Grüße"
+      },
+      {
+        "byte_size": 76,
+        "chunk_count": 1,
+        "content_hash": "2d3278a669c8995de0cd234a2f1d6c424575984321615a63f2ff34f2a0f9a95a",
+        "id": 2,
+        "mime_type": "text/markdown",
+        "source_path": "synthetic://quiz-alpha.md",
+        "title": "Quiz ALPHA-47"
+      },
+      {
+        "byte_size": 205,
+        "chunk_count": 1,
+        "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+        "id": 3,
+        "mime_type": "text/markdown",
+        "source_path": "loklm-generated:9becd5cd-858a-4eca-b8e8-f107de5c089d.md",
+        "title": "Synthetic Quiz GPU en (en).md"
+      }
+    ],
+    "epoch": 0,
+    "message": "Saved as a new document. Index the workspace to add semantic search.",
+    "saved_document": 3,
+    "saved_title": "Synthetic Quiz GPU en (en).md"
+  },
+  "source": {
+    "document_page": {
+      "chunks": [
+        {
+          "chunk_id": 3,
+          "document_id": 3,
+          "heading_path": [
+            "ALPHA-47 project"
+          ],
+          "language": null,
+          "ordinal": 0,
+          "page_from": null,
+          "page_to": null,
+          "score": 0,
+          "source_path": "loklm-generated:9becd5cd-858a-4eca-b8e8-f107de5c089d.md",
+          "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.",
+          "title": "Synthetic Quiz GPU en (en).md"
+        }
+      ],
+      "document": {
+        "byte_size": 205,
+        "chunk_count": 1,
+        "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+        "id": 3,
+        "mime_type": "text/markdown",
+        "source_path": "loklm-generated:9becd5cd-858a-4eca-b8e8-f107de5c089d.md",
+        "title": "Synthetic Quiz GPU en (en).md"
+      },
+      "offset": 0,
+      "total": 1
+    },
+    "document_revision": {
+      "digest": "2b0dd85fb9356fbe3c8e5c3337b8a8bd345e5d0ce3d01839abad1fbddf9812bd",
+      "document_id": 3,
+      "generated": true,
+      "missing_at": null
+    },
+    "epoch": 0,
+    "source": null
+  },
+  "origin": "Authored synthetic facts saved through real generated-document API; no translation/model claim"
+}

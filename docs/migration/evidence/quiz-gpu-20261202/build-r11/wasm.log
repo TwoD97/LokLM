@@ -1,0 +1,5 @@
+2026-12-02T12:12:35.654388Z  INFO Starting trunk 0.21.14
+2026-12-02T12:12:35.655403Z  INFO starting build
+    Finished `release` profile [optimized] target(s) in 0.57s
+2026-12-02T12:12:38.067529Z  INFO applying new distribution
+2026-12-02T12:12:38.080046Z  INFO success
