@@ -282,7 +282,7 @@ class PlanningTests(unittest.TestCase):
             with contextlib.ExitStack() as stack:
                 for name in ('Popen','check_output','run'):
                     stack.enter_context(patch.object(p.subprocess,name,side_effect=AssertionError('No subprocess in plan')))
-                for name in ('job_api','pinned_rust','run_build','run_native','stage_runtime_dlls'):
+                for name in ('job_api','pinned_rust','run_build','run_native','stage_runtime_dlls','thread_execution_state'):
                     stack.enter_context(patch.object(p,name,side_effect=AssertionError('No execution in plan')))
                 for name in ('mkdir','write_text','write_bytes','open'):
                     stack.enter_context(patch.object(Path,name,side_effect=AssertionError('No filesystem mutation/open in plan')))
@@ -317,6 +317,7 @@ class FakeApi:
         self.EXTENDED=lambda:SimpleNamespace(basic=SimpleNamespace(flags=0,affinity=0))
     def checked(self,value):
         if not value:raise RuntimeError('mock API failure')
+    def execution_state(self,flags):return 0x80000000
     def memory(self):return 10*1024**3
     def active(self,job):return self.remaining
     def create(self,*args):self.events.append('create');return 7
@@ -353,6 +354,31 @@ class OwnedJobTests(unittest.TestCase):
         self.assertEqual(api.events[:4],['create',('limits',0x2010,3),'assign','resume'])
         self.assertEqual(api.events[-3:],['terminate',('wait',20),'close'])
         for call in launch.call_args_list:self.assertEqual(call.kwargs['creationflags'],0x08000004)
+
+    def test_execution_state_restored_after_cleanup_success_failure_and_deadline(self):
+        for mode in ('success','child-failure','deadline','cleanup-failure'):
+            api=FakeApi(terminate_error=mode=='cleanup-failure');calls=[]
+            def state(flags):
+                calls.append((flags,list(api.events)))
+                return 0x80000002  # Preserve an existing caller requirement exactly.
+            child=FakeChild(api,code=7 if mode=='child-failure' else 0,running=mode=='deadline')
+            with contextlib.ExitStack() as stack:
+                if mode=='deadline':
+                    ticks=iter([0,0,2401]);stack.enter_context(patch.object(p.time,'monotonic',side_effect=lambda:next(ticks,2401)))
+                result,_=self.execute(api,[child,FakeChild(api)],execution_state=state)
+            self.assertEqual([row[0] for row in calls],[0x80000001,0x80000002])
+            self.assertEqual(calls[-1][1][-1],'close')
+            self.assertTrue(result['execution_state']['restored'])
+            self.assertEqual(result['state'],'passed' if mode=='success' else 'failed')
+
+    def test_execution_state_acquire_or_restore_failure_cannot_pass(self):
+        for values in ([0],[0x80000000,0]):
+            api=FakeApi();answers=iter(values)
+            result,launch=self.execute(api,[FakeChild(api),FakeChild(api)],execution_state=lambda _:next(answers))
+            self.assertEqual(result['state'],'failed')
+            self.assertEqual(result['owned_processes_after_cleanup'],0)
+            if len(values)==1:self.assertEqual(launch.call_count,0)
+            else:self.assertFalse(result['execution_state']['restored'])
 
     def test_failed_phase_stops_next_phase_and_retains_failure(self):
         api=FakeApi();result,launch=self.execute(api,[FakeChild(api,code=42)])

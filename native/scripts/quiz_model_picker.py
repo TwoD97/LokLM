@@ -39,7 +39,8 @@ def choose_controls(rows):
 
 
 class Win32:
-    def __init__(self):
+    def __init__(self, pid):
+        self.owned_pid = pid
         self.u = ctypes.WinDLL('user32', use_last_error=True)
         self.callback = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
         self.u.EnumWindows.argtypes = [self.callback, W.LPARAM]
@@ -79,8 +80,16 @@ class Win32:
         rows, errors = [], []
         def append(hwnd, _):
             try:
-                title = self.text(hwnd)
-                rows.append(dict(hwnd=hwnd, pid=self.pid(hwnd), title=title,
+                pid = self.pid(hwnd)
+                if pid != self.owned_pid:
+                    if parent is not None:
+                        raise RuntimeError('Foreign child control')
+                    return True  # Never read another process's window title.
+                if len(rows) >= 512:
+                    raise RuntimeError('Owned window/control enumeration exceeds bound')
+                # Child text can contain filenames. Admission needs only class/ID.
+                title = self.text(hwnd) if parent is None else ''
+                rows.append(dict(hwnd=hwnd, pid=pid, title=title,
                                  **{'class': self.text(hwnd, 'GetClassNameW')},
                                  visible=bool(self.u.IsWindowVisible(hwnd)),
                                  enabled=bool(self.u.IsWindowEnabled(hwnd)),
@@ -141,6 +150,26 @@ def drive(api, pid, path, *, seconds=30, clock=time.monotonic, sleep=time.sleep)
     raise TimeoutError('Exact owned model picker was not available within bound')
 
 
+def owned_snapshot(api, pid):
+    """Bounded metadata only; never child text, item contents or foreign titles."""
+    windows = [row for row in api.rows() if row['pid'] == pid]
+    result = {'pid': pid, 'windows': [], 'truncated': len(windows) > 16,
+              'scope': 'owned top-level captions and control metadata only; no file-list text'}
+    for row in windows[:16]:
+        item = {key: row[key] for key in ('hwnd', 'pid', 'visible', 'enabled', 'id', 'owners') if key in row}
+        item.update(title=row.get('title', '')[:256], **{'class': row.get('class', '')[:128]})
+        try:
+            children = [r for r in api.rows(row['hwnd']) if r['pid'] == pid]
+            item['controls'] = [{**{key: r[key] for key in ('hwnd', 'pid', 'visible', 'enabled', 'id') if key in r},
+                                 'class': r.get('class', '')[:128], 'parents': r.get('parents', [])[:32]}
+                                for r in children[:128]]
+            item['controls_truncated'] = len(children) > 128
+        except Exception as error:
+            item['control_error'] = str(error)[:256]
+        result['windows'].append(item)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pid', type=int, required=True)
@@ -148,8 +177,19 @@ def main():
     args = parser.parse_args()
     if not args.model.is_absolute() or args.model.name != 'Qwen3.5-4B-Q4_K_M.gguf' or not args.model.is_file():
         raise ValueError('Explicit existing pinned model filename required')
-    print(json.dumps(drive(Win32(), args.pid, str(args.model))))
+    api = Win32(args.pid)
+    try:
+        print(json.dumps(drive(api, args.pid, str(args.model))))
+        return 0
+    except Exception as error:
+        report = {'state': 'failed', 'pid': args.pid, 'error': str(error), 'error_type': type(error).__name__}
+        try:
+            report['owned_windows'] = owned_snapshot(api, args.pid)
+        except Exception as diagnostic_error:
+            report['diagnostic_error'] = str(diagnostic_error)[:256]
+        print(json.dumps(report))
+        return 1
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
