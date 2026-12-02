@@ -1562,7 +1562,7 @@ impl Runtime {
                                     .cloned()
                                     .collect();
                                 let answer = answers::generate(
-                                    model,
+                                    model.as_ref(),
                                     &plan,
                                     &query,
                                     language,
