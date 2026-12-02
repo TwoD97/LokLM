@@ -432,10 +432,27 @@ mod tests {
     use super::*;
     #[test]
     fn rejected_deletion_preserves_live_job_then_valid_deletion_retires_it() {
+        struct Fixture(std::path::PathBuf);
+        impl Drop for Fixture {
+            fn drop(&mut self) {
+                for name in ["meta.db", "meta.db-wal", "meta.db-shm", "meta.db-journal"] {
+                    let _ = std::fs::remove_file(self.0.join(name));
+                }
+                let _ = std::fs::remove_dir(&self.0);
+            }
+        }
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let fixture = Fixture(
+            std::env::temp_dir().join(format!("loklm-quiz-delete-{}-{nonce}", std::process::id())),
+        );
+        std::fs::create_dir(&fixture.0).unwrap();
         let sessions = Sessions::default();
         sessions.publish(sessions.epoch()).unwrap();
         let ticket = sessions.ticket().unwrap();
-        let mut store = Store::open(std::path::Path::new(":memory:"), &[0x42; 32], true).unwrap();
+        let mut store = Store::open(&fixture.0.join("meta.db"), &[0x42; 32], true).unwrap();
         let document = store
             .import_text(
                 "synthetic.txt",
