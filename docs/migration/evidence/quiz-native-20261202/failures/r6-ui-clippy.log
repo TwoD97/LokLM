@@ -1,0 +1,12 @@
+    Checking loklm-ui v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\ui)
+error: this boolean expression can be simplified
+   --> crates\ui\src\quiz.rs:582:215
+    |
+582 | ....get().is_empty()||!e.estimate.get().is_some_and(|n|n>0) on:click=move|_|e.create()>{move||e.t(if e.waiting.get(){"quiz.create.g...
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `e.estimate.get().is_none_or(|n| n <= 0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: could not compile `loklm-ui` (bin "loklm-ui") due to 1 previous error

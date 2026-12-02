@@ -1,0 +1,12 @@
+    Checking loklm-ui v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\ui)
+error: this comparison involving the minimum or maximum element for this type contains a case that is always true or always false
+   --> crates\ui\src\quiz.rs:582:246
+    |
+582 | ...||e.selected.get().is_empty()||e.estimate.get().is_none_or(|n|n<=0) on:click=move|_|e.create()>{move||e.t(if e.waiting.get(){"qu...
+    |                                                                  ^^^^
+    |
+    = help: because `0` is the minimum value for this type, the case where the two sides are not equal never occurs, consider using `n == 0` instead
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#absurd_extreme_comparisons
+    = note: `#[deny(clippy::absurd_extreme_comparisons)]` on by default
+
+error: could not compile `loklm-ui` (bin "loklm-ui" test) due to 1 previous error

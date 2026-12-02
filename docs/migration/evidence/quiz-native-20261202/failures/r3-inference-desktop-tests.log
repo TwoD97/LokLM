@@ -1,0 +1,98 @@
+warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead
+   --> crates\inference\vendor\llama-cpp-sys-2-0.1.161\build.rs:694:14
+    |
+694 |             .env()
+    |              ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `llama-cpp-sys-2` (build script) generated 1 warning
+warning: variant `Mtmd` is never constructed
+  --> crates\inference\vendor\llama-cpp-2-0.1.161\src\log.rs:75:5
+   |
+71 | pub(super) enum Module {
+   |                 ------ variant in this enum
+...
+75 |     Mtmd,
+   |     ^^^^
+   |
+   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `llama-cpp-2` (lib) generated 1 warning
+   Compiling loklm-native v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\desktop)
+   Compiling loklm-inference v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\inference)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+     Running unittests src\lib.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\loklm_inference-38b27c532ec8c5a3.exe)
+
+running 31 tests
+test capabilities::tests::build_report_never_promotes_features_to_runtime_evidence ... ok
+test capabilities::tests::operation_matrix_preserves_checked_and_vector_boundaries ... ok
+test gpu_devices::tests::malformed_or_oversized_observations_are_rejected_without_truncation ... ok
+test gpu_devices::tests::mapping_preserves_registry_index_and_observed_memory ... ok
+test gpu_devices::tests::preflight_requires_engine_backend_and_supported_platform ... ok
+test gpu_devices::tests::revoked_ticket_is_rejected_before_any_discovery ... ok
+test gpu_policy::tests::bounded_inventory_complete_budget_and_overflow ... ok
+test gpu_policy::tests::compile_selection_is_not_runtime_discovery ... ok
+test gpu_policy::tests::exact_fit_retains_explicit_selection_and_layers ... ok
+test gpu_policy::tests::insufficient_unknown_and_inconsistent_memory_fail ... ok
+test gpu_policy::tests::no_implicit_device_backend_or_cpu_fallback ... ok
+test gpu_runtime_policy::tests::caller_cannot_lower_native_estimate_and_zero_kv_is_valid ... ok
+test gpu_runtime_policy::tests::layers_are_exact_and_execution_cannot_be_stale_or_skipped ... ok
+test gpu_runtime_policy::tests::missing_simulation_and_overflow_fail_closed ... ok
+test llama::bounded::tests::cancellation_at_last_thought_and_each_forced_closing_token_is_fail_closed ... ok
+test llama::bounded::tests::original_natural_and_forced_boundaries_commit_once_with_combined_budget ... ok
+test llama::bounded::tests::rejects_early_eog_bad_plan_and_no_room_for_final_token ... ok
+test llama::bounded::tests::revocation_before_after_sampling_and_decode_never_returns_counts ... ok
+test llama::gpu::tests::file_error_and_revocation_boundary_remains_explicit ... ok
+test llama::gpu::tests::profiles_pin_original_dimensions_and_numeric_policy ... ok
+test llama::gpu::tests::revoked_native_result_is_not_published_and_owned_value_drops ... ok
+test llama::gpu::tests::waiting_model_acquisition_is_cancellable_and_rechecks_epoch ... ok
+test llama::stream::tests::decoder_preserves_bytes_and_rejects_incomplete_final_scalars ... ok
+test llama::stream::tests::repeating_prose_aborts_but_whitespace_does_not ... ok
+test llama::stream::tests::thinking_never_crosses_split_boundaries ... ok
+test llama::tests::exact_admission_keeps_output_and_margin_without_overflow ... ok
+test llama::tests::implicit_cpu_path_and_invalid_gpu_request_fail_before_file_or_backend ... ok
+test llama::tests::opened_hash_ignores_rebound_path_and_rewinds_shared_cursor ... ok
+test llama::tests::original_admitted_catalog_schemas_compile_with_pinned_cpp_converter ... ok
+test llama::tests::quiz_fixed_schema_compiles_and_exact_output_admission_is_not_utility_clamped ... ok
+test llama::tests::verifies_digest_and_revocation_without_loading_models ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src\main.rs (C:\Users\denys\AppData\Local\LokLM-build-cache\loklm-c1\x86_64-pc-windows-msvc\release\deps\loklm_native-6f4448dae8ee2b7a.exe)
+
+running 17 tests
+test answers::tests::checked_failure_never_emits_private_content_or_falls_back ... ok
+test answers::tests::checked_publishes_only_final_cited_answer_and_revocation_discards_it ... ok
+test answers::tests::history_keeps_original_prompt_and_ordinary_streaming_path ... ok
+test document_revision_request_tests::explicit_actions_require_workspace_document_and_expected_revision ... ok
+test document_revision_request_tests::scoped_or_fallible_requests_cannot_cancel_quiz_before_admission ... ok
+test document_revisions::tests::source_timestamp_range_is_checked_after_rounding ... ok
+test document_revisions::tests::source_timestamps_round_half_toward_positive_infinity ... ok
+test document_revisions::tests::stored_generated_source_uses_original_marker_and_text_parser ... ok
+test gpu_selection_tests::backend_and_index_must_match_exactly_one_retained_snapshot ... ok
+test gpu_selection_tests::loading_needs_selection_and_revision_exhaustion_fails_closed ... ok
+test gpu_selection_tests::lock_and_reselection_retire_old_load_requests ... ok
+test gpu_selection_tests::pinned_profiles_request_all_repeating_blocks_and_output_slot ... ok
+test gpu_selection_tests::request_parsing_requires_revision_and_exact_index_type ... ok
+test gpu_selection_tests::stale_inventory_epoch_and_workspace_are_rejected ... ok
+test quiz::tests::nested_quiz_requests_require_explicit_scope_and_completion_payload ... ok
+test quiz::tests::operation_identity_does_not_follow_numeric_deck_id_alone ... ok
+test quiz::tests::rejected_deletion_preserves_live_job_then_valid_deletion_retires_it ... FAILED
+
+failures:
+
+---- quiz::tests::rejected_deletion_preserves_live_job_then_valid_deletion_retires_it stdout ----
+
+thread 'quiz::tests::rejected_deletion_preserves_live_job_then_valid_deletion_retires_it' (13476) panicked at desktop\src\quiz.rs:438:90:
+called `Result::unwrap()` on an `Err` value: Db(SqliteFailure(Error { code: Unknown, extended_code: 1 }, Some("Setting key not supported for in-memory or temporary databases.")))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    quiz::tests::rejected_deletion_preserves_live_job_then_valid_deletion_retires_it
+
+test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p loklm-native --bin loklm-native`

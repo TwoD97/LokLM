@@ -1,0 +1,34 @@
+{
+  "state": "passed",
+  "phases": [
+    {
+      "name": "public-synthetic-fixture",
+      "argv": [
+        "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\loklm-c1\\x86_64-pc-windows-msvc\\release\\deps\\quiz_store-dae05f38c307e3f8.exe",
+        "--exact",
+        "export_synthetic_normal_quiz_fixture",
+        "--ignored",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.25
+    }
+  ],
+  "model_execution": false,
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 0.25,
+  "test_executable": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\loklm-c1\\x86_64-pc-windows-msvc\\release\\deps\\quiz_store-dae05f38c307e3f8.exe",
+  "test_executable_sha256": "e6b56d61d334b1350982736a8b378ed882ad8d993d76b093cbb94da5ac931d5a",
+  "build_result_sha256": "76c880b4612da1d80aa7e676cfc028b4c8455392549909fcef04aca660d2a041",
+  "fixture": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-gpu-document-refresh\\native\\artifacts\\quiz-fixture-20261202-r1",
+  "real_argon2": true,
+  "personal_data": false,
+  "fixture_hashes": {
+    "fixture.json": "21f1f20d372d295fd88258cb9a4a4bf75aadc1f44dd34940a6846a04f3dc955c",
+    "vault\\loklm.vault": "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "vault\\workspaces\\ws-1\\meta.db": "b9a568bb65e496631821e07f81b2c3ef6735c6acc249fd230220eadfa8e154b7"
+  }
+}

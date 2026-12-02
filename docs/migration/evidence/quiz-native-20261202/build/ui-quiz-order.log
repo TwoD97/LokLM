@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized] target(s) in 0.70s
+     Running unittests src\lib.rs (native\target\x86_64-pc-windows-msvc\release\deps\loklm_ui-547d548aa44418fe.exe)
+
+running 2 tests
+test quiz_order::tests::ordinary_original_helpers_match_and_permutations_preserve_membership ... ok
+test quiz_order::tests::original_endpoint_failure_is_preserved_and_only_invalid_index_is_clamped ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+

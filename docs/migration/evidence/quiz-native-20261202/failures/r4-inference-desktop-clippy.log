@@ -1,0 +1,43 @@
+warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead
+   --> crates\inference\vendor\llama-cpp-sys-2-0.1.161\build.rs:694:14
+    |
+694 |             .env()
+    |              ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `llama-cpp-sys-2` (build script) generated 1 warning
+    Checking loklm-core v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\core)
+warning: variant `Mtmd` is never constructed
+  --> crates\inference\vendor\llama-cpp-2-0.1.161\src\log.rs:75:5
+   |
+71 | pub(super) enum Module {
+   |                 ------ variant in this enum
+...
+75 |     Mtmd,
+   |     ^^^^
+   |
+   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `llama-cpp-2` (lib) generated 1 warning
+    Checking loklm-inference v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\inference)
+    Checking loklm-documents v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\crates\documents)
+    Checking loklm-native v0.1.0 (C:\Users\denys\orca\workspaces\LokLM\loklm-gpu-document-refresh\native\desktop)
+error: this function has too many arguments (8/7)
+   --> desktop\src\quiz.rs:267:1
+    |
+267 | / pub(super) fn generate(
+268 | |     runtime: Arc<Runtime>,
+269 | |     workspace: u64,
+270 | |     deck: i64,
+...   |
+275 | |     epoch: u64,
+276 | | ) -> Result<Value> {
+    | |__________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `loklm-native` (bin "loklm-native") due to 1 previous error

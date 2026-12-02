@@ -1,0 +1,63 @@
+{
+  "state": "failed",
+  "source_commit": "eaec83b52118e0e0919ab8c6edf7514698031aa7",
+  "toolchain": {
+    "version": "1.95.0-x86_64-pc-windows-msvc",
+    "rustc_verbose": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "cargo": "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe"
+  },
+  "phases": [
+    {
+      "name": "core-quiz-storage",
+      "argv": [
+        "C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "test",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "-j",
+        "1",
+        "-p",
+        "loklm-core",
+        "--test",
+        "organizer",
+        "--test",
+        "settings",
+        "--test",
+        "writing",
+        "--test",
+        "language",
+        "--test",
+        "translation",
+        "--test",
+        "translation_documents",
+        "--test",
+        "versioned_imports",
+        "--test",
+        "document_revisions",
+        "--test",
+        "scoped_retrieval",
+        "--test",
+        "quiz",
+        "--test",
+        "quiz_store",
+        "--test",
+        "document_library",
+        "--test",
+        "conversations"
+      ],
+      "exit_code": null
+    }
+  ],
+  "error": "Coordinator cancelled this attempt; partial logs/cache retained",
+  "elapsed_seconds": 35.891,
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true,
+  "previous_preview_unchanged": true,
+  "original_result_sha256": "f28ce4c05e2d6f79c7d9e3cb42a89259451f026b8dd577f495c7fc45e89c4483",
+  "source_hashes_record": "Full result.json retained in native/artifacts; compact evidence retains original result hash."
+}

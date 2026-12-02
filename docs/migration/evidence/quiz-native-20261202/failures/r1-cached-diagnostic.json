@@ -1,0 +1,10 @@
+{
+  "finding": "Historical Cargo proc-macro2 diagnostic replay, not evidence of a current rustup update",
+  "cached_file": "C:\\Users\\denys\\AppData\\Local\\LokLM-build-cache\\loklm-c1\\release\\.fingerprint\\proc-macro2-41d5a84009b7d892\\output-build-script-build-script-build",
+  "cached_bytes": 636,
+  "cached_sha256": "4017ab93a892fe4e783f99e92cc096b7308e5144c00bccae8b31d4dcd1e13811",
+  "cache_mtime_utc": "2026-11-30T23:13:19.474442+00:00",
+  "current_log_starts_with_exact_cached_bytes": true,
+  "current_log_sha256": "a2d63c320ee0357f92f5541a9963a3a36c0e437c36b22062bc68e22a9120b39a",
+  "attempt": "r1 conservatively cancelled, owned0/source stable; no accepted tests. r2 fresh bounded retry at same source."
+}

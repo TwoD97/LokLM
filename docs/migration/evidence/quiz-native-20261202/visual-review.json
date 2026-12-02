@@ -1,0 +1,9 @@
+{
+  "screenshot": "ui/quiz-results.png",
+  "sha256": "66a6495e223ed6396607bc803e48b39d15b5debf4b1eb957a088891d6845a2d8",
+  "inspected": true,
+  "visible": "Readable original-style results, score, attempt history and source buttons; lower content scrolls. English fixture questions under German UI are expected.",
+  "open_polish": "History Previous/Next labels remain English on German UI; original-reference localization follow-up queued.",
+  "model_quality": false,
+  "scope": "Seeded scoring/persistence screenshot; no generated questions or GPU claim."
+}
