@@ -173,13 +173,13 @@ def job_api(root):
     return module
 
 
-def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False):
+def run_owned(phases, output, api, *, limit, affinity=None, quiescent=False, model_execution=False):
     """One Job for all phases, with suspended admission and unconditional cleanup.
 
     Injectable low-level API/process/clock calls support synthetic contract tests.
     The caller creates a fresh output directory before entry.
     """
-    report = {'state': 'starting', 'phases': [], 'model_execution': False}
+    report = {'state': 'starting', 'phases': [], 'model_execution': model_execution}
     started = time.monotonic()
     job = child = None
     try:
@@ -343,13 +343,14 @@ def stage_runtime_dlls(build):
             raise RuntimeError('Runtime DLL does not match accepted preview')
 
 
-def run_native(phase, build, output):
+def run_native(phase, build, output, *, model_execution=False, limit=NATIVE_LIMIT):
     output = Path(output)
     output.mkdir()
-    report = {'state': 'starting', 'model_execution': False, 'command': list(phase.argv)}
+    report = {'state': 'starting', 'model_execution': model_execution, 'command': list(phase.argv)}
     try:
         stage_runtime_dlls(build)
-        report.update(run_owned((phase,), output, job_api(phase.cwd), limit=NATIVE_LIMIT, quiescent=True))
+        report.update(run_owned((phase,), output, job_api(phase.cwd), limit=limit,
+                                quiescent=True, model_execution=model_execution))
     except BaseException as exc:
         report.update(state='failed', error=str(exc))
     (output / 'supervisor.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

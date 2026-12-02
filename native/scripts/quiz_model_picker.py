@@ -1,0 +1,155 @@
+"""Harness-only classic Win32 picker driver. No focus, keyboard, clipboard or app bypass.
+
+Unsupported modern/DirectUI layouts fail closed. Import is pure on every platform.
+"""
+import argparse
+import ctypes
+from ctypes import wintypes as W
+import json
+from pathlib import Path
+import time
+
+TITLE = 'Select Qwen3.5-4B-Q4_K_M.gguf'
+
+
+def choose_dialog(rows, pid):
+    matches = [r for r in rows if r['pid'] == pid and r['class'] == '#32770'
+               and r['title'] == TITLE and r['visible']]
+    if len(matches) > 1:
+        raise RuntimeError('Ambiguous owned model dialogs')
+    if not matches:
+        return None
+    row = matches[0]
+    if not row['owners'] or any(owner_pid != pid for owner_pid in row['owners']):
+        raise RuntimeError('Dialog owner chain does not belong exclusively to spawned app')
+    return row['hwnd']
+
+
+def choose_controls(rows):
+    # Explorer classic filename ComboBoxEx32/ComboBox ID 1148, or legacy Edit 1152.
+    combos = {r['hwnd'] for r in rows if r['id'] == 1148
+              and r['class'] in ('ComboBoxEx32', 'ComboBox')}
+    edits = [r for r in rows if r['class'] == 'Edit' and r['visible'] and r['enabled']
+             and ((r['id'] == 1152) or (r['id'] == 1001 and combos.intersection(r['parents'])))]
+    buttons = [r for r in rows if r['id'] == 1 and r['class'] == 'Button'
+               and r['visible'] and r['enabled']]
+    if len(edits) != 1 or len(buttons) != 1:
+        raise RuntimeError('Unsupported or ambiguous filename Edit / Open ID 1 controls')
+    return edits[0]['hwnd'], buttons[0]['hwnd']
+
+
+class Win32:
+    def __init__(self):
+        self.u = ctypes.WinDLL('user32', use_last_error=True)
+        self.callback = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
+        self.u.EnumWindows.argtypes = [self.callback, W.LPARAM]
+        self.u.EnumChildWindows.argtypes = [W.HWND, self.callback, W.LPARAM]
+        self.u.GetWindowThreadProcessId.argtypes = [W.HWND, ctypes.POINTER(W.DWORD)]
+        self.u.GetWindow.argtypes = [W.HWND, W.UINT]; self.u.GetWindow.restype = W.HWND
+        self.u.GetParent.argtypes = [W.HWND]; self.u.GetParent.restype = W.HWND
+        self.u.GetDlgCtrlID.argtypes = [W.HWND]
+        for name in ('IsWindowVisible', 'IsWindowEnabled'):
+            getattr(self.u, name).argtypes = [W.HWND]
+        for name in ('GetWindowTextW', 'GetClassNameW'):
+            getattr(self.u, name).argtypes = [W.HWND, W.LPWSTR, ctypes.c_int]
+        self.u.SendMessageTimeoutW.argtypes = [W.HWND, W.UINT, W.WPARAM, W.LPARAM,
+                                              W.UINT, W.UINT, ctypes.POINTER(ctypes.c_size_t)]
+        self.u.SendMessageTimeoutW.restype = W.LPARAM
+
+    def pid(self, hwnd):
+        value = W.DWORD(); self.u.GetWindowThreadProcessId(hwnd, ctypes.byref(value))
+        return value.value
+
+    def text(self, hwnd, method='GetWindowTextW'):
+        buf = ctypes.create_unicode_buffer(32768)
+        getattr(self.u, method)(hwnd, buf, len(buf)); return buf.value
+
+    def chain(self, hwnd, owner=False):
+        result = []; seen = {hwnd}
+        for _ in range(32):
+            hwnd = self.u.GetWindow(hwnd, 4) if owner else self.u.GetParent(hwnd)
+            if not hwnd:
+                return result
+            if hwnd in seen:
+                break
+            seen.add(hwnd); result.append(self.pid(hwnd) if owner else hwnd)
+        raise RuntimeError('Cyclic or excessive window chain')
+
+    def rows(self, parent=None):
+        rows, errors = [], []
+        def append(hwnd, _):
+            try:
+                title = self.text(hwnd)
+                rows.append(dict(hwnd=hwnd, pid=self.pid(hwnd), title=title,
+                                 **{'class': self.text(hwnd, 'GetClassNameW')},
+                                 visible=bool(self.u.IsWindowVisible(hwnd)),
+                                 enabled=bool(self.u.IsWindowEnabled(hwnd)),
+                                 id=self.u.GetDlgCtrlID(hwnd),
+                                 owners=self.chain(hwnd, True) if parent is None and title == TITLE else [],
+                                 parents=self.chain(hwnd) if parent is not None else []))
+            except BaseException as error:
+                errors.append(error)
+                return False
+            return True
+        callback = self.callback(append)
+        if parent is None:
+            self.u.EnumWindows(callback, 0)
+        else:
+            self.u.EnumChildWindows(parent, callback, 0)
+        if errors:
+            raise errors[0]
+        return rows
+
+    def message(self, hwnd, message, wparam=0, lparam=0):
+        result = ctypes.c_size_t()
+        if not self.u.SendMessageTimeoutW(hwnd, message, wparam, lparam, 2, 2000, ctypes.byref(result)):
+            raise RuntimeError('Picker control message timed out or failed')
+        return result.value
+
+    def set_text(self, hwnd, text):
+        buf = ctypes.create_unicode_buffer(text)
+        if not self.message(hwnd, 0x000C, 0, ctypes.addressof(buf)):
+            raise RuntimeError('Filename rejected')
+        value = ctypes.create_unicode_buffer(32768)
+        self.message(hwnd, 0x000D, len(value), ctypes.addressof(value))
+        if value.value != text:
+            raise RuntimeError('Filename read-back differs from exact pinned path')
+
+
+def drive(api, pid, path, *, seconds=30, clock=time.monotonic, sleep=time.sleep):
+    if pid <= 0 or not 1 <= seconds <= 60:
+        raise ValueError('Explicit app PID and 1..60 second bound required')
+    deadline = clock() + seconds
+    while clock() < deadline:
+        dialog = choose_dialog(api.rows(), pid)
+        if dialog is not None:
+            rows = api.rows(dialog)
+            if any(row['pid'] != pid for row in rows):
+                raise RuntimeError('Foreign child control')
+            edit, button = choose_controls(rows)
+            api.set_text(edit, path)
+            # Revalidate ownership, uniqueness and handles after cross-process messages.
+            current_rows = api.rows(dialog)
+            if (choose_dialog(api.rows(), pid) != dialog
+                    or any(row['pid'] != pid for row in current_rows)
+                    or choose_controls(current_rows) != (edit, button)):
+                raise RuntimeError('Picker ownership/controls changed before Open')
+            api.message(button, 0x00F5)
+            return dict(pid=pid, title=TITLE, selected_path=path, dialog=dialog,
+                        filename_control=edit, open_control=button, method='Win32 owned controls')
+        sleep(.1)
+    raise TimeoutError('Exact owned model picker was not available within bound')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pid', type=int, required=True)
+    parser.add_argument('--model', type=Path, required=True)
+    args = parser.parse_args()
+    if not args.model.is_absolute() or args.model.name != 'Qwen3.5-4B-Q4_K_M.gguf' or not args.model.is_file():
+        raise ValueError('Explicit existing pinned model filename required')
+    print(json.dumps(drive(Win32(), args.pid, str(args.model))))
+
+
+if __name__ == '__main__':
+    main()

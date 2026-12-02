@@ -1,0 +1,132 @@
+"""Synthetic only: no Win32 calls, subprocess, compiler, model, UI or Argon2."""
+import contextlib
+import ctypes
+import importlib.util
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import preview_validation as p
+import quiz_model_picker as picker
+from test_preview_validation import FakeApi, FakeChild
+
+
+def dialog(**changes):
+    return dict(dict(hwnd=10,pid=42,title=picker.TITLE,**{'class':'#32770'},
+                     visible=True,owners=[42]),**changes)
+
+
+def controls():
+    return [dict(hwnd=20,pid=42,id=1148,**{'class':'ComboBoxEx32'},visible=True,enabled=True,parents=[10]),
+            dict(hwnd=21,pid=42,id=1001,**{'class':'Edit'},visible=True,enabled=True,parents=[20,10]),
+            dict(hwnd=22,pid=42,id=1,**{'class':'Button'},visible=True,enabled=True,parents=[10])]
+
+
+class PickerTests(unittest.TestCase):
+    def test_exact_owned_dialog_only_and_ambiguity_fails(self):
+        self.assertEqual(picker.choose_dialog([dialog(),dialog(pid=99)],42),10)
+        self.assertIsNone(picker.choose_dialog([dialog(pid=99),dialog(title='Other')],42))
+        for rows in ([dialog(),dialog(hwnd=11)], [dialog(owners=[])], [dialog(owners=[42,99])]):
+            with self.assertRaises(RuntimeError):picker.choose_dialog(rows,42)
+
+    def test_only_known_filename_and_open_roles_are_admitted(self):
+        self.assertEqual(picker.choose_controls(controls()),(21,22))
+        for change in ({'id':999},{'class':'DirectUIHWND'},{'parents':[10]},{'enabled':False}):
+            rows=controls();rows[1].update(change)
+            with self.assertRaises(RuntimeError):picker.choose_controls(rows)
+        rows=controls();rows.append(dict(rows[1],hwnd=23))
+        with self.assertRaises(RuntimeError):picker.choose_controls(rows)
+        rows=controls();rows[2]['class']='Edit'
+        with self.assertRaises(RuntimeError):picker.choose_controls(rows)
+
+    def test_exact_path_precedes_open_and_recheck_rejects_foreign_change(self):
+        class FakePicker:
+            def __init__(self,foreign=False):self.events=[];self.foreign=foreign
+            def rows(self,parent=None):
+                rows=controls() if parent else [dialog()]
+                if parent and self.foreign and self.events:rows[1]['pid']=99
+                return rows
+            def set_text(self,hwnd,path):self.events.append(('verified-text',hwnd,path))
+            def message(self,*args):self.events.append(('message',*args))
+        api=FakePicker();path='C:/known/Qwen3.5-4B-Q4_K_M.gguf'
+        picker.drive(api,42,path,clock=lambda:0)
+        self.assertEqual(api.events,[('verified-text',21,path),('message',22,0xF5)])
+        api=FakePicker(True)
+        with self.assertRaises(RuntimeError):picker.drive(api,42,path,clock=lambda:0)
+        self.assertEqual(len(api.events),1)
+
+    def test_missing_dialog_has_finite_deadline_and_no_control_writes(self):
+        class Missing:
+            def rows(self):return []
+        ticks=iter([0,0,1,2])
+        with self.assertRaises(TimeoutError):
+            picker.drive(Missing(),42,'exact',seconds=2,clock=lambda:next(ticks),sleep=lambda _:None)
+
+    def test_readback_mismatch_never_reaches_open(self):
+        class Reject:
+            def rows(self,parent=None):return controls() if parent else [dialog()]
+            def set_text(self,*args):raise RuntimeError('readback mismatch')
+            def message(self,*args):raise AssertionError('must not click')
+        with self.assertRaisesRegex(RuntimeError,'readback'):
+            picker.drive(Reject(),42,'exact',clock=lambda:0)
+
+    def test_win32_filename_message_reads_back_exact_value_without_os_calls(self):
+        class Messages:
+            def __init__(self,returned):self.returned=returned;self.written=None
+            def message(self,hwnd,message,wparam=0,lparam=0):
+                if message==0xC:self.written=ctypes.wstring_at(lparam);return 1
+                if message==0xD:
+                    value=ctypes.create_unicode_buffer(self.returned)
+                    ctypes.memmove(lparam,ctypes.addressof(value),ctypes.sizeof(value))
+                    return len(self.returned)
+                raise AssertionError('Unexpected message')
+        exact='C:/known/Qwen3.5-4B-Q4_K_M.gguf';api=Messages(exact)
+        picker.Win32.set_text(api,21,exact);self.assertEqual(api.written,exact)
+        with self.assertRaisesRegex(RuntimeError,'read-back'):
+            picker.Win32.set_text(Messages('other.gguf'),21,exact)
+
+
+class SupervisorTests(unittest.TestCase):
+    def wrapper(self):
+        spec=importlib.util.spec_from_file_location('quiz_gpu_supervisor',Path(__file__).with_name('supervise-quiz-gpu.py'))
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+    def test_plan_never_probes_hashes_writes_or_launches_and_reports_requested_model(self):
+        module=self.wrapper()
+        with patch.object(module,'sha',side_effect=AssertionError('hash')), \
+             patch.object(module,'run_native',side_effect=AssertionError('runtime')), \
+             patch.object(Path,'read_text',side_effect=AssertionError('read')), \
+             patch.object(Path,'mkdir',side_effect=AssertionError('write')), \
+             patch.object(module.shutil,'which',return_value='NODE'), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(module.main(['--build','C:/build','--fixture','C:/fixture','--output','C:/fresh',
+                '--model','C:/models/Qwen3.5-4B-Q4_K_M.gguf','--registry-index','0',
+                '--source-commit','a'*40,'--plan']),0)
+        plan=json.loads(out.getvalue());self.assertFalse(plan['model_execution']);self.assertTrue(plan['requested_model_execution'])
+        self.assertEqual(plan['timeout_seconds'],1245)
+        self.assertNotIn('--import',plan['argv'])
+
+    def test_model_flag_and_longer_bound_preserve_owned_cleanup(self):
+        api=FakeApi();child=FakeChild(api)
+        with tempfile.TemporaryDirectory() as directory, patch.object(p.subprocess,'Popen',return_value=child),patch.object(p.time,'sleep'):
+            result=p.run_owned((p.Phase('model',('FAKE',),Path(directory),{}),),directory,api,
+                               limit=1245,quiescent=True,model_execution=True)
+        self.assertTrue(result['model_execution']);self.assertEqual(result['state'],'passed')
+        self.assertEqual(result['owned_processes_after_cleanup'],0)
+        self.assertEqual(api.events[-1],'close');self.assertIn('terminate',api.events)
+
+    def test_native_runner_passes_explicit_flag_and_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'out';phase=p.Phase('model',('FAKE',),Path(directory),{})
+            with patch.object(p,'stage_runtime_dlls'),patch.object(p,'job_api',return_value='api'), \
+                 patch.object(p,'run_owned',return_value={'state':'passed','model_execution':True}) as run, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(p.run_native(phase,Path(directory),output,model_execution=True,limit=1245),0)
+            self.assertEqual(run.call_args.kwargs,dict(limit=1245,quiescent=True,model_execution=True))
+            self.assertTrue(json.loads((output/'supervisor.json').read_text())['model_execution'])
+
+
+if __name__ == '__main__':
+    unittest.main()
