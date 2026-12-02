@@ -54,3 +54,6 @@ tests/evals/native-calibration/fixtures/ar-fresh-validation-20261006/** text eol
 
 # Original Quiz capture script is bound by its exact evidence hash.
 native/scripts/capture-quiz-reference.mjs text eol=lf
+
+# Exact retained synthetic r4 source receipt used by the diagnostic example.
+docs/migration/evidence/quiz-diagnostic-r4-fixture/source-en.json -text
