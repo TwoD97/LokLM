@@ -1,4 +1,4 @@
-# Quiz GPU diagnostic results â€” 2 December 2026
+# Quiz GPU diagnostic results — 2 December 2026
 
 The normal Quiz build and six no-model UI phases passed. Actual GPU Quiz
 acceptance remains **failed**, separately from that normal acceptance.
@@ -36,7 +36,7 @@ is included.
    rejection reasons were not exposed, so the precise cause remains under
    diagnosis. Elapsed 58.14 seconds, zero owned processes after cleanup.
 
-The temporary system-awake request was restored after the bounded r2â€“r4 jobs;
+The temporary system-awake request was restored after the bounded r2–r4 jobs;
 it neither changes the power plan nor prevents explicit manual sleep. Historical
 installers and prior accepted normal UI artifacts remain unchanged.
 
