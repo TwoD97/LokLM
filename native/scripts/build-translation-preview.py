@@ -84,6 +84,12 @@ def main():
         ]
         for name, command, cwd, phase_env in phases:
             phase_start = time.monotonic()
+            if name in ('desktop-clippy', 'native'):
+                # Cargo does not notice a changed frontend bundle on its own:
+                # tauri::generate_context! embeds native/dist only when the
+                # desktop crate recompiles. Touching the root keeps a UI-only
+                # change from shipping a stale bundle inside a fresh executable.
+                (ROOT / 'native/desktop/src/main.rs').touch()
             with (output / f'{name}.log').open('wb') as log:
                 child = subprocess.Popen(command, cwd=cwd, env=phase_env, stdout=log, stderr=subprocess.STDOUT,
                                          creationflags=0x4 | 0x08000000)

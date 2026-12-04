@@ -586,13 +586,18 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
 }
 
 /// Inline translate panel under an assistant message, as the original
-/// TranslationPanel: it owns status, target, request and result; the chat
-/// only remembers which message has the panel open.
+/// TranslationPanel: it owns status, request and result; the chat remembers
+/// which message has the panel open and the chosen target, because a global
+/// cancel reloads the message list and would otherwise recreate the panel.
 #[component]
-pub fn TranslatePanel(ui: Ui, content: String, open: RwSignal<Value>) -> impl IntoView {
+pub fn TranslatePanel(
+    ui: Ui,
+    content: String,
+    open: RwSignal<Value>,
+    target: RwSignal<String>,
+) -> impl IntoView {
     let content = StoredValue::new(content);
     let languages = RwSignal::new(Vec::<Value>::new());
-    let target = RwSignal::new(String::from(language(ui)));
     let result = RwSignal::new(Value::Null);
     let progress = RwSignal::new(Value::Null);
     let error = RwSignal::new(String::new());
