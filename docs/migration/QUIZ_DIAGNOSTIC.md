@@ -31,7 +31,9 @@ prompt are generated with the production planner; its only chunk is not split.
 
 Production prompt, schema, grammar, parser, token budget (2624), closed-think
 framing, penalties, admission, ticket, mutex and per-decode GPU checks are
-unchanged. No utility-generation substitute, retry, fallback, model download,
+unchanged. Since QUIZ_GENERATION_PROFILE.md the example passes the explicit
+English application language as the original session system prompt language and
+records `system_language` in its input receipt. No utility-generation substitute, retry, fallback, model download,
 private input, production DB access, or answer repair exists in the example.
 If the production method errors before returning `QuizGeneration`, the example
 records that error and explicitly marks counts/raw unavailable.

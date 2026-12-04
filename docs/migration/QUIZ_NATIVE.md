@@ -10,6 +10,9 @@ head `9a24fe66187c50acf6a035f766316bf67a638294` at
 The seven passing tests below validate the earlier pure core only. New storage,
 UI, inference and desktop tests, WASM/native builds and actual GPU generation
 are **pending**; no usable release or full Quiz parity is claimed from source.
+The generation sampler and session system prompt now follow the verified
+original profile, see [QUIZ_GENERATION_PROFILE.md](QUIZ_GENERATION_PROFILE.md);
+that is source parity, not a new factual or GPU acceptance result.
 
 ## Historical pure-core slice
 
