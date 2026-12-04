@@ -1,0 +1,13 @@
+LokLM isolated CouchDB authorization candidate, 2026-11-21.
+
+Modified only the fabric_db_meta security-write result aggregation to preserve
+unanimous explicit authorization denials. The upstream CouchDB 3.5.0 source,
+LICENSE and NOTICE remain attributed to their original authors. Exact original
+commit, source hashes, unified patch and test additions accompany this notice.
+
+Source commit: 11f0d36438afef9f2d30b4192d709feed908046e
+Patch SHA256: 7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d
+Expected production BEAM SHA256: c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc
+
+The distributed candidate contains the production BEAM only; EUnit and test BEAMs
+are not copied into its runtime stage. No upstream endorsement is claimed.

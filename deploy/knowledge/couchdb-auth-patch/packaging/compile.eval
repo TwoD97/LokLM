@@ -1,0 +1,18 @@
+false = lists:keymember(couch, 1, application:which_applications()),
+"14.2.5.9" = erlang:system_info(version),
+case application:load(compiler) of
+    ok -> ok;
+    {error, {already_loaded, compiler}} -> ok
+end,
+{ok, "8.4.3.2"} = application:get_key(compiler, vsn),
+{ok, fabric_db_meta, Beam, []} = compile:file("/candidate/patched/src/fabric/src/fabric_db_meta.erl",
+    [binary, return_errors, return_warnings, warnings_as_errors]),
+{ok, {fabric_db_meta, [{exports, Exports}]}} = beam_lib:chunks(Beam, [exports]),
+Expected = [{get_all_security,2}, {module_info,0}, {module_info,1},
+    {set_purge_infos_limit,3}, {set_revs_limit,3}, {set_security,3}],
+Expected = lists:sort(Exports),
+{ok, Out} = file:open("/out/fabric_db_meta.beam", [write,binary,exclusive]),
+ok = file:write(Out, Beam),
+ok = file:close(Out),
+io:format("PRODUCTION_EXPORTS=~p~n", [Exports]),
+halt(0).

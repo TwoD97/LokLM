@@ -1,0 +1,338 @@
+{
+  "fixture": "loklm-auth-d681d0bee72b4e9f8f0b7513e575c8cf",
+  "image_id": "sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9",
+  "started_utc": "2026-11-21T14:13:13.755816+00:00",
+  "runtime_accepted": true,
+  "checks": [
+    {
+      "case": "exact production BEAM verified inside stopped readonly candidate",
+      "passed": true
+    },
+    {
+      "case": "exact pinned image and only ephemeral loopback port",
+      "passed": true
+    },
+    {
+      "case": "member can read database",
+      "passed": true
+    },
+    {
+      "case": "anonymous exact HTTP 401 and exact policy preserved",
+      "passed": true
+    },
+    {
+      "case": "wrong credentials exact HTTP 401 and exact policy preserved",
+      "passed": true
+    },
+    {
+      "case": "authenticated non-admin exact HTTP 403 and exact policy preserved",
+      "passed": true
+    },
+    {
+      "case": "administrator can write original valid policy",
+      "passed": true
+    },
+    {
+      "case": "administrator control preserves exact policy",
+      "passed": true
+    },
+    {
+      "case": "fixture-named-admin created",
+      "passed": true
+    },
+    {
+      "case": "fixture-named-admin policy installed",
+      "passed": true
+    },
+    {
+      "case": "fixture-named-admin actual policy update succeeds",
+      "passed": true
+    },
+    {
+      "case": "fixture-named-admin member HTTP403 leaves exact policy unchanged",
+      "passed": true
+    },
+    {
+      "case": "fixture-role-admin created",
+      "passed": true
+    },
+    {
+      "case": "fixture-role-admin policy installed",
+      "passed": true
+    },
+    {
+      "case": "fixture-role-admin actual policy update succeeds",
+      "passed": true
+    },
+    {
+      "case": "fixture-role-admin member HTTP403 leaves exact policy unchanged",
+      "passed": true
+    },
+    {
+      "case": "original policy restored",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "case": "users database",
+      "method": "PUT",
+      "path": "/_users",
+      "status": 412,
+      "request_id": "5a269b445f",
+      "error": "file_exists",
+      "reason": "The database could not be created, the file already exists."
+    },
+    {
+      "case": "synthetic member",
+      "method": "PUT",
+      "path": "/_users/org.couchdb.user:loklm-sync",
+      "status": 201,
+      "request_id": "1dcbfe1c7a"
+    },
+    {
+      "case": "fresh database",
+      "method": "PUT",
+      "path": "/loklm-knowledge",
+      "status": 201,
+      "request_id": "6a9bba39e5"
+    },
+    {
+      "case": "initial exact policy",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "3f22913865"
+    },
+    {
+      "case": "baseline policy",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "a993ee46e8"
+    },
+    {
+      "case": "member positive read",
+      "method": "GET",
+      "path": "/loklm-knowledge",
+      "status": 200,
+      "request_id": "05c4c644b3"
+    },
+    {
+      "case": "anonymous policy write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 401,
+      "request_id": "2361f7eba8",
+      "error": "unauthorized",
+      "reason": "Authentication required.",
+      "policy_unchanged": true
+    },
+    {
+      "case": "anonymous policy after",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "6df203950e"
+    },
+    {
+      "case": "wrong credentials policy write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 401,
+      "request_id": "5f8de4c7d9",
+      "error": "unauthorized",
+      "reason": "Name or password is incorrect.",
+      "policy_unchanged": true
+    },
+    {
+      "case": "wrong credentials policy after",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "dfee38d98c"
+    },
+    {
+      "case": "authenticated non-admin policy write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 403,
+      "request_id": "ed54be7423",
+      "error": "forbidden",
+      "reason": "You are not a db or server admin.",
+      "policy_unchanged": true
+    },
+    {
+      "case": "authenticated non-admin policy after",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "91ad441957"
+    },
+    {
+      "case": "administrator positive write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "3d753ad3ea"
+    },
+    {
+      "case": "administrator policy after",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "76bb9c0185"
+    },
+    {
+      "case": "create fixture-named-admin",
+      "method": "PUT",
+      "path": "/_users/org.couchdb.user:fixture-named-admin",
+      "status": 201,
+      "request_id": "4a4c6c77d7"
+    },
+    {
+      "case": "fixture-named-admin install role/name policy",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "7ce6720235"
+    },
+    {
+      "case": "fixture-named-admin positive policy write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "e2ded3d49a"
+    },
+    {
+      "case": "fixture-named-admin positive readback",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "7f4d59a164"
+    },
+    {
+      "case": "fixture-named-admin member denied",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 403,
+      "request_id": "713e7f3af2",
+      "error": "forbidden",
+      "reason": "You are not a db or server admin."
+    },
+    {
+      "case": "fixture-named-admin unchanged after member denial",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "be4249fa45"
+    },
+    {
+      "case": "create fixture-role-admin",
+      "method": "PUT",
+      "path": "/_users/org.couchdb.user:fixture-role-admin",
+      "status": 201,
+      "request_id": "64de44c106"
+    },
+    {
+      "case": "fixture-role-admin install role/name policy",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "dfced77510"
+    },
+    {
+      "case": "fixture-role-admin positive policy write",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "265f3820af"
+    },
+    {
+      "case": "fixture-role-admin positive readback",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "fd8970c849"
+    },
+    {
+      "case": "fixture-role-admin member denied",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 403,
+      "request_id": "351bc76819",
+      "error": "forbidden",
+      "reason": "You are not a db or server admin."
+    },
+    {
+      "case": "fixture-role-admin unchanged after member denial",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "d6d5887cda"
+    },
+    {
+      "case": "restore original policy",
+      "method": "PUT",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "4329297e2d"
+    },
+    {
+      "case": "restored final policy",
+      "method": "GET",
+      "path": "/loklm-knowledge/_security",
+      "status": 200,
+      "request_id": "ed1b227cd0"
+    }
+  ],
+  "cleanup": {
+    "container": "removed",
+    "volume": "removed",
+    "network": "removed"
+  },
+  "models_loaded": false,
+  "production_accessed": false,
+  "script_sha256": "05bcc8b1a1507ed3f4a24e3474c5fbdd652db097ebb4dc24c153d534f1424f1a",
+  "candidate_beam_sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+  "candidate_source_sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac",
+  "compiler_report_sha256": "1fbd71597f6ccd9b1050f58bb0e00b7991ddf6d0a952c01e289ebf3f24961e7d",
+  "original_image_unchanged": true,
+  "upstream_http_eunit_run": false,
+  "candidate_file_owner": {
+    "uid": 5984,
+    "gid": 5984
+  },
+  "startup": {
+    "status": "running",
+    "exit_code": 0,
+    "ports": {
+      "4369/tcp": null,
+      "5984/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "32769"
+        }
+      ],
+      "9100/tcp": null
+    },
+    "requested_ports": {
+      "5984/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": ""
+        }
+      ]
+    }
+  },
+  "baseline_policy_sha256": "992c1f1bff374823efbcbd94d498fb14f0942cf5f3dc6e2de6724cc1a0130dac",
+  "final_policy_sha256": "992c1f1bff374823efbcbd94d498fb14f0942cf5f3dc6e2de6724cc1a0130dac",
+  "scoped_logs": {
+    "command_succeeded": true,
+    "since": "2026-11-21T14:13:13.755816+00:00",
+    "tail_limit": 120,
+    "text": "[info] 2026-11-21T14:13:16.219149Z nonode@nohost <0.236.0> -------- Preflight check: Checking For Monsters\n\n[info] 2026-11-21T14:13:16.220604Z nonode@nohost <0.236.0> -------- Preflight check: Asserting Admin Account\n\n[info] 2026-11-21T14:13:16.222988Z nonode@nohost <0.236.0> -------- Apache CouchDB 3.5.0 is starting.\n\n[info] 2026-11-21T14:13:16.223060Z nonode@nohost <0.237.0> -------- Starting couch_sup\n[info] 2026-11-21T14:13:16.280545Z nonode@nohost <0.236.0> -------- Apache CouchDB has started. Time to relax.\n\n[notice] 2026-11-21T14:13:16.288182Z nonode@nohost <0.317.0> -------- rexi_server : started servers\n[notice] 2026-11-21T14:13:16.289807Z nonode@nohost <0.321.0> -------- rexi_buffer : started servers\n[warning] 2026-11-21T14:13:16.361879Z nonode@nohost <0.329.0> -------- creating missing database: _nodes\n[info] 2026-11-21T14:13:16.361929Z nonode@nohost <0.330.0> -------- open_result error {not_found,no_db_file} for _nodes\n[warning] 2026-11-21T14:13:16.457678Z nonode@nohost <0.349.0> -------- creating missing database: _dbs\n[warning] 2026-11-21T14:13:16.457715Z nonode@nohost <0.348.0> -------- creating missing database: _dbs\n[info] 2026-11-21T14:13:16.457737Z nonode@nohost <0.350.0> -------- open_result error {not_found,no_db_file} for _dbs\n[notice] 2026-11-21T14:13:16.466449Z nonode@nohost <0.363.0> -------- mem3_reshard_dbdoc start init()\n[notice] 2026-11-21T14:13:16.469744Z nonode@nohost <0.365.0> -------- mem3_reshard start init()\n[notice] 2026-11-21T14:13:16.469790Z nonode@nohost <0.366.0> -------- mem3_reshard db monitor <0.366.0> starting\n[notice] 2026-11-21T14:13:16.472112Z nonode@nohost <0.365.0> -------- mem3_reshard starting reloading jobs\n[notice] 2026-11-21T14:13:16.472143Z nonode@nohost <0.365.0> -------- mem3_reshard finished reloading jobs\n[info] 2026-11-21T14:13:16.546434Z nonode@nohost <0.372.0> -------- Apache CouchDB has started. Time to relax.\n\n[info] 2026-11-21T14:13:16.546653Z nonode@nohost <0.372.0> -------- Apache CouchDB has started on http://any:5984/\n[notice] 2026-11-21T14:13:16.551024Z nonode@nohost <0.412.0> -------- chttpd_auth_cache changes listener died because the _users database does not exist. Create the database to silence this notice.\n[error] 2026-11-21T14:13:16.551323Z nonode@nohost emulator -------- Error in process <0.413.0> with exit value:\n{database_does_not_exist,[{mem3_shards,load_shards_from_db,[<<\"_users\">>],[{file,\"src/mem3_shards.erl\"},{line,445}]},{mem3_shards,load_shards_from_disk,1,[{file,\"src/mem3_shards.erl\"},{line,420}]},{mem3_shards,load_shards_from_disk,2,[{file,\"src/mem3_shards.erl\"},{line,449}]},{mem3_shards,for_docid,3,[{file,\"src/mem3_shards.erl\"},{line,100}]},{fabric_doc_open,go,3,[{file,\"src/fabric_doc_open.erl\"},{line,38}]},{chttpd_auth_cache,ensure_auth_ddoc_exists,2,[{file,\"src/chttpd_auth_cache.erl\"},{line,210}]},{chttpd_auth_cache,listen_for_changes,1,[{file,\"src/chttpd_auth_cache.erl\"},{line,156}]}]}\n\n[error] 2026-11-21T14:13:16.551609Z nonode@nohost emulator -------- Error in process <0.413.0> with exit value:\n{database_does_not_exist,[{mem3_shards,load_shards_from_db,[<<\"_users\">>],[{file,\"src/mem3_shards.erl\"},{line,445}]},{mem3_shards,load_shards_from_disk,1,[{file,\"src/mem3_shards.erl\"},{line,420}]},{mem3_shards,load_shards_from_disk,2,[{file,\"src/mem3_shards.erl\"},{line,449}]},{mem3_shards,for_docid,3,[{file,\"src/mem3_shards.erl\"},{line,100}]},{fabric_doc_open,go,3,[{file,\"src/fabric_doc_open.erl\"},{line,38}]},{chttpd_auth_cache,ensure_auth_ddoc_exists,2,[{file,\"src/chttpd_auth_cache.erl\"},{line,210}]},{chttpd_auth_cache,listen_for_changes,1,[{file,\"src/chttpd_auth_cache.erl\"},{line,156}]}]}\n\n[notice] 2026-11-21T14:13:16.578872Z nonode@nohost <0.453.0> -------- Missing system database _users\n[notice] 2026-11-21T14:13:16.666238Z nonode@nohost <0.118.0> -------- config: [couchdb] uuid set to c15fe341e7d74edd1aef10cc4bba98ed for reason nil\n[error] 2026-11-21T14:13:16.672302Z nonode@nohost <0.509.0> -------- Request to create N=3 DB but only 1 node(s)\n[error] 2026-11-21T14:13:16.748179Z nonode@nohost <0.509.0> -------- Request to create N=3 DB but only 1 node(s)\n[notice] 2026-11-21T14:13:16.767374Z nonode@nohost <0.118.0> -------- config: [admins] fixture-admin set to '****' for reason nil\n[notice] 2026-11-21T14:13:16.842469Z nonode@nohost <0.380.0> 1b067e2599 127.0.0.1:32769 172.18.0.1 undefined GET /_up 200 ok 51\n[notice] 2026-11-21T14:13:17.130224Z nonode@nohost <0.381.0> 5a269b445f 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /_users 412 ok 287\n[notice] 2026-11-21T14:13:17.422251Z nonode@nohost <0.382.0> 1dcbfe1c7a 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /_users/org.couchdb.user:loklm-sync 201 ok 291\n[error] 2026-11-21T14:13:17.424245Z nonode@nohost <0.383.0> 6a9bba39e5 Request to create N=3 DB but only 1 node(s)\n[notice] 2026-11-21T14:13:17.433492Z nonode@nohost <0.383.0> 6a9bba39e5 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge 201 ok 10\n[notice] 2026-11-21T14:13:17.440431Z nonode@nohost <0.384.0> 3f22913865 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 5\n[notice] 2026-11-21T14:13:17.442435Z nonode@nohost <0.385.0> a993ee46e8 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[notice] 2026-11-21T14:13:17.726531Z nonode@nohost <0.386.0> 05c4c644b3 127.0.0.1:32769 172.18.0.1 loklm-sync GET /loklm-knowledge 200 ok 283\n[notice] 2026-11-21T14:13:17.727518Z nonode@nohost <0.387.0> 2361f7eba8 127.0.0.1:32769 172.18.0.1 undefined PUT /loklm-knowledge/_security 401 ok 0\n[notice] 2026-11-21T14:13:17.729071Z nonode@nohost <0.388.0> 6df203950e 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[warning] 2026-11-21T14:13:17.729996Z nonode@nohost <0.389.0> 5f8de4c7d9 couch_httpd_auth: Authentication failed for user loklm-sync from 172.18.0.1\n[notice] 2026-11-21T14:13:17.730116Z nonode@nohost <0.389.0> 5f8de4c7d9 127.0.0.1:32769 172.18.0.1 undefined PUT /loklm-knowledge/_security 401 ok 0\n[notice] 2026-11-21T14:13:17.731596Z nonode@nohost <0.390.0> dfee38d98c 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[error] 2026-11-21T14:13:17.732558Z nonode@nohost <0.391.0> ed54be7423 Failed to set security object on {nonode@nohost,<<\"shards/00000000-7fffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[error] 2026-11-21T14:13:17.732575Z nonode@nohost <0.391.0> ed54be7423 Failed to set security object on {nonode@nohost,<<\"shards/80000000-ffffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[notice] 2026-11-21T14:13:17.732702Z nonode@nohost <0.391.0> ed54be7423 127.0.0.1:32769 172.18.0.1 loklm-sync PUT /loklm-knowledge/_security 403 ok 0\n[notice] 2026-11-21T14:13:17.734252Z nonode@nohost <0.392.0> 91ad441957 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[notice] 2026-11-21T14:13:17.737845Z nonode@nohost <0.393.0> 3d753ad3ea 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 3\n[notice] 2026-11-21T14:13:17.739291Z nonode@nohost <0.394.0> 76bb9c0185 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[notice] 2026-11-21T14:13:18.009451Z nonode@nohost <0.395.0> 4a4c6c77d7 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /_users/org.couchdb.user:fixture-named-admin 201 ok 270\n[notice] 2026-11-21T14:13:18.013778Z nonode@nohost <0.396.0> 7ce6720235 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 3\n[notice] 2026-11-21T14:13:18.284325Z nonode@nohost <0.397.0> e2ded3d49a 127.0.0.1:32769 172.18.0.1 fixture-named-admin PUT /loklm-knowledge/_security 200 ok 270\n[notice] 2026-11-21T14:13:18.286056Z nonode@nohost <0.398.0> 7f4d59a164 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[error] 2026-11-21T14:13:18.287180Z nonode@nohost <0.399.0> 713e7f3af2 Failed to set security object on {nonode@nohost,<<\"shards/00000000-7fffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[error] 2026-11-21T14:13:18.287198Z nonode@nohost <0.399.0> 713e7f3af2 Failed to set security object on {nonode@nohost,<<\"shards/80000000-ffffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[notice] 2026-11-21T14:13:18.287375Z nonode@nohost <0.399.0> 713e7f3af2 127.0.0.1:32769 172.18.0.1 loklm-sync PUT /loklm-knowledge/_security 403 ok 1\n[notice] 2026-11-21T14:13:18.288976Z nonode@nohost <0.400.0> be4249fa45 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[notice] 2026-11-21T14:13:18.570021Z nonode@nohost <0.401.0> 64de44c106 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /_users/org.couchdb.user:fixture-role-admin 201 ok 280\n[notice] 2026-11-21T14:13:18.574012Z nonode@nohost <0.572.0> dfced77510 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 3\n[notice] 2026-11-21T14:13:18.864800Z nonode@nohost <0.578.0> 265f3820af 127.0.0.1:32769 172.18.0.1 fixture-role-admin PUT /loklm-knowledge/_security 200 ok 290\n[notice] 2026-11-21T14:13:18.866490Z nonode@nohost <0.581.0> fd8970c849 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[error] 2026-11-21T14:13:18.867528Z nonode@nohost <0.604.0> 351bc76819 Failed to set security object on {nonode@nohost,<<\"shards/00000000-7fffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[error] 2026-11-21T14:13:18.867546Z nonode@nohost <0.604.0> 351bc76819 Failed to set security object on {nonode@nohost,<<\"shards/80000000-ffffffff/loklm-knowledge.1795270397\">>} :: {forbidden,<<\"You are not a db or server admin.\">>}\n[notice] 2026-11-21T14:13:18.867674Z nonode@nohost <0.604.0> 351bc76819 127.0.0.1:32769 172.18.0.1 loklm-sync PUT /loklm-knowledge/_security 403 ok 0\n[notice] 2026-11-21T14:13:18.868873Z nonode@nohost <0.624.0> d6d5887cda 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n[notice] 2026-11-21T14:13:18.872099Z nonode@nohost <0.633.0> 4329297e2d 127.0.0.1:32769 172.18.0.1 fixture-admin PUT /loklm-knowledge/_security 200 ok 3\n[notice] 2026-11-21T14:13:18.873496Z nonode@nohost <0.640.0> ed1b227cd0 127.0.0.1:32769 172.18.0.1 fixture-admin GET /loklm-knowledge/_security 200 ok 1\n"
+  },
+  "cleanup_complete": true,
+  "finished_utc": "2026-11-21T14:13:20.715450+00:00"
+}

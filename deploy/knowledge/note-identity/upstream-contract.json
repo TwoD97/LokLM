@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "image": "sha256:d1f30b731e0c11872da330ff29941ef92ca9ee6572c2201f7b44e1fa6a785394",
+  "upstreamRevision": "5b57324bc72a6c7a330c280b876ae9c6f8e83221",
+  "package": "@vrtmrz/livesync-commonlib",
+  "packageVersion": "0.6.0",
+  "installedLockSha256": "9a402487d178069da3a8ddddfed0b58bb7617855cb95ae62613f659d90b4b57a",
+  "declaredArchiveIntegrity": "sha512-FrXKylWuwCYlxjJSRSKKkf1KzM5VH6joqhHO8L0T0f+laMbBlvax24Hb2iv1jXc6nr4jPmPE0fUy2f8GOVuU5g==",
+  "archiveIntegrityIndependentlyVerified": false,
+  "acquisition": "docker create stopped container from exact cached image; copy only approved package and installed lock; remove container without start",
+  "files": {
+    "package.json": "c19da19fbee19798803b8de6d299dc6bcae16175e6cfffdf0159d053cc2d58fe",
+    "dist/serviceModules/ServiceDatabaseFileAccessBase.d.ts": "76b07fa3e990515a15f5a62572833192881b42570dc04aac539eec894340bea5",
+    "dist/serviceModules/ServiceDatabaseFileAccessBase.js": "05c37297ab82bc9c606322ca82751b47ef2715827f651dfdb1bdb1315af667e7",
+    "dist/managers/EntryManager/EntryManagerImpls.js": "33899fdacbeffaafb46ef556cc7e4bff7d90ba31613f0609f62a63bc592559e3",
+    "dist/common/models/fileaccess.type.d.ts": "6b3103d9d7249d55ed7cd8c2d8fb57b4a8fa457850f3c2ca1014002a14d6f57d"
+  },
+  "writeSignature": "storeWithLiveBaseRevision(file: UXFileInfo, baseRevision: string, skipCheck?: boolean): Promise<string | false>",
+  "observedWriteSemantics": "supplied base becomes _rev; live-base uses ordinary localDatabase.put; 409 returns false; no force option",
+  "observedBodyType": "Blob",
+  "observedStatType": "{size:number,mtime:number,ctime:number,type:'file'|'folder'}",
+  "runtimeUpstreamWriteTested": false
+}

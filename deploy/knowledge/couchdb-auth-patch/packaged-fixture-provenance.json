@@ -1,0 +1,11 @@
+{
+  "build_report": "loklm-couchdb-auth-candidate-72bd989f2b254dd4b0859d7f851b4d69.json",
+  "candidate_image_id": "sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b",
+  "original_http_variant_sha256": "05bcc8b1a1507ed3f4a24e3474c5fbdd652db097ebb4dc24c153d534f1424f1a",
+  "packaged_http_sha256": "617a3366ce103c3babc0049174b7ee9a138b20dde78ee628e846f2252441bcf7",
+  "original_gateway_sha256": "6ac23876c7911acac3365b4aaa8aca49887a1220cccd665a147a13fea21cfa73",
+  "packaged_gateway_sha256": "7408d1eaaacb7ad825936e6315871485bd687ab1c890a5c5fdaafcd5d801db87",
+  "originals_modified": false,
+  "gateway_assertions_removed": 0,
+  "cpu_ceiling": "1.25 services + 0.5 active sequential helper = 1.75"
+}

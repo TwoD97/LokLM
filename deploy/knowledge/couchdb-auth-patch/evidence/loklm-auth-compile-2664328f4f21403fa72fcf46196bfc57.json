@@ -1,0 +1,28 @@
+{
+  "task": "loklm-auth-compile-2664328f4f21403fa72fcf46196bfc57",
+  "image": "sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9",
+  "output": "/tmp/loklm-auth-compile-2664328f4f21403fa72fcf46196bfc57-lk53dg5g",
+  "stages": [
+    {
+      "name": "production",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Runtime terminating during boot (no_or_multiple_root_variables)\r\n\r\nCrash dump is being written to: erl_crash.dump..."
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "loklm-auth-compile-2664328f4f21403fa72fcf46196bfc57-production",
+      "removed": true
+    }
+  ],
+  "started_utc": "2026-11-21T14:09:25.832247+00:00",
+  "service_started": false,
+  "source_sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac",
+  "accepted": false,
+  "failure": {
+    "type": "RuntimeError",
+    "message": "First unexpected failure in production; stopped"
+  },
+  "finished_utc": "2026-11-21T14:09:27.100137+00:00"
+}

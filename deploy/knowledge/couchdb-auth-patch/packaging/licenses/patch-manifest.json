@@ -1,0 +1,18 @@
+{
+  "revision": "11f0d36438afef9f2d30b4192d709feed908046e",
+  "patch_sha256": "7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d",
+  "files": [
+    {
+      "path": "src/fabric/src/fabric_db_meta.erl",
+      "original_sha256": "9e387edb31135b7ee6995a6cbb035dcc77b99ed9ee8c3214c60d879cf9f4619d",
+      "patched_sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac"
+    },
+    {
+      "path": "src/chttpd/test/eunit/chttpd_security_tests.erl",
+      "original_sha256": "0c3ab4d41c6bada43dac772b84658b5cf41fc9a98eaed841528bd1938403e6f2",
+      "patched_sha256": "544ddf31a521c99bf9c7ac441bc3c9f896c0c6dc7b1414bb267037f20a343831"
+    }
+  ],
+  "runtime_status": "UNCOMPILED_UNRUN",
+  "production_image_changed": false
+}

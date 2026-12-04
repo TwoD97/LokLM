@@ -1,0 +1,107 @@
+{
+  "compiler_report": "loklm-auth-compile-fa9a4b32b5e84d8bb12ee8ae356b5edc.json",
+  "otp_commit": "f607645b971572b03f9f45551b1804f41fac8fa7",
+  "generated_app_change": "eunit.app.src %VSN% replaced by 2.9 only",
+  "artifacts": [
+    {
+      "path": "evidence/production/fabric_db_meta.beam",
+      "sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+      "bytes": 5220
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit.erl",
+      "sha256": "4790c54b35b079476bc9f58479565a94aa83fd2276a662b859edcf143e6a02aa",
+      "bytes": 8257
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_autoexport.erl",
+      "sha256": "0a9173d4a926aa16c91df2e171947457215b4e39054cc1e16c4ca244aa06fa08",
+      "bytes": 3670
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_data.erl",
+      "sha256": "f0de5cd61ff200b5e0cb73478e7f40483943b390b26e706400ec8be338014206",
+      "bytes": 26834
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_lib.erl",
+      "sha256": "d41254514ea8c5d5f268fb324f97ae07fa445a3ccbaa2b59f10578101309b489",
+      "bytes": 20010
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_listener.erl",
+      "sha256": "a03f16e1b2069d6e9d0490ca42e7d45c222a4ee8e7ebf40a5b7dba29a04d94c6",
+      "bytes": 6348
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_proc.erl",
+      "sha256": "82e9c660c2597ed7a4af33153653e55ad34989a4f15cbbcf49a08f3b2f3a2241",
+      "bytes": 26223
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_serial.erl",
+      "sha256": "100c0750e44e0aa021a26aaa81cbae90a6dbe2dcf480aae2561e4ead0051668c",
+      "bytes": 7229
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_server.erl",
+      "sha256": "761fd6f90463341cb79adf9b50fddea6de7ddc512c6be60c234d2233f5e51fc8",
+      "bytes": 10419
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_striptests.erl",
+      "sha256": "db4beeecde09ca554bf6ec93399d60673b7862af0b72ee0c260403c7d6c01fdd",
+      "bytes": 2690
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_surefire.erl",
+      "sha256": "4acfad4d323084ffb3c2573f6ecb63bdec2cbd3717becf24b71ae530aa0120eb",
+      "bytes": 21074
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_test.erl",
+      "sha256": "47a30e182a9f609f3396ab25c09421ffab2304e41be8ac23839d243bc0f14bc5",
+      "bytes": 11901
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_tests.erl",
+      "sha256": "4e9575fbb653e7b652a05d0bbe1513aec55b4909daf35e0d3b7e51d80b3e8666",
+      "bytes": 2074
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_tty.erl",
+      "sha256": "eda79558e9c59d6fceda72a78db57804fe13ba2edd7a9f3d79f370ae640809dd",
+      "bytes": 8317
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_internal.hrl",
+      "sha256": "1be0ed4d1da804220bb0666122ed181882d3ee55cf7b7529cfc647ea8d2071d6",
+      "bytes": 2490
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/include/eunit.hrl",
+      "sha256": "a3323109fc7dbca4ec5afe26f77b892f9851e7d8763fd41fcd9d0331aca3d4d5",
+      "bytes": 9862
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit.app.src",
+      "sha256": "afa255b3498e8c2d8ffee736ce6340977a8a6402cbe368a5ba6d944067cbc321",
+      "bytes": 496
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/vsn.mk",
+      "sha256": "97e17e0b96bcda9ce175a73dc1c39af72da64af97fa1b71a51600b06162052b3",
+      "bytes": 16
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/LICENSE.txt",
+      "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0",
+      "bytes": 10175
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/ebin/eunit.app",
+      "sha256": "10c60cdd1846d6274839ecc04d2102bdbe2c549c6bddb9b84156b26e24196838",
+      "bytes": 494
+    }
+  ]
+}

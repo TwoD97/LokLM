@@ -1,0 +1,14 @@
+# Explicit experimental opt-in; base compose.yaml remains the baseline CLI.
+# One authority only. Enabling exposes preview; initialization needs separate consent.
+services:
+  livesync:
+    build:
+      target: note-owner
+    image: loklm-livesync:1.0.51-note-owner
+    user: "${LOKLM_UID:-1000}:${LOKLM_GID:-1000}"
+    environment:
+      LOKLM_NOTE_OWNER_ENABLED: "1"
+      LOKLM_NOTE_OWNER_AUTHORITY: ${LOKLM_NOTE_OWNER_AUTHORITY:?Set the sole authority canonical lower-case UUID}
+      LOKLM_NOTE_OWNER_FUTURE_ARRIVALS: ${LOKLM_NOTE_OWNER_FUTURE_ARRIVALS:?Explicitly choose 0 or 1 for future arrivals}
+    tmpfs:
+      - "/run/loklm-note-owner:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=${LOKLM_UID:-1000},gid=${LOKLM_GID:-1000}"
