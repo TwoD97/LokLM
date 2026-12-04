@@ -1092,11 +1092,20 @@ impl Runtime {
                                 writing::prepare_detecting_language(&text, mode, 8192)
                                     .map_err(writing_error)?;
                             ticket.check()?;
-                            // Original default bundled 4B utility context inherits the English,
-                            // standard non-code system. Configurable provider settings remain a
-                            // separate migration gate; the rewrite prompt uses detected language.
-                            let raw = Zeroizing::new(model.generate_utility(
-                                qa::system_prompt(qa::Language::En, qa::Depth::Standard, false),
+                            // The original generateRaw ran inside the chat session: its system
+                            // prompt was the persisted answer-language baseline (answerLanguage,
+                            // else the UI locale) at the loaded profile's depth, which is
+                            // `standard` for the 4B at this 8192 window, in document mode. The
+                            // rewrite instruction itself follows the detected text language.
+                            // Per-turn chat language switches and the codebase prompt mode are
+                            // not inherited here; configurable providers remain a separate gate.
+                            let session_language = live
+                                .vault
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .response_language();
+                            let raw = Zeroizing::new(model.generate_session_utility(
+                                qa::system_prompt(session_language, qa::Depth::Standard, false),
                                 &plan.prompt,
                                 plan.max_tokens,
                                 &ticket,
