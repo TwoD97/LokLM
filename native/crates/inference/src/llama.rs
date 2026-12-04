@@ -5,7 +5,7 @@ use llama_cpp_2::{
     llama_batch::LlamaBatch,
     model::{LlamaChatMessage, LlamaModel, params::LlamaModelParams},
     sampling::LlamaSampler,
-    token::LlamaToken,
+    token::{LlamaToken, data_array::LlamaTokenDataArray},
     token_type::LlamaTokenAttr,
 };
 use loklm_core::{
@@ -286,6 +286,83 @@ fn quiz_grammar() -> Result<String> {
     }
     Ok(grammar)
 }
+/// Repetition penalty profile of one generation.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Penalties {
+    None,
+    /// Native utility chain: the penalties sampler accepts every sampled token
+    /// through `LlamaSampler::sample`, newline included.
+    Utility,
+    /// Original node-llama-cpp 3.18.1 `LlamaChatSession` profile used by every
+    /// Quiz unit call: `repeatPenalty {lastTokens 256, penalty 1.1,
+    /// frequencyPenalty 0.15}` computed each step over the last 256 response
+    /// tokens with the newline token removed, never over prompt tokens.
+    ChatResponse,
+}
+const ORIGINAL_CHAT_PENALTY_WINDOW: usize = 256;
+
+/// Original `getPenaltyTokens`: slice the last `last` response tokens first, then
+/// drop the newline token. Tokens older than the slice never return, even when
+/// newline removal leaves fewer than `last` punished tokens.
+fn penalty_window(
+    response: &[LlamaToken],
+    newline: LlamaToken,
+    last: usize,
+) -> impl Iterator<Item = LlamaToken> + '_ {
+    response[response.len().saturating_sub(last)..]
+        .iter()
+        .copied()
+        .filter(move |token| *token != newline)
+}
+
+/// Response-window penalties applied before a grammar/greedy chain. The chain
+/// accepts the selected token exactly once; the penalties sampler is rebuilt from
+/// the filtered window each step, which is what the original addon effectively
+/// did when its ring buffer no longer matched the filtered token list.
+struct ResponseWindow {
+    penalties: LlamaSampler,
+    response: Vec<LlamaToken>,
+    newline: LlamaToken,
+}
+impl ResponseWindow {
+    fn new(n_vocab: i32, newline: LlamaToken) -> Self {
+        Self {
+            penalties: LlamaSampler::penalties(
+                n_vocab,
+                ORIGINAL_CHAT_PENALTY_WINDOW as i32,
+                1.1,
+                0.15,
+                0.0,
+            ),
+            response: Vec::new(),
+            newline,
+        }
+    }
+    fn sample(
+        &mut self,
+        chain: &mut LlamaSampler,
+        ctx: &llama_cpp_2::context::LlamaContext<'_>,
+        idx: i32,
+    ) -> Result<LlamaToken> {
+        self.penalties.reset();
+        for token in penalty_window(&self.response, self.newline, ORIGINAL_CHAT_PENALTY_WINDOW) {
+            self.penalties.accept(token);
+        }
+        let mut candidates: LlamaTokenDataArray = ctx.token_data_array_ith(idx);
+        self.penalties.apply(&mut candidates);
+        chain.apply(&mut candidates);
+        let token = candidates
+            .selected_token()
+            .ok_or_else(|| fail("Sampler selected no token"))?;
+        // Grammar acceptance exactly once; the original skipped end-of-generation.
+        if !ctx.vocab().is_eog(token) {
+            chain.accept(token);
+        }
+        self.response.push(token);
+        Ok(token)
+    }
+}
+
 struct GenerationInput<'a> {
     system: &'a str,
     prompt: &'a str,
@@ -294,7 +371,7 @@ struct GenerationInput<'a> {
     margin: usize,
     grammar: Option<&'a str>,
     bounded_thoughts: bool,
-    utility_penalties: bool,
+    penalties: Penalties,
 }
 struct Generated {
     raw: Zeroizing<String>,
@@ -688,7 +765,7 @@ impl Model {
                 margin: 0,
                 grammar: None,
                 bounded_thoughts: false,
-                utility_penalties: false,
+                penalties: Penalties::None,
             },
             ticket,
             emit,
@@ -743,7 +820,7 @@ impl Model {
                 margin: 0,
                 grammar: None,
                 bounded_thoughts: false,
-                utility_penalties: true,
+                penalties: Penalties::Utility,
             },
             ticket,
             |_| Ok(()),
@@ -755,8 +832,13 @@ impl Model {
     /// One original Quiz unit, fixed schema and exact 2624-token ceiling. This
     /// never accepts caller GBNF/schema, clips material or retries another path.
     /// The ordinary verified closed-think framing has no private decode stage.
+    /// `system_language` is the application response language whose original
+    /// session system prompt the call inherits; `language` is the deck language
+    /// of the user prompt. Sampling is the original greedy chat profile with the
+    /// response-window repeat penalty, see QUIZ_GENERATION_PROFILE.md.
     pub fn generate_quiz(
         &self,
+        system_language: Language,
         language: Language,
         unit: &loklm_core::quiz::Unit,
         accepted_stems: &[String],
@@ -774,14 +856,14 @@ impl Model {
         let grammar = quiz_grammar()?;
         let generated = self.generate_inner(
             GenerationInput {
-                system: "",
+                system: loklm_core::quiz::system_prompt(system_language),
                 prompt: &plan.prompt,
                 max_output: loklm_core::quiz::MAX_OUTPUT_TOKENS,
                 window: 8192,
                 margin: loklm_core::qa::CONTEXT_PACK_MARGIN_TOKENS,
                 grammar: Some(&grammar),
                 bounded_thoughts: false,
-                utility_penalties: false,
+                penalties: Penalties::ChatResponse,
             },
             ticket,
             |_| Ok(()),
@@ -840,7 +922,7 @@ impl Model {
                     .max(context.context_tokens().div_ceil(10)),
                 grammar: Some(&grammar),
                 bounded_thoughts: true,
-                utility_penalties: false,
+                penalties: Penalties::None,
             },
             ticket,
             |_| Err(fail("Structured output must remain buffered")),
@@ -892,7 +974,7 @@ impl Model {
             let constraint = LlamaSampler::grammar(&model, grammar, "root")
                 .map_err(|_| fail("Checked grammar initialization failed"))?;
             LlamaSampler::chain([constraint, LlamaSampler::greedy()], true)
-        } else if input.utility_penalties {
+        } else if input.penalties == Penalties::Utility {
             LlamaSampler::chain(
                 [
                     LlamaSampler::penalties(model.vocab().n_tokens(), 256, 1.1, 0.15, 0.0),
@@ -903,6 +985,8 @@ impl Model {
         } else {
             LlamaSampler::greedy()
         };
+        let mut response_window = (input.penalties == Penalties::ChatResponse)
+            .then(|| ResponseWindow::new(model.vocab().n_tokens(), model.vocab().nl()));
         let mut ctx = self
             .gpu
             .context(&mut model, self.kind, input.window, ticket)?;
@@ -949,9 +1033,12 @@ impl Model {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
             ctx.publication(ticket)?;
-            let token = sampler.sample(ctx.raw(), batch.n_tokens() - 1);
-            // sample() already accepts once. Double acceptance corrupts the
-            // state of a grammar sampler (greedy alone previously hid this).
+            let token = match response_window.as_mut() {
+                Some(window) => window.sample(&mut sampler, ctx.raw(), batch.n_tokens() - 1)?,
+                // sample() already accepts once. Double acceptance corrupts the
+                // state of a grammar sampler (greedy alone previously hid this).
+                None => sampler.sample(ctx.raw(), batch.n_tokens() - 1),
+            };
             output_tokens += 1;
             if ctx.raw().vocab().is_eog(token) {
                 decoder.decode(&[], true)?;
@@ -1002,6 +1089,29 @@ impl Model {
 mod tests {
     use super::*;
     use loklm_core::session::Sessions;
+    #[test]
+    fn original_penalty_window_slices_response_tokens_before_removing_newline() {
+        let t = |ids: &[i32]| ids.iter().map(|id| LlamaToken(*id)).collect::<Vec<_>>();
+        let nl = LlamaToken(198);
+        let window = |response: &[LlamaToken], last| {
+            penalty_window(response, nl, last)
+                .map(|t| t.0)
+                .collect::<Vec<_>>()
+        };
+        assert!(window(&[], 256).is_empty());
+        assert_eq!(window(&t(&[5, 198, 7, 198]), 256), [5, 7]);
+        // Slice first: a newline inside the window does not pull in an older token.
+        assert_eq!(window(&t(&[1, 2, 3, 198, 4]), 2), [4]);
+        assert_eq!(window(&t(&[1, 2, 3, 198, 4]), 3), [3, 4]);
+        assert_eq!(window(&t(&[1, 2, 3, 198, 4]), 5), [1, 2, 3, 4]);
+        // Exactly the original window length; prompt tokens never take part.
+        assert_eq!(ORIGINAL_CHAT_PENALTY_WINDOW, 256);
+        let long = t(&(0..300).collect::<Vec<_>>());
+        let kept = window(&long, ORIGINAL_CHAT_PENALTY_WINDOW);
+        assert_eq!(kept.len(), 256 - 1, "token 198 lies inside the last 256");
+        assert_eq!(kept.first(), Some(&44));
+        assert_eq!(kept.last(), Some(&299));
+    }
     #[test]
     fn quiz_fixed_schema_compiles_and_exact_output_admission_is_not_utility_clamped() {
         let grammar = quiz_grammar().unwrap();
