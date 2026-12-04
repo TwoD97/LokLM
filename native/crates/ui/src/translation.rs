@@ -26,6 +26,170 @@ fn sentence_locale() -> Result<String, String> {
         .ok_or_else(|| "Sentence locale unavailable".into())
 }
 
+/// Original translation/chat/settings strings for the two UI languages. The
+/// language is the original `basic.language`; other native views stay English.
+pub struct Text {
+    pub title: &'static str,
+    pub subtitle: &'static str,
+    pub no_model: &'static str,
+    pub tab_text: &'static str,
+    pub tab_document: &'static str,
+    pub pick_workspace: &'static str,
+    pub select_workspace: &'static str,
+    pub pick_document: &'static str,
+    pub choose_document: &'static str,
+    pub no_documents: &'static str,
+    pub loading_doc: &'static str,
+    pub refresh_documents: &'static str,
+    pub target_short: &'static str,
+    pub target_aria: &'static str,
+    pub translate: &'static str,
+    pub translating: &'static str,
+    pub stop: &'static str,
+    pub stopping: &'static str,
+    pub progress: &'static str,
+    pub source_label: &'static str,
+    pub source_placeholder: &'static str,
+    pub detected: &'static str,
+    pub target_label: &'static str,
+    pub output_empty: &'static str,
+    pub meta: &'static str,
+    pub save_to_workspace: &'static str,
+    pub saving: &'static str,
+    pub save_another: &'static str,
+    pub saved_as: &'static str,
+    pub stopped: &'static str,
+    pub copy_failed: &'static str,
+    pub retry_languages: &'static str,
+    pub close: &'static str,
+    pub copy: &'static str,
+    pub copy_translation: &'static str,
+    pub copied: &'static str,
+    pub save_uncertain: &'static str,
+    pub panel_title: &'static str,
+    pub panel_busy_hint: &'static str,
+    pub panel_close: &'static str,
+    pub panel_no_model: &'static str,
+    pub settings_title: &'static str,
+    pub settings_sub: &'static str,
+    pub settings_status: &'static str,
+    pub state_ready: &'static str,
+    pub state_not_loaded: &'static str,
+    pub settings_not_loaded_hint: &'static str,
+    pub settings_usage_hint: &'static str,
+}
+pub const EN: Text = Text {
+    title: "Translation",
+    subtitle: "Translate with your selected language model. The bundled model runs entirely on your device.",
+    no_model: "No language model is loaded. Load the generation model in Settings to translate.",
+    tab_text: "Text",
+    tab_document: "Document",
+    pick_workspace: "Workspace",
+    select_workspace: "Select workspace",
+    pick_document: "Choose a document…",
+    choose_document: "Choose a document…",
+    no_documents: "No documents",
+    loading_doc: "Loading document…",
+    refresh_documents: "Refresh documents",
+    target_short: "Translate to",
+    target_aria: "Target language",
+    translate: "Translate",
+    translating: "Translating…",
+    stop: "Stop",
+    stopping: "Stopping…",
+    progress: "{n} of {total} sections translated",
+    source_label: "Source text",
+    source_placeholder: "Type or paste text to translate…",
+    detected: "Detected: {lang}",
+    target_label: "Translation ({lang})",
+    output_empty: "The translation appears here.",
+    meta: "{s} s · {n} sentences",
+    save_to_workspace: "Save to workspace",
+    saving: "Saving…",
+    save_another: "Save another copy",
+    saved_as: "Saved as “{title}”",
+    stopped: "Translation stopped. Your source text is still here.",
+    copy_failed: "Could not copy. Select the translation to copy it manually.",
+    retry_languages: "Retry languages",
+    close: "Close",
+    copy: "Copy",
+    copy_translation: "Copy translation",
+    copied: "Copied",
+    save_uncertain: "Saving was interrupted. Check Library: the document may already be saved. Saving again creates another copy.",
+    panel_title: "Translate",
+    panel_busy_hint: "Uses your selected language model. Long texts are translated in sections.",
+    panel_close: "Close translation",
+    panel_no_model: "No language model is loaded. Load the generation model in Settings.",
+    settings_title: "Translation",
+    settings_sub: "Translation with your selected language model. Quality varies by language.",
+    settings_status: "Status",
+    state_ready: "Ready",
+    state_not_loaded: "Not loaded",
+    settings_not_loaded_hint: "No language model is loaded. Load the generation model under System to translate.",
+    settings_usage_hint: "Use the translate button under an answer in the chat to translate it.",
+};
+pub const DE: Text = Text {
+    title: "Übersetzung",
+    subtitle: "Übersetze mit deinem ausgewählten Sprachmodell. Das integrierte Modell läuft vollständig auf deinem Gerät.",
+    no_model: "Kein Sprachmodell geladen. Lade das Generierungsmodell in den Einstellungen, um zu übersetzen.",
+    tab_text: "Text",
+    tab_document: "Dokument",
+    pick_workspace: "Workspace",
+    select_workspace: "Workspace wählen",
+    pick_document: "Dokument wählen…",
+    choose_document: "Dokument wählen…",
+    no_documents: "Keine Dokumente",
+    loading_doc: "Dokument wird geladen…",
+    refresh_documents: "Dokumente aktualisieren",
+    target_short: "Übersetzen nach",
+    target_aria: "Zielsprache",
+    translate: "Übersetzen",
+    translating: "Übersetzt…",
+    stop: "Stoppen",
+    stopping: "Wird gestoppt…",
+    progress: "{n} von {total} Abschnitten übersetzt",
+    source_label: "Ausgangstext",
+    source_placeholder: "Text zum Übersetzen eingeben oder einfügen…",
+    detected: "Erkannt: {lang}",
+    target_label: "Übersetzung ({lang})",
+    output_empty: "Die Übersetzung erscheint hier.",
+    meta: "{s} s · {n} Sätze",
+    save_to_workspace: "In Workspace speichern",
+    saving: "Wird gespeichert…",
+    save_another: "Weitere Kopie speichern",
+    saved_as: "Gespeichert als „{title}“",
+    stopped: "Übersetzung gestoppt. Dein Ausgangstext bleibt erhalten.",
+    copy_failed: "Kopieren fehlgeschlagen. Markiere die Übersetzung, um sie manuell zu kopieren.",
+    retry_languages: "Sprachen erneut laden",
+    close: "Schließen",
+    copy: "Kopieren",
+    copy_translation: "Übersetzung kopieren",
+    copied: "Kopiert",
+    save_uncertain: "Das Speichern wurde unterbrochen. Prüfe die Bibliothek: Das Dokument ist möglicherweise schon gespeichert. Erneutes Speichern erstellt eine weitere Kopie.",
+    panel_title: "Übersetzen",
+    panel_busy_hint: "Verwendet dein ausgewähltes Sprachmodell. Lange Texte werden abschnittsweise übersetzt.",
+    panel_close: "Übersetzung schließen",
+    panel_no_model: "Kein Sprachmodell geladen. Lade das Generierungsmodell in den Einstellungen.",
+    settings_title: "Übersetzung",
+    settings_sub: "Übersetzung mit deinem ausgewählten Sprachmodell. Die Qualität variiert je nach Sprache.",
+    settings_status: "Status",
+    state_ready: "Bereit",
+    state_not_loaded: "Nicht geladen",
+    settings_not_loaded_hint: "Kein Sprachmodell geladen. Lade das Generierungsmodell unter System, um zu übersetzen.",
+    settings_usage_hint: "Antworten lassen sich im Chat über den Übersetzen-Button unter der Antwort übersetzen.",
+};
+/// Original `basic.language`; the native status carries it in `settings`.
+pub fn language(ui: Ui) -> &'static str {
+    if ui.status.get()["settings"]["language"] == "de" {
+        "de"
+    } else {
+        "en"
+    }
+}
+pub fn text(ui: Ui) -> &'static Text {
+    if language(ui) == "de" { &DE } else { &EN }
+}
+
 #[derive(Clone)]
 struct Editor {
     ui: Ui,
@@ -97,8 +261,7 @@ impl Editor {
             match reply {
                 Ok(value) => editor.result.set(value["translation"].clone()),
                 Err(e) => editor.error.set(if e.contains("model_not_ready") {
-                    "Load the generation model in Settings, then retry. Your text is preserved."
-                        .into()
+                    text(editor.ui).panel_no_model.into()
                 } else {
                     e
                 }),
@@ -208,9 +371,7 @@ impl Editor {
                 return;
             }
             if reply.is_err() {
-                editor
-                    .error
-                    .set("Could not copy. Select the translation to copy it manually.".into());
+                editor.error.set(self::text(editor.ui).copy_failed.into());
             } else {
                 editor.copied.set(true);
                 gloo_timers::callback::Timeout::new(1500, move || {
@@ -231,7 +392,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
         active,
         alive: Arc::new(AtomicBool::new(true)),
         source: RwSignal::new(String::new()),
-        target: RwSignal::new("en".into()),
+        target: RwSignal::new(language(ui).into()),
         mode: RwSignal::new("text"),
         result: RwSignal::new(Value::Null),
         progress: RwSignal::new(Value::Null),
@@ -272,6 +433,18 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     Err(error) => e.error.set(error),
                 }
             });
+        }
+    });
+    // The original defaults the target to the UI language; a language change
+    // re-targets until the user picks another language.
+    let last_language = RwSignal::new(language(ui));
+    let follow = editor.clone();
+    Effect::new(move |_| {
+        let current = language(ui);
+        if current != last_language.get_untracked() {
+            last_language.set(current);
+            follow.target.set(current.into());
+            follow.clear_result();
         }
     });
     let revision = editor.revision;
@@ -370,43 +543,43 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let save = editor.clone();
     let copy = editor.clone();
     view! {
-        <section class="translation-view" aria-label="Translation">
-            <header class="translation-view__header"><h1 class="translation-view__title">"Translation"</h1><p class="translation-view__sub">"Translate with your selected language model. The bundled model runs entirely on your device."</p></header>
-            <Show when=move||!error.get().is_empty()><div class="translation-view__notice translation-view__notice--warn" role="alert"><span>{move||error.get()}</span><button class="translation-view__btn" on:click=move|_|error.set(String::new())>"Close"</button></div></Show>
-            <Show when=move||languages.get().is_empty()&&!loading.get()><button class="translation-view__btn" on:click=move|_|attempted.set(false)>"Retry languages"</button></Show>
-            <Show when=move||stopped.get()><p class="translation-view__hint" role="status">"Translation stopped. Your source text is still here."</p></Show>
-            <Show when=move||save_uncertain.get()><p class="translation-view__notice translation-view__notice--warn" role="status">"Saving was interrupted. Check Library: the document may already be saved. Saving again creates another copy."</p></Show>
-            <Show when=move||!model_loaded()><div class="translation-view__install"><div class="translation-view__notice translation-view__notice--warn" role="status"><span>"No language model is loaded. Load the generation model in Settings to translate."</span></div></div></Show>
-            <div class="translation-view__tabs" role="tablist" aria-label="Translation source">
-                {[ ("text","Text"),("document","Document") ].into_iter().map(|(value,label)|{let e=choose.clone();view!{<button role="tab" disabled=move||ui.busy.get() aria-selected=move||(mode.get()==value).to_string() class=move||if mode.get()==value{"translation-view__tab translation-view__tab--active"}else{"translation-view__tab"} on:click=move|_|{e.clear_result();mode.set(value);}>{label}</button>}}).collect_view()}
+        <section class="translation-view" aria-label=move||text(ui).title>
+            <header class="translation-view__header"><h1 class="translation-view__title">{move||text(ui).title}</h1><p class="translation-view__sub">{move||text(ui).subtitle}</p></header>
+            <Show when=move||!error.get().is_empty()><div class="translation-view__notice translation-view__notice--warn" role="alert"><span>{move||error.get()}</span><button class="translation-view__btn" on:click=move|_|error.set(String::new())>{move||text(ui).close}</button></div></Show>
+            <Show when=move||languages.get().is_empty()&&!loading.get()><button class="translation-view__btn" on:click=move|_|attempted.set(false)>{move||text(ui).retry_languages}</button></Show>
+            <Show when=move||stopped.get()><p class="translation-view__hint" role="status">{move||text(ui).stopped}</p></Show>
+            <Show when=move||save_uncertain.get()><p class="translation-view__notice translation-view__notice--warn" role="status">{move||text(ui).save_uncertain}</p></Show>
+            <Show when=move||!model_loaded()><div class="translation-view__install"><div class="translation-view__notice translation-view__notice--warn" role="status"><span>{move||text(ui).no_model}</span></div></div></Show>
+            <div class="translation-view__tabs" role="tablist" aria-label=move||text(ui).source_label>
+                {["text","document"].into_iter().map(|value|{let e=choose.clone();view!{<button role="tab" disabled=move||ui.busy.get() aria-selected=move||(mode.get()==value).to_string() class=move||if mode.get()==value{"translation-view__tab translation-view__tab--active"}else{"translation-view__tab"} on:click=move|_|{e.clear_result();mode.set(value);}>{move||if value=="text"{text(ui).tab_text}else{text(ui).tab_document}}</button>}}).collect_view()}
             </div>
             <Show when=move||mode.get()=="document">
                 <div class="translation-view__docpick">
-                    <select class="translation-view__select" aria-label="Translation workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|v|v.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}>
-                        <option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_owned()}</option>}).collect_view()}
+                    <select class="translation-view__select" aria-label=move||text(ui).pick_workspace disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|v|v.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}>
+                        <option value="">{move||text(ui).select_workspace}</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_owned()}</option>}).collect_view()}
                     </select>
-                    <select class="translation-view__select" aria-label="Translation document" disabled=move||ui.busy.get()||ui.docs.get().is_empty() prop:value=move||document.get().as_i64().map(|v|v.to_string()).unwrap_or_default() on:change={let load=load.clone();move|e|{if let Ok(id)=event_target_value(&e).parse(){load.load_document(id);}}}>
-                        <option value="" disabled>{move||if ui.docs.get().is_empty(){"No documents"}else{"Choose a document…"}}</option>{move||ui.docs.get().into_iter().map(|d|view!{<option value=d["id"].to_string()>{d["title"].as_str().unwrap_or("").to_owned()}</option>}).collect_view()}
+                    <select class="translation-view__select" aria-label=move||text(ui).pick_document disabled=move||ui.busy.get()||ui.docs.get().is_empty() prop:value=move||document.get().as_i64().map(|v|v.to_string()).unwrap_or_default() on:change={let load=load.clone();move|e|{if let Ok(id)=event_target_value(&e).parse(){load.load_document(id);}}}>
+                        <option value="" disabled>{move||if ui.docs.get().is_empty(){text(ui).no_documents}else{text(ui).choose_document}}</option>{move||ui.docs.get().into_iter().map(|d|view!{<option value=d["id"].to_string()>{d["title"].as_str().unwrap_or("").to_owned()}</option>}).collect_view()}
                     </select>
-                    <button class="translation-view__btn" disabled=move||ui.busy.get()||ui.workspace().is_null() on:click=move|_|ui.run(json!({"action":"refresh_workspace","workspace":ui.workspace()}))>"Refresh documents"</button>
+                    <button class="translation-view__btn" disabled=move||ui.busy.get()||ui.workspace().is_null() on:click=move|_|ui.run(json!({"action":"refresh_workspace","workspace":ui.workspace()}))>{move||text(ui).refresh_documents}</button>
                 </div>
             </Show>
-            <div class="translation-view__controls"><span class="translation-view__controls-label">"Translate to"</span>
-                <select class="translation-view__select" aria-label="Target language" disabled=move||ui.busy.get()||languages.get().is_empty() prop:value=move||target.get() on:change=move|e|{update.clear_result();target.set(event_target_value(&e));}>
+            <div class="translation-view__controls"><span class="translation-view__controls-label">{move||text(ui).target_short}</span>
+                <select class="translation-view__select" aria-label=move||text(ui).target_aria disabled=move||ui.busy.get()||languages.get().is_empty() prop:value=move||target.get() on:change=move|e|{update.clear_result();target.set(event_target_value(&e));}>
                     {move||languages.get().into_iter().map(|l|{let code=l["code"].as_str().unwrap_or("").to_owned();let selected=code.clone();view!{<option value=code prop:selected=move||target.get()==selected>{l["name"].as_str().unwrap_or("").to_owned()}</option>}}).collect_view()}
                 </select>
-                <button class="translation-view__btn translation-view__btn--primary" disabled=move||ui.busy.get()||organizer_blank(&source.get())||languages.get().is_empty() on:click=move|_|run.translate()>{move||if waiting.get()=="translate"{"Translating…"}else{"Translate"}}</button>
-                <Show when=move||waiting.get()=="translate"||stopping.get()><button class="translation-view__btn" disabled=move||stopping.get() on:click=move|_|{stopping.set(true);ui.cancel();}>{move||if stopping.get(){"Stopping…"}else{"Stop"}}</button></Show>
-                <Show when=move||waiting.get()=="translate"&&!progress.get().is_null()><span class="translation-view__hint" role="status">{move||{let p=progress.get();format!("{} of {} sections translated",p["completed"],p["total"])}}</span></Show>
+                <button class="translation-view__btn translation-view__btn--primary" disabled=move||ui.busy.get()||organizer_blank(&source.get())||languages.get().is_empty() on:click=move|_|run.translate()>{move||if waiting.get()=="translate"{text(ui).translating}else{text(ui).translate}}</button>
+                <Show when=move||waiting.get()=="translate"||stopping.get()><button class="translation-view__btn" disabled=move||stopping.get() on:click=move|_|{stopping.set(true);ui.cancel();}>{move||if stopping.get(){text(ui).stopping}else{text(ui).stop}}</button></Show>
+                <Show when=move||waiting.get()=="translate"&&!progress.get().is_null()><span class="translation-view__hint" role="status">{move||{let p=progress.get();text(ui).progress.replace("{n}",&p["completed"].to_string()).replace("{total}",&p["total"].to_string())}}</span></Show>
             </div>
             <div class="translation-view__workbench"><div class="translation-view__pane">
-                <div class="translation-view__pane-head"><span class="translation-view__pane-label">"Source text"</span><Show when=move||result.get()["detected"].is_string()><span class="translation-view__detected">{move||format!("Detected: {}",name(result.get()["detected"].as_str().unwrap_or("")))}</span></Show></div>
-                <textarea class="translation-view__textarea" node_ref=source_node aria-label="Source text" prop:value=move||source.get() readonly=move||ui.busy.get() spellcheck="false" placeholder=move||if waiting.get()=="document"{"Loading document…"}else{"Type or paste text to translate…"} on:input=move|event|{source.set(event_target_value(&event));editor.clear_result();} on:scroll={let mirror=mirror.clone();move|_|{if let(Some(a),Some(b))=(source_node.get(),output_node.get()){mirror(a.unchecked_ref(),b.unchecked_ref());}}}/>
+                <div class="translation-view__pane-head"><span class="translation-view__pane-label">{move||text(ui).source_label}</span><Show when=move||result.get()["detected"].is_string()><span class="translation-view__detected">{move||text(ui).detected.replace("{lang}",&name(result.get()["detected"].as_str().unwrap_or("")))}</span></Show></div>
+                <textarea class="translation-view__textarea" node_ref=source_node aria-label=move||text(ui).source_label prop:value=move||source.get() readonly=move||ui.busy.get() spellcheck="false" placeholder=move||if waiting.get()=="document"{text(ui).loading_doc}else{text(ui).source_placeholder} on:input=move|event|{source.set(event_target_value(&event));editor.clear_result();} on:scroll={let mirror=mirror.clone();move|_|{if let(Some(a),Some(b))=(source_node.get(),output_node.get()){mirror(a.unchecked_ref(),b.unchecked_ref());}}}/>
             </div><div class="translation-view__pane">
-                <div class="translation-view__pane-head"><span class="translation-view__pane-label">{move||format!("Translation ({})",name(&target.get()))}</span><Show when=move||!result.get().is_null()><button class="translation-view__copy" aria-label="Copy translation" title="Copy translation" on:click={let copy=copy.clone();move|_|copy.copy()}>{move||if copied.get(){"Copied"}else{"Copy"}}</button></Show></div>
-                <div class="translation-view__output" node_ref=output_node on:scroll=move|_|{if let(Some(a),Some(b))=(output_node.get(),source_node.get()){mirror(a.unchecked_ref(),b.unchecked_ref());}}>{move||if let Some(text)=result.get()["text"].as_str(){view!{<span>{text.to_owned()}</span>}.into_any()}else{view!{<span class="translation-view__output-empty">"The translation appears here."</span>}.into_any()}}</div>
-                <Show when=move||!result.get().is_null()><div class="translation-view__meta">{move||{let r=result.get();format!("{:.1} s · {} sentences",r["ms"].as_f64().unwrap_or_default()/1000.0,r["sentences"])}}</div></Show>
-                <Show when=move||mode.get()=="document"&&!result.get().is_null()&&!ui.workspace().is_null()><div class="translation-view__saverow"><button class="translation-view__btn" disabled=move||ui.busy.get()||!saved.get().is_empty() on:click={let save=save.clone();move|_|save.save()}>{move||if waiting.get()=="save"{"Saving…"}else if save_uncertain.get(){"Save another copy"}else{"Save to workspace"}}</button><span class="translation-view__saved" role="status">{move||if saved.get().is_empty(){String::new()}else{format!("Saved as “{}”",saved.get())}}</span></div></Show>
+                <div class="translation-view__pane-head"><span class="translation-view__pane-label">{move||text(ui).target_label.replace("{lang}",&name(&target.get()))}</span><Show when=move||!result.get().is_null()><button class="translation-view__copy" aria-label=move||text(ui).copy_translation title=move||text(ui).copy_translation on:click={let copy=copy.clone();move|_|copy.copy()}>{move||if copied.get(){text(ui).copied}else{text(ui).copy}}</button></Show></div>
+                <div class="translation-view__output" node_ref=output_node on:scroll=move|_|{if let(Some(a),Some(b))=(output_node.get(),source_node.get()){mirror(a.unchecked_ref(),b.unchecked_ref());}}>{move||if let Some(text)=result.get()["text"].as_str(){view!{<span>{text.to_owned()}</span>}.into_any()}else{view!{<span class="translation-view__output-empty">{move||text(ui).output_empty}</span>}.into_any()}}</div>
+                <Show when=move||!result.get().is_null()><div class="translation-view__meta">{move||{let r=result.get();text(ui).meta.replace("{s}",&format!("{:.1}",r["ms"].as_f64().unwrap_or_default()/1000.0)).replace("{n}",&r["sentences"].to_string())}}</div></Show>
+                <Show when=move||mode.get()=="document"&&!result.get().is_null()&&!ui.workspace().is_null()><div class="translation-view__saverow"><button class="translation-view__btn" disabled=move||ui.busy.get()||!saved.get().is_empty() on:click={let save=save.clone();move|_|save.save()}>{move||if waiting.get()=="save"{text(ui).saving}else if save_uncertain.get(){text(ui).save_another}else{text(ui).save_to_workspace}}</button><span class="translation-view__saved" role="status">{move||if saved.get().is_empty(){String::new()}else{text(ui).saved_as.replace("{title}",&saved.get())}}</span></div></Show>
             </div></div>
         </section>
     }
@@ -419,7 +592,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
 pub fn TranslatePanel(ui: Ui, content: String, open: RwSignal<Value>) -> impl IntoView {
     let content = StoredValue::new(content);
     let languages = RwSignal::new(Vec::<Value>::new());
-    let target = RwSignal::new(String::from("en"));
+    let target = RwSignal::new(String::from(language(ui)));
     let result = RwSignal::new(Value::Null);
     let progress = RwSignal::new(Value::Null);
     let error = RwSignal::new(String::new());
@@ -512,7 +685,7 @@ pub fn TranslatePanel(ui: Ui, content: String, open: RwSignal<Value>) -> impl In
                 match reply {
                     Ok(value) => result.set(value["translation"].clone()),
                     Err(e) => error.set(if e.contains("model_not_ready") {
-                        "No language model is loaded. Load the generation model in Settings.".into()
+                        text(ui).panel_no_model.into()
                     } else {
                         e
                     }),
@@ -521,21 +694,21 @@ pub fn TranslatePanel(ui: Ui, content: String, open: RwSignal<Value>) -> impl In
         }
     };
     view! {
-        <div class="chat__translate" role="region" aria-label="Translate">
+        <div class="chat__translate" role="region" aria-label=move||text(ui).panel_title>
             <div class="chat__translate-row">
-                <span class="chat__translate-title">"Translate"</span>
+                <span class="chat__translate-title">{move||text(ui).panel_title}</span>
                 <Show when=model_loaded>
-                    <select class="chat__translate-select" aria-label="Target language" disabled=move||ui.busy.get()||languages.get().is_empty() prop:value=move||target.get() on:change=move|e|{target.set(event_target_value(&e));result.set(Value::Null);}>
+                    <select class="chat__translate-select" aria-label=move||text(ui).target_aria disabled=move||ui.busy.get()||languages.get().is_empty() prop:value=move||target.get() on:change=move|e|{target.set(event_target_value(&e));result.set(Value::Null);}>
                         {move||languages.get().into_iter().map(|l|{let code=l["code"].as_str().unwrap_or("").to_owned();let selected=code.clone();view!{<option value=code prop:selected=move||target.get()==selected>{l["name"].as_str().unwrap_or("").to_owned()}</option>}}).collect_view()}
                     </select>
-                    <button type="button" class="chat__translate-btn" disabled=move||ui.busy.get()||languages.get().is_empty() on:click=translate.clone()>{move||if waiting.get(){"Translating…"}else{"Translate"}}</button>
-                    <Show when=move||waiting.get()||stopping.get()><button type="button" class="chat__translate-btn" disabled=move||stopping.get() on:click=move|_|{stopping.set(true);ui.cancel();}>{move||if stopping.get(){"Stopping…"}else{"Stop"}}</button></Show>
+                    <button type="button" class="chat__translate-btn" disabled=move||ui.busy.get()||languages.get().is_empty() on:click=translate.clone()>{move||if waiting.get(){text(ui).translating}else{text(ui).translate}}</button>
+                    <Show when=move||waiting.get()||stopping.get()><button type="button" class="chat__translate-btn" disabled=move||stopping.get() on:click=move|_|{stopping.set(true);ui.cancel();}>{move||if stopping.get(){text(ui).stopping}else{text(ui).stop}}</button></Show>
                 </Show>
-                <button type="button" class="chat__msg-action chat__translate-close" aria-label="Close translation" title="Close translation" on:click=move|_|open.set(Value::Null)>"×"</button>
+                <button type="button" class="chat__msg-action chat__translate-close" aria-label=move||text(ui).panel_close title=move||text(ui).panel_close on:click=move|_|open.set(Value::Null)>"×"</button>
             </div>
-            <Show when=move||!model_loaded()><div class="chat__translate-hint">"No language model is loaded. Load the generation model in Settings."</div></Show>
-            <Show when=move||waiting.get()><div class="chat__translate-hint">"Uses your selected language model. Long texts are translated in sections."</div></Show>
-            <Show when=move||waiting.get()&&!progress.get().is_null()><div class="chat__translate-hint" role="status">{move||{let p=progress.get();format!("{} of {} sections translated",p["completed"],p["total"])}}</div></Show>
+            <Show when=move||!model_loaded()><div class="chat__translate-hint">{move||text(ui).panel_no_model}</div></Show>
+            <Show when=move||waiting.get()><div class="chat__translate-hint">{move||text(ui).panel_busy_hint}</div></Show>
+            <Show when=move||waiting.get()&&!progress.get().is_null()><div class="chat__translate-hint" role="status">{move||{let p=progress.get();text(ui).progress.replace("{n}",&p["completed"].to_string()).replace("{total}",&p["total"].to_string())}}</div></Show>
             <Show when=move||!error.get().is_empty()><div class="chat__translate-error" role="alert">{move||error.get()}</div></Show>
             <Show when=move||result.get()["text"].is_string()>
                 <div class="chat__translate-result"><div class="native-markdown" inner_html=move||markdown::render(result.get()["text"].as_str().unwrap_or(""),&[],&[]).html></div></div>

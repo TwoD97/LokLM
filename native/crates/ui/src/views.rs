@@ -191,11 +191,17 @@ fn Chat(ui: Ui) -> impl IntoView {
             ui.conversation_page.get()["conversation"]["id"].clone(),
         );
         if current.get_untracked() != key {
+            // A global cancel clears and reloads the same conversation; the
+            // original panel survives its own Stop, so only an actual
+            // workspace or conversation change closes it.
+            let (old_workspace, old_conversation) = current.get_untracked();
+            if key.0 != old_workspace || (!key.1.is_null() && key.1 != old_conversation && !old_conversation.is_null()) {
+                translate_open.set(Value::Null);
+            }
             current.set(key);
             draft.set(String::new());
             rename.set(false);
             remove.set(false);
-            translate_open.set(Value::Null);
         }
     });
     view! {<section class="chat">
@@ -285,6 +291,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let theme = RwSignal::new("system".to_string());
     let minutes = RwSignal::new("15".to_string());
+    let language = RwSignal::new("de".to_string());
     let section = RwSignal::new("General");
     Effect::new(move |_| {
         let shown = open.get();
@@ -293,6 +300,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 section.set("General");
                 let s = ui.status.get_untracked();
                 theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
+                language.set(translation::language(ui).into());
                 minutes.set(
                     s["settings"]["autoLockMinutes"]
                         .as_u64()
@@ -307,13 +315,14 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     });
     view! {<dialog node_ref=dialog class="settings-modal native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header class="settings-modal__header"><div><h2>"Settings"</h2><p>"Your preferences, stored privately on this device."</p></div><button class="settings-modal__close" aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
         <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
-        <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select></div>
+        <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select>
+            <label for="ui-language">"Language"</label><select id="ui-language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="de">"Deutsch"</option><option value="en">"English"</option></select><p class="muted">"Applies to Translation and the chat translate panel; other native views are English while the migration continues."</p></div>
         <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select>
-            <h2>"Translation"</h2><p class="muted">"Translation with your selected language model. Quality varies by language."</p>
-            <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">"Status"</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator"]==true{"Ready"}else{"Not loaded"}}</span></div></div>
-            <Show when=move||ui.status.get()["models"]["generator"]!=true><p class="muted">"No language model is loaded. Load the generation model under System to translate."</p></Show>
-            <Show when=move||ui.status.get()["models"]["generator"]==true><p class="muted">"Use the translate button under an answer in the chat to translate it."</p></Show></div>
-        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15)}}))>"Save settings"</button></Show>
+            <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
+            <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
+            <Show when=move||ui.status.get()["models"]["generator"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
+            <Show when=move||ui.status.get()["models"]["generator"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
+        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked()}}))>"Save settings"</button></Show>
         <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
         <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
         </div></div>
