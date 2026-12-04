@@ -173,3 +173,55 @@ fn original_translation_filename_boundaries() {
     );
     assert!(translation::saved_title("name.txt", "not-a-language").is_err());
 }
+
+#[test]
+fn saved_translation_embedding_scope_covers_only_the_new_document() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("meta.db");
+    let sessions = session();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &[23; 32], true).unwrap();
+    let original = store
+        .import_text(
+            "original.md",
+            "original.md",
+            "# Original\n\nALPHA-19 source paragraph.\n\n## Second\n\nAnother paragraph.\n",
+            &ticket,
+        )
+        .unwrap();
+    let text = "# Übersetzung\n\n**ALPHA-19** Absatz.\n\n## Zweiter\n\nNoch ein Absatz.\n";
+    let id = store
+        .create_generated_markdown("original (de).md", text, &ticket)
+        .unwrap();
+    let snapshot = store.document_revision(id, &ticket).unwrap();
+    let chunks = loklm_core::chunking::chunk_markdown_checked(text, &ticket).unwrap();
+    store
+        .revise_document(
+            &snapshot,
+            RevisionMode::Reindex,
+            RevisionInput {
+                source_bytes: text.as_bytes(),
+                chunks: Some(&chunks),
+                source_mtime: None,
+            },
+            &ticket,
+        )
+        .unwrap();
+    store.initialize_native_index(&ticket).unwrap();
+    let fingerprint = "synthetic-fingerprint-not-a-model";
+    // Automatic embedding after save must touch only the saved document; the
+    // original and any other unembedded documents wait for the workspace index.
+    let scoped = store
+        .pending_vectors_scoped(fingerprint, 8, &[id], &ticket)
+        .unwrap();
+    assert_eq!(scoped.len(), chunks.len());
+    assert!(scoped.iter().all(|hit| hit.document_id == id));
+    let all = store.pending_vectors(fingerprint, 1000, &ticket).unwrap();
+    assert!(all.iter().any(|hit| hit.document_id == original));
+    assert_eq!(all.len(), scoped.len() + store.document_page(original, 0, None, &ticket).unwrap().chunks.len());
+    // A revoked ticket neither lists nor stores vectors.
+    let cancelled = sessions.ticket().unwrap();
+    cancelled.cancel();
+    assert!(store.pending_vectors_scoped(fingerprint, 8, &[id], &cancelled).is_err());
+    assert_eq!(store.document_revision(original, &ticket).unwrap().generated_text(), None);
+}
