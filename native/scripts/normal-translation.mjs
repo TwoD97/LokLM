@@ -1,6 +1,6 @@
 // Actual native app/backend negatives; explicit in-page Translation/clipboard adapters
 // cover renderer success and late replies without loading a model or OS clipboard.
-import {chromium,expect} from 'file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
+import {chromium,expect} from 'file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises'
@@ -141,8 +141,8 @@ try{
   await page.getByRole('tab',{name:'Text',exact:true}).click();const draft='Translate ALPHA-19 at 10:30. Keep **Markdown**.';await source().fill(draft)
   await page.evaluate(()=>{window.__translationProbe.mode='pending';window.__translationProbe.release=null});await click('Translate')
   await expect.poll(()=>page.evaluate(()=>Boolean(window.__translationProbe.release))).toBe(true)
-  await expect(page.locator('.translation-view__controls [role=status]')).toHaveText('0 / 0 passages')
-  await click('Stop translation');await expect(page.getByRole('button',{name:'Translate',exact:true})).toBeEnabled();await page.evaluate(()=>window.__translationProbe.release())
+  await expect(page.locator('.translation-view__controls [role=status]')).toHaveText('0 of 0 sections translated')
+  await click('Stop');await expect(page.getByRole('button',{name:'Translate',exact:true})).toBeEnabled();await page.evaluate(()=>window.__translationProbe.release())
   await expect(source()).toHaveValue(draft);await expect(outputText()).toContainText('appears here');phases.push('real-blank-progress-adapter-cancel-late-result-retired')
   await page.evaluate(()=>window.__translationProbe.mode='success');await click('Translate');await expect(outputText()).toContainText('ALPHA-19')
   for(const copyMode of ['throw','reject']){await page.evaluate(m=>window.__translationProbe.copyMode=m,copyMode);await click('Copy translation');await expect(alert()).toContainText('Could not copy');await page.locator('.translation-view').getByRole('button',{name:'Close',exact:true}).click()}

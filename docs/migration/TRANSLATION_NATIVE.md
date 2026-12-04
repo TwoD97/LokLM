@@ -119,3 +119,37 @@ translation-quality review and would not establish actual native GUI model IPC.
 The runtime is bounded to ten minutes, the whole supervisor to thirty minutes;
 it refuses known overlapping model workloads and requires 12 GiB free GPU memory.
 It is not a GPU performance benchmark or GTX 1080 Ti acceptance.
+
+## First native compile and original wording (2026-12-04)
+
+The reinstalled machine (user `2D-Base`) compiled the native Translation line
+for the first time with the pinned Rust 1.95.0 toolchain, CPU-only features and
+the committed Cargo.lock. The deleted vendored BERT vocabulary fixture and the
+organizer build logs were restored from git before any change.
+
+The first UI compile failed: the document selector moved its editor handle into
+a `Show` child, which Leptos requires to be `Fn`. The handle is now cloned per
+render. The view then adopted the original English strings: title
+“Translation” and subtitle, “Detected: {lang}”, “Translation ({lang})”,
+“{s} s · {n} sentences”, “{n} of {total} sections translated” (shown only after
+the first progress report, as the original), “Choose a document…”/“No
+documents”, “Loading document…”, “Saved as “{title}”” and the stopped notice.
+The Stop button is labelled “Stop” and becomes a disabled “Stopping…” until the
+shared busy state settles, as the original `stopping` flag. A status notice now
+tells the user when no generation model is loaded; unlike the original
+`not_installed` gate it keeps the workbench usable, because the native app has
+no persisted installed-but-unloaded provider state and loads models explicitly
+through Settings. German UI strings still wait for the Settings language slice.
+
+Passed on this machine (debug profile, `--locked`, no model, no GPU feature):
+`loklm-core --test translation --test translation_documents` (6 tests),
+`loklm-inference` lib (31 tests), `loklm-native` bin (14 tests including a new
+Translation request-parsing test), strict Clippy for the UI crate on
+wasm32-unknown-unknown and for the desktop/inference crates, a `cargo check` of
+the `translation` inference example, and an offline release `trunk build`.
+The desktop test binary requires `native/dist` to exist, so the trunk bundle
+must precede it; `build-translation-preview.py` orders the phases the other way
+and will need the bundle from a previous run or a reordered phase list.
+`normal-translation.mjs`, `supervise-translation.py` and the GPU validator were
+re-pinned to the new profile but have not been executed. No acceptance of the
+native view, clipboard, cancellation or translation quality is claimed here.

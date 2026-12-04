@@ -1979,3 +1979,43 @@ mod gpu_selection_tests {
         assert!(model_profile("999").is_err());
     }
 }
+
+#[cfg(test)]
+mod translation_request_tests {
+    use super::*;
+
+    #[test]
+    fn translation_actions_require_their_scope_fields_and_exact_types() {
+        assert!(matches!(
+            serde_json::from_value::<Request>(json!({"action":"translation_languages"})).unwrap(),
+            Request::TranslationLanguages
+        ));
+        let translate = json!({"action":"translate_text","text":"Guten Morgen","target":"en","locale":"de-AT","stream":"__CHANNEL__:7"});
+        assert!(serde_json::from_value::<Request>(translate.clone()).is_ok());
+        for field in ["text", "target", "locale", "stream"] {
+            let mut missing = translate.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
+        let mut invalid = translate.clone();
+        invalid["stream"] = json!(7);
+        assert!(serde_json::from_value::<Request>(invalid).is_err());
+        let read = json!({"action":"translation_document_text","workspace":1,"document_id":2});
+        assert!(serde_json::from_value::<Request>(read.clone()).is_ok());
+        for field in ["workspace", "document_id"] {
+            let mut missing = read.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
+        let mut negative = read.clone();
+        negative["workspace"] = json!(-1);
+        assert!(serde_json::from_value::<Request>(negative).is_err());
+        let save = json!({"action":"save_translation","workspace":1,"title":"report.pdf","text":"# Bericht","target":"de"});
+        assert!(serde_json::from_value::<Request>(save.clone()).is_ok());
+        for field in ["workspace", "title", "text", "target"] {
+            let mut missing = save.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
+    }
+}
