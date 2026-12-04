@@ -57,3 +57,6 @@ native/scripts/capture-quiz-reference.mjs text eol=lf
 
 # Exact retained synthetic r4 source receipt used by the diagnostic example.
 docs/migration/evidence/quiz-diagnostic-r4-fixture/source-en.json -text
+
+# Original a38ea025 Quiz session system prompts are hashed as exact bytes.
+native/crates/core/src/quiz_prompts/*.txt text eol=lf

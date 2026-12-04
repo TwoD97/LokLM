@@ -1,3 +1,4 @@
+use loklm_core::qa;
 use loklm_core::quiz::{self, QuizError, RejectionReason};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -264,5 +265,45 @@ fn bounds_fail_explicitly_without_slicing_original_material() {
     assert_eq!(
         quiz::plan_quiz(&[repeated_label]),
         Err(QuizError::Limit("material bytes"))
+    );
+}
+
+#[test]
+fn original_session_system_prompts_match_a38ea025_bytes_and_differ_from_qa_prompts() {
+    // Extracted from a38ea025 src/main/services/llm/prompt.ts (CRLF SHA256
+    // 5dc684cd…, the capture's hash) via buildSystemPrompt(lang, 'standard').
+    for (language, sha, opening, depth) in [
+        (
+            quiz::Language::En,
+            "7fe9d01823279f4606c1731b1a8fe1a94c1f5d94e627575f7dec7aac066ffacf",
+            "You are LokLM, a local assistant grounded in the user's document library.\n\nAlways respond in English.",
+            "Give a complete answer",
+        ),
+        (
+            quiz::Language::De,
+            "0b40dec315a6a077f9b752e980659e1ee7db6a292669ddd7e94b5fba7779513f",
+            "Du bist LokLM, ein lokaler Assistent, der in der Dokumentbibliothek des Nutzers verankert ist.\n\nAntworte immer auf Deutsch.",
+            "Gib eine vollständige Antwort",
+        ),
+    ] {
+        let prompt = quiz::system_prompt(language);
+        assert_eq!(hex::encode(Sha256::digest(prompt.as_bytes())), sha);
+        assert!(prompt.starts_with(opening));
+        assert!(
+            prompt.contains(depth),
+            "standard depth, not concise/thorough"
+        );
+        assert!(prompt.ends_with("\n\n/no_think"));
+        assert!(!prompt.contains('\r'));
+        // The native QA prompts mirror a later prompt.ts; they are not the
+        // bytes the original Quiz session used and must not be substituted.
+        assert_ne!(
+            prompt,
+            qa::system_prompt(language, qa::Depth::Standard, false)
+        );
+    }
+    assert_ne!(
+        quiz::system_prompt(quiz::Language::En),
+        quiz::system_prompt(quiz::Language::De)
     );
 }
