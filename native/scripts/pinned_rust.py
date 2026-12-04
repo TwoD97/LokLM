@@ -4,7 +4,7 @@ import subprocess
 
 VERSION = '1.95.0-x86_64-pc-windows-msvc'
 COMMIT = '59807616e1fa2540724bfbac14d7976d7e4a3860'
-BIN = Path('C:/Users/denys/.rustup/toolchains') / VERSION / 'bin'
+BIN = Path('C:/Users/2D-Base/.rustup/toolchains') / VERSION / 'bin'
 
 
 def configure(env):

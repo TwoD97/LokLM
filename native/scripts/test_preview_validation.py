@@ -15,7 +15,7 @@ import preview_validation as p
 # Original wrapper SHA256: 58483ae2dd64d38bf7346d6988d79def68e28f2e184ca760b054c8e3fa02ddfc.
 # No original wrapper/import/process executed during capture.
 REFERENCE_PHASES = [{'name': 'core-translation-storage',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'test',
            '--offline',
            '--locked',
@@ -49,7 +49,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference',
   'environment': 'host'},
  {'name': 'core-clippy',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'clippy',
            '--offline',
            '--locked',
@@ -86,7 +86,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference',
   'environment': 'host'},
  {'name': 'inference-desktop-tests',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'test',
            '--offline',
            '--locked',
@@ -110,7 +110,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference',
   'environment': 'host'},
  {'name': 'inference-desktop-clippy',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'clippy',
            '--offline',
            '--locked',
@@ -137,7 +137,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference',
   'environment': 'host'},
  {'name': 'ui-clippy',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'clippy',
            '--offline',
            '--locked',
@@ -158,7 +158,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference\\native',
   'environment': 'frontend'},
  {'name': 'desktop-clippy',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'clippy',
            '--offline',
            '--locked',
@@ -180,7 +180,7 @@ REFERENCE_PHASES = [{'name': 'core-translation-storage',
   'cwd': 'C:\\reference',
   'environment': 'host'},
  {'name': 'native',
-  'argv': ['C:\\Users\\denys\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
+  'argv': ['C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe',
            'build',
            '--offline',
            '--locked',
@@ -212,11 +212,11 @@ def wrapper(name):
 
 class PlanningTests(unittest.TestCase):
     def test_translation_exact_original_phase_argv_environment_and_order(self):
-        self.assertEqual(str(p.BIN).replace('\\','/'),'C:/Users/denys/.rustup/toolchains/1.95.0-x86_64-pc-windows-msvc/bin')
-        self.assertEqual(str(p.TARGET).replace('\\','/'),'C:/Users/denys/AppData/Local/LokLM-build-cache/loklm-c1')
-        self.assertEqual(str(p.CLANG).replace('\\','/'),'C:/Users/denys/orca/workspaces/LokLM/loklm-tauri-rust/native/scratch/tools/libclang/libclang-18.1.1.data/platlib/clang/native')
+        self.assertEqual(str(p.BIN).replace('\\','/'),'C:/Users/2D-Base/.rustup/toolchains/1.95.0-x86_64-pc-windows-msvc/bin')
+        self.assertEqual(str(p.TARGET).replace('\\','/'),'C:/Users/2D-Base/AppData/Local/lk/c1')
+        self.assertEqual(str(p.CLANG).replace('\\','/'),'C:/Users/2D-Base/AppData/Local/LokLM-build-cache/tools/libclang-18.1.1/libclang-18.1.1.data/platlib/clang/native')
         self.assertEqual(str(p.CUDA).replace('\\','/'),'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3')
-        self.assertEqual(p.WASM_BINDGEN,'C:/Users/denys/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130')
+        self.assertEqual(p.WASM_BINDGEN,'C:/Users/2D-Base/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130')
         self.assertEqual((p.BUILD_LIMIT,p.NATIVE_LIMIT,p.START_RAM,p.STOP_RAM),(2400,180,6*1024**3,5*1024**3))
         c=context();actual=[{'name':phase.name,'argv':list(phase.argv),'cwd':str(phase.cwd),
                             'environment':'frontend' if phase.env['CARGO_TARGET_DIR']==str(c.root/'native/target') else 'host'}

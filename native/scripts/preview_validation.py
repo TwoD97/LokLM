@@ -18,13 +18,15 @@ from typing import Mapping
 
 from pinned_rust import BIN, VERSION, configure as pinned_rust
 
-TARGET = Path('C:/Users/denys/AppData/Local/LokLM-build-cache/loklm-c1')
+# Short target root: under the longer 2D-Base profile the old LokLM-build-cache
+# path made CMake's MSBuild try-compile exceed the Windows path limit (MSB6003).
+TARGET = Path('C:/Users/2D-Base/AppData/Local/lk/c1')
 PACKAGE = Path('E:/LokLM-Releases/Windows-CUDA-Preview-20261129')
 CUDA = Path('C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v13.3')
 VCVARS = Path('C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Auxiliary/Build/vcvars64.bat')
-CLANG = Path('C:/Users/denys/orca/workspaces/LokLM/loklm-tauri-rust/native/scratch/tools/libclang/libclang-18.1.1.data/platlib/clang/native')
-WASM_BINDGEN = 'C:/Users/denys/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130'
-TSX = 'file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs'
+CLANG = Path('C:/Users/2D-Base/AppData/Local/LokLM-build-cache/tools/libclang-18.1.1/libclang-18.1.1.data/platlib/clang/native')
+WASM_BINDGEN = 'C:/Users/2D-Base/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130'
+TSX = 'file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs'
 BUILD_LIMIT = 2400
 NATIVE_LIMIT = 180
 START_RAM = 6 * 1024**3
