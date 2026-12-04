@@ -69,13 +69,16 @@ def main():
         phases = [
             ('core-translation-storage', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language', '--test', 'translation', '--test', 'translation_documents', '--test', 'versioned_imports', '--test', 'document_revisions', '--test', 'scoped_retrieval'], ROOT, env),
             ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language', '--test', 'translation', '--test', 'translation_documents', '--test', 'versioned_imports', '--test', 'document_revisions', '--test', 'scoped_retrieval', '--', '-D', 'warnings'], ROOT, env),
+            # The frontend bundle must exist before any desktop target compiles:
+            # tauri::generate_context! refuses a missing frontendDist at compile
+            # time, so the UI check and trunk bundle precede the desktop tests.
+            ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
+            ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
             # Keep the application roots/host dependency features selected. A
             # standalone inference root selects a different bindgen/walkdir
             # graph and needlessly rebuilds the same CUDA backend from scratch.
             ('inference-desktop-tests', [cargo, 'test', *common, '-p', 'loklm-native', '-p', 'loklm-inference', '--lib', '--bin', 'loklm-native', '--no-default-features', '--features', 'loklm-native/gpu-cuda'], ROOT, env),
             ('inference-desktop-clippy', [cargo, 'clippy', *common, '-p', 'loklm-native', '-p', 'loklm-inference', '--lib', '--bin', 'loklm-native', '--no-default-features', '--features', 'loklm-native/gpu-cuda', '--', '-D', 'warnings'], ROOT, env),
-            ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
-            ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
             ('desktop-clippy', [cargo, 'clippy', *module.ARGV[2:-1], '1', '--', '-D', 'warnings'], ROOT, env),
             ('native', module.ARGV[:-1] + ['1'], ROOT, env),
         ]
