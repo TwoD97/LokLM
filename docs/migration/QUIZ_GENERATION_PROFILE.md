@@ -151,3 +151,10 @@ model was loaded, no GPU was used and no acceptance result changed.
 4. Independently review the generated stems, options, keys and explanations
    against the cited source. A pass here is a new factual result; it must not be
    written over r5/r6, and this profile change is not claimed as its cause.
+
+## GPU follow-up
+
+The first real-model run with this profile (r7, 4 December 2026) passed its
+runtime phases but produced German questions for the English deck because the
+fixture's application language is `de`; see QUIZ_GPU_RESULTS_20261204.md. The
+factual gate remains open.

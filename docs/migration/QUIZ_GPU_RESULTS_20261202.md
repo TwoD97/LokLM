@@ -119,3 +119,6 @@ Evidence is under build-r11, normal-r3 and r6 with exact hash inventories.
 The independent r6 quality review SHA256 is
 728da51121a3d74d66b0eac1d9cfe864c8389859feb22804af2f07851c326c3e.
 It preserves both coarse key alignment and strict complete-answer validity.
+
+Follow-up on the reinstalled machine (build r14, normal r4, GPU r7): see
+QUIZ_GPU_RESULTS_20261204.md.

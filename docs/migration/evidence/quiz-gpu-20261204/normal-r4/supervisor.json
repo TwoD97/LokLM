@@ -1,0 +1,39 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\scripts\\normal-quiz.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-native-validation-20261204-r14",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-fixture-20261204-r1",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-normal-20261204-r4\\ui"
+  ],
+  "phases": [
+    {
+      "name": "native-acceptance",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--import",
+        "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+        "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\scripts\\normal-quiz.mjs",
+        "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-native-validation-20261204-r14",
+        "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-fixture-20261204-r1",
+        "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-normal-20261204-r4\\ui"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 24.453
+    }
+  ],
+  "execution_state": {
+    "requested_flags": 2147483649,
+    "previous_flags": 2147483648,
+    "restored": true,
+    "prevents_manual_sleep": false
+  },
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 24.453
+}

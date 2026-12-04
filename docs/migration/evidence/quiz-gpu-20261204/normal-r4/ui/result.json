@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "phases": [
+    "real-seeded-get-start-incomplete-foreign-scope-rejection",
+    "real-practice-keyboard-source-mapping-score-idempotence",
+    "real-test-back-edit-complete-submit-results-history",
+    "actual-committed-finish-held-response-lock-retirement",
+    "real-create-estimate-model-readiness-failure-retry-delete",
+    "real-restart-completed-receipts-delete-cascade"
+  ],
+  "errors": [],
+  "executable": {
+    "path": "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\artifacts\\quiz-native-validation-20261204-r14\\loklm-native.exe",
+    "sha256": "0e72ef142541b7624c522cd5a6b704563f2532b2cd0b14b53792a837339b2d20",
+    "bytes": 57123840
+  },
+  "scope": "Real seeded encrypted persistence and play/score/restart; model/GPU generation and quality remain untested. Response hold delays real committed output only.",
+  "fixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "92c761badf9d9edf13a3114db5288914669f9126f53371a60e6bf53282d12594"
+  ]
+}

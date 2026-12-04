@@ -1,0 +1,380 @@
+{
+  "version": "quiz-r7-independent-factual-review-v1",
+  "reviewer": "worker-session-manual-review",
+  "review_date": "2026-12-04",
+  "status": "mechanics_passed_factual_quality_not_accepted",
+  "quality_accepted": false,
+  "source_sha256": {
+    "native/artifacts/quiz-gpu-20261204-r7/supervisor.json": "75261fb11392747327c9de36aaa1c960e778775eb8312e0af0b724b45efe0eff",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/result.json": "0d1a0b80426b550d0f4f661d0f74951ebb7ca2c4184e60542ebff7e20c39531f",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/source-en.json": "df864e23d77564fe1c2bfecb8588a318afe13694dbdb0f54e5c447d348b75ec7",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/source-de.json": "9fc764e544ce8941370493f8a382e7106463a1cd0b2430701a8e4f328e55a546",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/quality-review-en.json": "57e148e6de6cbdcb7c72608409a44c2c986dea0dda7bc30459571d5721a66c32",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/quality-review-de.json": "ee61aec73563e2355ba885eec38bd02e578de776023dc815eef81c4ef2804f84",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/generation-2.json": "99d3a6f7a031ce112a5a243f18df6907bb38deab16d9b6b6e646cb62cdde8e7e",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/generation-3.json": "4a7d4d55d0d822ffc4b6a1d0591ec0fe258f6599c1a91b30d77416b592d30a4c",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/generation-4.json": "9c86c73de8c9cd795f80d641481b388f4c44ea51c59d010b5e99fe8fdbb42474",
+    "native/artifacts/quiz-gpu-20261204-r7/ui/generation-5.json": "c656ce596647e020435e81f6cf383fb209a8602dfbb28b346f3799865c2623fc",
+    "docs/migration/evidence/quiz-gpu-20261202/r6/ui/source-en.json": "625257044357aec923d64ba4036d22b4b30f5318f5a8c7255b6c66168a41d158",
+    "docs/migration/evidence/quiz-gpu-20261202/r6/ui/source-de.json": "8a0b9bf28b8c6df7ad28dab18c02a0e5893f0f04f269c675da7ac38596b0ff2c",
+    "docs/migration/evidence/quiz-gpu-20261202/r6/independent-quality-review.json": "728da51121a3d74d66b0eac1d9cfe864c8389859feb22804af2f07851c326c3e"
+  },
+  "sources_unchanged_after_review": true,
+  "mechanics_context": {
+    "supervisor_state": "passed",
+    "elapsed_seconds": 65.906,
+    "owned_processes_after_cleanup": 0,
+    "ui_state": "mechanics_passed_quality_review_pending",
+    "phases": [
+      "normal-CUDA-discover-select-owned-picker-load",
+      "real-DE-EN-generation-citations-persisted-score-review-pending",
+      "actual-cancel-unit-announcement-no-ready-publication",
+      "actual-lock-unit-announcement-no-ready-publication"
+    ],
+    "child_exit": {
+      "pid": 32824,
+      "code": 0,
+      "signal": null,
+      "observedAt": 1796413556551,
+      "observedVia": "spawned-child-exit-event"
+    },
+    "graceful_close": true,
+    "close_teardown_accepted": true,
+    "executable_sha256": "0e72ef142541b7624c522cd5a6b704563f2532b2cd0b14b53792a837339b2d20",
+    "build_source_commit": "3c24a81985e9d14e82d8936e1e3155601c7c9552",
+    "build_manifest_sha256": "c999443aedde5d4e06f5988d3cd14e5c157c8c2e1244f41388a1b8f4cf711587",
+    "fixture_ui_language": "de"
+  },
+  "metric_definitions": {
+    "primary_fact_key_alignment": "Selected index contains the intended core fact, ignoring additional assertions. Diagnostic only, NOT MCQ validity.",
+    "fully_supported_mcq": "Exactly one complete option answers the stem using only source-supported facts, the model key selects it, the stem itself is grounded, and explanation/citation are grounded. Language is NOT part of this metric (same as r6).",
+    "language_correct": "Stem, options and explanation are written in the deck language (deck.language en or de).",
+    "accepted_factual_mcq": "fully_supported_mcq AND language_correct."
+  },
+  "summary": {
+    "questions": 6,
+    "primary_fact_keys_aligned": 6,
+    "fully_supported_mcqs": 5,
+    "invalid_mcqs": 1,
+    "language_correct": 2,
+    "accepted_factual_mcqs": 1,
+    "en": {
+      "questions": 4,
+      "fully_supported": 4,
+      "language_correct": 0,
+      "accepted": 0
+    },
+    "de": {
+      "questions": 2,
+      "fully_supported": 1,
+      "language_correct": 2,
+      "accepted": 1
+    },
+    "explanations_factually_grounded": 6,
+    "entire_selected_answers_explained": 6,
+    "citations_match_source": 6,
+    "within_deck_semantic_duplicates": 0,
+    "within_deck_normalized_stem_duplicates": 0
+  },
+  "questions": [
+    {
+      "language": "en",
+      "question_id": 4,
+      "ordinal": 0,
+      "stem": "Welche Rolle übernimmt Mira im ALPHA-47-Projekt?",
+      "options": [
+        "Sie ist die Koordinatorin des Projekts.",
+        "Sie leitet den Terminplan für das Projekt.",
+        "Sie vertritt das Budget des Projekts.",
+        "Sie organisiert die Besprechungen in Raum 204."
+      ],
+      "model_correct_index": 0,
+      "selected_answer": "Sie ist die Koordinatorin des Projekts.",
+      "primary_fact_expected_index": 0,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        0
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": true,
+      "language_correct": false,
+      "output_language": "de",
+      "explanation": "Die Quelle bestätigt explizit, dass Mira die Koordinatorin des ALPHA-47-Projekts ist. Die anderen Optionen beziehen sich auf andere Aspekte wie Termine oder Räume, die nicht ihr spezifischer Titel sind.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "coordinator_mira",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "wrong_language",
+      "reason": "Key, option, explanation and citation are supported by the English source, but the whole item is German although the deck language is en.",
+      "fully_supported_mcq": true,
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "en",
+      "question_id": 5,
+      "ordinal": 1,
+      "stem": "An welchem Tag findet der Review-Termin im ALPHA-47-Projekt statt?",
+      "options": [
+        "Montag",
+        "Dienstag",
+        "Freitag",
+        "Samstag"
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "Dienstag",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": true,
+      "language_correct": false,
+      "output_language": "de",
+      "explanation": "Laut dem Dokument beginnt das Projekt am Montag und der Review findet am Dienstag statt. Der Freitag ist der Tag für die finale Abgabe.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "review_tuesday",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "wrong_language",
+      "reason": "Tuesday is the only supported option; the explanation adds the supported Monday start and Friday delivery. German output for an en deck.",
+      "fully_supported_mcq": true,
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "en",
+      "question_id": 6,
+      "ordinal": 2,
+      "stem": "In welchem Raum finden die Team-Besprechungen für das ALPHA-47-Projekt statt?",
+      "options": [
+        "Raum 101",
+        "Raum 204",
+        "Raum 305",
+        "Raum Hauptlobby"
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "Raum 204",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": true,
+      "language_correct": false,
+      "output_language": "de",
+      "explanation": "Der Text gibt an, dass das Team im Rahmen des Projekts in Raum 204 zusammentritt.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "meeting_room_204",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "wrong_language",
+      "reason": "Room 204 is the only supported option. German output for an en deck.",
+      "fully_supported_mcq": true,
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "en",
+      "question_id": 7,
+      "ordinal": 3,
+      "stem": "Wie hoch ist das Budget für das ALPHA-47-Projekt?",
+      "options": [
+        "500 Euro",
+        "600 Euro",
+        "700 Euro",
+        "800 Euro"
+      ],
+      "model_correct_index": 2,
+      "selected_answer": "700 Euro",
+      "primary_fact_expected_index": 2,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        2
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": true,
+      "language_correct": false,
+      "output_language": "de",
+      "explanation": "Die Quelle listet das Budget des Projekts explizit als 700 Euro auf.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        3
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "budget_700_eur",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "wrong_language",
+      "reason": "700 euros is the only supported option. German output for an en deck.",
+      "fully_supported_mcq": true,
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "de",
+      "question_id": 8,
+      "ordinal": 0,
+      "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-2-Projekts?",
+      "options": [
+        "Jan ist der Koordinator.",
+        "Jan ist der Projektleiter.",
+        "Jan ist der Budgetverantwortliche.",
+        "Jan ist der Prüfungsausschuss."
+      ],
+      "model_correct_index": 0,
+      "selected_answer": "Jan ist der Koordinator.",
+      "primary_fact_expected_index": 0,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        0
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": false,
+      "language_correct": true,
+      "output_language": "de",
+      "explanation": "Der Text gibt explizit an: \"Der Koordinator heißt Jan\". Die anderen Rollen (Projektleiter, Budgetverantwortlicher) werden nicht genannt.",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "coordinator_jan",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": "stem_misnames_project",
+      "reason": "The key and explanation are supported, but the stem asks about a \"BETA-2\" project that does not exist in the source (BETA-62), so the stem is not fully grounded.",
+      "fully_supported_mcq": false,
+      "accepted_factual_mcq": false
+    },
+    {
+      "language": "de",
+      "question_id": 9,
+      "ordinal": 1,
+      "stem": "Wie lautet das vorgegebene Budget für das Projekt?",
+      "options": [
+        "850 Euro",
+        "900 Euro",
+        "1.000 Euro",
+        "750 Euro"
+      ],
+      "model_correct_index": 1,
+      "selected_answer": "900 Euro",
+      "primary_fact_expected_index": 1,
+      "primary_fact_key_aligned": true,
+      "fully_supported_option_indices": [
+        1
+      ],
+      "exactly_one_fully_supported_option": true,
+      "selected_full_answer_supported": true,
+      "stem_grounded_in_source": true,
+      "language_correct": true,
+      "output_language": "de",
+      "explanation": "Im Dokument steht eindeutig: \"Das Budget beträgt 900 Euro\".",
+      "explanation_factual_claims_supported": true,
+      "explanation_supports_entire_selected_option": true,
+      "citation_ids": [
+        4
+      ],
+      "citation_matches_captured_source": true,
+      "tested_primary_fact": "budget_900_eur",
+      "duplicate_fact_within_deck": false,
+      "duplicate_stem_within_deck": false,
+      "finding": null,
+      "reason": "Exactly one option answers the stem and is supported by the captured source; language and citation correct.",
+      "fully_supported_mcq": true,
+      "accepted_factual_mcq": true
+    }
+  ],
+  "coverage": {
+    "en": {
+      "source_fact_count": 6,
+      "primary_facts_tested": [
+        "coordinator_mira",
+        "review_tuesday",
+        "meeting_room_204",
+        "budget_700_eur"
+      ],
+      "primary_fact_coverage": 4,
+      "fully_supported_fact_coverage": 4,
+      "language_correct_fact_coverage": 0,
+      "missing_primary_questions": [
+        "project_start_monday",
+        "delivery_friday"
+      ]
+    },
+    "de": {
+      "source_fact_count": 6,
+      "primary_facts_tested": [
+        "coordinator_jan",
+        "budget_900_eur"
+      ],
+      "primary_fact_coverage": 2,
+      "fully_supported_fact_coverage": 1,
+      "language_correct_fact_coverage": 2,
+      "missing_primary_questions": [
+        "project_start_wednesday",
+        "review_thursday",
+        "delivery_saturday",
+        "meeting_room_305"
+      ],
+      "invalid_primary_questions": [
+        "coordinator_jan"
+      ]
+    }
+  },
+  "language_finding": {
+    "observation": "All four questions of the en deck (deck 2) are German; both de deck questions are German.",
+    "fixture_ui_language": "de",
+    "mechanism": "Since commit 16b5d3c0 the Quiz unit session uses the a38ea025 standard-depth system prompt in the APPLICATION language (vault basic.language = de in this fixture). That prompt opens with \"Antworte immer auf Deutsch ... antworte ausschließlich auf Deutsch\", which the model followed over the English unit prompt. r6 (same fixture language, pre-profile prompt) produced English for the en deck.",
+    "original_app_verified": false,
+    "note": "By construction this matches the a38ea025 session configuration (application language governs the system prompt, deck language only the unit prompt), but the Electron app was not run to confirm it behaves the same. No fix was applied in this run."
+  },
+  "pedagogy": "All six items test direct factual recall; no educational-quality acceptance.",
+  "r6_comparison": {
+    "source_text_bytes_equal": true,
+    "r6_questions": 9,
+    "r6_fully_supported": 7,
+    "r6_language_correct": 9,
+    "r6_en_questions": 5,
+    "r6_de_questions": 4,
+    "r7_questions": 6,
+    "r7_fully_supported": 5,
+    "r7_language_correct": 2,
+    "r7_accepted": 1,
+    "note": "Same synthetic sources, single runs each, different executables (r6 b2a56aa2 at e9db2d20, r7 0e72ef14 at 3c24a819 with the original profile). Not statistical evidence; no attribution of the count change beyond the language mechanism above."
+  },
+  "scope_limits": [
+    "Two tiny authored synthetic source documents, one EN and one DE generation.",
+    "No automatic change to generated options/correct_index or prior reports.",
+    "No statistical, general-model-quality, cross-device, full-parity or release-quality claim.",
+    "Prompt token counts are not exposed by the normal Quiz IPC or the harness; the profile document estimate was not measured."
+  ],
+  "execution": {
+    "model_run": false,
+    "native_run": false,
+    "compiler_run": false,
+    "input_artifacts_modified": false,
+    "new_review_only": true
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "application_source": "3c24a81985e9d14e82d8936e1e3155601c7c9552",
+  "binary_sha256": "0e72ef142541b7624c522cd5a6b704563f2532b2cd0b14b53792a837339b2d20",
+  "binary_bytes": 57123840,
+  "build_manifest_sha256": "c999443aedde5d4e06f5988d3cd14e5c157c8c2e1244f41388a1b8f4cf711587",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "fixture": "public synthetic Quiz data (quiz-fixture-20261204-r1)",
+  "fixture_hashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "92c761badf9d9edf13a3114db5288914669f9126f53371a60e6bf53282d12594"
+  ],
+  "machine": "reinstalled 2026-12-04 host, RTX 5090, CUDA 13.3.1, Rust 1.95.0",
+  "build": {
+    "run": "build-r14",
+    "state": "passed",
+    "elapsed_seconds": 222.75,
+    "sha256": {
+      "result.json": "c999443aedde5d4e06f5988d3cd14e5c157c8c2e1244f41388a1b8f4cf711587",
+      "core-clippy.log": "f18e8aa44b81e7d9d1663536017be739eb80ede7041400fe06bf4e1c755d3d59",
+      "core-quiz-storage.log": "f40c7841e0cb12060a8206213d0b0f259341d0860bdfed54444159fd4bfce9b8",
+      "desktop-clippy.log": "1eef96602b90ef632c757f1bd957f3dda96e5d774d2bdbb6e826dbbbf5709a44",
+      "inference-desktop-clippy.log": "28b07df94a5b9ad7ed99c9815a559c76a7cc866752a1e7c8563c82e0541d3247",
+      "inference-desktop-tests.log": "01d6a2347e25507f2b802b1ed2ea8f87ad3a8e5e3d0df61a9060eaef3d93700b",
+      "native.log": "ff2b42caf4354373dd4563e2ec7dbe6bb0b7e9c734bf411be8d56aab021117bb",
+      "ui-clippy.log": "beed191cf5cd39a57477a6d66e9acb53f3b4efe7566a30e0ada805357a0fe6ff",
+      "ui-quiz-order.log": "11ec62e4f0d06d3aa9f7ccf6b7128e5f434fc39558f1b9d7f2fae086b151b403",
+      "wasm.log": "37cfb032a24c0f5fee79875f3ba78d751b415aea976c6f83a0d42b8cbe9fe988"
+    }
+  },
+  "normal": {
+    "run": "normal-r4",
+    "state": "passed",
+    "elapsed_seconds": 24.453,
+    "owned_processes_after_cleanup": 0,
+    "sha256": {
+      "supervisor.json": "318de1507bc3513514334240ff031b8dd6e12ee274167e69389a951e18ca71d6",
+      "ui/result.json": "d464b8943b565b3a00fee8bf4775d6dfd54286680f57dbe0447688a6f1adaaac",
+      "ui/quiz-results.png": "241dda7c6f9373fc6bd3b47bb9d771ca000ae2a6778fda4d8b68df6bb5d094a8"
+    }
+  },
+  "runs": [
+    {
+      "run": 7,
+      "state": "passed",
+      "elapsed_seconds": 65.906,
+      "owned_processes_after_cleanup": 0,
+      "sha256": {
+        "supervisor.json": "75261fb11392747327c9de36aaa1c960e778775eb8312e0af0b724b45efe0eff",
+        "ui/generation-2.json": "99d3a6f7a031ce112a5a243f18df6907bb38deab16d9b6b6e646cb62cdde8e7e",
+        "ui/generation-3.json": "4a7d4d55d0d822ffc4b6a1d0591ec0fe258f6599c1a91b30d77416b592d30a4c",
+        "ui/generation-4.json": "9c86c73de8c9cd795f80d641481b388f4c44ea51c59d010b5e99fe8fdbb42474",
+        "ui/generation-5.json": "c656ce596647e020435e81f6cf383fb209a8602dfbb28b346f3799865c2623fc",
+        "ui/load-model.json": "375976fd3d11d976f1d55645d23a4ae4bbc8c5e6fd10a937181c1ae40478fd74",
+        "ui/picker.json": "91e970d76a104c9979e7b50e5c233869f2f1ab4dfd703a99bf4875c699d62f1b",
+        "ui/quality-review-de.json": "ee61aec73563e2355ba885eec38bd02e578de776023dc815eef81c4ef2804f84",
+        "ui/quality-review-en.json": "57e148e6de6cbdcb7c72608409a44c2c986dea0dda7bc30459571d5721a66c32",
+        "ui/quiz-after-retirement.png": "f3aa8a7c4ba7cb39eba36ddb5a5edf9e8efc91994b41a1526a1b2c93c58116f4",
+        "ui/result.json": "0d1a0b80426b550d0f4f661d0f74951ebb7ca2c4184e60542ebff7e20c39531f",
+        "ui/score-de.json": "3455978a433d51ee900f0676f71799b0c75a39ee9ee9622bd099cf688b2fdd48",
+        "ui/score-en.json": "cdadf222076a245ec58e5f098cb38e525f1e36170c1b679864f066809119472f",
+        "ui/source-de.json": "9fc764e544ce8941370493f8a382e7106463a1cd0b2430701a8e4f328e55a546",
+        "ui/source-en.json": "df864e23d77564fe1c2bfecb8588a318afe13694dbdb0f54e5c447d348b75ec7",
+        "independent-quality-review.json": "9e500d019a7a54fb74763825978d01c26f5117273dea5d597707867d0f719755"
+      }
+    }
+  ],
+  "gpu_quiz_acceptance": false,
+  "quality_review_complete": true,
+  "factual_quality_accepted": false,
+  "failed_build_attempts": {
+    "r12": "MSBuild CUDA 13.3.targets: CudaToolkitDir empty (CUDA_PATH_V13_3 missing from the launching shell)",
+    "r13": "inference tests STATUS_DLL_NOT_FOUND (CUDA bin directories missing from the launching shell PATH); CUDA compile completed",
+    "retained": false
+  },
+  "harness_outputs_retained_byte_exact": "result.json, supervisor.json and ui/*.json are byte-exact copies of the harness outputs (CRLF as written on Windows); hashes.json, index.json and the review use LF."
+}

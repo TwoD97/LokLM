@@ -1,0 +1,117 @@
+{
+  "deck": 5,
+  "language": "en",
+  "retirement": {
+    "trigger": {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    "requestedAt": 1796413555176,
+    "settled": true,
+    "value": {
+      "backup": false,
+      "epoch": 1,
+      "gpu": {
+        "acceptance": "gpu_runtime_validation_pending",
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "devices": [],
+        "inventory_current": false,
+        "loaded": {
+          "embedding": null,
+          "generator": null,
+          "reranker": null
+        },
+        "revision": 4,
+        "selected": null
+      },
+      "models": {
+        "embedding": false,
+        "generator": false,
+        "reranker": false
+      },
+      "registered": true,
+      "settings": null,
+      "unlocked": false,
+      "workspace": null,
+      "workspaces": []
+    }
+  },
+  "events": [
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    }
+  ],
+  "polls": [],
+  "startedAt": "2026-12-04T19:45:55.174Z",
+  "settled": true,
+  "result": null,
+  "error": "Vault is locked or the operation was cancelled",
+  "admission": null
+}
