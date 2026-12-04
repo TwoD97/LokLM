@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\scripts\\normal-translation.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\artifacts\\translation-cpu-build-20261204",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\artifacts\\translation-cpu-ui-20261204-r3\\ui"
+  ],
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 15.532
+}

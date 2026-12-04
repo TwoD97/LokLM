@@ -153,3 +153,40 @@ and will need the bundle from a previous run or a reordered phase list.
 `normal-translation.mjs`, `supervise-translation.py` and the GPU validator were
 re-pinned to the new profile but have not been executed. No acceptance of the
 native view, clipboard, cancellation or translation quality is claimed here.
+
+## Chat panel, Settings status and automatic embedding (2026-12-04)
+
+Assistant messages now carry the original Translate action. At most one inline
+panel is open per conversation; it owns languages, target, progress, a disabled
+“Stopping…” state and the rendered Markdown result with the original
+“{from} → {to} · {s} s” meta line, and it closes on navigation or lock. The
+panel asks the backend to strip citation markers (`strip_citations`), so
+references stay on the original answer as in the original. Settings → Advanced
+shows the Translation status row. The native states are “Ready” (generator
+loaded) and “Not loaded”; the original installed/starting/error states have no
+native equivalent because models load explicitly through Settings → System.
+
+Saving a translation now embeds the new document's chunks when an embedding
+model is already loaded, scoped to that document only; otherwise the reply
+still points to the workspace Index. The original import pipeline embeds every
+saved document unconditionally; the native app never loads a model on save. A
+revoked session during embedding propagates instead of becoming a message.
+`build-translation-preview.py` now runs UI Clippy and the trunk bundle before
+the desktop tests, because `tauri::generate_context!` needs `native/dist`.
+
+### Native harness run
+
+A CPU-only release executable (default `engine-llama`, no GPU backend, built
+by hand after the trunk bundle, not by `build-translation-preview.py`) ran
+`normal-translation.mjs` under `supervise-translation.py`. Two attempts failed
+on harness locator ambiguity introduced by the new status notices; the
+corrected harness then passed all eight phases: Settings status “Not loaded”,
+real empty/oversized/unsupported/no-model boundaries, delayed document read
+with cancel and reselection, indexed source read, generated save preserved the
+original, committed save under cancel with visible uncertainty, blank progress
+with Stop and retired late results, clipboard errors, lock, restart and the
+ephemeral draft. The chat panel phase was skipped because the synthetic fixture
+conversation has no assistant message; the panel is compiled and Clippy-clean
+but not UI-tested. Evidence: `evidence/translation-native-20261204`. Positive
+translations and clipboard remain in-page adapters; no model ran and no
+translation quality, GPU or embedding-after-save runtime is claimed.

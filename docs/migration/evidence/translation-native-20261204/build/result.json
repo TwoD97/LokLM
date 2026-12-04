@@ -1,0 +1,33 @@
+{
+  "state": "passed",
+  "staged_manually": true,
+  "features": [
+    "engine-llama"
+  ],
+  "normal_executable": true,
+  "gpu_backend": null,
+  "model_execution": false,
+  "source_commit": "6a73f61d3ebddff8f053ea62f7d38c71681fae35",
+  "toolchain": "1.95.0-x86_64-pc-windows-msvc",
+  "command": "cargo build --locked --release -p loklm-native (CPU-only default features) after trunk build --release --offline --locked",
+  "executable": {
+    "path": "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\artifacts\\translation-cpu-build-20261204\\loklm-native.exe",
+    "sha256": "469032a7fb134f988474d8ecc4a13e895f6ba3c888980c05c62bd955c9d81cd6",
+    "bytes": 20640768
+  },
+  "dist_sha256": {
+    ".trunk-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+    "index.html": "6b8cc222f977f14d4a7c4e75e626c60cc3de19aa318ed5bdbf55e59ce3d08ee4",
+    "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+    "loklm-ui-274a19f7d55469dc_bg.wasm": "91b1151a4c34fcfa59bd063e962c24a7147a34381a391998fc4bc5ea459bb0e3",
+    "loklm-ui-cebc5e67a6b1e4c5.js": "119984c392574a340faaace91b1ba1b71d446af558bcf37c787dd43891087988",
+    "organizer-63c9a352a757aeb3.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+    "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+    "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+    "style-b396c93b05aafda3.css": "3c74d85a67bf013b615489b583fc5bd44d7a26db00be36c1d9367656664cf4ee",
+    "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6",
+    "translation-21c896f095a5309f.css": "7f7d1cc44b4ea9a7eed817b4d1bbbaa8fc450facf6d3532206dac38a49a9e1e4",
+    "writing-3cf2774bc0fce5a1.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5"
+  }
+}
