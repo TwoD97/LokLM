@@ -51,7 +51,7 @@ def main():
         limits.basic.flags = 0x2000
         checked(k.SetInformationJobObject(job, 9, C.byref(limits), C.sizeof(limits)))
         command = [shutil.which('node'), '--import',
-                   'file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs',
+                   'file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs',
                    str(ROOT / 'native/scripts/normal-translation.mjs'), str(build), str(output / 'ui')]
         result['command'] = command
         with (output / 'output.log').open('wb') as log:
