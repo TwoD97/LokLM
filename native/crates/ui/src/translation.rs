@@ -411,3 +411,136 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
         </section>
     }
 }
+
+/// Inline translate panel under an assistant message, as the original
+/// TranslationPanel: it owns status, target, request and result; the chat
+/// only remembers which message has the panel open.
+#[component]
+pub fn TranslatePanel(ui: Ui, content: String, open: RwSignal<Value>) -> impl IntoView {
+    let content = StoredValue::new(content);
+    let languages = RwSignal::new(Vec::<Value>::new());
+    let target = RwSignal::new(String::from("en"));
+    let result = RwSignal::new(Value::Null);
+    let progress = RwSignal::new(Value::Null);
+    let error = RwSignal::new(String::new());
+    let waiting = RwSignal::new(false);
+    let stopping = RwSignal::new(false);
+    let alive = Arc::new(AtomicBool::new(true));
+    let cleanup = alive.clone();
+    on_cleanup(move || cleanup.store(false, Ordering::SeqCst));
+    let model_loaded = move || ui.status.get()["models"]["generator"] == true;
+    let valid = {
+        let alive = alive.clone();
+        move |generation: u64| {
+            alive.load(Ordering::SeqCst) && ui.generation.get_untracked() == generation
+        }
+    };
+    {
+        let alive = alive.clone();
+        spawn_local(async move {
+            let reply = request(json!({"action":"translation_languages"})).await;
+            if !alive.load(Ordering::SeqCst) {
+                return;
+            }
+            match reply {
+                Ok(v) => languages.set(v["languages"].as_array().cloned().unwrap_or_default()),
+                Err(e) => error.set(e),
+            }
+        });
+    }
+    // Lock, cancellation or navigation retires the pending request and its
+    // progress; the Stop button stays disabled until the shared busy flag clears.
+    let last_generation = RwSignal::new(ui.generation.get_untracked());
+    Effect::new(move |_| {
+        let generation = ui.generation.get();
+        if generation != last_generation.get_untracked() {
+            waiting.set(false);
+            progress.set(Value::Null);
+            last_generation.set(generation);
+        }
+        if !ui.busy.get() {
+            stopping.set(false);
+        }
+    });
+    let name = move |code: &str| {
+        languages
+            .get()
+            .iter()
+            .find(|row| row["code"] == code)
+            .and_then(|r| r["name"].as_str())
+            .unwrap_or(code)
+            .to_owned()
+    };
+    let translate = {
+        let valid = valid.clone();
+        move |_| {
+            if ui.busy.get_untracked() || waiting.get_untracked() {
+                return;
+            }
+            let locale = match sentence_locale() {
+                Ok(locale) => locale,
+                Err(e) => {
+                    error.set(e);
+                    return;
+                }
+            };
+            result.set(Value::Null);
+            progress.set(Value::Null);
+            error.set(String::new());
+            stopping.set(false);
+            waiting.set(true);
+            ui.busy.set(true);
+            let generation = ui.generation.get_untracked();
+            // References remain on the original answer; translate its prose/Markdown.
+            let input = json!({"action":"translate_text","text":content.get_value(),"target":target.get_untracked(),"locale":locale,"strip_citations":true});
+            let valid = valid.clone();
+            let updates = valid.clone();
+            spawn_local(async move {
+                let reply = request_stream(input, move |value| {
+                    if updates(generation)
+                        && let Ok(value) = serde_wasm_bindgen::from_value::<Value>(value)
+                    {
+                        progress.set(value);
+                    }
+                })
+                .await;
+                if !valid(generation) {
+                    return;
+                }
+                waiting.set(false);
+                ui.busy.set(false);
+                match reply {
+                    Ok(value) => result.set(value["translation"].clone()),
+                    Err(e) => error.set(if e.contains("model_not_ready") {
+                        "No language model is loaded. Load the generation model in Settings.".into()
+                    } else {
+                        e
+                    }),
+                }
+            });
+        }
+    };
+    view! {
+        <div class="chat__translate" role="region" aria-label="Translate">
+            <div class="chat__translate-row">
+                <span class="chat__translate-title">"Translate"</span>
+                <Show when=model_loaded>
+                    <select class="chat__translate-select" aria-label="Target language" disabled=move||ui.busy.get()||languages.get().is_empty() prop:value=move||target.get() on:change=move|e|{target.set(event_target_value(&e));result.set(Value::Null);}>
+                        {move||languages.get().into_iter().map(|l|{let code=l["code"].as_str().unwrap_or("").to_owned();let selected=code.clone();view!{<option value=code prop:selected=move||target.get()==selected>{l["name"].as_str().unwrap_or("").to_owned()}</option>}}).collect_view()}
+                    </select>
+                    <button type="button" class="chat__translate-btn" disabled=move||ui.busy.get()||languages.get().is_empty() on:click=translate.clone()>{move||if waiting.get(){"Translating…"}else{"Translate"}}</button>
+                    <Show when=move||waiting.get()||stopping.get()><button type="button" class="chat__translate-btn" disabled=move||stopping.get() on:click=move|_|{stopping.set(true);ui.cancel();}>{move||if stopping.get(){"Stopping…"}else{"Stop"}}</button></Show>
+                </Show>
+                <button type="button" class="chat__msg-action chat__translate-close" aria-label="Close translation" title="Close translation" on:click=move|_|open.set(Value::Null)>"×"</button>
+            </div>
+            <Show when=move||!model_loaded()><div class="chat__translate-hint">"No language model is loaded. Load the generation model in Settings."</div></Show>
+            <Show when=move||waiting.get()><div class="chat__translate-hint">"Uses your selected language model. Long texts are translated in sections."</div></Show>
+            <Show when=move||waiting.get()&&!progress.get().is_null()><div class="chat__translate-hint" role="status">{move||{let p=progress.get();format!("{} of {} sections translated",p["completed"],p["total"])}}</div></Show>
+            <Show when=move||!error.get().is_empty()><div class="chat__translate-error" role="alert">{move||error.get()}</div></Show>
+            <Show when=move||result.get()["text"].is_string()>
+                <div class="chat__translate-result"><div class="native-markdown" inner_html=move||markdown::render(result.get()["text"].as_str().unwrap_or(""),&[],&[]).html></div></div>
+                <div class="chat__translate-meta">{move||{let r=result.get();let seconds=r["ms"].as_f64().unwrap_or_default()/1000.0;match r["detected"].as_str(){Some(from)=>format!("{} → {} · {seconds:.1} s",name(from),name(&target.get())),None=>format!("→ {} · {seconds:.1} s",name(&target.get()))}}}</div>
+            </Show>
+        </div>
+    }
+}
