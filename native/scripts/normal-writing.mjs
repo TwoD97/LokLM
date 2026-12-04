@@ -1,6 +1,6 @@
 // Actual native app/backend negatives; explicit in-page Writing/clipboard adapters
 // cover renderer success and late replies without loading a model or OS clipboard.
-import {chromium,expect} from 'file:///C:/Users/denys/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
+import {chromium,expect} from 'file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises'

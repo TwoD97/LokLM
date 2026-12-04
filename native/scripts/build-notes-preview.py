@@ -40,7 +40,7 @@ def main():
     env['CARGO_BUILD_JOBS'] = '1'
     env['RUST_TEST_THREADS'] = '1'
     env['CMAKE_BUILD_PARALLEL_LEVEL'] = '1'
-    env['PATH'] = 'C:/Users/denys/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130;' + env['PATH']
+    env['PATH'] = 'C:/Users/2D-Base/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130;' + env['PATH']
     env['NO_COLOR'] = 'true'
     report = {'state': 'preflight', 'phases': [], 'model_execution': False, 'toolchain': toolchain}
     source_paths = [ROOT / 'native/Cargo.lock', ROOT / 'native/Cargo.toml', ROOT / 'native/index.html', ROOT / 'native/style.css',
