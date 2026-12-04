@@ -10,6 +10,14 @@ use std::path::Path;
 pub struct DesktopSettings {
     pub theme: String,
     pub auto_lock_minutes: u64,
+    /// Original `basic.language` (de|en, original default de). It drives the
+    /// translation surfaces and the default target language; the rest of the
+    /// native UI is not localized yet.
+    #[serde(default = "default_language")]
+    pub language: String,
+}
+fn default_language() -> String {
+    "de".into()
 }
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -22,6 +30,7 @@ impl Default for DesktopSettings {
         Self {
             theme: "system".into(),
             auto_lock_minutes: 15,
+            language: default_language(),
         }
     }
 }
@@ -72,6 +81,9 @@ impl Vault {
         {
             settings.auto_lock_minutes = minutes;
         }
+        if value["basic"]["language"] == "en" {
+            settings.language = "en".into();
+        }
         Ok(settings)
     }
     pub fn save_desktop_settings(
@@ -83,6 +95,7 @@ impl Vault {
         ticket.check()?;
         if !matches!(settings.theme.as_str(), "system" | "light" | "dark")
             || !matches!(settings.auto_lock_minutes, 0 | 5 | 15 | 60)
+            || !matches!(settings.language.as_str(), "de" | "en")
         {
             return Err(Error::Invalid("Unsupported desktop setting".into()));
         }
@@ -96,6 +109,7 @@ impl Vault {
             }
         }
         value["basic"]["theme"] = json!(settings.theme);
+        value["basic"]["language"] = json!(settings.language);
         value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
         let old = self.body["kv"]
             .as_object_mut()
