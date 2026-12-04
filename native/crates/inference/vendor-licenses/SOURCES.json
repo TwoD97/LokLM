@@ -1,0 +1,12 @@
+{
+  "LICENSE-MIT": {
+    "url": "https://raw.githubusercontent.com/utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-MIT",
+    "sha256": "763912bd05f42956dbfa900bd1a2f8037c704f5c64d778c623ec5952454e24aa",
+    "bytes": 1046
+  },
+  "LICENSE-APACHE": {
+    "url": "https://raw.githubusercontent.com/utilityai/llama-cpp-rs/e7af607ebd5ec2932709ef918c17cca2f9b0fce4/LICENSE-APACHE",
+    "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "bytes": 9723
+  }
+}

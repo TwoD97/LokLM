@@ -1,0 +1,43 @@
+LokLM capability reporting, 2026-11-21
+
+Adapted from the useful separation of engine health/discovery in OpenJarvis:
+https://open-jarvis.github.io/OpenJarvis/architecture/engine/
+No OpenJarvis source or dependencies were imported.
+
+capabilities::build_capabilities() is a pure JSON diagnostic. It distinguishes
+engine_not_built, gpu_backend_not_built and unsupported same-handle transport.
+It names adapter operations but never equates a compiled feature with a working
+GPU. It does not enumerate hardware, inspect model paths or initialize a backend.
+No CPU or cloud fallback is advertised or enabled.
+
+Model::capability_report(&Ticket) adds only observations from that loaded model's
+existing private GpuLoadReport: registered backend/ordinal, requested layers,
+observed weight allocation/regions, admitted native budget, numeric identity,
+file transport and pinned model digest. Operation support is model-specific:
+Qwen4B supports ordinary/checked generation; LegacyLite only ordinary generation;
+BGE-M3/Qwen3Embedding embed; BGE reranker reranks. The report explicitly does NOT
+assert fresh request execution. Every operation retains its normal Ticket and
+observed decode checks. No public constructor manufactures placement evidence.
+The nested build report remains a build-only snapshot; top-level model_loaded
+means this report was obtained from the actual loaded Model instance.
+
+Validation: default inference 26 tests and no-default 6 tests pass; strict
+all-target Clippy passes in both configurations. Both CLI configurations ran
+without devices/models: the default reports gpu_backend_not_built, no-default
+reports engine_not_built. Existing upstream dependency warnings remain visible.
+Loaded-report runtime acceptance, CUDA/Vulkan feature compilation, desktop
+integration and mistral.rs capability parity remain separate open gates.
+
+Manual testing
+1. From the checkout, set existing LIBCLANG_PATH and CARGO_BUILD_JOBS=2. Run:
+   cargo run --offline --locked --manifest-path native/Cargo.toml
+     -p loklm-inference --example capabilities -j 2
+   Expect engine llama.cpp, no compiled GPU backend, model_loaded false,
+   runtime_status not_probed and execution_proof not_observed.
+2. Repeat with --no-default-features. Expect engine null, all adapter_built
+   flags false and engine_not_built. Neither command should touch a model or
+   request a download. Do not add GPU features merely to produce a nicer report.
+3. Unit tests cover all model-operation combinations and ensure build selection
+   cannot claim runtime proof. A future approved GPU run can call the Model
+   report after verified load, then separately verify per-request execution.
+   Do not use placement counts as proof of full offload or measured performance.
