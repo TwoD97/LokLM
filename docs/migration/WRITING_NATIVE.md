@@ -23,11 +23,11 @@ cancel keeps the source and retires late output. Lock unmounts the view. Clipboa
 failures remain visible, while replies arriving after lock/navigation are retired.
 
 Remaining original-parity gates: on-demand loading of the configured provider,
-per-turn session language and codebase-mode inheritance, configurable providers,
-localization, real clipboard permission/success and actual model rewrite quality.
-This slice requires loading the generation model in Settings first and uses the
-persisted answer-language baseline with the standard, non-code system prompt. It
-does not silently substitute another model.
+configurable providers, a real-executable run of the localized view and the OS
+clipboard fallback, and actual model rewrite quality. This slice requires
+loading the generation model in Settings first and inherits the shared session
+prompt as described in the two parity sections below. It does not silently
+substitute another model.
 The `normal-writing.mjs` success/copy probes use explicit in-page adapters; they
 are renderer tests, not generated-quality or OS clipboard evidence.
 
@@ -112,9 +112,94 @@ Native changes:
   system prompt. It has not been re-run; the 2026-12-01 GPU results above were
   produced with the earlier utility chain and are retained unchanged.
 
-Known remaining deviations: the native path still refuses output that reaches
-`maxTokens` instead of returning the truncated text as the original did, applies
-the native loop detector, and never loads a parked model on demand.
+Known remaining deviations after this slice: the native path applies its loop
+detector and the streaming think filter to the raw output, and never loads a
+parked model on demand. Both branches that carry this code (`quiz-profile-20261202`
+and this Writing branch) now contain the same `Penalties`/`ResponseWindow` hunks
+in `native/crates/inference/src/llama.rs` next to different neighbours
+(`generate_quiz` there, `generate_session_utility` and `admit_completion` here),
+so merging the two lines needs one manual pass over that file; everything else
+is identical content and merges cleanly. The branches were deliberately not
+merged here.
+
+## Session, truncation, clipboard and localization parity (2026-12-04)
+
+**Shared session prompt.** Original `QAService.answer` called
+`setLanguage(language)` and `setCodebaseMode(codebase)` on the shared provider
+before every ask, whether or not the model was loaded, and the checked route
+forced document mode. Later Writing calls inherited whatever the last turn left.
+Native `Live.session_prompt` now records `(language, codebase)` when a chat turn
+reaches generation admission, is cleared by lock, and `write_text` uses it;
+before the first turn the persisted answer-language baseline in document mode
+applies, exactly as before. Depth stays `standard`. This mirrors an original
+hazard: a German session prompt says "Antworte immer auf Deutsch" while the
+rewrite instruction asks for the detected text language; the Quiz GPU run r7
+observed that conflict for its own prompt. It is retained for parity and must be
+weighed in a real Writing GPU review, not hidden.
+
+**Truncation.** Original `generateRaw` returned the text generated so far when
+`maxTokens` stopped it, and `cleanOutput` then ran on that text. The native
+adapter previously refused any output that reached the ceiling. Session utility
+generation now admits it (`admit_completion`); chat and checked answers still
+refuse. A trailing incomplete UTF-8 sequence at the cut is dropped by the
+existing decoder rather than published as replacement characters.
+
+**OS clipboard.** The view still calls `navigator.clipboard.writeText` during
+the click, like `WritingView.copyOut`. If the WebView rejects, it now sends the
+exact same text to the new `copy_text` desktop request, which places it on the
+Windows clipboard as `CF_UNICODETEXT` through `windows-sys` (already a locked
+dependency of the inference crate; `Cargo.lock` gained one dependency edge, no
+new package). Text with interior NUL or over 1 MiB is refused; the application
+never reads the clipboard. Non-Windows builds return an unsupported error. The
+desktop round-trip test runs only with `LOKLM_CLIPBOARD_TEST=1` because it
+touches the real clipboard; it restores previous text content. The chat message
+copy keeps its existing WebView-only path.
+
+**Localization.** All 25 original `writing.*` strings were captured from
+`dict_writing.ts` with Node's native type stripping
+(`capture-writing-dictionary.mjs`, fixture `native/crates/ui/tests/fixtures/
+writing-dictionary.json`, 3,912 bytes, SHA256
+`edab05d980004141fd1ea07951d2050d18b0e14dbaa3b2ac0474fb3cb1e411b9`) and ported
+to `loklm_ui::writing_text`. The view resolves them in the account UI language
+(`basic.language`, German default, English fallback) that `status` now reports,
+including mode labels, errors and the `{mode} · {lang} · {s} s` line. Two
+native-only strings exist: the model-unavailable error, because the original
+"still loading" wording would be untrue without on-demand loading, and the
+"Copied" confirmation that replaced the original icon swap. The sidebar label
+and the rest of the shell remain English as in the other native views.
+
+**On-demand loading** was not ported. The original awaited `ensureLoaded()` on
+the bundled model path it already knew; the native preview has no persisted
+model path, loads only through the explicit GPU picker, and any such load is a
+model run that cannot be tested in this CPU-only slice.
+
+The `normal-writing.mjs` harness still substitutes `navigator.clipboard`, so it
+exercises neither the fallback nor the German strings; a fresh normal-executable
+run with the harness extended for both is the next CPU-side acceptance step.
+
+### CPU validation of this slice (2026-12-04)
+
+Same pinned toolchain, flags and target directory as the table above; no CUDA
+feature, model, GPU, executable or WASM bundle. The strict desktop Clippy run
+first failed on two unused imports in the non-test build and passed after they
+were removed; nothing else changed between the runs.
+
+| Phase | Result |
+|---|---|
+| `loklm-core` all tests | 78 passed |
+| `loklm-core` strict Clippy, all targets | passed |
+| `loklm-core --no-default-features --test writing --test language` | 5 passed |
+| `loklm-inference --lib --features engine-llama` (CPU) | 33 passed, including the new completion-admission test |
+| `loklm-inference` strict Clippy, lib and examples | passed |
+| `loklm-native --features engine-llama` tests | 17 passed (session prompt, request parsing, NUL rejection) |
+| `loklm-native` strict Clippy | passed |
+| `loklm-native` clipboard round-trip with `LOKLM_CLIPBOARD_TEST=1` | 2 passed once on the real Windows clipboard; previous text restored |
+| `loklm-ui` host tests | 12 passed, including the 25-key dictionary fixture comparison |
+| `loklm-ui` strict Clippy, wasm32, all targets | passed |
+
+The real desktop was not launched; the localized view, the clipboard fallback
+path from the WebView and session inheritance across an actual chat turn remain
+to be exercised in a normal-executable run.
 
 ### CPU validation on the reinstalled machine (2026-12-04)
 
