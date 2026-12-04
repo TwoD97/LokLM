@@ -10,11 +10,11 @@ That checkpoint had no dependency, lockfile, provider, desktop or account-data c
 The desktop now has a Writing route using the original `writing.css`, all six
 modes, ephemeral source/result state, elapsed time and detected-language display.
 `write_text` validates empty input before model readiness, uses the captured ELD
-and Writing prompt, and calls the loaded selected generator. Utility generation
-uses the existing exact tokenizer budget, observed GPU context, no-thinking
-framing, cancellation and lock checks. Its sampler uses the original 256-token
-repetition window, 1.1 repeat and 0.15 frequency penalties with greedy sampling.
-The ordinary chat and checked-generation sampler branches are unchanged.
+and Writing prompt, and calls the loaded selected generator. Session utility
+generation uses the existing exact tokenizer budget, observed GPU context,
+no-thinking framing, cancellation and lock checks. Since 2026-12-04 its sampler
+is the original chat-session profile described below; the ordinary chat,
+Translation utility and checked-generation sampler branches are unchanged.
 
 The response is buffered and checked before publication; no Writing draft or
 result is stored in the account or conversation database. Source/style changes
@@ -23,10 +23,11 @@ cancel keeps the source and retires late output. Lock unmounts the view. Clipboa
 failures remain visible, while replies arriving after lock/navigation are retired.
 
 Remaining original-parity gates: on-demand loading of the configured provider,
-full settings/provider/system-language inheritance, localization, real clipboard
-permission/success and actual model rewrite quality. This slice requires loading
-the generation model in Settings first and uses the original default English,
-standard, non-code system prompt. It does not silently substitute another model.
+per-turn session language and codebase-mode inheritance, configurable providers,
+localization, real clipboard permission/success and actual model rewrite quality.
+This slice requires loading the generation model in Settings first and uses the
+persisted answer-language baseline with the standard, non-code system prompt. It
+does not silently substitute another model.
 The `normal-writing.mjs` success/copy probes use explicit in-page adapters; they
 are renderer tests, not generated-quality or OS clipboard evidence.
 
@@ -72,6 +73,69 @@ Canonical fixture `native/crates/core/tests/fixtures/writing-original.json`:
 Git attributes preserve its bytes. Three Rust test groups are prepared against
 the actual capture passed, alongside two detector test groups. Synthetic provider text is explicitly
 not evidence of generated rewrite quality.
+
+## Generation profile parity (2026-12-04)
+
+The original `WritingService.improve` was one `llm.generateRaw(prompt,
+{maxTokens, noThink: true})` call on the bundled `LlamaChatSession`
+(`WritingService.ts`, `modelsWorker.ts` `llmGenerateRaw`). That session's
+system prompt was `llmSystemPrompt`: `buildSystemPrompt(language, depth)` from
+`LlamaService`, where `language` starts as the persisted baseline
+(`src/main/index.ts`: `basic.answerLanguage` unless `auto`, else the UI
+`basic.language`, default German) and is then moved by every chat turn
+(`QAService.setLanguage`). The depth is `answerDepthFor`: the full 4B profile
+at an 8192-token window is `standard`; the lite 4B is also `standard`. The
+worker added `repeatPenalty {lastTokens 256, penalty 1.1, frequencyPenalty
+0.15}` with no temperature, so node-llama-cpp sampled greedily and punished only
+the last 256 **response** tokens with the newline token removed, never prompt
+tokens. This Writing line's reference is the `4651557`/v0.7.4 `prompt.ts`, which
+the existing `core::qa::system_prompt` files were generated from; the a38ea025
+Quiz prompts differ and are not reused here.
+
+Native changes:
+
+- `Vault::response_language` returns the persisted baseline exactly as the
+  original computed it at login; unsupported or malformed values fall back the
+  way the organizer locale already does. Per-turn chat switches and the codebase
+  prompt mode are not inherited: Writing is stateless and the native desktop
+  does not carry chat session language state. This is a documented policy
+  difference, not an original behaviour.
+- `write_text` passes `qa::system_prompt(response_language, Standard, false)`.
+  The rewrite instruction continues to follow the detected text language.
+- `Model::generate_session_utility` samples with `Penalties::ChatResponse`: a
+  response-window penalties sampler rebuilt each step from the last 256 response
+  tokens minus `vocab().nl()`, then greedy, accepting the token once unless it
+  is end-of-generation. `generate_utility` (Translation profile) keeps its
+  existing chain. The `ResponseWindow` code is the same as the Quiz line's
+  `QUIZ_GENERATION_PROFILE.md` implementation so both lines merge to one copy.
+- The GPU `writing` example uses the session profile with an explicit English
+  system prompt. It has not been re-run; the 2026-12-01 GPU results above were
+  produced with the earlier utility chain and are retained unchanged.
+
+Known remaining deviations: the native path still refuses output that reaches
+`maxTokens` instead of returning the truncated text as the original did, applies
+the native loop detector, and never loads a parked model on demand.
+
+### CPU validation on the reinstalled machine (2026-12-04)
+
+Run from this worktree with pinned Rust 1.95.0 (`59807616`), offline, locked,
+release, `-j 4`, no CUDA feature, no model, no GPU, no executable or WASM bundle,
+in a separate short target directory while another line used the GPU:
+
+| Phase | Result |
+|---|---|
+| `loklm-core` all tests (storage default) | 78 passed, 0 failed, 0 ignored |
+| `loklm-core` strict Clippy, all targets | passed |
+| `loklm-core --no-default-features --test writing --test language` | 5 passed (67 Writing cases, 12 prompts, 610 detector cases inside) |
+| `loklm-inference --lib --features engine-llama` (CPU) | 32 passed, including the new penalty-window test |
+| `loklm-inference` strict Clippy, lib and examples | passed |
+| `loklm-native --features engine-llama` tests | 13 passed |
+| `loklm-native` strict Clippy | passed |
+| `loklm-ui` strict Clippy, wasm32, all targets | passed after the two upstream organizer fixes were cherry-picked |
+
+The desktop test build used the ignored placeholder `native/dist/index.html`.
+Nothing here is runtime, model-quality or acceptance evidence; the Writing route
+has not been exercised with a model since this change.
 
 ## Accepted checks and remaining quality gaps (2026-12-01)
 
