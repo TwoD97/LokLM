@@ -42,6 +42,13 @@ and the Leptos UI are Rust. This does not mean every dependency is written in Ru
 - Source display units use `icu_segmenter = 2.4.0` and its pinned compiled data
   (Unicode-3.0). Automatic/LSTM segmentation is disabled. This is Rust ICU4X,
   not a retained Node/Intl runtime; the original Node/ICU fixtures remain tests.
+- The German recovery phrase uses the original curated wordlist derived from
+  [dys2p/wordlists-de](https://github.com/dys2p/wordlists-de), whose author offers
+  CC0 1.0, Unlicense, or BSD-3-Clause licensing.
+- An optional Windows OCR sidecar carries Node.js, Mammoth, Tesseract.js,
+  Sharp, PDF.js and the napi-rs canvas runtime. The lockfile in `installer-ocr`
+  identifies the resolved npm packages. Retain their shipped notices and the
+  bundled Node.js and Tesseract language data license files.
 
 `Cargo.lock` pins the resolved Rust dependency graph. A complete distributable
 license-text inventory and signed installer remain release gates; this notice is

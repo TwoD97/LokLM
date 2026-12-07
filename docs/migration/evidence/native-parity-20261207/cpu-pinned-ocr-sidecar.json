@@ -1,0 +1,104 @@
+{
+  "sha256": "50e38cffde75a467975919e54abe736399ec850b5bc72f98b3d403f6ba8f0529",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "offline OCR via physical raster and scanned PDF import with invalid-image error",
+    "DOCX embedded-image OCR preserves its heading with inert imported content",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "recognized PDF text available after restart",
+    "PDF bookmark and inert form value persist across restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 30916,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\original\\loklm.vault",
+      "dialog": 14157900,
+      "filename_control": 14355050,
+      "open_control": 9506496,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\original\\loklm.vault",
+      "dialog": 10946374,
+      "filename_control": 5705738,
+      "open_control": 18679352,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\integrated-fixture.md",
+      "dialog": 11011910,
+      "filename_control": 9833936,
+      "open_control": 9637568,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\replacement-fixture.md",
+      "dialog": 9769298,
+      "filename_control": 9375466,
+      "open_control": 18810424,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\invalid.png",
+      "dialog": 9179276,
+      "filename_control": 20318640,
+      "open_control": 5902346,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\lantern.png",
+      "dialog": 12061078,
+      "filename_control": 14682730,
+      "open_control": 18222508,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\lantern.pdf",
+      "dialog": 9374416,
+      "filename_control": 10684218,
+      "open_control": 24645236,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\lantern.docx",
+      "dialog": 21631374,
+      "filename_control": 11667534,
+      "open_control": 14813250,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 30916,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pinned-ocr-ui-r1\\form-outline.pdf",
+      "dialog": 11405210,
+      "filename_control": 16125388,
+      "open_control": 8917180,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

@@ -45,7 +45,14 @@ const exe = resolve(binary)
 const sha256 = createHash('sha256').update(await readFile(exe)).digest('hex')
 const errors = [], external = [], phases = []
 let child, browser, page
-const settingsNames = {
+const localizedNames = {
+  Library: /^Library$|^Bibliothek$/,
+  Notes: /^Notes$|^Notizen$/,
+  Calendar: /^Calendar$|^Kalender$/,
+  Todos: /^Todos$|^Aufgaben$/,
+  Writing: /^Writing$|^Schreiben$/,
+  Translation: /^Translation$|^Übersetzung$/,
+  Transcription: /^Transcription$|^Transkription$/,
   'Save settings': /^Save settings$|^Einstellungen speichern$/,
   Modules: /^Modules$|^Module$/,
   Advanced: /^Advanced$|^Erweitert$/,
@@ -56,9 +63,9 @@ const settingsNames = {
   'Start view': /^Start view$|^Startansicht$/,
 }
 const settingsDialog = () => page.getByRole('dialog', { name: /^Settings$|^Einstellungen$/ })
-const button = name => page.getByRole('button', { name: settingsNames[name] || name, exact: true })
+const button = name => page.getByRole('button', { name: localizedNames[name] || name, exact: true })
 const click = name => button(name).click()
-const label = name => page.getByLabel(settingsNames[name] || name, { exact: true })
+const label = name => page.getByLabel(localizedNames[name] || name, { exact: true })
 const screenshot = name => page.screenshot({ path: join(output, name + '.png'), animations: 'disabled' })
 const invoke = input => page.evaluate(input => window.__TAURI__.core.invoke('dispatch', { input }), input)
 const pickerReceipts = []
@@ -412,9 +419,9 @@ async function exerciseCuda() {
     await click('Find GPUs')
     await label('GPU').selectOption('cuda:' + registryIndex, { timeout: 15000 })
     await page.keyboard.press('Escape')
-    const prepared = (await invoke({ action: 'status' })).models
-    assert.equal(prepared.generator_ready, true)
-    assert.equal(prepared.generator, false)
+    const prepared = await invoke({ action: 'status' })
+    assert.equal(prepared.generation.ready, true)
+    assert.equal(prepared.models.generator, false)
     await click('Writing')
     await label(writing.en['writing.sourceLabel']).fill(input)
     await page.getByRole('tab', { name: writing.en['writing.mode.formal'], exact: true }).click()
@@ -903,6 +910,7 @@ try {
   if (models) await exerciseCuda()
   if (process.env.LOKLM_SETTINGS_LOCALE) {
     await setLanguage('de')
+    await expect(page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Bibliothek' })).toBeVisible()
     await click('Settings')
     await expect(settingsDialog().getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
     await expect(settingsDialog().getByLabel('Sprache', { exact: true })).toHaveValue('de')
@@ -911,6 +919,7 @@ try {
     await screenshot('settings-profile-de')
     await page.keyboard.press('Escape')
     await setLanguage('en')
+    await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Library' })).toBeVisible()
     await click('Settings')
     await expect(settingsDialog().getByRole('heading', { name: 'Settings' })).toBeVisible()
     await expect(settingsDialog().getByLabel('Language', { exact: true })).toHaveValue('en')

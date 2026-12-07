@@ -1,0 +1,207 @@
+{
+  "sha256": "23038d26dc685f420ed7b0b9889d8f15a6a41b67ee5a36ee03d26ac417edab59",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "normal app confirms the assigned CUDA registry index resolves to RTX 5090",
+    "real reranker retires when disabled and reloads after re-enabling",
+    "real follow-up answer retains the cited document context",
+    "real CUDA generation, embeddings, reranker load and cited replacement answer",
+    "real GPU Writing with fixture identifier, place and time checks",
+    "Writing EN/DE quality fixtures after a live German chat turn",
+    "real GPU EN-to-DE Translation with fixture identifier, place and time checks",
+    "real GPU document summary and cached text after restart without a loaded model",
+    "saved generator remains nonresident across restart until real Writing loads it on demand",
+    "settings and Profile presentation follow the persisted German and English interface preference",
+    "Profile recovery rejects a wrong password, rotates and dismisses the new phrase, and preserves normal restart"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 32228,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\cuda-provider-ui-r3\\original\\loklm.vault",
+      "dialog": 7539462,
+      "filename_control": 11210388,
+      "open_control": 18091528,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32228,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\cuda-provider-ui-r3\\original\\loklm.vault",
+      "dialog": 14813260,
+      "filename_control": 18680520,
+      "open_control": 9309358,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32228,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\cuda-provider-ui-r3\\integrated-fixture.md",
+      "dialog": 14419574,
+      "filename_control": 12584876,
+      "open_control": 9834012,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32228,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\cuda-provider-ui-r3\\replacement-fixture.md",
+      "dialog": 9963636,
+      "filename_control": 18746796,
+      "open_control": 11143116,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 47384,
+      "title": "Select Qwen3.5-4B-Q4_K_M.gguf",
+      "selected_path": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+      "dialog": 11472532,
+      "filename_control": 15401592,
+      "open_control": 18812332,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 47384,
+      "title": "Select bge-m3-Q4_K_M.gguf",
+      "selected_path": "C:\\nic\\models\\bge-m3-Q4_K_M.gguf",
+      "dialog": 16715402,
+      "filename_control": 11406770,
+      "open_control": 14812834,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 47384,
+      "title": "Select bge-reranker-v2-m3-Q4_K_M.gguf",
+      "selected_path": "C:\\nic\\models\\bge-reranker-v2-m3-Q4_K_M.gguf",
+      "dialog": 14027524,
+      "filename_control": 14878370,
+      "open_control": 18286386,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 47384,
+      "title": "Select bge-reranker-v2-m3-Q4_K_M.gguf",
+      "selected_path": "C:\\nic\\models\\bge-reranker-v2-m3-Q4_K_M.gguf",
+      "dialog": 14878596,
+      "filename_control": 14354292,
+      "open_control": 14618110,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31084,
+      "title": "Select Qwen3.5-4B-Q4_K_M.gguf",
+      "selected_path": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+      "dialog": 13107278,
+      "filename_control": 18615816,
+      "open_control": 10227228,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {
+    "device": {
+      "description": "NVIDIA GeForce RTX 5090",
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "free_bytes": 32496418816,
+      "hardware_id": "0000:01:00.0",
+      "integrated": false,
+      "memory_is_reserved": false,
+      "name": "CUDA0",
+      "total_bytes": 34162343936
+    },
+    "admission": [
+      {
+        "free": 29330,
+        "utilization": 0,
+        "darner": false,
+        "time": "2026-12-07T18:48:08.366Z"
+      },
+      {
+        "free": 29325,
+        "utilization": 0,
+        "darner": false,
+        "time": "2026-12-07T18:48:10.465Z"
+      },
+      {
+        "free": 29315,
+        "utilization": 0,
+        "darner": false,
+        "time": "2026-12-07T18:48:12.560Z"
+      }
+    ],
+    "generator": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "embedding": {
+      "allocated_weight_bytes": 187375616,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 25,
+      "weight_regions": 386
+    },
+    "reranker": {
+      "allocated_weight_bytes": 187973760,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 25,
+      "weight_regions": 390
+    },
+    "answer": "Die in der Ersatzvorrichtung (Replacement Fixture) genannte Farbe ist Violett. [doc:2, chunk:5]",
+    "followup": "Die in der Ersatzvorrichtung genannte Farbe ist Violett. [doc:2, chunk:5]",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writingQuality": [
+      {
+        "locale": "en",
+        "mode": "concise",
+        "text": "Hi team, remember the ALPHA-47 meeting is Tuesday at 10:30. Bring the project report."
+      },
+      {
+        "locale": "de",
+        "mode": "concise",
+        "text": "Hallo zusammen, denkt daran: Das Treffen ALPHA-47 findet am Dienstag um 10:30 statt. Bringt den Projektbericht mit."
+      },
+      {
+        "locale": "de",
+        "mode": "expand",
+        "text": "Hallo zusammen, bitte denkt daran: Das Treffen ALPHA-47 findet am Dienstag um 10:30 Uhr statt. Bringt den Projektbericht mit. Vielen Dank."
+      }
+    ],
+    "writingFindings": [],
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen.",
+    "summary": "The document indicates that a violet source has been replaced. The current state of the system is described as \"Violet source after replacement.\" No further details regarding the specific nature of the replacement, the reason for it, or subsequent actions are provided in the text."
+  }
+}

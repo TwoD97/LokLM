@@ -7,6 +7,22 @@ mod library_organization;
 use library_organization::{LibraryOrganization, metadata};
 use wasm_bindgen::JsCast;
 
+fn view_name(ui: Ui, name: &'static str) -> &'static str {
+    if translation::language(ui) != "de" {
+        return name;
+    }
+    match name {
+        "Library" => "Bibliothek",
+        "Notes" => "Notizen",
+        "Calendar" => "Kalender",
+        "Todos" => "Aufgaben",
+        "Writing" => "Schreiben",
+        "Translation" => "Übersetzung",
+        "Transcription" => "Transkription",
+        _ => name,
+    }
+}
+
 #[component]
 fn Icon(kind: &'static str) -> impl IntoView {
     let path = match kind {
@@ -85,8 +101,8 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
         <div class=move||if expanded.get(){"app-shell app-shell--expanded"}else{"app-shell"} on:pointerdown=move|_|activity() on:keydown=move|_|activity()>
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
-                <nav class="sidebar__rail" aria-label="Main navigation">
-                    {VIEW_NAMES.into_iter().map(|name|view!{<Show when=move||module_visible(&ui.status.get()["settings"], name)><button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button></Show>}).collect_view()}
+                <nav class="sidebar__rail" aria-label=move||if translation::language(ui)=="de"{"Hauptnavigation"}else{"Main navigation"}>
+                    {VIEW_NAMES.into_iter().map(|name|view!{<Show when=move||module_visible(&ui.status.get()["settings"], name)><button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=move||view_name(ui,name) title=move||view_name(ui,name) on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{move||view_name(ui,name)}</span></Show></button></Show>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
@@ -466,14 +482,14 @@ fn GpuModels(ui: Ui) -> impl IntoView {
                 on:click=move|_|ui.run(json!({"action":"index"}))>"Index workspace"</button>
             <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"unload_models"}))>"Unload models"</button>
         </div>
-        <Show when=move||ui.status.get()["models"]["generator"]==true || ui.status.get()["models"]["generator_on_demand"]==true>
+        <Show when=move||ui.status.get()["models"]["generator"]==true || ui.status.get()["generation"]["on_demand"]==true>
             <label class="settings-row">
                 <input type="checkbox" disabled=move||ui.busy.get()
-                    prop:checked=move||ui.status.get()["models"]["generator_on_demand"]==true
+                    prop:checked=move||ui.status.get()["generation"]["on_demand"]==true
                     on:change=move|event|ui.run(json!({"action":"set_generator_on_demand","enabled":event_target_checked(&event)}))/>
                 {move||if translation::language(ui)=="de"{"Antwortmodell bei Bedarf laden"}else{"Keep generation model available on demand"}}
             </label>
-            <Show when=move||ui.status.get()["models"]["generator_on_demand"]==true && ui.status.get()["models"]["generator"]!=true>
+            <Show when=move||ui.status.get()["generation"]["on_demand"]==true && ui.status.get()["models"]["generator"]!=true>
                 <p role="status">{move||if translation::language(ui)=="de"{"Antwortmodell für Bedarf vorbereitet."}else{"Generation model prepared for on-demand use."}}</p>
             </Show>
         </Show>
@@ -542,7 +558,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <div class="preferences-heading"><h3>{move||if german(){"Module"}else{"Modules"}}</h3></div>
             <label for="startup-view">{move||if german(){"Startansicht"}else{"Start view"}}</label>
             <select id="startup-view" prop:value=move||start_view.get() on:change=move|event|start_view.set(event_target_value(&event))>
-                {VIEW_NAMES.into_iter().map(|name|view!{<option value=name.to_ascii_lowercase()>{name}</option>}).collect_view()}
+                {VIEW_NAMES.into_iter().map(|name|view!{<option value=name.to_ascii_lowercase()>{move||view_name(ui,name)}</option>}).collect_view()}
             </select>
             <fieldset>
                 <legend>{move||if german(){"Sichtbare Werkzeuge"}else{"Visible tools"}}</legend>
@@ -552,7 +568,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                     view!{<label class="settings-row">
                         <input type="checkbox" prop:checked=move||modules.with(|m|m[&read] != false)
                             on:change=move|event|modules.update(|m|m[&key]=json!(event_target_checked(&event))) />
-                        {name}
+                        {move||view_name(ui,name)}
                     </label>}
                 }).collect_view()}
             </fieldset>
@@ -564,9 +580,9 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 {move||if german(){"Suchtreffer neu bewerten"}else{"Rerank search results"}}
             </label>
             <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
-            <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator_ready"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
-            <Show when=move||ui.status.get()["models"]["generator_ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
-            <Show when=move||ui.status.get()["models"]["generator_ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
+            <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["generation"]["ready"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
+            <Show when=move||ui.status.get()["generation"]["ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
+            <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
         <div hidden=move||section.get()!="Profile">
             <div class="preferences-heading"><h3>{move||if german(){"Profil"}else{"Profile"}}</h3></div>
             <form on:submit=move|event|{

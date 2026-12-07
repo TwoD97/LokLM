@@ -16,7 +16,7 @@ use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
         atomic::{AtomicU64, AtomicUsize, Ordering},
@@ -75,6 +75,40 @@ fn validate_gpu_member(devices: impl Iterator<Item = DeviceId>, selected: Device
         return Err(Error::Invalid(
             "Selected GPU is not in the current device list".into(),
         ));
+    }
+    Ok(())
+}
+
+fn validate_on_demand_path(path: &Path) -> Result<()> {
+    use std::path::Component;
+
+    let invalid = || Error::Invalid("Choose a local model file without links for on-demand use".into());
+    if !path.is_absolute() || path.components().any(|part| matches!(part, Component::ParentDir)) {
+        return Err(invalid());
+    }
+    #[cfg(windows)]
+    {
+        use std::{os::windows::fs::MetadataExt, path::Prefix};
+        let Some(Component::Prefix(prefix)) = path.components().next() else {
+            return Err(invalid());
+        };
+        if !matches!(prefix.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_)) {
+            return Err(invalid());
+        }
+        for ancestor in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
+            // A bare drive prefix is not an absolute path on Windows.
+            if ancestor.is_absolute()
+                && std::fs::symlink_metadata(ancestor)?.file_attributes() & 0x400 != 0
+            {
+                return Err(invalid());
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    for ancestor in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
+        if std::fs::symlink_metadata(ancestor)?.is_symlink() {
+            return Err(invalid());
+        }
     }
     Ok(())
 }
@@ -150,6 +184,7 @@ impl Live {
         if self.gpu.selected.is_none() {
             return Ok(None);
         }
+        validate_on_demand_path(&path)?;
         let device = self.gpu.load_device(self.gpu.revision, ticket.epoch(), self.workspace)?;
         let (kind, _, requested_layers) = model_profile("generator")?;
         let model = loklm_inference::Model::load_on_gpu(
@@ -721,7 +756,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"generator_on_demand":live.prepared_generator().is_some(),"generator_ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some()),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -1376,9 +1411,10 @@ impl Runtime {
                         }
                         Request::SetGeneratorOnDemand { enabled } => {
                             let path = if enabled {
-                                let path = live.generator_source.as_ref().and_then(|path| path.to_str())
+                                let path = live.generator_source.as_deref()
                                     .ok_or_else(|| Error::Invalid("Load the pinned generation model before enabling on-demand use".into()))?;
-                                Some(path.to_owned())
+                                validate_on_demand_path(path)?;
+                                Some(path.to_str().ok_or_else(|| Error::Invalid("Model path must be valid Unicode".into()))?.to_owned())
                             } else {
                                 None
                             };

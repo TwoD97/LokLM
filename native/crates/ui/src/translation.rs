@@ -535,7 +535,7 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let document = editor.document;
     let model_loaded = move || {
         let status = ui.status.get();
-        status["models"]["generator"] == true || status["models"]["generator_ready"] == true
+        status["models"]["generator"] == true || status["generation"]["ready"] == true
     };
     let saved = editor.saved;
     let save_uncertain = editor.save_uncertain;
@@ -612,7 +612,7 @@ pub fn TranslatePanel(
     on_cleanup(move || cleanup.store(false, Ordering::SeqCst));
     let model_loaded = move || {
         let status = ui.status.get();
-        status["models"]["generator"] == true || status["models"]["generator_ready"] == true
+        status["models"]["generator"] == true || status["generation"]["ready"] == true
     };
     let valid = {
         let alive = alive.clone();
