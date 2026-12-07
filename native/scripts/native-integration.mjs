@@ -755,6 +755,7 @@ try {
   if (microphoneFixture) {
     await click('Transcription')
     await page.getByRole('combobox', { name: 'Audio language', exact: true }).selectOption('en')
+    await label('Identify speakers').uncheck()
     await click('Record audio')
     await expect(button('Stop recording')).toBeVisible()
     await screenshot('microphone-recording')

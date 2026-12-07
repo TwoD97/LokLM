@@ -1,0 +1,111 @@
+{
+  "sha256": "b967d866e84bc1de59bcd8c8d9d58bf04aa987303f3c0186d8d9015a59b0d487",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "notes, tasks and calendar saves through real IPC",
+    "physical import and reading of an original-supported TOML source",
+    "CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save",
+    "physical audio multiselect keeps successful transcript selectable after another file fails",
+    "normal microphone capture and CPU transcription from a WebView synthetic audio device",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "recorded microphone transcript remains readable after restart",
+    "saved transcript available after restart",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "settings and Profile presentation follow the persisted German and English interface preference",
+    "Profile recovery rejects a wrong password, rotates and dismisses the new phrase, and preserves normal restart"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 46452,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\original\\loklm.vault",
+      "dialog": 7801606,
+      "filename_control": 11932010,
+      "open_control": 3739266,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\original\\loklm.vault",
+      "dialog": 11144562,
+      "filename_control": 3804802,
+      "open_control": 13242566,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\integrated-fixture.md",
+      "dialog": 11210098,
+      "filename_control": 14290576,
+      "open_control": 28969718,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\replacement-fixture.md",
+      "dialog": 11931088,
+      "filename_control": 20122312,
+      "open_control": 10686828,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\synthetic-settings.toml",
+      "dialog": 12586732,
+      "filename_control": 15405170,
+      "open_control": 12194154,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\invalid-audio.wav",
+      "dialog": 15011522,
+      "filename_control": 19005588,
+      "open_control": 23073166,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\speech-fixture.wav",
+      "dialog": 22153080,
+      "filename_control": 11341322,
+      "open_control": 11143888,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Export transcript",
+      "selected_path": "C:\\nic\\b3919791-final-cpu-ui-r2\\transcript.srt",
+      "dialog": 13701318,
+      "filename_control": 15534016,
+      "open_control": 15863294,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 46452,
+      "title": "Select audio files to queue",
+      "selected_path": "\"C:\\nic\\b3919791-final-cpu-ui-r2\\speech-fixture.wav\" \"C:\\nic\\b3919791-final-cpu-ui-r2\\invalid-audio.wav\"",
+      "dialog": 14680142,
+      "filename_control": 12324304,
+      "open_control": 19859410,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
