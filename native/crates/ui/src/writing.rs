@@ -105,20 +105,23 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 Ok(promise) => JsFuture::from(promise).await.map(|_| ()),
                 Err(_) => Err(JsValue::NULL),
             };
+            let is_current = || {
+                live.load(Ordering::SeqCst)
+                    && ui.generation.get_untracked() == generation
+                    && revision.get_untracked() == view
+                    && active.get_untracked()
+            };
+            if !is_current() {
+                return;
+            }
             if outcome.is_err() {
-                // Explicit OS clipboard fallback with the exact same text; the
-                // desktop never reads the clipboard back.
                 outcome = request(json!({"action":"copy_text","text":text}))
                     .await
                     .map(|_| ())
                     .map_err(|_| JsValue::NULL);
-            }
-            if !live.load(Ordering::SeqCst)
-                || ui.generation.get_untracked() != generation
-                || revision.get_untracked() != view
-                || !active.get_untracked()
-            {
-                return;
+                if !is_current() {
+                    return;
+                }
             }
             if outcome.is_err() {
                 error.set(t("writing.copyFailed").into());

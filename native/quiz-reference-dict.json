@@ -1,5 +1,9 @@
 {
   "en": {
+    "common.close": "Close",
+    "common.cancel": "Cancel",
+    "common.delete": "Delete",
+    "common.retry": "Retry",
     "quiz.create.heading": "New Quiz",
     "quiz.create.nameLabel": "Name",
     "quiz.create.namePlaceholder": "e.g. Chapter 3 — Functions",
@@ -56,6 +60,10 @@
     "quiz.history.empty": "No attempts yet."
   },
   "de": {
+    "common.close": "Schließen",
+    "common.cancel": "Abbrechen",
+    "common.delete": "Löschen",
+    "common.retry": "Erneut versuchen",
     "quiz.create.heading": "Neues Quiz",
     "quiz.create.nameLabel": "Name",
     "quiz.create.namePlaceholder": "z.B. Kapitel 3 — Funktionen",

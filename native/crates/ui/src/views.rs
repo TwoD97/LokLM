@@ -7,6 +7,13 @@ fn Icon(kind: &'static str) -> impl IntoView {
         "Library" => "M4 6v14M8 4v16M12 5v15M16 4l4 15",
         "Sidebar" => "M9 3v18M3 3h18v18H3zM16 9l-3 3 3 3",
         "Chat" => "M21 11a8 8 0 0 1-8 8H5l-4 3V11a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8Z",
+        "Notes" => "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5",
+        "Calendar" => "M4 5h16v16H4zM8 3v4m8-4v4M4 10h16",
+        "Todos" => "m3 7 2 2 4-4m-6 10 2 2 4-4M12 7h9m-9 8h9",
+        "Writing" => "m4 20 1-5L16 4l4 4L9 19l-5 1Zm10-14 4 4",
+        "Translation" => "M3 5h12m-6-2v2m3 0c-1 6-4 9-9 11m3-8c1 3 3 5 6 6m1 7 4-10 4 10m-7-3h6",
+        "Quiz" => "M4 4h16v16H4zM9 10a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 2h.01",
+        "Transcription" => "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zm-3 6v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6",
         "More" => "M5 12h.01M12 12h.01M19 12h.01",
         "Refresh" => "M3 11a9 9 0 0 1 15-6l3 3M21 3v5h-5M21 13a9 9 0 0 1-15 6l-3-3M3 21v-5h5",
         "Replace" => "M16 3h5v5M4 20 21 3M21 16v5h-5M3 3l6 6M15 15l6 6",
@@ -58,14 +65,13 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
                 <nav class="sidebar__rail" aria-label="Main navigation">
-                    {["Library","Chat","Notes","Calendar","Todos","Writing","Translation","Quiz"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Library","Chat","Notes","Calendar","Todos","Writing","Translation","Quiz"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                     {["Transcription"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
                     <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
                     <details class="native-new-workspace"><summary>"New workspace"</summary><input aria-label="New workspace name" prop:value=move||workspace_name.get() on:input=move|e|workspace_name.set(event_target_value(&e))/><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace_name.get_untracked()}));workspace_name.set(String::new());}>"Create workspace"</button></details>
-                    <p class="muted native-migration-note">"Native migration · unavailable modules are dimmed."</p>
                 </div></Show>
             </aside>
             <main class="app-shell__main">
@@ -182,6 +188,18 @@ fn Chat(ui: Ui) -> impl IntoView {
     let rename = RwSignal::new(false);
     let title = RwSignal::new(String::new());
     let remove = RwSignal::new(false);
+    // At most one open translate panel, keyed by message id as the original.
+    let translate_open = RwSignal::new(Value::Null);
+    // The panel target defaults to the UI language and follows a language change.
+    let translate_target = RwSignal::new(translation::language(ui).to_string());
+    let last_language = RwSignal::new(translation::language(ui));
+    Effect::new(move |_| {
+        let current = translation::language(ui);
+        if current != last_language.get_untracked() {
+            last_language.set(current);
+            translate_target.set(current.into());
+        }
+    });
     // Retire drafts/confirmation on workspace or conversation changes, including lock.
     let current = RwSignal::new((Value::Null, Value::Null));
     Effect::new(move |_| {
@@ -190,6 +208,13 @@ fn Chat(ui: Ui) -> impl IntoView {
             ui.conversation_page.get()["conversation"]["id"].clone(),
         );
         if current.get_untracked() != key {
+            // A global cancel clears and reloads the same conversation; the
+            // original panel survives its own Stop, so only an actual
+            // workspace or conversation change closes it.
+            let (old_workspace, old_conversation) = current.get_untracked();
+            if key.0 != old_workspace || (!key.1.is_null() && key.1 != old_conversation && !old_conversation.is_null()) {
+                translate_open.set(Value::Null);
+            }
             current.set(key);
             draft.set(String::new());
             rename.set(false);
@@ -204,7 +229,7 @@ fn Chat(ui: Ui) -> impl IntoView {
         <div class="chat__messages"><div class="chat__inner">
             <Show when=move||ui.conversation_page.get()["has_older"]==true><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation(),"before":ui.conversation_page.get_untracked()["messages"][0]["id"]}))>"Older messages"</button></Show>
             <Show when=move||ui.conversation_page.get()["is_latest"]==false><button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":ui.conversation()}))>"Latest messages"</button></Show>
-            {move||ui.conversation_page.get()["messages"].as_array().cloned().unwrap_or_default().into_iter().map(|m|{let text=m["content"].as_str().unwrap_or("").to_string();let citations=m["citations"].as_array().cloned().unwrap_or_default();let hits=m["hits"].as_array().cloned().unwrap_or_default();let saved=hits.clone();let has_saved=!saved.is_empty();let user=m["role"]=="user";let can_copy=m["role"]=="assistant"&&!text.is_empty();let copy_text=text.clone();let copy_id=m["id"].clone();let can_regenerate=can_copy&&ui.conversation_page.get()["is_latest"]==true&&ui.conversation_page.get()["messages"].as_array().and_then(|rows|rows.iter().rfind(|row|row["role"]=="assistant")).is_some_and(|last|last["id"]==m["id"]);view!{<article class=if user{"chat__message-row bubble bubble--user native-message--user"}else{"chat__message-row bubble bubble--assistant"}><span class="muted">{if user{"You"}else{"LokLM"}}</span><div class="native-message-content">{if user { view!{<span>{text}</span>}.into_any() } else { answer_view(text,citations,hits,ui).into_any() }}</div><Show when=move||can_copy><div class="chat__msg-actions" role="toolbar" aria-label="Message actions"><button type="button" class="chat__msg-action" aria-label="Copy" title="Copy" on:click={let text=copy_text.clone();let id=copy_id.clone();move|_|ui.copy_message(id.clone(),&text)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><Show when=move||can_regenerate><button type="button" class="chat__msg-action" aria-label="Regenerate" title="Regenerate" disabled=move||ui.busy.get() on:click=move|_|ui.regenerate(draft,language.get_untracked())><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6.7L21 7M21 3v4h-4M21 13a9 9 0 0 1-15 6.7L3 17M7 17H3v4"/></svg></button></Show></div></Show><Show when=move||has_saved><details class="native-saved-sources"><summary>"Saved sources"</summary>{saved.clone().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","workspace":ui.workspace(),"chunk_id":id}))>{h["title"].as_str().unwrap_or("Source").to_string()}</button>}}).collect_view()}</details></Show></article>}}).collect_view()}
+            {move||ui.conversation_page.get()["messages"].as_array().cloned().unwrap_or_default().into_iter().map(|m|{let text=m["content"].as_str().unwrap_or("").to_string();let citations=m["citations"].as_array().cloned().unwrap_or_default();let hits=m["hits"].as_array().cloned().unwrap_or_default();let saved=hits.clone();let has_saved=!saved.is_empty();let user=m["role"]=="user";let can_copy=m["role"]=="assistant"&&!text.is_empty();let copy_text=text.clone();let copy_id=m["id"].clone();let translate_id=m["id"].clone();let panel_id=m["id"].clone();let panel_text=text.clone();let can_regenerate=can_copy&&ui.conversation_page.get()["is_latest"]==true&&ui.conversation_page.get()["messages"].as_array().and_then(|rows|rows.iter().rfind(|row|row["role"]=="assistant")).is_some_and(|last|last["id"]==m["id"]);view!{<article class=if user{"chat__message-row bubble bubble--user native-message--user"}else{"chat__message-row bubble bubble--assistant"}><span class="muted">{if user{"You"}else{"LokLM"}}</span><div class="native-message-content">{if user { view!{<span>{text}</span>}.into_any() } else { answer_view(text,citations,hits,ui).into_any() }}</div><Show when=move||can_copy><div class="chat__msg-actions" role="toolbar" aria-label="Message actions"><button type="button" class="chat__msg-action" aria-label="Copy" title="Copy" on:click={let text=copy_text.clone();let id=copy_id.clone();move|_|ui.copy_message(id.clone(),&text)}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><button type="button" class="chat__msg-action" aria-label=move||translation::text(ui).action_translate title=move||translation::text(ui).action_translate on:click={let id=translate_id.clone();move|_|translate_open.update(|open|{if *open==id{*open=Value::Null}else{*open=id.clone()}})}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button><Show when=move||can_regenerate><button type="button" class="chat__msg-action" aria-label="Regenerate" title="Regenerate" disabled=move||ui.busy.get() on:click=move|_|ui.regenerate(draft,language.get_untracked())><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6.7L21 7M21 3v4h-4M21 13a9 9 0 0 1-15 6.7L3 17M7 17H3v4"/></svg></button></Show></div></Show><Show when={let id=panel_id.clone();move||can_copy&&translate_open.get()==id}><translation::TranslatePanel ui=ui content=panel_text.clone() open=translate_open target=translate_target/></Show><Show when=move||has_saved><details class="native-saved-sources"><summary>"Saved sources"</summary>{saved.clone().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","workspace":ui.workspace(),"chunk_id":id}))>{h["title"].as_str().unwrap_or("Source").to_string()}</button>}}).collect_view()}</details></Show></article>}}).collect_view()}
             <Show when=move||ui.conversation_page.get()["messages"].as_array().is_none_or(|a|a.is_empty())&&!ui.answering.get()><div class="chat__messages-empty"><h2>"Ask your documents"</h2><p>"Start a conversation with sources from this workspace."</p></div></Show>
             <Show when=move||ui.answering.get()><article class="chat__message-row bubble bubble--user native-message--user"><div class="native-message-content">{move||ui.pending_question.get()}</div></article><article class="native-message"><span class="muted">"Provisional answer · checking citations"</span><div class="native-message-content">{move||ui.answer.get()}</div></article></Show>
         </div></div>
@@ -283,6 +308,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let theme = RwSignal::new("system".to_string());
     let minutes = RwSignal::new("15".to_string());
+    let language = RwSignal::new("de".to_string());
     let section = RwSignal::new("General");
     Effect::new(move |_| {
         let shown = open.get();
@@ -291,6 +317,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 section.set("General");
                 let s = ui.status.get_untracked();
                 theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
+                language.set(translation::language(ui).into());
                 minutes.set(
                     s["settings"]["autoLockMinutes"]
                         .as_u64()
@@ -305,9 +332,14 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     });
     view! {<dialog node_ref=dialog class="settings-modal native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header class="settings-modal__header"><div><h2>"Settings"</h2><p>"Your preferences, stored privately on this device."</p></div><button class="settings-modal__close" aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
         <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
-        <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select></div>
-        <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select></div>
-        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15)}}))>"Save settings"</button></Show>
+        <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select>
+            <label for="ui-language">"Language"</label><select id="ui-language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="de">"Deutsch"</option><option value="en">"English"</option></select><p class="muted">"Applies to supported views, including Writing, Translation and the chat translation panel."</p></div>
+        <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select>
+            <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
+            <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
+            <Show when=move||ui.status.get()["models"]["generator"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
+            <Show when=move||ui.status.get()["models"]["generator"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
+        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked()}}))>"Save settings"</button></Show>
         <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
         <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
         </div></div>
