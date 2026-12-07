@@ -14,6 +14,7 @@ const models = modelConfig ? JSON.parse(await readFile(modelConfig, 'utf8')) : n
 const baseline = process.env.LOKLM_INTEGRATION_BASELINE === '1'
 const libraryParity = process.env.LOKLM_LIBRARY_PARITY === '1'
 const speechFixture = process.env.LOKLM_SPEECH_FIXTURE
+const microphoneFixture = process.env.LOKLM_MIC_FIXTURE
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
@@ -82,7 +83,8 @@ async function launch(name) {
         ...process.env,
         LOKLM_NATIVE_DATA_DIR: vault,
         WEBVIEW2_USER_DATA_FOLDER: webview,
-        WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
+        WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1' +
+          (microphoneFixture ? ' --use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-audio-capture="' + resolve(microphoneFixture) + '"' : ''),
       },
     })
   } finally {
@@ -346,6 +348,7 @@ async function exerciseCuda() {
 
 let failure
 let savedTranscript
+let savedMicrophone
 try {
   await launch('first')
   await checkLayout(1200, 800)
@@ -637,6 +640,24 @@ try {
     }
   }
 
+  if (microphoneFixture) {
+    await click('Transcription')
+    await page.getByRole('combobox', { name: 'Audio language', exact: true }).selectOption('en')
+    await click('Record audio')
+    await expect(button('Stop recording')).toBeVisible()
+    await screenshot('microphone-recording')
+    await new Promise(resolve => setTimeout(resolve, 6000))
+    await click('Stop recording')
+    await expect(page.locator('.transcription__segments')).toContainText(/blue train/i, { timeout: 90000 })
+    await screenshot('microphone-transcript')
+    await click('Save to library')
+    await expect(button('Saved')).toBeDisabled()
+    await click('Library')
+    const saved = page.getByRole('button', { name: /^transcript-\d+\.txt$/ })
+    await expect(saved).toBeVisible()
+    savedMicrophone = await saved.innerText()
+    phases.push('normal microphone capture and CPU transcription from a WebView synthetic audio device')
+  }
   await click('Quiz')
   await expect(button('Quiz')).toHaveAttribute('aria-current', 'page')
   await screenshot('quiz-en-1200')
@@ -670,6 +691,12 @@ try {
   await stop()
 
   await launch('restart')
+  if (savedMicrophone) {
+    await click(savedMicrophone)
+    await expect(reader()).toContainText(/blue train/i)
+    await click('Close source')
+    phases.push('recorded microphone transcript remains readable after restart')
+  }
   if (process.env.LOKLM_OCR_FIXTURES) {
     await click('lantern.pdf')
     await expect(reader()).toContainText('Garden lantern document')

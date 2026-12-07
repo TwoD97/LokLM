@@ -1,6 +1,74 @@
 use super::*;
 use std::collections::{BTreeMap, BTreeSet};
 
+#[wasm_bindgen(inline_js = r#"
+export async function beginCapture() {
+  if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) {
+    throw new Error('Microphone capture is unavailable in this desktop WebView.')
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+  try {
+    const recorder = new MediaRecorder(stream)
+    const parts = []
+    let size = 0
+    const capture = { recorder, stream, discarded: false, overflow: false }
+    const timer = setTimeout(() => {
+      if (recorder.state !== 'inactive') recorder.stop()
+    }, 300000)
+    capture.output = new Promise((resolve, reject) => {
+      recorder.ondataavailable = ({ data }) => {
+        size += data.size
+        if (!capture.discarded && size <= 8 * 1024 * 1024) parts.push(data)
+        if (size > 8 * 1024 * 1024) {
+          capture.overflow = true
+          if (recorder.state !== 'inactive') recorder.stop()
+        }
+      }
+      recorder.onstop = () => {
+        clearTimeout(timer)
+        stream.getTracks().forEach(track => track.stop())
+        if (capture.discarded) return resolve('')
+        if (capture.overflow) return reject(new Error('Microphone recording exceeded 8 MiB.'))
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result).split(',', 2)[1] || '')
+        reader.onerror = () => reject(new Error('Could not read the microphone recording.'))
+        reader.readAsDataURL(new Blob(parts, { type: recorder.mimeType }))
+      }
+      recorder.onerror = () => {
+        clearTimeout(timer)
+        stream.getTracks().forEach(track => track.stop())
+        reject(new Error('Microphone recording failed.'))
+      }
+    })
+    capture.output.catch(() => {})
+    recorder.start(250)
+    return capture
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop())
+    throw error
+  }
+}
+export function finishCapture(capture, discard) {
+  capture.discarded = discard
+  if (capture.recorder.state !== 'inactive') capture.recorder.stop()
+  if (discard) capture.stream.getTracks().forEach(track => track.stop())
+  return capture.output
+}
+"#)]
+unsafe extern "C" {
+    #[wasm_bindgen(js_name = beginCapture)]
+    fn begin_capture() -> js_sys::Promise;
+    #[wasm_bindgen(js_name = finishCapture)]
+    fn finish_capture(capture: &JsValue, discard: bool) -> js_sys::Promise;
+}
+
+fn microphone_error(error: &JsValue) -> String {
+    js_sys::Reflect::get(error, &"message".into())
+        .ok()
+        .and_then(|message| message.as_string())
+        .unwrap_or_else(|| "Could not capture microphone audio.".into())
+}
+
 fn named_segments(data: &Value, names: &BTreeMap<String, String>) -> Vec<Value> {
     let mut previous = None::<String>;
     data["segments"]
@@ -55,6 +123,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
     let result = RwSignal::new(Value::Null);
     let queue = RwSignal::new(Vec::<Value>::new());
     let selected = RwSignal::new(0usize);
+    let recording = RwSignal::new(false);
+    let capture = StoredValue::new_local(None::<JsValue>);
     let error = RwSignal::new(String::new());
     let saved = RwSignal::new(false);
     let names = RwSignal::new(BTreeMap::<String, String>::new());
@@ -62,6 +132,11 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
     let display_snapshot = move || named_segments(&result.get_untracked(), &names.get_untracked());
     Effect::new(move |_| {
         let _ = ui.generation.get();
+        if let Some(handle) = capture.get_value() {
+            let _ = finish_capture(&handle, true);
+            capture.set_value(None);
+        }
+        recording.set(false);
         pending.set(false);
         progress.set(Value::Null);
         result.set(Value::Null);
@@ -71,7 +146,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         saved.set(false);
         names.set(BTreeMap::new());
     });
-    let start = move |multiple: bool| {
+    let start = move |multiple: bool, recording: Option<String>| {
         if ui.busy.get_untracked() {
             return;
         }
@@ -94,7 +169,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         };
         spawn_local(async move {
             let response = request_stream(
-                json!({"action":"transcribe_audio","options":options,"multiple":multiple}),
+                json!({"action":"transcribe_audio","options":options,"multiple":multiple,"recording":recording}),
                 move |value| {
                     if current()
                         && let Ok(value) = serde_wasm_bindgen::from_value(value)
@@ -123,6 +198,43 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                 Err(reason) => error.set(reason),
             }
         });
+    };
+    let record = move |_| {
+        let epoch = ui.generation.get_untracked();
+        if let Some(handle) = capture.get_value() {
+            capture.set_value(None);
+            recording.set(false);
+            spawn_local(async move {
+                let output = JsFuture::from(finish_capture(&handle, false)).await;
+                if ui.generation.get_untracked() == epoch {
+                    ui.busy.set(false);
+                    match output {
+                        Ok(data) => start(false, data.as_string()),
+                        Err(reason) => error.set(microphone_error(&reason)),
+                    }
+                }
+            });
+        } else if !ui.busy.get_untracked() {
+            ui.busy.set(true);
+            error.set(String::new());
+            let opening = begin_capture();
+            spawn_local(async move {
+                match JsFuture::from(opening).await {
+                    Ok(handle) if ui.generation.get_untracked() == epoch => {
+                        capture.set_value(Some(handle));
+                        recording.set(true);
+                    }
+                    Ok(handle) => {
+                        let _ = finish_capture(&handle, true);
+                    }
+                    Err(reason) if ui.generation.get_untracked() == epoch => {
+                        ui.busy.set(false);
+                        error.set(microphone_error(&reason));
+                    }
+                    Err(_) => {}
+                }
+            });
+        }
     };
     let save = move |_| {
         if ui.busy.get_untracked() || saved.get_untracked() {
@@ -185,8 +297,14 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                             <input type="number" min="0" max="20" disabled=move||ui.busy.get() prop:value=move||speakers.get() on:input=move|event|speakers.set(event_target_value(&event))/>
                         </label>
                     </Show>
-                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(false)>{move||if german(){"Audiodatei auswählen"}else{"Choose audio file"}}</button>
-                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(true)>{move||if german(){"Audiodateien einreihen"}else{"Queue audio files"}}</button>
+                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(false,None)>{move||if german(){"Audiodatei auswählen"}else{"Choose audio file"}}</button>
+                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(true,None)>{move||if german(){"Audiodateien einreihen"}else{"Queue audio files"}}</button>
+                    <button class="transcription__btn" disabled=move||ui.busy.get()&&!recording.get() on:click=record>
+                        {move||match (german(),recording.get()){
+                            (true,true)=>"Aufnahme beenden",(false,true)=>"Stop recording",
+                            (true,false)=>"Aufnehmen",(false,false)=>"Record audio",
+                        }}
+                    </button>
                 </div>
                 <Show when=move||pending.get()>
                     <p role="status">{move||{

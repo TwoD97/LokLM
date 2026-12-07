@@ -344,6 +344,8 @@ enum Request {
         options: speech::Options,
         #[serde(default)]
         multiple: bool,
+        #[serde(default)]
+        recording: Option<String>,
         stream: tauri::ipc::JavaScriptChannelId,
     },
     ExportTranscript {
@@ -1541,15 +1543,37 @@ impl Runtime {
                             clipboard::write_text(&text)?;
                             Ok(json!({"copied":true,"epoch":ticket.epoch()}))
                         }
-                        Request::TranscribeAudio { options, stream, multiple } => {
+                        Request::TranscribeAudio { options, stream, multiple, recording } => {
                             options.validate()?;
-                            let picker = app.dialog().file()
-                                .set_title(if multiple {"Select audio files to queue"} else {"Select audio to transcribe"})
-                                .add_filter("Audio and video", &["wav","mp3","m4a","aac","flac","ogg","opus","webm","mp4","mkv","aiff","wma"]);
-                            let files = if multiple {
-                                picker.blocking_pick_files().unwrap_or_default()
+                            let recording = if let Some(data) = recording {
+                                let data = Zeroizing::new(data);
+                                if multiple || data.len() > 12 * 1024 * 1024 {
+                                    return Err(Error::Invalid("Microphone recording exceeds its size limit".into()));
+                                }
+                                let bytes = Zeroizing::new(loklm_core::crypto::decode(&data)?);
+                                if bytes.is_empty() || bytes.len() > 8 * 1024 * 1024 {
+                                    return Err(Error::Invalid("Microphone recording is empty or too large".into()));
+                                }
+                                let mut recording = tempfile::NamedTempFile::new()?;
+                                std::io::Write::write_all(recording.as_file_mut(), &bytes)?;
+                                Some(recording)
                             } else {
-                                picker.blocking_pick_file().into_iter().collect()
+                                None
+                            };
+                            let files: Vec<PathBuf> = if let Some(recording) = &recording {
+                                vec![recording.path().to_owned()]
+                            } else {
+                                let picker = app.dialog().file()
+                                    .set_title(if multiple {"Select audio files to queue"} else {"Select audio to transcribe"})
+                                    .add_filter("Audio and video", &["wav","mp3","m4a","aac","flac","ogg","opus","webm","mp4","mkv","aiff","wma"]);
+                                let picked = if multiple {
+                                    picker.blocking_pick_files().unwrap_or_default()
+                                } else {
+                                    picker.blocking_pick_file().into_iter().collect()
+                                };
+                                picked.into_iter().map(|file| file.into_path()
+                                    .map_err(|_|Error::Invalid("Audio file path".into())))
+                                    .collect::<Result<_>>()?
                             };
                             ticket.check()?;
                             if files.is_empty() {return Ok(json!({"cancelled":true}));}
@@ -1561,7 +1585,6 @@ impl Runtime {
                             let mut output_size = 0usize;
                             for (index, file) in files.into_iter().enumerate() {
                                 ticket.check()?;
-                                let file = file.into_path().map_err(|_|Error::Invalid("Audio file path".into()))?;
                                 let name = file.file_name().unwrap_or_default().to_string_lossy();
                                 let transcript = speech::transcribe(&file, options.clone(), &ticket, |phase,progress| {
                                     ticket.check()?;
