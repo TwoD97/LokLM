@@ -14,7 +14,7 @@ const MAX_SAMPLES: u64 = 30 * 60 * 16_000;
 const LIMIT: u64 = 4 * 1024 * 1024;
 const WORKER: &str = include_str!("speech_worker.cjs");
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
     pub model: String,

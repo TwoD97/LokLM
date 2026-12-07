@@ -53,6 +53,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
     let pending = RwSignal::new(false);
     let progress = RwSignal::new(Value::Null);
     let result = RwSignal::new(Value::Null);
+    let queue = RwSignal::new(Vec::<Value>::new());
+    let selected = RwSignal::new(0usize);
     let error = RwSignal::new(String::new());
     let saved = RwSignal::new(false);
     let names = RwSignal::new(BTreeMap::<String, String>::new());
@@ -63,11 +65,13 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         pending.set(false);
         progress.set(Value::Null);
         result.set(Value::Null);
+        queue.set(vec![]);
+        selected.set(0);
         error.set(String::new());
         saved.set(false);
         names.set(BTreeMap::new());
     });
-    let start = move |_| {
+    let start = move |multiple: bool| {
         if ui.busy.get_untracked() {
             return;
         }
@@ -76,6 +80,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         pending.set(true);
         progress.set(Value::Null);
         result.set(Value::Null);
+        queue.set(vec![]);
+        selected.set(0);
         error.set(String::new());
         saved.set(false);
         names.set(BTreeMap::new());
@@ -88,7 +94,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         };
         spawn_local(async move {
             let response = request_stream(
-                json!({"action":"transcribe_audio","options":options}),
+                json!({"action":"transcribe_audio","options":options,"multiple":multiple}),
                 move |value| {
                     if current()
                         && let Ok(value) = serde_wasm_bindgen::from_value(value)
@@ -104,6 +110,14 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
             ui.busy.set(false);
             pending.set(false);
             match response {
+                Ok(value) if value["queue"].is_array() => {
+                    let entries = value["queue"].as_array().cloned().unwrap_or_default();
+                    if let Some(first) = entries.first() {
+                        result.set(first["transcript"].clone());
+                        error.set(first["error"].as_str().unwrap_or_default().to_owned());
+                    }
+                    queue.set(entries);
+                }
                 Ok(value) if value["cancelled"] != true => result.set(value["transcript"].clone()),
                 Ok(_) => {}
                 Err(reason) => error.set(reason),
@@ -171,7 +185,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                             <input type="number" min="0" max="20" disabled=move||ui.busy.get() prop:value=move||speakers.get() on:input=move|event|speakers.set(event_target_value(&event))/>
                         </label>
                     </Show>
-                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=start>{move||if german(){"Audiodatei auswählen"}else{"Choose audio file"}}</button>
+                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(false)>{move||if german(){"Audiodatei auswählen"}else{"Choose audio file"}}</button>
+                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|start(true)>{move||if german(){"Audiodateien einreihen"}else{"Queue audio files"}}</button>
                 </div>
                 <Show when=move||pending.get()>
                     <p role="status">{move||{
@@ -187,6 +202,26 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                             (false,_)=>"Choose an audio file…".into(),
                         }
                     }}</p>
+                </Show>
+                <Show when=move||queue.with(|items|!items.is_empty())>
+                    <label class="transcription__field">{move||if german(){"Datei in Warteschlange"}else{"Queued recording"}}
+                        <select disabled=move||ui.busy.get()
+                            prop:value=move||selected.get().to_string()
+                            on:change=move|event|{
+                                let index=event_target_value(&event).parse::<usize>().unwrap_or_default();
+                                if let Some(item)=queue.with(|items|items.get(index).cloned()){
+                                    selected.set(index);
+                                    names.set(BTreeMap::new());
+                                    saved.set(false);
+                                    result.set(item["transcript"].clone());
+                                    error.set(item["error"].as_str().unwrap_or_default().to_owned());
+                                }
+                            }>
+                            {move||queue.get().into_iter().enumerate().map(|(index,item)|view!{
+                                <option value=index.to_string()>{item["name"].as_str().unwrap_or_default().to_owned()}</option>
+                            }).collect_view()}
+                        </select>
+                    </label>
                 </Show>
                 <Show when=move||!error.get().is_empty()><p role="alert" class="transcription__error">{move||error.get()}</p></Show>
                 <Show when=move||!result.get().is_null()>

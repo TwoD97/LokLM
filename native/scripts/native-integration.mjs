@@ -598,6 +598,21 @@ try {
     await expect(saved).toBeVisible()
     savedTranscript = await saved.innerText()
     phases.push('CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save')
+    if (process.env.LOKLM_SPEECH_QUEUE === '1') {
+      await click('Transcription')
+      await click('Queue audio files')
+      await pickFile('Select audio files to queue', '"' + audio + '" "' + invalid + '"')
+      const entries = page.getByRole('combobox', { name: 'Queued recording', exact: true })
+      await expect(entries.locator('option')).toHaveCount(2, { timeout: 90000 })
+      await entries.selectOption({ label: 'speech-fixture.wav' })
+      await expect(transcript).toContainText(/blue train/i)
+      await screenshot('transcription-queue')
+      await entries.selectOption({ label: 'invalid-audio.wav' })
+      await expect(page.locator('.transcription [role=alert]')).toContainText('Audio decoder failed')
+      await entries.selectOption({ label: 'speech-fixture.wav' })
+      await expect(transcript).toContainText(/red train/i)
+      phases.push('physical audio multiselect keeps successful transcript selectable after another file fails')
+    }
   }
 
   await click('Quiz')

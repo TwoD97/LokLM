@@ -339,6 +339,8 @@ enum Request {
     },
     TranscribeAudio {
         options: speech::Options,
+        #[serde(default)]
+        multiple: bool,
         stream: tauri::ipc::JavaScriptChannelId,
     },
     ExportTranscript {
@@ -1507,21 +1509,50 @@ impl Runtime {
                             clipboard::write_text(&text)?;
                             Ok(json!({"copied":true,"epoch":ticket.epoch()}))
                         }
-                        Request::TranscribeAudio { options, stream } => {
+                        Request::TranscribeAudio { options, stream, multiple } => {
                             options.validate()?;
-                            let file = app.dialog().file().set_title("Select audio to transcribe")
-                                .add_filter("Audio and video", &["wav","mp3","m4a","aac","flac","ogg","opus","webm","mp4","mkv","aiff","wma"])
-                                .blocking_pick_file().map(|path| path.into_path()).transpose()
-                                .map_err(|_| Error::Invalid("Audio file path".into()))?;
+                            let picker = app.dialog().file()
+                                .set_title(if multiple {"Select audio files to queue"} else {"Select audio to transcribe"})
+                                .add_filter("Audio and video", &["wav","mp3","m4a","aac","flac","ogg","opus","webm","mp4","mkv","aiff","wma"]);
+                            let files = if multiple {
+                                picker.blocking_pick_files().unwrap_or_default()
+                            } else {
+                                picker.blocking_pick_file().into_iter().collect()
+                            };
                             ticket.check()?;
-                            let Some(file)=file else {return Ok(json!({"cancelled":true}));};
+                            if files.is_empty() {return Ok(json!({"cancelled":true}));}
+                            if files.len() > 8 {return Err(Error::Invalid("Select up to eight audio files".into()));}
                             let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
                             let stream = stream.channel_on::<_, Value>(window.as_ref().clone());
-                            let transcript = speech::transcribe(&file, options, &ticket, |phase,progress| {
+                            let total = files.len();
+                            let mut completed = Vec::new();
+                            let mut output_size = 0usize;
+                            for (index, file) in files.into_iter().enumerate() {
                                 ticket.check()?;
-                                stream.send(json!({"phase":phase,"progress":progress})).map_err(|_|Error::Revoked)
-                            })?;
-                            Ok(json!({"transcript":transcript,"epoch":ticket.epoch()}))
+                                let file = file.into_path().map_err(|_|Error::Invalid("Audio file path".into()))?;
+                                let name = file.file_name().unwrap_or_default().to_string_lossy();
+                                let transcript = speech::transcribe(&file, options.clone(), &ticket, |phase,progress| {
+                                    ticket.check()?;
+                                    stream.send(json!({"phase":phase,"progress":progress,"index":index+1,"total":total})).map_err(|_|Error::Revoked)
+                                });
+                                ticket.check()?;
+                                if !multiple {
+                                    return Ok(json!({"transcript":transcript?,"epoch":ticket.epoch()}));
+                                }
+                                match transcript {
+                                    Ok(value) => {
+                                        let size = serde_json::to_vec(&value)?.len();
+                                        if output_size.saturating_add(size) <= 8 * 1024 * 1024 {
+                                            output_size += size;
+                                            completed.push(json!({"name":name,"transcript":value}));
+                                        } else {
+                                            completed.push(json!({"name":name,"error":"Queue result exceeds 8 MiB"}));
+                                        }
+                                    }
+                                    Err(error) => completed.push(json!({"name":name,"error":error.to_string()})),
+                                }
+                            }
+                            Ok(json!({"queue":completed,"epoch":ticket.epoch()}))
                         }
                         Request::ExportTranscript { segments, format } => {
                             let extension = format.extension();
