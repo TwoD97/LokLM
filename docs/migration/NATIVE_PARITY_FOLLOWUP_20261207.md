@@ -139,3 +139,7 @@ A disposable manifest verified admission, fresh staging and rejection of changed
 The native transcription screen records via WebView MediaRecorder and sends a bounded recording to the existing CPU transcription pipeline. Stop releases the input stream and starts transcription. Closing the account session retires pending capture. Recordings are limited to five minutes and 8 MiB.
 
 The normal Windows desktop used the WebView synthetic microphone device with a disposable WAV, recognized the spoken words, saved the transcript, and reopened it after restart. Run with LOKLM_MIC_FIXTURE pointing to the fixture and the normal speech runtime configured. A physical microphone and the operating system permission-prompt variants still require hardware testing. [Recording screenshot](evidence/native-parity-20261207/microphone-recording.png) [Receipt](evidence/native-parity-20261207/cpu-microphone-recording.json)
+
+## Profile password change
+
+The Profile settings can change the password protecting the existing encrypted account. The current password must verify, repeated failures share the authentication rate limit, and the workspace and recovery keys are preserved. The Windows desktop fixture rejected mismatched confirmation and a wrong current password, accepted the new password, rejected the old password on restart, and reopened the existing document with the new one. The new Profile controls have English and German labels. [Profile receipt](evidence/native-parity-20261207/cpu-profile-password.json)

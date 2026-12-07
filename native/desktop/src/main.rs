@@ -171,6 +171,10 @@ enum Request {
         kind: loklm_core::organizer::Kind,
         input: Value,
     },
+    ChangeProfilePassword {
+        current: String,
+        replacement: String,
+    },
     RenameProfile {
         name: String,
     },
@@ -997,6 +1001,27 @@ impl Runtime {
                             Ok(
                                 json!({"organizer":vault.organizer(&ticket)?,"preferences":vault.organizer_preferences(),"epoch":ticket.epoch()}),
                             )
+                        }
+                        Request::ChangeProfilePassword { current, replacement } => {
+                            let current = Zeroizing::new(current);
+                            let replacement = Zeroizing::new(replacement);
+                            live.failures.retain(|attempt| attempt.elapsed() < Duration::from_secs(300));
+                            if live.failures.len() >= 5 {
+                                return Err(Error::Invalid("Too many attempts; wait five minutes".into()));
+                            }
+                            let change = live.vault.as_mut().ok_or(Error::Revoked)?
+                                .change_password(current.as_bytes(), replacement.as_bytes(), &self.root.join("loklm.vault"), &ticket);
+                            match change {
+                                Ok(()) => {
+                                    live.failures.clear();
+                                    Ok(json!({"message":"Password changed."}))
+                                }
+                                Err(Error::Authentication) => {
+                                    live.failures.push(Instant::now());
+                                    Err(Error::Invalid("Current password is incorrect".into()))
+                                }
+                                Err(error) => Err(error),
+                            }
                         }
                         Request::RenameProfile { name } => {
                             live.vault.as_mut().ok_or(Error::Revoked)?

@@ -340,6 +340,30 @@ impl Vault {
         atomic_write(&backup_path(path), &bytes)?;
         atomic_write(path, &bytes)
     }
+    pub fn change_password(
+        &mut self,
+        current: &[u8],
+        replacement: &[u8],
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let key = crypto::derive(current, &crypto::decode(&self.header.password_salt)?)?;
+        crypto::unwrap(&key, &self.header.password_wrapped_dek)?;
+        validate_password(replacement)?;
+        let salt = crypto::random::<32>();
+        let wrapped = crypto::wrap(&crypto::derive(replacement, &salt)?, &self.dek)?;
+        ticket.check()?;
+        let old_salt = std::mem::replace(&mut self.header.password_salt, crypto::encode(&salt));
+        let old_wrap = std::mem::replace(&mut self.header.password_wrapped_dek, wrapped);
+        if let Err(error) = self.persist(path) {
+            self.header.password_salt = old_salt;
+            self.header.password_wrapped_dek = old_wrap;
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn rename_profile(&mut self, name: &str, path: &Path, ticket: &Ticket) -> Result<()> {
         let name = name.trim();
         if name.is_empty() || name.encode_utf16().count() > 40 {

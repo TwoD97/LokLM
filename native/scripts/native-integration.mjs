@@ -22,6 +22,7 @@ const legacyVault = process.env.LOKLM_LEGACY_VAULT
 assert(!legacyVault || !baseline, 'The historical baseline did not support copying a v5 vault')
 const originalVault = legacyVault ? resolve(legacyVault) : join(fixture, 'original-v6.vault')
 const credentials = JSON.parse(await readFile(join(fixture, 'synthetic-credentials.json'), 'utf8'))
+let unlockPassword = credentials.password
 const writing = JSON.parse(await readFile('native/crates/ui/tests/fixtures/writing-dictionary.json', 'utf8')).dictionary
 const vault = join(output, 'vault')
 const original = join(output, 'original')
@@ -153,7 +154,12 @@ async function launch(name) {
     }
     phases.push('physical account copy, wrong-password rejection and isolation from unrelated files')
   }
-  await label('Password').fill(credentials.password)
+  if (name === 'password-restart') {
+    await label('Password').fill(credentials.password)
+    await click('Unlock')
+    await expect(page.getByRole('alert')).toBeVisible()
+  }
+  await label('Password').fill(unlockPassword)
   await click('Unlock')
   await label('Workspace').selectOption(String(credentials.workspaceId))
   if (name === 'navigation-restart' || (name === 'deletion-restart' && process.env.LOKLM_MODULE_PREFS)) {
@@ -869,6 +875,34 @@ try {
     await screenshot('profile-name-de-restart')
     await page.keyboard.press('Escape')
     phases.push('profile rename validates input and reopens with the trimmed name in German after restart')
+  }
+  if (process.env.LOKLM_PROFILE_PASSWORD === '1') {
+    await click('Settings')
+    await click('Profile')
+    const replacement = 'Synthetic-new-native-58!'
+    const modal = page.getByRole('dialog', { name: 'Settings' })
+    const submit = async (current, confirmation) => {
+      await label('Current password').fill(current)
+      await label('New password').fill(replacement)
+      await label('Confirm password').fill(confirmation)
+      await click('Save password')
+    }
+    await submit(credentials.password, 'Deliberately unmatched')
+    await expect(modal.getByRole('alert')).toContainText('New passwords do not match')
+    await submit('Deliberately incorrect', replacement)
+    await expect(modal.getByRole('alert')).toContainText('Current password is incorrect')
+    await submit(credentials.password, replacement)
+    await expect(modal.getByRole('status')).toContainText('Password changed')
+    await expect(label('Current password')).toHaveValue('')
+    await screenshot('profile-password-change')
+    await page.keyboard.press('Escape')
+    unlockPassword = replacement
+    await stop()
+    await launch('password-restart')
+    await click('replacement-fixture.md')
+    await expect(reader()).toContainText('Violet source after replacement.')
+    await click('Close source')
+    phases.push('Profile password rotation rejects invalid inputs and preserves the encrypted workspace after restart')
   }
   await stop()
   assert.deepEqual(await readFile(join(original, 'loklm.vault')), await readFile(originalVault))

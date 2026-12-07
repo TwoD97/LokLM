@@ -483,6 +483,10 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let week_starts_on = RwSignal::new("1".to_string());
     let section = RwSignal::new("General");
     let display_name = RwSignal::new(String::new());
+    let current_password = RwSignal::new(String::new());
+    let new_password = RwSignal::new(String::new());
+    let confirmation = RwSignal::new(String::new());
+    let german = move || translation::language(ui) == "de";
     let start_view = RwSignal::new("library".to_owned());
     let modules = RwSignal::new(Value::Null);
     Effect::new(move |_| {
@@ -490,6 +494,9 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
         if let Some(element) = dialog.get() {
             if shown && !element.open() {
                 section.set("General");
+                current_password.set(String::new());
+                new_password.set(String::new());
+                confirmation.set(String::new());
                 let s = ui.status.get_untracked();
                 display_name.set(s["displayName"].as_str().unwrap_or_default().into());
                 theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
@@ -555,6 +562,35 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                     {move||if translation::language(ui)=="de"{"Anzeigenamen speichern"}else{"Save display name"}}
                 </button>
             </form>
+            <form on:submit=move|event|{
+                event.prevent_default();
+                if ui.busy.get_untracked() { return; }
+                let replacement = new_password.get_untracked();
+                if replacement != confirmation.get_untracked() {
+                    ui.error.set(if german() {"Die neuen Passwörter stimmen nicht überein."} else {"New passwords do not match."}.into());
+                    return;
+                }
+                let current = current_password.get_untracked();
+                current_password.set(String::new());
+                new_password.set(String::new());
+                confirmation.set(String::new());
+                ui.run(json!({"action":"change_profile_password","current":current,"replacement":replacement}));
+            }>
+                <h3>{move||if german(){"Passwort ändern"}else{"Change password"}}</h3>
+                <label for="profile-password-old">{move||if german(){"Aktuelles Passwort"}else{"Current password"}}</label>
+                <input id="profile-password-old" type="password" autocomplete="current-password"
+                    prop:value=move||current_password.get() on:input=move|event|current_password.set(event_target_value(&event)) />
+                <label for="profile-password-new">{move||if german(){"Neues Passwort"}else{"New password"}}</label>
+                <input id="profile-password-new" type="password" autocomplete="new-password"
+                    prop:value=move||new_password.get() on:input=move|event|new_password.set(event_target_value(&event)) />
+                <label for="profile-password-confirm">{move||if german(){"Passwort bestätigen"}else{"Confirm password"}}</label>
+                <input id="profile-password-confirm" type="password" autocomplete="new-password"
+                    prop:value=move||confirmation.get() on:input=move|event|confirmation.set(event_target_value(&event)) />
+                <button class="native-save-settings" disabled=move||ui.busy.get()||current_password.get().is_empty()||new_password.get().is_empty()||confirmation.get().is_empty()>
+                    {move||if german(){"Passwort speichern"}else{"Save password"}}
+                </button>
+            </form>
+
         </div>
         <Show when=move||!matches!(section.get(),"System"|"Profile")><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked(),"answerLanguage":answer_language.get_untracked(),"weekStartsOn":week_starts_on.get_untracked().parse::<u8>().unwrap_or(1),"startView":start_view.get_untracked(),"modules":modules.get_untracked()}}))>"Save settings"</button></Show>
         <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
