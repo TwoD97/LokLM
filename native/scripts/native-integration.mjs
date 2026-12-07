@@ -3,6 +3,7 @@ import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { access, copyFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { freemem } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 
@@ -179,10 +180,25 @@ async function exerciseCuda() {
   await expect.poll(async () => (await invoke({ action: 'status' })).gpu.selected).toEqual(selected)
   const inventory = (await invoke({ action: 'status' })).gpu
   const device = inventory.devices.find(candidate =>
-    candidate.backend === selected.backend && candidate.registry_index === selected.registry_index)
+    candidate.device.backend === selected.backend && candidate.device.registry_index === selected.registry_index)
   assert(device && /RTX\s+5090/i.test(device.name + ' ' + device.description),
     'The assigned CUDA registry index must resolve to the RTX 5090 before model load')
   modelReceipts.device = device
+  if (process.env.LOKLM_SHARED_GPU_PREFLIGHT === '1') {
+    const run = promisify(execFile)
+    const samples = []
+    modelReceipts.admission = samples
+    let consecutive = 0
+    await expect.poll(async () => {
+      const { stdout: line } = await run('nvidia-smi', ['--query-gpu=index,memory.free,utilization.gpu', '--format=csv,noheader,nounits'])
+      const { stdout: processes } = await run('nvidia-smi', ['--query-compute-apps=process_name', '--format=csv,noheader'])
+      const [, free, utilization] = line.trim().split(',').map(Number)
+      const darner = /darner\.exe/i.test(processes)
+      samples.push({ free, utilization, darner, time: new Date().toISOString() })
+      consecutive = free >= 12288 && freemem() >= 8 * 1024 ** 3 && utilization <= 25 && !darner ? consecutive + 1 : 0
+      return consecutive >= 3
+    }, { timeout: 600000, intervals: [2000] }).toBe(true)
+  }
   phases.push('normal app confirms the assigned CUDA registry index resolves to RTX 5090')
   for (const [kind, buttonName, filename] of [
     ['generator', 'Load Qwen3.5-4B', 'Qwen3.5-4B-Q4_K_M.gguf'],

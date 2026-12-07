@@ -130,13 +130,13 @@ pub fn prepare_native_rewrite(
             " Make the rewrite visibly shorter when possible. Drop filler or redundant courtesies, retain specific facts and instructions, and preserve the original form of address."
         }
         (Language::De, Mode::Concise) => {
-            " Kürze den Text spürbar, soweit es ohne Informationsverlust möglich ist. Streiche Füllwörter und entbehrliche Floskeln. Behalte die Anrede und Höflichkeitsform bei (du, ihr oder Sie)."
+            " Beginne direkt mit der Kernaussage. Streiche Gruß, Dank und einleitende Floskeln, wenn sie keine Sachinformation enthalten. Das Ergebnis muss erkennbar kürzer sein und alle Angaben und Aufträge enthalten. Behalte die Anrede (du, ihr oder Sie) samt Verbformen bei. Bei informellem Plural verwende Formen wie „denkt“ oder „bringt“ und vermeide die förmliche Sie-Anrede."
         }
         (Language::En, Mode::Expand) => {
             " Develop only the ideas already stated, using clearer and more complete sentences. Preserve the form of address. Do not invent facts, reasons, instructions or promises. Check the grammar before returning the text."
         }
         (Language::De, Mode::Expand) => {
-            " Formuliere nur die vorhandenen Gedanken ausführlicher und in vollständigen Sätzen. Behalte die Anrede bei. Erfinde keine Fakten, Gründe, Anweisungen oder Zusagen. Prüfe die Grammatik des Ergebnisses."
+            " Formuliere nur die vorhandenen Gedanken ausführlicher und in vollständigen Sätzen. Behalte die Anrede (du, ihr oder Sie) samt Verbformen bei. Bei informellem Plural verwende Formen wie „denkt“ oder „bringt“ und vermeide die förmliche Sie-Anrede. Erfinde keine Fakten, Gründe, Anweisungen oder Zusagen. Prüfe die Grammatik des Ergebnisses."
         }
         _ => return Ok((plan, language)),
     };
