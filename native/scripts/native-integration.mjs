@@ -197,6 +197,27 @@ async function exerciseCuda() {
   modelReceipts.translation = await translation.innerText()
   await screenshot('cuda-translation')
   phases.push('real GPU Writing and EN-to-DE Translation with fixture identifier, place and time checks')
+  if (!baseline) {
+    const openSummary = async () => {
+      await click('Library')
+      await page.getByRole('row').filter({ has: button('replacement-fixture.md') })
+        .getByRole('button', { name: 'Document actions' }).click()
+      await page.getByRole('menuitem', { name: 'Summary', exact: true }).click()
+      return page.getByRole('dialog', { name: /Summary — replacement-fixture/ })
+        .locator('.source-viewer__body p').filter({ hasText: /violet/i })
+    }
+    const summary = await openSummary()
+    await expect(summary).toBeVisible({ timeout: 180000 })
+    modelReceipts.summary = await summary.innerText()
+    await screenshot('cuda-document-summary')
+    await page.keyboard.press('Escape')
+    await stop()
+    await launch('summary-cache-restart')
+    const cached = await openSummary()
+    await expect(cached).toHaveText(modelReceipts.summary)
+    await page.keyboard.press('Escape')
+    phases.push('real GPU document summary and cached text after restart without a loaded model')
+  }
 }
 
 let failure
@@ -275,6 +296,11 @@ try {
       await expect(page.locator('.native-message-content .citation').last()).toBeVisible()
       await screenshot('conversation-scoped-corpus-count')
       phases.push('scoped corpus count answered without a generation model')
+      await click('Regenerate')
+      await expect(button('Regenerate')).toBeEnabled()
+      await expect(page.locator('.native-message-content').last()).toContainText('You have 1 document in your current source selection')
+      await expect(page.locator('.chat__message-row')).toHaveCount(2)
+      phases.push('regenerate replaces the latest scoped turn without duplicate messages')
     }
 
     await click('Settings')
@@ -337,6 +363,23 @@ try {
     await click('Sync now')
     await expect(page.getByRole('status').filter({ hasText: '1 unchanged' })).toBeVisible()
     phases.push('folder sync imports, refreshes, retains missing sources and recognizes restored files')
+    if (process.env.LOKLM_AUTO_SYNC) {
+      const background = join(sync, 'background.md')
+      await writeFile(background, '# Background source\n\nAutomatic violet sync.')
+      await expect(button('background.md')).toBeVisible({ timeout: 20000 })
+      await click('background.md')
+      await expect(reader()).toContainText('Automatic violet sync.')
+      await click('Close source')
+      await screenshot('folder-sync-automatic')
+      await writeFile(background, '# Background source\n\nAutomatic cobalt sync with changed length.')
+      await expect.poll(async () => {
+        await click('background.md')
+        const text = await reader().textContent()
+        await click('Close source')
+        return text
+      }, { timeout: 20000, intervals: [1500] }).toContain('Automatic cobalt sync')
+      phases.push('connected folder imports edits automatically while the app is idle')
+    }
   }
 
   if (process.env.LOKLM_OCR_FIXTURES) {

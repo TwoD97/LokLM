@@ -702,6 +702,35 @@ fn App() -> impl IntoView {
         }
     })
     .forget();
+    let sync_pending = RwSignal::new(false);
+    gloo_timers::callback::Interval::new(10000, move || {
+        let workspace = ui.workspace();
+        if ui.busy.get_untracked()
+            || sync_pending.get_untracked()
+            || ui.sync_folders.get_untracked().is_empty()
+            || workspace.is_null()
+        {
+            return;
+        }
+        let generation = ui.generation.get_untracked();
+        sync_pending.set(true);
+        spawn_local(async move {
+            let response = request(json!({"action":"poll_sync_folders","workspace":workspace})).await;
+            sync_pending.set(false);
+            if generation != ui.generation.get_untracked() || workspace != ui.workspace()
+                || ui.busy.get_untracked()
+            {
+                return;
+            }
+            if let Ok(value) = response
+                && let Some(documents) = value["documents"].as_array()
+            {
+                ui.docs.set(documents.clone());
+                ui.sync_receipt.set(value["sync_receipt"].clone());
+            }
+        });
+    })
+    .forget();
     let authenticate = move |_| {
         let secret = password.get_untracked();
         password.set(String::new());

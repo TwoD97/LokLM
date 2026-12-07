@@ -114,6 +114,7 @@ struct Live {
     workspace: Option<u64>,
     conversation: Option<i64>,
     last_activity: Instant,
+    sync_fingerprint: Option<[u8; 32]>,
     failures: Vec<Instant>,
     generator: Option<Arc<loklm_inference::Model>>,
     embedder: Option<loklm_inference::Model>,
@@ -237,6 +238,9 @@ enum Request {
         request: loklm_core::library_organization::Command,
     },
     ConnectSyncFolder {
+        workspace: u64,
+    },
+    PollSyncFolders {
         workspace: u64,
     },
     SyncFolders {
@@ -711,6 +715,7 @@ impl Runtime {
         quiz::retire(self);
         live.store = Some(store);
         live.workspace = Some(id);
+        live.sync_fingerprint = None;
         live.conversation = None;
         Ok(())
     }
@@ -728,6 +733,31 @@ impl Runtime {
         let store = self.prepare_workspace(live, id, ticket)?;
         self.publish_workspace(live, id, store, ticket)
     }
+    fn poll_sync_folders(&self, workspace: u64) -> Result<Value> {
+        let Ok(mut live) = self.live.try_lock() else {
+            return Ok(Value::Null);
+        };
+        if live.workspace != Some(workspace) || live.store.is_none() || quiz::busy(self) {
+            return Ok(Value::Null);
+        }
+        let ticket = self.sessions.ticket()?;
+        let roots = live.store.as_ref().ok_or(Error::Revoked)?.sync_roots(&ticket)?;
+        if roots.is_empty() {
+            live.sync_fingerprint = None;
+            return Ok(Value::Null);
+        }
+        let fingerprint = folder_sync::fingerprint(&roots, &ticket)?;
+        if live.sync_fingerprint == Some(fingerprint) {
+            return Ok(Value::Null);
+        }
+        let store = live.store.as_mut().ok_or(Error::Revoked)?;
+        let receipt = folder_sync::sync(store, &roots, &ticket)?;
+        let documents = receipt.has_updates().then(|| store.list(&ticket)).transpose()?;
+        live.sync_fingerprint = Some(fingerprint);
+        ticket.check()?;
+        Ok(json!({"documents":documents,"sync_receipt":receipt,"epoch":ticket.epoch()}))
+    }
+
     fn perform(
         &self,
         request: Request,
@@ -735,6 +765,9 @@ impl Runtime {
         admitted: u64,
         auth_epoch: u64,
     ) -> Result<Value> {
+        if let Request::PollSyncFolders { workspace } = request {
+            return self.poll_sync_folders(workspace);
+        }
         let mut live = self.live.lock().map_err(|_| Error::Revoked)?;
         if !matches!(request, Request::Lock)
             && self.cancellations.load(Ordering::SeqCst) != admitted
@@ -2136,6 +2169,7 @@ fn main() {
                     workspace: None,
                     conversation: None,
                     last_activity: Instant::now(),
+                    sync_fingerprint: None,
                     failures: vec![],
                     generator: None,
                     embedder: None,

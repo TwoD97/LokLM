@@ -22,6 +22,13 @@ pub struct Receipt {
     errors: Vec<String>,
 }
 
+impl Receipt {
+    pub fn has_updates(&self) -> bool {
+        self.imported + self.refreshed + self.missing + self.unchanged > 0
+            || !self.errors.is_empty()
+    }
+}
+
 fn normalized(path: &Path) -> PathBuf {
     #[cfg(windows)]
     {
@@ -129,6 +136,37 @@ fn scan(roots: &[String], ticket: &Ticket) -> Result<(BTreeMap<String, PathBuf>,
         }
     }
     Ok((files, unavailable))
+}
+
+type Fingerprint = [u8; 32];
+
+pub fn fingerprint(roots: &[String], ticket: &Ticket) -> Result<Fingerprint> {
+    use sha2::{Digest, Sha256};
+    let (files, mut unavailable) = scan(roots, ticket)?;
+    let mut hash = Sha256::new();
+    for root in roots {
+        hash.update(root.as_bytes());
+        hash.update([0]);
+    }
+    unavailable.sort();
+    for path in unavailable {
+        hash.update(key(&path).as_bytes());
+        hash.update([1]);
+    }
+    for (key, path) in files {
+        ticket.check()?;
+        hash.update(key.as_bytes());
+        hash.update([2]);
+        if let Ok(metadata) = fs::symlink_metadata(path) {
+            hash.update(metadata.len().to_le_bytes());
+            if let Ok(modified) = metadata.modified() {
+                let elapsed = modified.duration_since(std::time::UNIX_EPOCH);
+                hash.update([u8::from(elapsed.is_err())]);
+                hash.update(elapsed.unwrap_or_else(|error| error.duration()).as_nanos().to_le_bytes());
+            }
+        }
+    }
+    Ok(hash.finalize().into())
 }
 
 pub fn sync(store: &mut Store, roots: &[String], ticket: &Ticket) -> Result<Receipt> {

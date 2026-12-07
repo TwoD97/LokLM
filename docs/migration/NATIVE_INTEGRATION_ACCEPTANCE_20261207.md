@@ -62,6 +62,8 @@ The isolated normal CUDA build linked in 23 minutes and 8 seconds with Rust 1.95
 
 ## Remaining parity gates
 
+The follow-up report tracks implementation and desktop acceptance after this baseline, including the updated CUDA candidate and remaining workflow gaps. [Native parity follow-up](NATIVE_PARITY_FOLLOWUP_20261207.md)
+
 - Once the owner releases the GPU, run `node native/scripts/native-integration.mjs C:\nic\cuda\loklm-native.exe C:\nic\cuda-ui ..\loklm-rust-release\node_modules\@playwright\test\index.mjs C:\nic\cuda-models.json`. Check the device index for the assigned slot. This exercises the normal app's model pickers, BGE indexing and reranking, a cited answer, Writing, and Translation. The harness has passed with the model argument omitted and awaits actual CUDA execution.
 - Run `native/scripts/supervise-quiz-gpu.py` with `--build C:\nic\cuda`, `--fixture C:\nic\quiz-seed`, a fresh output directory, the pinned Qwen4B path and the assigned registry index. The checked plan uses source commit `538520401b2b22c0ddbdda7f2d64531f515d14ad` and build manifest SHA-256 `8822f1b53e61ba9c5f3bb74710c0eb1d7c2fa7fe7126e6e8db2dae8dc40c59bc`. Review questions and choices against both English and German source facts. The previous Quiz run had factual failures despite structured publication. [Previous Quiz GPU evidence](QUIZ_GPU_RESULTS_20261204.md)
 - The original renderer still covers workflows outside this integration. These include transcription and diarization, standalone document summaries, folder sync and richer library organization, remaining conversation actions, settings, complete retrieval routing, richer document import and user-data migration. Installer and cross-platform acceptance remain separate. [Migration scope](README.md)
