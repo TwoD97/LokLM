@@ -1,0 +1,17 @@
+{
+  "error": "Error: expect(locator).toBeDisabled() failed\n\nLocator: getByRole('button', { name: 'Rewriting…', exact: true })\nExpected: disabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.disabled\" with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Rewriting…', exact: true })\n",
+  "stack": "Error: expect(locator).toBeDisabled() failed\n\nLocator: getByRole('button', { name: 'Rewriting…', exact: true })\nExpected: disabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.disabled\" with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Rewriting…', exact: true })\n\n    at captureRawStack (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright-core@1.60.0\\node_modules\\playwright-core\\lib\\coreBundle.js:3130:17)\n    at callMatcherAsStep (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12873:57)\n    at Object.toBeDisabled (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12863:23)\n    at C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-writing-parity-20261201\\native\\scripts\\normal-writing.mjs:167:99",
+  "phases": [
+    "real-backend-empty-readiness-invalid-mode-and-draft-preservation",
+    "rejected-webview-clipboard-real-native-copy-and-exact-windows-readback",
+    "adapter-six-mode-success-exact-literal-output-copy-and-failure-preserve-result"
+  ],
+  "errors": [],
+  "external": [],
+  "language": "de",
+  "clipboard": {
+    "webviewRejected": true,
+    "nativeCopied": true,
+    "exactOsTextSha256": "8e8214e23a30ec80af769307358428d071a51788b41945e608a633af0fde5243"
+  }
+}

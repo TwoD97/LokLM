@@ -1,7 +1,6 @@
-"""Bounded organizer tests, frontend and existing CUDA-cache build; no model execution."""
+"""Bounded organizer tests, frontend and normal CUDA build; no model execution."""
 import argparse
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -9,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from writing_cuda import PACKAGE, configure
 from pinned_rust import configure as pinned_rust
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,21 +25,18 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    drive = Path(os.environ['SystemDrive'] + '/')
+    parser.add_argument('--target', type=Path, default=drive / 'loklm-n')
+    parser.add_argument('--wasm-target', type=Path, default=drive / 'loklm-w')
     args = parser.parse_args()
+    target = args.target.resolve()
+    wasm_target = args.wasm_target.resolve()
+    if target == wasm_target:
+        parser.error('Separate native and WASM target directories are required')
     output = args.output.absolute()
     output.mkdir()
-    previous = ROOT / 'docs/migration/evidence/gpu-document-integration-20261125/normal-build/supervise.py'
-    spec = importlib.util.spec_from_file_location('previous_native_build', previous)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    env = os.environ.copy()
-    env.update(module.configuration())
+    env = configure(target)
     toolchain = pinned_rust(env)
-    module.CARGO = Path(toolchain['cargo'])
-    module.ARGV[0] = toolchain['cargo']
-    env['CARGO_BUILD_JOBS'] = '1'
-    env['RUST_TEST_THREADS'] = '1'
-    env['CMAKE_BUILD_PARALLEL_LEVEL'] = '1'
     env['PATH'] = 'C:/Users/2D-Base/AppData/Local/trunkrs/trunk/cache/wasm-bindgen-0.2.130;' + env['PATH']
     env['NO_COLOR'] = 'true'
     report = {'state': 'preflight', 'phases': [], 'model_execution': False, 'toolchain': toolchain}
@@ -60,9 +57,10 @@ def main():
                     ROOT / 'src/renderer/src/writing/writing.css']
     before = {str(p.relative_to(ROOT)): sha(p) for p in source_paths}
     report['source_sha256'] = before
-    old_exe = Path('E:/LokLM-Releases/Windows-CUDA-Preview-20261129/loklm-native.exe')
+    old_exe = PACKAGE / 'loklm-native.exe'
     old_sha = sha(old_exe)
-    shutil.copytree(ROOT / 'native/dist', output / 'previous-dist')
+    if (ROOT / 'native/dist').is_dir():
+        shutil.copytree(ROOT / 'native/dist', output / 'previous-dist')
     job = k.CreateJobObjectW(None, None)
     checked(job)
     child = None
@@ -74,9 +72,10 @@ def main():
         limits.basic.flags = 0x2000 | 0x10
         limits.basic.affinity = 3
         checked(k.SetInformationJobObject(job, 9, C.byref(limits), C.sizeof(limits)))
-        frontend_env = dict(env, CARGO_TARGET_DIR=str(ROOT / 'native/target'))
-        cargo = str(module.CARGO)
+        frontend_env = dict(env, CARGO_TARGET_DIR=str(wasm_target))
+        cargo = toolchain['cargo']
         common = ['--offline', '--locked', '--manifest-path', 'native/Cargo.toml', '--target', 'x86_64-pc-windows-msvc', '--release', '-j', '1']
+        desktop = [*common, '-p', 'loklm-native', '--no-default-features', '--features', 'gpu-cuda']
         phases = [
             ('core-organizer-writing', [cargo, 'test', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language'], ROOT, env),
             ('core-clippy', [cargo, 'clippy', *common, '-p', 'loklm-core', '--test', 'organizer', '--test', 'settings', '--test', 'writing', '--test', 'language', '--', '-D', 'warnings'], ROOT, env),
@@ -87,8 +86,8 @@ def main():
             ('inference-desktop-clippy', [cargo, 'clippy', *common, '-p', 'loklm-native', '-p', 'loklm-inference', '--lib', '--bin', 'loklm-native', '--no-default-features', '--features', 'loklm-native/gpu-cuda', '--', '-D', 'warnings'], ROOT, env),
             ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
             ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
-            ('desktop-clippy', [cargo, 'clippy', *module.ARGV[2:-1], '1', '--', '-D', 'warnings'], ROOT, env),
-            ('native', module.ARGV[:-1] + ['1'], ROOT, env),
+            ('desktop-clippy', [cargo, 'clippy', *desktop, '--', '-D', 'warnings'], ROOT, env),
+            ('native', [cargo, 'build', *desktop], ROOT, env),
         ]
         for name, command, cwd, phase_env in phases:
             phase_start = time.monotonic()
@@ -115,7 +114,7 @@ def main():
                                      'elapsed_seconds': round(time.monotonic() - phase_start, 3)})
             if child.returncode:
                 raise RuntimeError(f'{name} failed; inspect retained log')
-        built = module.TARGET / 'x86_64-pc-windows-msvc/release/loklm-native.exe'
+        built = target / 'x86_64-pc-windows-msvc/release/loklm-native.exe'
         shutil.copyfile(built, output / 'loklm-native.exe')
         report['executable'] = {'path': str(output / 'loklm-native.exe'), 'sha256': sha(built), 'bytes': built.stat().st_size}
         report['dist_sha256'] = {p.name: sha(p) for p in (ROOT / 'native/dist').iterdir() if p.is_file()}

@@ -22,14 +22,10 @@ clear the result. Rewrite failure preserves an earlier result and the source;
 cancel keeps the source and retires late output. Lock unmounts the view. Clipboard
 failures remain visible, while replies arriving after lock/navigation are retired.
 
-Remaining original-parity gates: on-demand loading of the configured provider,
-configurable providers, a real-executable run of the localized view and the OS
-clipboard fallback, and actual model rewrite quality. This slice requires
-loading the generation model in Settings first and inherits the shared session
-prompt as described in the two parity sections below. It does not silently
-substitute another model.
-The `normal-writing.mjs` success/copy probes use explicit in-page adapters; they
-are renderer tests, not generated-quality or OS clipboard evidence.
+Remaining original-parity gates include on-demand loading of the configured
+provider, configurable providers and actual model rewrite quality. Writing
+requires loading the generation model in Settings first and inherits the shared
+session prompt described below.
 
 Packaging now inventories the embedded ELD Apache-2.0 notice, modification record
 and provenance separately from Cargo dependencies and rejects changed tables or
@@ -173,10 +169,6 @@ the bundled model path it already knew; the native preview has no persisted
 model path, loads only through the explicit GPU picker, and any such load is a
 model run that cannot be tested in this CPU-only slice.
 
-The `normal-writing.mjs` harness still substitutes `navigator.clipboard`, so it
-exercises neither the fallback nor the German strings; a fresh normal-executable
-run with the harness extended for both is the next CPU-side acceptance step.
-
 ### CPU validation of this slice (2026-12-04)
 
 Same pinned toolchain, flags and target directory as the table above; no CUDA
@@ -255,6 +247,42 @@ The first GPU preflight rejected ordinary WDDM desktop processes. The corrected
 supervisor retains that inventory, checks free VRAM and known model workloads,
 and explicitly declines exclusive-performance claims. It never stops other apps.
 
+## Reinstalled Windows CUDA verification (2026-12-07)
+
+The normal CUDA executable built from application source `7cb825a3` is
+56,647,168 bytes with SHA256
+`9379dbce66f5f7c6df66c34b864966fc21d10080e5ae16eb224b633a3bc0a5e4`.
+The supervisors used Rust 1.95.0, CUDA 13.3.73 targeting `120a-real`,
+`C:/w12n` for the native binary and GPU example, and `C:/w12w` for WASM.
+The cold attempt passed 10 selected core, 32 inference and 17 desktop tests,
+strict Clippy and the WASM bundle, then reached its 40-minute limit in the
+final executable phase. The retry passed all eight phases with the warm
+cache. Both jobs released all owned processes. The evidence and digests are
+in [the Writing verification manifest](evidence/writing-native-20261204/manifest.json).
+
+The normal executable passed the five synthetic UI acceptance phases. The
+copied fixture used German UI language, and the light and dark screenshots
+show the localized Writing heading, modes, controls and metadata. One probe
+rejected `navigator.clipboard.writeText`, forwarded the real `copy_text`
+request unchanged and verified the Windows Unicode clipboard contents by
+hash, including the whitespace, line break and emoji. The remaining positive
+Writing samples in that UI check were adapter responses.
+
+The separate CUDA Writing example compiled and passed strict Clippy. Its
+first runtime preflight measured 10,059 MiB free on the RTX 5090 at 100%
+utilization, below the supervisor's 12 GiB minimum. The preflight stopped
+before loading the model. The twelve English-baseline rewrites and the
+comparison to the 2026-12-01 case review remain pending.
+
+The English standard session prompt explicitly requires English output, while
+the Writing instruction for detected German explicitly requires German.
+That conflict exists before a model is loaded. A runtime result is needed to
+measure how often it changes the output language on these samples.
+
+Positive-model IPC in the normal desktop, inheritance after a live chat turn,
+on-demand readiness, broader quality and validation on the GTX 1080 Ti remain
+unrun in this verification.
+
 ## Manual testing
 
 1. From this worktree, use the existing Node/tsx loader and run
@@ -273,17 +301,20 @@ and explicitly declines exclusive-performance claims. It never stops other apps.
    preserved split surrogate, and zero remaining owned processes. Do not mark
    Writing usable until its detector, real GPU caller, original UI, clipboard,
    cancellation/lock and same-language rewrite acceptance are integrated.
-4. Build a fresh candidate with `python -B native/scripts/build-notes-preview.py
-   --output native/artifacts/<new-build>`. Run `supervise-writing.py --build
-   native/artifacts/<new-build> --output native/artifacts/<new-ui-check>`.
-   This uses only copied original synthetic fixtures. Expect real empty,
-   unavailable-model, invalid-mode and locked-backend rejection, six renderer
-   modes, exact literal output/copy, cancellation and late-error retirement.
-   Inspect both saved theme screenshots. The supervisor owns all native/WebView
-   processes and bounds the run; no model or actual clipboard operation is made.
-5. In a separately scheduled GPU window, compile/run the `writing` inference
-   example with `LOKLM_WRITING_GPU_SUPERVISED=1` under an owning bounded process
-   supervisor, the explicit existing pinned Qwen4B path, selected registry index
-   and 33 layers. Review all twelve DE/EN outputs for facts, language and requested
-   style. The synthetic ALPHA-47 checks alone do not measure writing quality.
-   Expect cancel/lock revocation and a clean subsequent request. No CPU fallback.
+4. From a fresh Windows shell with `CUDA_PATH_V13_3` set, build a candidate with
+   `python -B native/scripts/build-notes-preview.py --output <new-build>
+   --target C:/loklm-n --wasm-target C:/loklm-w`. Run
+   `python -B native/scripts/supervise-writing.py --build <new-build>
+   --output <new-ui-check>` against the copied synthetic fixtures. Check real
+   empty, unavailable-model, invalid-mode and locked-backend rejection, the six
+   synthetic completion modes, cancel and late-error retirement. The harness
+   rejects the WebView clipboard call once and hashes the exact text read back
+   from the real Windows clipboard after native `copy_text`. Inspect the saved
+   theme screenshots.
+5. In a separately scheduled GPU window, run
+   `python -B native/scripts/validate-writing-gpu.py --output <new-gpu-check>
+   --after-build <new-build> --target C:/loklm-n --model <absolute-pinned-Qwen4B-path>
+   --registry-index 0`. Use the registry ordinal for the selected GPU. The
+   example requests 33 layers and the English standard session prompt. Review
+   all twelve samples for source facts, output language and requested style.
+   Expect cancel and lock revocation and a clean subsequent request.

@@ -1,14 +1,13 @@
 """Bounded pinned-model Writing smoke. Explicit arguments; no download or training."""
 import argparse
 import hashlib
-import importlib.util
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
+from writing_cuda import PACKAGE, configure
 from pinned_rust import configure as pinned_rust
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +26,9 @@ def main():
     parser.add_argument('--model', type=Path, required=True)
     parser.add_argument('--registry-index', type=int, required=True)
     parser.add_argument('--after-build', type=Path, required=True)
+    parser.add_argument('--target', type=Path, required=True)
     args = parser.parse_args()
+    target = args.target.resolve()
     if not args.model.is_absolute() or args.registry_index < 0:
         raise ValueError('Explicit absolute model and nonnegative registry index required')
     parent = json.loads((args.after_build / 'result.json').read_text())
@@ -41,21 +42,16 @@ def main():
         raise RuntimeError('Model does not match the existing local Qwen4B pin')
     output = args.output.absolute()
     output.mkdir()
-    spec = importlib.util.spec_from_file_location('previous_native_build',
-        ROOT / 'docs/migration/evidence/gpu-document-integration-20261125/normal-build/supervise.py')
-    previous = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(previous)
-    env = dict(os.environ)
-    env.update(previous.configuration())
+    env = configure(target)
     tools = pinned_rust(env)
-    env.update(CARGO_BUILD_JOBS='1', RUST_TEST_THREADS='1', CMAKE_BUILD_PARALLEL_LEVEL='1',
-               LOKLM_WRITING_GPU_SUPERVISED='1')
+    env['LOKLM_WRITING_GPU_SUPERVISED'] = '1'
     sources = {**parent['source_sha256'],
                'native/crates/inference/Cargo.toml': sha(ROOT / 'native/crates/inference/Cargo.toml'),
                'native/crates/inference/examples/writing.rs': sha(ROOT / 'native/crates/inference/examples/writing.rs')}
     report = dict(state='preflight', model_execution=False, phases=[], source_sha256=sources,
                   model_sha256=model_sha, registry_index=args.registry_index, layers=33,
-                  model=str(args.model), toolchain=tools)
+                  model=str(args.model), toolchain=tools, session_prompt_language='en',
+                  session_prompt_depth='standard')
     job = k.CreateJobObjectW(None, None)
     checked(job)
     child = None
@@ -108,10 +104,10 @@ def main():
                     capture_output=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
                 if wsl.returncode != 1:
                     raise RuntimeError('Training/evaluator is still running or WSL process check failed')
-                built = previous.TARGET / 'x86_64-pc-windows-msvc/release/examples/writing.exe'
+                built = target / 'x86_64-pc-windows-msvc/release/examples/writing.exe'
                 executable = output / 'writing.exe'
                 shutil.copyfile(built, executable)
-                package = Path('E:/LokLM-Releases/Windows-CUDA-Preview-20261129')
+                package = PACKAGE
                 dlls = []
                 for row in json.loads((package / 'package-report.json').read_text())['files']:
                     if row['path'].lower().endswith('.dll'):
@@ -146,7 +142,7 @@ def main():
                                         elapsed_seconds=round(time.monotonic() - phase_start, 3)))
             if child.returncode:
                 raise RuntimeError(phase + ' failed; preserve exact log, no retry')
-        records = [json.loads(line) for line in (output / 'runtime.log').read_text().splitlines() if line.startswith('{')]
+        records = [json.loads(line) for line in (output / 'runtime.log').read_text(encoding='utf-8').splitlines() if line.startswith('{')]
         if not records or records[-1].get('phase') != 'complete' or records[-1]['rewrites'] != 12:
             raise RuntimeError('Missing complete twelve-case runtime report')
         report['runtime_records'] = records

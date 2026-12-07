@@ -1,8 +1,7 @@
-// Actual native app/backend negatives; explicit in-page Writing/clipboard adapters
-// cover renderer success and late replies without loading a model or OS clipboard.
+// Normal native backend and OS clipboard checks with synthetic Writing completions.
 import {chromium,expect} from 'file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/@playwright/test/index.mjs'
 import assert from 'node:assert/strict'
-import {spawn} from 'node:child_process'
+import {execFileSync,spawn} from 'node:child_process'
 import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {resolve,join} from 'node:path'
@@ -17,16 +16,19 @@ const exe=join(buildDir,'loklm-native.exe')
 assert.equal(hash(await readFile(exe)),build.executable.sha256)
 const fixture=resolve('native/crates/core/tests/fixtures')
 const credentials=JSON.parse(await readFile(join(fixture,'synthetic-credentials.json'),'utf8'))
+const {dictionary}=JSON.parse(await readFile('native/crates/ui/tests/fixtures/writing-dictionary.json','utf8'))
 const originals=await Promise.all(['original-v6.vault','original-meta.db'].map(n=>readFile(join(fixture,n))))
 const vault=join(output,'vault')
 await mkdir(join(vault,'workspaces','ws-1'),{recursive:true})
 await copyFile(join(fixture,'original-v6.vault'),join(vault,'loklm.vault'))
 await copyFile(join(fixture,'original-meta.db'),join(vault,'workspaces','ws-1','meta.db'))
-let child,browser,page,launches=0
+let child,browser,page,language,clipboard,launches=0
 const errors=[],phases=[],external=[]
 const invoke=input=>page.evaluate(input=>window.__TAURI__.core.invoke('dispatch',{input}),input)
 const click=name=>page.getByRole('button',{name,exact:true}).click()
-const source=()=>page.getByRole('textbox',{name:'Your text',exact:true})
+const t=key=>dictionary[language]['writing.'+key]
+const writingButton=key=>page.getByRole('button',{name:t(key),exact:true})
+const source=()=>page.getByRole('textbox',{name:t('sourceLabel'),exact:true})
 const outputText=()=>page.locator('.writing-view__output')
 const alert=()=>page.locator('.writing-view [role=alert]')
 async function unlock(){
@@ -34,8 +36,11 @@ async function unlock(){
   await click('Unlock')
   await page.getByLabel('Workspace',{exact:true}).selectOption(String(credentials.workspaceId))
   await expect(page.locator('.library__table tbody tr')).toHaveCount(1)
+  language=(await invoke({action:'status'})).language
+  assert.ok(['en','de'].includes(language))
   await click('Writing')
-  await expect(source()).toBeVisible()
+  await expect(page.getByRole('heading',{name:t('title'),exact:true})).toBeVisible()
+  await expect(source()).toHaveAttribute('placeholder',t('sourcePlaceholder'))
 }
 async function launch(){
   const webview=join(output,`webview-${++launches}`)
@@ -63,13 +68,23 @@ async function close(){
 }
 async function installAdapter(){
   await page.evaluate(()=>{
-    const probe={mode:'success',calls:[],copyMode:'success',copies:[],release:null,rejectCopy:null,
+    const probe={mode:'success',calls:[],copyMode:'success',copies:[],fallbacks:[],release:null,rejectCopy:null,
       text:'  **Original-style rewrite** 😀\n<script>window.__writingExecuted=true</script>  '}
     const realFetch=window.fetch
     window.fetch=async function(resource,options){
       let input
       if(String(resource).endsWith('/dispatch')&&typeof options?.body==='string'){
         try{input=JSON.parse(options.body).input}catch{}
+      }
+      if(input?.action==='copy_text'){
+        // Simulate backend denial for the error/late-reply probes only.
+        if(probe.copyMode==='throw'||probe.copyMode==='pending'){
+          return new Response(JSON.stringify('Synthetic fallback failure'),{status:200,
+            headers:{'content-type':'application/json','tauri-response':'error'}})
+        }
+        const response=await realFetch.call(this,resource,options)
+        probe.fallbacks.push({text:input.text,reply:await response.clone().json()})
+        return response
       }
       if(input?.action!=='write_text')return realFetch.call(this,resource,options)
       probe.calls.push(input)
@@ -95,66 +110,84 @@ try{
   const before=await invoke({action:'refresh_workspace',workspace:credentials.workspaceId})
   const organizer=await invoke({action:'organizer_list'})
   await expect(page.getByRole('tab')).toHaveCount(6)
-  await expect(page.getByRole('button',{name:'Rewrite',exact:true})).toBeDisabled()
-  await source().fill('\uFEFF');await expect(page.getByRole('button',{name:'Rewrite',exact:true})).toBeDisabled()
-  await source().fill('\u0085');await expect(page.getByRole('button',{name:'Rewrite',exact:true})).toBeEnabled()
+  await expect(writingButton('rewrite')).toBeDisabled()
+  await source().fill('\uFEFF');await expect(writingButton('rewrite')).toBeDisabled()
+  await source().fill('\u0085');await expect(writingButton('rewrite')).toBeEnabled()
   await assert.rejects(invoke({action:'write_text',text:'\uFEFF',mode:'improve'}),/empty/)
   await assert.rejects(invoke({action:'write_text',text:'A normal sentence.',mode:'improve'}),/model_not_ready/)
   await assert.rejects(invoke({action:'write_text',text:'A normal sentence.',mode:'invalid'}))
   const draft='Hello team, this is a synthetic draft with no private information.'
-  await source().fill(draft);await click('Rewrite')
-  await expect(alert()).toContainText('Load the generation model in Settings')
+  await source().fill(draft);await click(t('rewrite'))
+  await expect(alert()).toContainText(language==='en'?'Load the generation model in Settings':'Lade zuerst das Generierungsmodell')
   await expect(source()).toHaveValue(draft)
   phases.push('real-backend-empty-readiness-invalid-mode-and-draft-preservation')
   await installAdapter()
-  for(const name of ['Improve','Formal','Casual','Concise','Expand','Simplify']){
+  for(const mode of ['improve','formal','casual','concise','expand','simplify']){
+    const name=t('mode.'+mode)
     await page.getByRole('tab',{name,exact:true}).click()
     await expect(page.getByRole('tab',{name,exact:true})).toHaveAttribute('aria-selected','true')
-    await click('Rewrite')
+    await click(t('rewrite'))
     await expect(outputText()).toContainText('Original-style rewrite')
     assert.equal(await outputText().textContent(),await page.evaluate(()=>window.__writingProbe.text))
     const last=await page.evaluate(()=>window.__writingProbe.calls.at(-1))
-    assert.equal(last.text,draft);assert.equal(last.mode,name.toLowerCase())
+    assert.equal(last.text,draft);assert.equal(last.mode,mode)
   }
   assert.equal(await page.evaluate(()=>Boolean(window.__writingExecuted)),false)
-  await click('Copy rewrite')
-  await expect(page.getByRole('button',{name:'Copy rewrite',exact:true})).toHaveText('Copied')
+  await click(t('copy'))
+  await expect(writingButton('copy')).toHaveText(language==='en'?'Copied':'Kopiert')
   assert.deepEqual(await page.evaluate(()=>window.__writingProbe.copies),[await page.evaluate(()=>window.__writingProbe.text)])
-  for(const mode of ['throw','reject']){
-    await page.evaluate(mode=>window.__writingProbe.copyMode=mode,mode);await click('Copy rewrite')
-    await expect(alert()).toContainText('Could not copy')
-  }
-  await page.evaluate(()=>window.__writingProbe.mode='failure');await click('Rewrite')
+  // Wait for the browser clipboard success label to reset before testing fallback.
+  await expect(writingButton('copy')).toHaveText(t('copy'))
+  await page.evaluate(()=>window.__writingProbe.copyMode='reject')
+  await click(t('copy'))
+  await expect(writingButton('copy')).toHaveText(language==='en'?'Copied':'Kopiert')
+  const expected=await page.evaluate(()=>window.__writingProbe.text)
+  const [fallback]=await page.evaluate(()=>window.__writingProbe.fallbacks)
+  assert.equal(fallback.text,expected)
+  assert.equal(fallback.reply.copied,true)
+  const osHash=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Sta','-Command',`
+    Add-Type -AssemblyName System.Windows.Forms
+    $text = [System.Windows.Forms.Clipboard]::GetText()
+    $sha = [Security.Cryptography.SHA256]::Create()
+    [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($text))).Replace('-', '').ToLowerInvariant()
+  `],{encoding:'utf8',timeout:10000,windowsHide:true}).trim()
+  assert.equal(osHash,hash(expected))
+  clipboard={webviewRejected:true,nativeCopied:true,exactOsTextSha256:osHash}
+  phases.push('rejected-webview-clipboard-real-native-copy-and-exact-windows-readback')
+  await page.evaluate(()=>window.__writingProbe.copyMode='throw')
+  await click(t('copy'))
+  await expect(alert()).toContainText(t('copyFailed'))
+  await page.evaluate(()=>window.__writingProbe.mode='failure');await click(t('rewrite'))
   await expect(alert()).toContainText('Synthetic writing failure')
   await expect(outputText()).toContainText('Original-style rewrite')
   phases.push('adapter-six-mode-success-exact-literal-output-copy-and-failure-preserve-result')
-  await source().fill(draft+' New text.');await expect(outputText()).toContainText('appears here')
+  await source().fill(draft+' New text.');await expect(outputText()).toContainText(t('outputEmpty'))
   await expect(alert()).toHaveCount(0)
   await page.evaluate(()=>{window.__writingProbe.mode='pending';window.__writingProbe.release=null})
-  await click('Rewrite');await expect(page.getByRole('button',{name:'Rewriting…',exact:true})).toBeDisabled()
+  await click(t('rewrite'));await expect(writingButton('rewriting')).toBeDisabled()
   await expect(source()).toHaveAttribute('readonly','')
   await expect.poll(()=>page.evaluate(()=>Boolean(window.__writingProbe.release))).toBe(true)
-  await click('Cancel');await expect(page.getByRole('button',{name:'Rewrite',exact:true})).toBeEnabled()
+  await click('Cancel');await expect(writingButton('rewrite')).toBeEnabled()
   await page.evaluate(()=>window.__writingProbe.release())
-  await expect(outputText()).toContainText('appears here')
+  await expect(outputText()).toContainText(t('outputEmpty'))
   await expect(source()).toHaveValue(draft+' New text.')
   phases.push('adapter-pending-cancel-late-result-retired-draft-kept')
-  await page.evaluate(()=>window.__writingProbe.mode='success');await click('Rewrite')
+  await page.evaluate(()=>window.__writingProbe.mode='success');await click(t('rewrite'))
   await expect(outputText()).toContainText('Original-style rewrite')
   for(const theme of ['light','dark']){
     await click('Settings');await page.getByLabel('Theme',{exact:true}).selectOption(theme);await click('Save settings')
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);await page.keyboard.press('Escape')
     await page.screenshot({path:join(output,`writing-${theme}.png`),fullPage:true,animations:'disabled'})
   }
-  await page.evaluate(()=>window.__writingProbe.copyMode='pending');await click('Copy rewrite')
+  await page.evaluate(()=>window.__writingProbe.copyMode='pending');await click(t('copy'))
   await click('Library');await click('Writing');await page.evaluate(()=>window.__writingProbe.rejectCopy(new Error('Late denial')))
   await expect(alert()).toHaveCount(0)
-  await click('Copy rewrite');await click('Lock')
+  await click(t('copy'));await click('Lock')
   await expect(page.getByLabel('Password',{exact:true})).toBeVisible()
   await page.evaluate(()=>window.__writingProbe.rejectCopy(new Error('Locked denial')))
   assert.equal(await page.locator('body').textContent().then(x=>x.includes(draft)),false)
   await close();await launch()
-  await expect(source()).toHaveValue('');await expect(outputText()).toContainText('appears here')
+  await expect(source()).toHaveValue('');await expect(outputText()).toContainText(t('outputEmpty'))
   const after=await invoke({action:'refresh_workspace',workspace:credentials.workspaceId})
   assert.deepEqual(after.conversation_page,before.conversation_page)
   assert.deepEqual((await invoke({action:'organizer_list'})).organizer,organizer.organizer)
@@ -166,9 +199,9 @@ try{
   assert.deepEqual(errors,[])
   assert.deepEqual(external,[])
   assert.deepEqual(await Promise.all(['original-v6.vault','original-meta.db'].map(n=>readFile(join(fixture,n)))),originals)
-  await writeFile(join(output,'result.json'),JSON.stringify({passed:true,phases,errors,external,executable:build.executable,source:build.source_sha256,originalFixtureHashes:originals.map(hash),scope:'Real normal native backend readiness/empty/lock/invalid-mode checks. Positive Writing results and clipboard use disclosed in-page adapters; no model quality, GPU execution or OS clipboard proof. Screenshots require inspection.'},null,2))
+  await writeFile(join(output,'result.json'),JSON.stringify({passed:true,phases,errors,external,language,clipboard,executable:build.executable,source:build.source_sha256,originalFixtureHashes:originals.map(hash),scope:'Real normal native backend readiness/empty/lock/invalid-mode checks. Synthetic Writing completions, WebView clipboard responses and selected fallback failures. Rejected WebView clipboard exercised real copy_text and Windows clipboard readback. No model execution in this UI harness.'},null,2))
 }catch(error){
-  await writeFile(join(output,'failure.json'),JSON.stringify({error:String(error),stack:error.stack,phases,errors,external},null,2))
+  await writeFile(join(output,'failure.json'),JSON.stringify({error:String(error),stack:error.stack,phases,errors,external,language,clipboard},null,2))
   if(page&&!page.isClosed())await page.screenshot({path:join(output,'failure.png'),fullPage:true}).catch(()=>{})
   throw error
 }finally{await close()}
