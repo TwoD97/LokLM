@@ -1,0 +1,176 @@
+{
+  "language": "en",
+  "sourceLanguage": "en",
+  "requestedLanguage": "auto",
+  "appLanguage": "de",
+  "sourceText": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.\n",
+  "questions": [
+    {
+      "question": {
+        "correctIndex": 2,
+        "deckId": 2,
+        "explanation": "The source material states that the review takes place on Tuesday, following the start of the project on Monday and preceding the final delivery on Friday. This timing implies the review serves to assess progress or readiness prior to completion. The other options incorrectly con",
+        "id": 4,
+        "options": [
+          "To finalize the budget allocation for Friday.",
+          "To determine which room will be used for team meetings.",
+          "To evaluate progress and readiness before final delivery on Friday.",
+          "To assign Mira as the coordinator for future projects."
+        ],
+        "ordinal": 0,
+        "sourceChunkIds": [
+          3
+        ],
+        "stem": "What is the primary purpose of the ALPHA-47 project's review session?",
+        "themeTitle": "ALPHA-47 project"
+      },
+      "selectedModelAnswer": "To evaluate progress and readiness before final delivery on Friday.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 3,
+                "document_id": 3,
+                "heading_path": [
+                  "ALPHA-47 project"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+                "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.",
+                "title": "Synthetic Quiz GPU en (en).md"
+              }
+            ],
+            "document": {
+              "byte_size": 205,
+              "chunk_count": 1,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "id": 3,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "9ba8db0ea42cf52e343f9167a8f7d538cd731fc9ce07c73ca8d2a358126b652f",
+            "document_id": 3,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 3,
+            "document_id": 3,
+            "heading_path": [
+              "ALPHA-47 project"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+            "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.",
+            "title": "Synthetic Quiz GPU en (en).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    },
+    {
+      "question": {
+        "correctIndex": 0,
+        "deckId": 2,
+        "explanation": "According to the document, 'Its coordinator is Mira.' The other options are either incorrect names or non-human entities mentioned in relation to location or group composition but not leadership roles.",
+        "id": 5,
+        "options": [
+          "Mira",
+          "LokLM",
+          "Room 204",
+          "The team"
+        ],
+        "ordinal": 1,
+        "sourceChunkIds": [
+          3
+        ],
+        "stem": "Which individual holds the role of coordinator for the ALPHA-47 project?",
+        "themeTitle": "ALPHA-47 project"
+      },
+      "selectedModelAnswer": "Mira",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 3,
+                "document_id": 3,
+                "heading_path": [
+                  "ALPHA-47 project"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+                "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.",
+                "title": "Synthetic Quiz GPU en (en).md"
+              }
+            ],
+            "document": {
+              "byte_size": 205,
+              "chunk_count": 1,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "id": 3,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "9ba8db0ea42cf52e343f9167a8f7d538cd731fc9ce07c73ca8d2a358126b652f",
+            "document_id": 3,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 3,
+            "document_id": 3,
+            "heading_path": [
+              "ALPHA-47 project"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+            "text": "# ALPHA-47 project\n\nThe ALPHA-47 project starts on Monday. Its coordinator is Mira. The review takes place on Tuesday. The final delivery is on Friday. The team meets in room 204. The budget is 700 euros.",
+            "title": "Synthetic Quiz GPU en (en).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    }
+  ],
+  "qualityAccepted": false
+}

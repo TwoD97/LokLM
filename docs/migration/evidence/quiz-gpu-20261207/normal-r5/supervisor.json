@@ -1,0 +1,39 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\scripts\\normal-quiz.mjs",
+    "C:\\sdk\\qbuild15",
+    "C:\\sdk\\qfixture",
+    "C:\\sdk\\qnormal5\\ui"
+  ],
+  "phases": [
+    {
+      "name": "native-acceptance",
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.EXE",
+        "--import",
+        "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+        "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-quiz-profile-20261202\\native\\scripts\\normal-quiz.mjs",
+        "C:\\sdk\\qbuild15",
+        "C:\\sdk\\qfixture",
+        "C:\\sdk\\qnormal5\\ui"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 20.797
+    }
+  ],
+  "execution_state": {
+    "requested_flags": 2147483649,
+    "previous_flags": 2147483648,
+    "restored": true,
+    "prevents_manual_sleep": false
+  },
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 20.797
+}

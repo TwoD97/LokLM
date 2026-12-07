@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-07T16:00:51.4406059Z",
+  "gpu_index": 0,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "free_vram_mib": 30404,
+  "utilization_pct": 4,
+  "host_ram_free_bytes": 41254686720,
+  "wddm_inventory_count": 23,
+  "known_gpu_model_processes": 0,
+  "known_windows_model_workloads": 0,
+  "known_wsl_model_workloads": 0,
+  "loaded_ollama_models": 0
+}

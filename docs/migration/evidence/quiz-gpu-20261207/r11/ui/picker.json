@@ -1,0 +1,5 @@
+{
+  "code": 0,
+  "stdout": "{\"pid\": 36876, \"title\": \"Select Qwen3.5-4B-Q4_K_M.gguf\", \"selected_path\": \"E:\\\\Projects\\\\4Ie\\\\LokLM\\\\models\\\\Qwen3.5-4B-Q4_K_M.gguf\", \"dialog\": 6228008, \"filename_control\": 4983826, \"open_control\": 3278852, \"method\": \"Win32 owned controls\"}\r\n",
+  "stderr": ""
+}

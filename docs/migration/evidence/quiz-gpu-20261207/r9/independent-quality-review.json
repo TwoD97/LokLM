@@ -1,0 +1,179 @@
+{
+  "scope": "Manual source review of every stem, all four choices, selected key, explanation, citations, language, and duplicate fact within each deck. Automated checks confirm captured citation text and digest provenance.",
+  "source_sha256": {
+    "preflight.json": "f8c85206a4d94f76a4f43eaba4e4dd19cabee9205ed36cb13984bafb033b7358",
+    "release.json": "af43394ec073976bfa7a443dee6b8f8b76c883764173d8e485baf89b53b6fe9b",
+    "supervisor.json": "c17d4b8ac2fa855d60a9fad83d63f6ef745e61a51f629712c28fa2ca1ccfd5ee",
+    "ui/generation-2.json": "807e71438ff731c7bdf62af49fdf424f7155cc786d0cf400ad03b9c85f48128f",
+    "ui/generation-3.json": "5ddf3419326571304285d45c9d8a0dd21baa3e7168ee1d09199a968dda7e696e",
+    "ui/generation-4.json": "43acbf72903f00311116ca0937d86e420d3653e3f881f93e35cdea3b0ea34000",
+    "ui/generation-5.json": "4d572bb542647aeb2e01344130d00e3e263f3e8282eeec1b47069f1b7c7317e7",
+    "ui/generation-6.json": "c8c925c1710cdc88551f321e36ede49e1c19bebd44b185d7177bd340f02566fd",
+    "ui/load-model.json": "1ff09ca0a68bee8025bda06a463c086f5750520093b217dd2e9d76965d6104e9",
+    "ui/picker.json": "1da68c4cce5b8677f48bc1e1cebfc5f46036005f9de57d69c5739c4919f569bd",
+    "ui/quality-review-de.json": "8ee6a42a3c27fa486fcedab7eadb98611b960cd46bcd04486165511786d8ebf9",
+    "ui/quality-review-en-to-de.json": "f7d581a3cec0f56b60cd1a1515bc5a6f25e48c068d3a8023ea1770f9df8401dd",
+    "ui/quality-review-en.json": "6ae25e87aee85902a4938e7039d08c49ec92854798952400a4bce31471aa4b6e",
+    "ui/result.json": "aa1f5380fa51bf53849c1bf11a85b13995e1b90d17dd919a261ecedef56ed83e",
+    "ui/score-de.json": "94df3a5b24acb8640cd384fa728fb5f0a4a91542050711d3d8144a0b38dbd648",
+    "ui/score-en-to-de.json": "d980a3c0246c37e1c11cd023333f554ec98da0a0302dad35ce58597445177c5d",
+    "ui/score-en.json": "7483972a1d80685ba1077332bd92f05454a525d967cf5f19164793101a5f28fc",
+    "ui/source-de.json": "d9edf78d6b289bdbc250f471601e1739c48ec5964b4c6b641ba6ab23ca8f160a",
+    "ui/source-en.json": "6e8c42ead28b5111d1f2df3c89519471a2baa647e5fd8f81f263d6bc3ae981da"
+  },
+  "summary": {
+    "questions": 6,
+    "language_correct": 3,
+    "fully_grounded": 5,
+    "accepted": 2
+  },
+  "cases": [
+    {
+      "case": "en",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "auto",
+      "deck_language": "en",
+      "questions": 2,
+      "language_correct": 2,
+      "fully_grounded": 1,
+      "accepted": 1,
+      "items": [
+        {
+          "question_id": 4,
+          "tested_fact": "review_purpose",
+          "unique_supported_choice_index": null,
+          "model_correct_index": 2,
+          "selected_answer": "To evaluate progress and readiness before final delivery on Friday.",
+          "stem_supported": false,
+          "explanation_and_selected_answer_supported": false,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": false,
+          "accepted": false,
+          "finding": "The source gives the review day and the delivery day, but no review purpose. None of the four options is supported as a purpose. The keyed explanation openly infers the purpose and ends mid-word."
+        },
+        {
+          "question_id": 5,
+          "tested_fact": "coordinator_mira",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Mira",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Only Mira is named as coordinator. LokLM, Room 204, and the team are weak distractors for an individual coordinator but cannot also be correct. The cited material establishes the selected role."
+        }
+      ]
+    },
+    {
+      "case": "de",
+      "app_language": "de",
+      "source_language": "de",
+      "requested_language": "auto",
+      "deck_language": "de",
+      "questions": 1,
+      "language_correct": 1,
+      "fully_grounded": 1,
+      "accepted": 1,
+      "items": [
+        {
+          "question_id": 6,
+          "tested_fact": "coordinator_jan_and_delivery_saturday",
+          "unique_supported_choice_index": 2,
+          "model_correct_index": 2,
+          "selected_answer": "Der Koordinator heißt Jan und die endgültige Lieferung erfolgt am Samstag.",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            4
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "The stem preserves BETA-62. Only the compound statement that names Jan and the Saturday delivery is fully correct. The source contradicts Thursday start, Saturday review, and 1000-euro budget."
+        }
+      ]
+    },
+    {
+      "case": "en-to-de",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "de",
+      "deck_language": "de",
+      "questions": 3,
+      "language_correct": 0,
+      "fully_grounded": 3,
+      "accepted": 0,
+      "items": [
+        {
+          "question_id": 7,
+          "tested_fact": "coordinator_mira",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Sie ist die Koordinatorin.",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": false,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": false,
+          "finding": "The correct role is unique. The explanation supports it with a literal English source quotation, leaving the translated explanation mixed-language."
+        },
+        {
+          "question_id": 8,
+          "tested_fact": "review_tuesday",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "Dienstag",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": false,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": false,
+          "finding": "Only Tuesday is correct. The explanation repeats the English review sentence verbatim instead of stating it in German."
+        },
+        {
+          "question_id": 9,
+          "tested_fact": "room_204",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Raum 204",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": false,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": false,
+          "finding": "Only room 204 is supported. The explanation quotes the English meeting location verbatim."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "scope": "Manual source review of every stem, all four choices, selected key, explanation, citations, language, and duplicate fact within each deck. Automated checks confirm captured citation text and digest provenance.",
+  "source_sha256": {
+    "preflight.json": "0d7940f6d6001259d27e7a19b183f548885fe8033deb947e30cfa5052c29ee78",
+    "release.json": "28e1d3d937907e87a82e6a0961c8d2f9bc786539291ac2ee93b0a93df29da9a7",
+    "supervisor.json": "23f91008891f144c165e1d7d2443c1f54fe91c7b1e7a264a1393ddd296fdc8ca",
+    "ui/generation-2.json": "c45e63ded9103ccdb18c9f0c6e5ffb56994908f972ed8222496598023910821b",
+    "ui/generation-3.json": "67d79ef9398a256594466bc21d34ee1d62b7ae30a3223d806ec3a75f22ff2937",
+    "ui/generation-4.json": "c06aea448dc40a6ee8dda189a0a04d043109e88909e46c107a885b07d7702a5d",
+    "ui/generation-5.json": "acc9623f68b916f33d976c8a527bb3670f2ee991ff9462d1dda2ed6e9ec93ab8",
+    "ui/generation-6.json": "305b6488a2159f3b7b977fc35a161bb8c324976d896a3108f97c64f8994498a9",
+    "ui/load-model.json": "4c686b50fb27c69455064f938df65db9e5325845ec36eaed8c4291c71ed02123",
+    "ui/picker.json": "730cae3f7a949016f7b56fceeab43b05fa8d5e034e54ea3efea212596cdd4fa5",
+    "ui/quality-review-de.json": "7a0ffecd8811c906099849bb5c89675708d129f933f4d6401345f4e9f4838e24",
+    "ui/quality-review-en-to-de.json": "ed2af11f0a59a01300fff181bd720d542baaa2debe4b785b030986798c7ce41b",
+    "ui/quality-review-en.json": "c1b29480af814c2ee0966b3ff3cc3f07685980eb9ff9a48d68c1444ba24a7ddf",
+    "ui/result.json": "0593f1c9871700082922b50ab764d73a0442a0d47cd7c58cebc5ebae106f76b9",
+    "ui/score-de.json": "6a5605e8d60c6595b2d54e9b061e70fc70c84c3eac42cfa59fada41a94e179af",
+    "ui/score-en-to-de.json": "cc4ddc7aed37c9887790597482a2ef538e340ea43caa91b11b933e4ff8e2a729",
+    "ui/score-en.json": "d3f6235ed8ffc74444ed73631c3b5eae52b29ba4d17e7241189684e20d30c933",
+    "ui/source-de.json": "ce3ce874f86eff10712603146644c8301cea23079a24ca1dcc50106107b23f33",
+    "ui/source-en.json": "747dc43aef3fe1d96aafd297485fcde452a653f6b497c23f5a7b6158f6306ea6"
+  },
+  "summary": {
+    "questions": 7,
+    "language_correct": 7,
+    "fully_grounded": 5,
+    "accepted": 5
+  },
+  "cases": [
+    {
+      "case": "en",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "auto",
+      "deck_language": "en",
+      "questions": 3,
+      "language_correct": 3,
+      "fully_grounded": 2,
+      "accepted": 2,
+      "items": [
+        {
+          "question_id": 4,
+          "tested_fact": "review_tuesday",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "Tuesday",
+          "stem_supported": false,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": false,
+          "accepted": false,
+          "finding": "Tuesday is the only supported day and the quotation is correct. The stem invents a team review meeting where the source only specifies a review."
+        },
+        {
+          "question_id": 5,
+          "tested_fact": "room_204",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Room 204",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Room 204 uniquely matches the source. Conference Hall B, Virtual Meeting Room Alpha, and Building A Floor 5 have no source support."
+        },
+        {
+          "question_id": 6,
+          "tested_fact": "budget_700",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "700 euros",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "700 euros is the only matching amount and the explanation quotes the source budget."
+        }
+      ]
+    },
+    {
+      "case": "de",
+      "app_language": "de",
+      "source_language": "de",
+      "requested_language": "auto",
+      "deck_language": "de",
+      "questions": 2,
+      "language_correct": 2,
+      "fully_grounded": 1,
+      "accepted": 1,
+      "items": [
+        {
+          "question_id": 7,
+          "tested_fact": "coordinator_jan",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Jan ist der Koordinator.",
+          "stem_supported": false,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            4
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": false,
+          "accepted": false,
+          "finding": "Jan is the stated coordinator and the role distractors have no source support, but the stem says BETA-2. The source says BETA-62."
+        },
+        {
+          "question_id": 8,
+          "tested_fact": "budget_900",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "900 Euro",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            4
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "900 euros is the only matching budget and the explanation quotes the source."
+        }
+      ]
+    },
+    {
+      "case": "en-to-de",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "de",
+      "deck_language": "de",
+      "questions": 2,
+      "language_correct": 2,
+      "fully_grounded": 2,
+      "accepted": 2,
+      "items": [
+        {
+          "question_id": 9,
+          "tested_fact": "coordinator_mira",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Sie ist die Koordinatorin des Projekts.",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Mira is the coordinator. The source does not assign her the budget, delivery scheduling, or team meetings as a role. The German explanation preserves the source role."
+        },
+        {
+          "question_id": 10,
+          "tested_fact": "budget_700",
+          "unique_supported_choice_index": 2,
+          "model_correct_index": 2,
+          "selected_answer": "700 Euro",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "700 euros is the only supported value. The German explanation preserves the English source amount."
+        }
+      ]
+    }
+  ]
+}

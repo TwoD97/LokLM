@@ -1,0 +1,404 @@
+{
+  "deck": 4,
+  "language": "de",
+  "retirement": null,
+  "events": [
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "ordinal": 1,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "ordinal": 2,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "deckId": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "done",
+      "workspace": 1
+    }
+  ],
+  "polls": [
+    {
+      "observedAt": 1796659764449,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659764956,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659765471,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659765986,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659766502,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659767009,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659767520,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659768038,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659768554,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659769072,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659769587,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659770102,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659770618,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659771138,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659771656,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659772168,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659772688,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659773205,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    }
+  ],
+  "startedAt": "2026-12-07T16:09:24.445Z",
+  "settled": true,
+  "result": {
+    "epoch": 0,
+    "operation": 3,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796659764,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 4,
+        "language": "de",
+        "name": "Real en-to-de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Die Quelle nennt explizit Mira als Koordinatorin des Projekts.",
+          "id": 13,
+          "options": [
+            "Mira",
+            "LokLM",
+            "Der Nutzer",
+            "Unbekannt"
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Wer ist die Koordinatorin des ALPHA-47 Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Das Dokument besagt, dass das Projekt am Montag beginnt.",
+          "id": 14,
+          "options": [
+            "Montag",
+            "Dienstag",
+            "Freitag",
+            "Samstag"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Welcher Tag ist der Starttag des ALPHA-47 Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "1839b6c1c6e1a6775660f414628634931dc93188eff76c0070da4aee1673f630"
+    },
+    "workspace": 1
+  },
+  "error": null,
+  "admission": null,
+  "finalPersisted": {
+    "epoch": 0,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796659764,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 4,
+        "language": "de",
+        "name": "Real en-to-de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Die Quelle nennt explizit Mira als Koordinatorin des Projekts.",
+          "id": 13,
+          "options": [
+            "Mira",
+            "LokLM",
+            "Der Nutzer",
+            "Unbekannt"
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Wer ist die Koordinatorin des ALPHA-47 Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Das Dokument besagt, dass das Projekt am Montag beginnt.",
+          "id": 14,
+          "options": [
+            "Montag",
+            "Dienstag",
+            "Freitag",
+            "Samstag"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Welcher Tag ist der Starttag des ALPHA-47 Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "1839b6c1c6e1a6775660f414628634931dc93188eff76c0070da4aee1673f630"
+    },
+    "quiz_job": null,
+    "quiz_language": "de",
+    "workspace": 1
+  },
+  "publicationCoverage": "non-ready observations contained zero questions; final ready count consistent"
+}

@@ -1,0 +1,48 @@
+{
+  "receipt": {
+    "answers": [
+      {
+        "correct": true,
+        "questionId": 13,
+        "selectedIndex": 0
+      },
+      {
+        "correct": true,
+        "questionId": 14,
+        "selectedIndex": 0
+      }
+    ],
+    "deckId": 4,
+    "finishedAt": 1796659773,
+    "id": 3,
+    "score": 2,
+    "startedAt": 1796659773
+  },
+  "history": {
+    "items": [
+      {
+        "answers": [
+          {
+            "correct": true,
+            "questionId": 13,
+            "selectedIndex": 0
+          },
+          {
+            "correct": true,
+            "questionId": 14,
+            "selectedIndex": 0
+          }
+        ],
+        "deckId": 4,
+        "finishedAt": 1796659773,
+        "id": 3,
+        "score": 2,
+        "startedAt": 1796659773
+      }
+    ],
+    "offset": 0,
+    "pageSize": 50,
+    "total": 1
+  },
+  "scope": "Answers use model-labelled correctIndex; verifies scoring/persistence only, not correctness"
+}

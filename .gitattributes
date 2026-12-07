@@ -60,3 +60,6 @@ docs/migration/evidence/quiz-diagnostic-r4-fixture/source-en.json -text
 
 # Original a38ea025 Quiz session system prompts are hashed as exact bytes.
 native/crates/core/src/quiz_prompts/*.txt text eol=lf
+
+# Preserve the exact build, supervision and review receipt bytes.
+docs/migration/evidence/quiz-gpu-20261207/** -text whitespace=cr-at-eol,-blank-at-eof

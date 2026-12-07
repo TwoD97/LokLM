@@ -176,3 +176,9 @@ English source. Compare the first two case receipts against
 `quality-review-en-to-de.json` against `source-en.json`. Check the language
 of each stem, option and explanation, and review the grounding of every
 question against its citations, including names such as BETA-62.
+
+The follow-up builds and factual reviews are recorded in
+[Quiz desktop GPU reruns on 7 December](QUIZ_GPU_RESULTS_20261207.md). The
+native unit now asks about directly stated facts and prompts for a short
+explanation in the deck language. The parser rejects changed numeric
+identifiers in a stem when the unit source contains that identifier family.

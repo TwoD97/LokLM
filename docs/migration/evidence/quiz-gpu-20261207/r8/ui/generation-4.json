@@ -1,0 +1,524 @@
+{
+  "deck": 4,
+  "language": "de",
+  "retirement": null,
+  "events": [
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "ordinal": 1,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "epoch": 0,
+      "operation": 3,
+      "ordinal": 2,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 4,
+      "deckId": 4,
+      "epoch": 0,
+      "operation": 3,
+      "type": "done",
+      "workspace": 1
+    }
+  ],
+  "polls": [
+    {
+      "observedAt": 1796658718866,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658719375,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658719893,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658720409,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658720927,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658721441,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658721959,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658722475,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658722992,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658723508,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658724023,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658724542,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658725059,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658725573,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658726092,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658726607,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658727126,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658727644,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658728158,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658728675,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658729193,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658729710,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658730225,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658730744,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658731258,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658731777,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658732294,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658732810,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 4,
+        "epoch": 0,
+        "operation": 3,
+        "stopping": false
+      }
+    }
+  ],
+  "startedAt": "2026-12-07T15:51:58.863Z",
+  "settled": true,
+  "result": {
+    "epoch": 0,
+    "operation": 3,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796658718,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 4,
+        "language": "de",
+        "name": "Real en-to-de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Das Dokument stellt explizit fest, dass Mira die Koordinatorin des ALPHA-47-Projekts ist. Die anderen Optionen beziehen sich auf andere Aufgaben oder Personen, die nicht als ihre spezifische Rolle definiert sind.",
+          "id": 9,
+          "options": [
+            "Sie ist die Koordinatorin des Projekts.",
+            "Sie leitet die Budgetplanung durch.",
+            "Sie organisiert den Termin für die finale Abgabe.",
+            "Sie trifft sich mit dem Team in Raum 204."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Welche Rolle übernimmt Mira im Rahmen des ALPHA-47-Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 2,
+          "deckId": 4,
+          "explanation": "Der bereitgestellte Text gibt den Budgetbetrag von 700 Euro an. Alle anderen Werte entsprechen nicht der im Quellmaterial genannten Summe.",
+          "id": 10,
+          "options": [
+            "500 Euro",
+            "600 Euro",
+            "700 Euro",
+            "800 Euro"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Wie lautet der Gesamtbudgetrahmen für das ALPHA-47-Projekt?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "3a708387f3866036e318bffd0c12a5ab73fa5f1bf2a67e1d3a1607e7bf98c085"
+    },
+    "workspace": 1
+  },
+  "error": null,
+  "admission": null,
+  "finalPersisted": {
+    "epoch": 0,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796658718,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 4,
+        "language": "de",
+        "name": "Real en-to-de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 4,
+          "explanation": "Das Dokument stellt explizit fest, dass Mira die Koordinatorin des ALPHA-47-Projekts ist. Die anderen Optionen beziehen sich auf andere Aufgaben oder Personen, die nicht als ihre spezifische Rolle definiert sind.",
+          "id": 9,
+          "options": [
+            "Sie ist die Koordinatorin des Projekts.",
+            "Sie leitet die Budgetplanung durch.",
+            "Sie organisiert den Termin für die finale Abgabe.",
+            "Sie trifft sich mit dem Team in Raum 204."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Welche Rolle übernimmt Mira im Rahmen des ALPHA-47-Projekts?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 2,
+          "deckId": 4,
+          "explanation": "Der bereitgestellte Text gibt den Budgetbetrag von 700 Euro an. Alle anderen Werte entsprechen nicht der im Quellmaterial genannten Summe.",
+          "id": 10,
+          "options": [
+            "500 Euro",
+            "600 Euro",
+            "700 Euro",
+            "800 Euro"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Wie lautet der Gesamtbudgetrahmen für das ALPHA-47-Projekt?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "3a708387f3866036e318bffd0c12a5ab73fa5f1bf2a67e1d3a1607e7bf98c085"
+    },
+    "quiz_job": null,
+    "quiz_language": "de",
+    "workspace": 1
+  },
+  "publicationCoverage": "non-ready observations contained zero questions; final ready count consistent"
+}

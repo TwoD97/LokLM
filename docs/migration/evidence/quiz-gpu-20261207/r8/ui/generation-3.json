@@ -1,0 +1,464 @@
+{
+  "deck": 3,
+  "language": "de",
+  "retirement": null,
+  "events": [
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 1,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "epoch": 0,
+      "operation": 2,
+      "ordinal": 2,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "BETA-62-Projekt",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 3,
+      "deckId": 3,
+      "epoch": 0,
+      "operation": 2,
+      "type": "done",
+      "workspace": 1
+    }
+  ],
+  "polls": [
+    {
+      "observedAt": 1796658706960,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658707476,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658707992,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658708508,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658709026,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658709539,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658710059,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658710575,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658711090,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658711607,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658712124,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658712642,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658713159,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658713674,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658714192,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658714709,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658715226,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658715744,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658716259,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658716776,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658717292,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658717808,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796658718326,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 3,
+        "epoch": 0,
+        "operation": 2,
+        "stopping": false
+      }
+    }
+  ],
+  "startedAt": "2026-12-07T15:51:46.956Z",
+  "settled": true,
+  "result": {
+    "epoch": 0,
+    "operation": 2,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796658706,
+        "documentIds": [
+          4
+        ],
+        "error": null,
+        "id": 3,
+        "language": "de",
+        "name": "Real de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 3,
+          "explanation": "Der Text gibt explizit an: \"Der Koordinator heißt Jan\". Die anderen Rollen (Projektleiter, Budgetverantwortlicher) werden nicht genannt.",
+          "id": 7,
+          "options": [
+            "Jan ist der Koordinator.",
+            "Jan ist der Projektleiter.",
+            "Jan ist der Budgetverantwortliche.",
+            "Jan ist der Prüfungsausschuss."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-2-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Im Dokument steht eindeutig: \"Das Budget beträgt 900 Euro\".",
+          "id": 8,
+          "options": [
+            "850 Euro",
+            "900 Euro",
+            "1.000 Euro",
+            "750 Euro"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Wie lautet das vorgegebene Budget für das Projekt?",
+          "themeTitle": "BETA-62-Projekt"
+        }
+      ],
+      "revision": "3c8ce6ec71dd548e41c0229c3485b0f2f13d44342e201c368beae6ee320ac28f"
+    },
+    "workspace": 1
+  },
+  "error": null,
+  "admission": null,
+  "finalPersisted": {
+    "epoch": 0,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796658706,
+        "documentIds": [
+          4
+        ],
+        "error": null,
+        "id": 3,
+        "language": "de",
+        "name": "Real de Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 3,
+          "explanation": "Der Text gibt explizit an: \"Der Koordinator heißt Jan\". Die anderen Rollen (Projektleiter, Budgetverantwortlicher) werden nicht genannt.",
+          "id": 7,
+          "options": [
+            "Jan ist der Koordinator.",
+            "Jan ist der Projektleiter.",
+            "Jan ist der Budgetverantwortliche.",
+            "Jan ist der Prüfungsausschuss."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Welche Rolle übernimmt Jan im Rahmen des BETA-2-Projekts?",
+          "themeTitle": "BETA-62-Projekt"
+        },
+        {
+          "correctIndex": 1,
+          "deckId": 3,
+          "explanation": "Im Dokument steht eindeutig: \"Das Budget beträgt 900 Euro\".",
+          "id": 8,
+          "options": [
+            "850 Euro",
+            "900 Euro",
+            "1.000 Euro",
+            "750 Euro"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            4
+          ],
+          "stem": "Wie lautet das vorgegebene Budget für das Projekt?",
+          "themeTitle": "BETA-62-Projekt"
+        }
+      ],
+      "revision": "3c8ce6ec71dd548e41c0229c3485b0f2f13d44342e201c368beae6ee320ac28f"
+    },
+    "quiz_job": null,
+    "quiz_language": "de",
+    "workspace": 1
+  },
+  "publicationCoverage": "non-ready observations contained zero questions; final ready count consistent"
+}

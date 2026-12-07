@@ -1,0 +1,93 @@
+{
+  "language": "de",
+  "sourceLanguage": "de",
+  "requestedLanguage": "auto",
+  "appLanguage": "de",
+  "sourceText": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.\n",
+  "questions": [
+    {
+      "question": {
+        "correctIndex": 2,
+        "deckId": 3,
+        "explanation": "Laut dem Quellmaterial beginnt das BETA-62-Projekt am Mittwoch, der Koordinator ist Jan, die Prüfung findet am Donnerstag statt und die endgültige Lieferung erfolgt am Samstag. Das Budget beträgt 900 Euro. Daher ist nur die Aussage über den Koordinator und das Lieferdatum korrekt",
+        "id": 6,
+        "options": [
+          "Das Projekt beginnt am Donnerstag.",
+          "Die Prüfung findet am Samstag statt.",
+          "Der Koordinator heißt Jan und die endgültige Lieferung erfolgt am Samstag.",
+          "Das Budget beträgt 1000 Euro."
+        ],
+        "ordinal": 0,
+        "sourceChunkIds": [
+          4
+        ],
+        "stem": "Welche Informationen sind im BETA-62-Projekt korrekt?",
+        "themeTitle": "BETA-62-Projekt"
+      },
+      "selectedModelAnswer": "Der Koordinator heißt Jan und die endgültige Lieferung erfolgt am Samstag.",
+      "citations": [
+        {
+          "document_page": {
+            "chunks": [
+              {
+                "chunk_id": 4,
+                "document_id": 4,
+                "heading_path": [
+                  "BETA-62-Projekt"
+                ],
+                "language": null,
+                "ordinal": 0,
+                "page_from": null,
+                "page_to": null,
+                "score": 0,
+                "source_path": "loklm-generated:4b0121d9-4a91-4d19-b821-3667801ec421.md",
+                "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+                "title": "Synthetic Quiz GPU de (de).md"
+              }
+            ],
+            "document": {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:4b0121d9-4a91-4d19-b821-3667801ec421.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            },
+            "offset": 0,
+            "total": 1
+          },
+          "document_revision": {
+            "digest": "8bec03756896f68d2573c0449293df9bf981659590fc24c394b8e2650593f2b3",
+            "document_id": 4,
+            "generated": true,
+            "missing_at": null
+          },
+          "epoch": 0,
+          "source": {
+            "chunk_id": 4,
+            "document_id": 4,
+            "heading_path": [
+              "BETA-62-Projekt"
+            ],
+            "language": null,
+            "ordinal": 0,
+            "page_from": null,
+            "page_to": null,
+            "score": 0,
+            "source_path": "loklm-generated:4b0121d9-4a91-4d19-b821-3667801ec421.md",
+            "text": "# BETA-62-Projekt\n\nDas BETA-62-Projekt beginnt am Mittwoch. Der Koordinator heißt Jan. Die Prüfung findet am Donnerstag statt. Die endgültige Lieferung erfolgt am Samstag. Das Team trifft sich in Raum 305. Das Budget beträgt 900 Euro.",
+            "title": "Synthetic Quiz GPU de (de).md"
+          }
+        }
+      ],
+      "review": {
+        "language": null,
+        "answerSupported": null,
+        "distractorsUnambiguous": null,
+        "explanationSupported": null
+      }
+    }
+  ],
+  "qualityAccepted": false
+}

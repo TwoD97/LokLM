@@ -1,0 +1,143 @@
+   Compiling loklm-core v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-quiz-profile-20261202\native\crates\core)
+    Finished `release` profile [optimized] target(s) in 2m 44s
+     Running tests\conversations.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\conversations-7d45f339497e03ea.exe)
+
+running 6 tests
+test conversation_and_message_pages_are_ordered_scoped_and_deletion_preserves_sources ... ok
+test encrypted_turns_keep_only_persisted_citations_and_rollback_partial_answers ... ok
+test original_electron_history_and_citation_rows_are_read_without_rewriting ... ok
+test oversized_regeneration_snapshot_keeps_history_readable_and_unchanged ... ok
+test regenerate_removes_only_the_unchanged_latest_pair_atomically ... ok
+test regeneration_revision_covers_hidden_history_and_revocation_without_deleting ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests\document_library.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\document_library-af73a71e5d27803c.exe)
+
+running 2 tests
+test ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_original_file ... ok
+test original_database_reader_preserves_original_chunk_provenance_and_cascades_citations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\document_revisions.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\document_revisions-b8e3580772acd926.exe)
+
+running 14 tests
+test cancellation_after_observed_write_lock_rolls_back_the_whole_revision ... ok
+test changed_refresh_retires_citations_fts_vectors_and_preserves_document_organization ... ok
+test explicitly_selected_legacy_document_can_be_revised_without_backfilling_other_rows ... ok
+test foreign_stale_content_provenance_and_generated_snapshots_are_rejected ... ok
+test insertion_failure_rolls_back_old_chunk_citation_fts_and_vector_retirement ... ok
+test legacy_unrelated_rows_are_unchanged_and_unsupported_units_remain_lexical_only ... ok
+test malformed_native_cascade_schema_and_metadata_budget_refuse_before_retirement ... ok
+test missing_source_preserves_index_citations_and_first_timestamp_after_reopen ... ok
+test missing_source_rejects_foreign_stale_cancelled_and_revoked_snapshots ... ok
+test precancelled_and_revoked_revision_requests_preserve_existing_source ... ok
+test replace_source_collision_is_atomic_and_success_clears_generated_text ... ok
+test replacement_collision_preflight_is_exact_and_does_not_mutate_storage ... ok
+test same_bytes_forced_reindex_has_new_chunk_ids_and_invalidates_old_revision ... ok
+test unchanged_refresh_needs_no_parser_and_preserves_chunks_summary_and_vectors ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests\language.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\language-192ac66a615e724e.exe)
+
+running 2 tests
+test original_normalization_scores_reliability_and_caller_results_match ... ok
+test pinned_detector_artifacts_match_original_capture_provenance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\organizer.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\organizer-98c1284662206452.exe)
+
+running 3 tests
+test original_limits_dates_corruption_and_utf16_boundaries ... ok
+test original_schema_encrypted_roundtrip_conflicts_and_failure_preserve_state ... ok
+test reads_actual_original_snapshot_and_matches_original_validation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\quiz.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\quiz-4d5bb4b8d93dcaa7.exe)
+
+running 9 tests
+test bounds_fail_explicitly_without_slicing_original_material ... ok
+test captured_parser_retains_valid_outputs_and_rejects_fabricated_citations ... ok
+test captured_plans_schema_normalization_and_grounded_prompt_delta_match ... ok
+test captured_unit_call_preparation_dedup_and_ceiling_match_without_a_provider ... ok
+test completed_attempt_scoring_matches_valid_capture_and_closes_original_defects ... ok
+test original_session_system_prompts_match_a38ea025_bytes_and_differ_from_qa_prompts ... ok
+test original_whitespace_numeric_json_and_unicode_boundaries_are_explicit ... ok
+test rejects_mutated_source_identifiers_in_stems_without_restricting_distractors ... ok
+test scoring_preserves_submission_order_and_refuses_corrupt_deck_shape ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\quiz_store.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\quiz_store-dae05f38c307e3f8.exe)
+
+running 8 tests
+test a_fresh_ticket_cannot_revive_cancelled_generation_publication ... ok
+test automatic_and_translated_decks_use_their_persisted_language_in_both_prompts ... ok
+test cancellation_stale_finish_delete_and_workspace_ids_do_not_authorize_mutations ... ok
+test direct_malformed_public_question_inputs_cannot_publish_partial_ready_decks ... ok
+test export_synthetic_normal_quiz_fixture ... ignored, Explicit synthetic normal-app fixture preparation; requires an assigned CPU slot and LOKLM_QUIZ_FIXTURE_OUT
+test generation_identity_survives_neither_retry_nor_delete_recreate ... ok
+test original_encrypted_capture_roundtrips_and_completed_submission_is_atomic ... ok
+test publication_rolls_back_faults_and_rejects_source_or_connection_changes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\scoped_retrieval.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\scoped_retrieval-68129f7a7f02d5bb.exe)
+
+running 3 tests
+test scoped_reads_reject_invalid_ids_and_cancelled_or_locked_tickets ... ok
+test selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen ... ok
+test unrelated_missing_vectors_do_not_block_an_indexed_document_selection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests\settings.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\settings-82c755e53979b721.exe)
+
+running 1 test
+test settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\translation.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\translation-109595bd36c4284d.exe)
+
+running 3 tests
+test original_admission_and_empty_output_failure_boundaries ... ok
+test original_service_languages_prompts_budgets_and_successful_reassembly ... ok
+test original_utf16_byte_budget_boundaries_and_sentence_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\translation_documents.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\translation_documents-2e30d84d91114190.exe)
+
+running 3 tests
+test generated_source_is_durable_before_indexing_and_never_replaces_source ... ok
+test original_translation_filename_boundaries ... ok
+test translation_document_join_limits_reject_without_truncating_or_mutating ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests\versioned_imports.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\versioned_imports-27d11ceaf573330a.exe)
+
+running 6 tests
+test cancellation_during_write_transaction_rolls_back_all_new_rows ... ok
+test original_sqlite_rows_and_lossless_input_survive_encrypted_restart ... ok
+test partial_schema_initialization_rolls_back_without_touching_sources ... ok
+test raw_bytes_idempotency_atomic_failure_cancellation_and_legacy_preservation ... ok
+test vector_admission_is_snapshot_bound_fail_closed_and_cascades ... ok
+test vector_binding_schema_requires_composite_key_and_cascade_before_commit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests\writing.rs (C:\Users\2D-Base\AppData\Local\lk\c1\x86_64-pc-windows-msvc\release\deps\writing-fbb02c6619bc92d5.exe)
+
+running 3 tests
+test detector_boundary_preserves_utf16_and_does_not_guess_language ... ok
+test original_service_budgets_and_cleanup_match_actual_capture ... ok
+test twelve_original_prompts_match_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

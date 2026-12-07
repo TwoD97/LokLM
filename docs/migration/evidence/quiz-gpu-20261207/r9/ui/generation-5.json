@@ -1,0 +1,57 @@
+{
+  "deck": 5,
+  "language": "en",
+  "retirement": {
+    "trigger": {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    "requestedAt": 1796659245007,
+    "settled": true,
+    "value": {
+      "cancelled": true,
+      "deck": 5,
+      "operation": 4,
+      "workspace": 1
+    }
+  },
+  "events": [
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 5,
+      "epoch": 0,
+      "operation": 4,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    }
+  ],
+  "polls": [],
+  "startedAt": "2026-12-07T16:00:45.005Z",
+  "settled": true,
+  "result": null,
+  "error": "Vault is locked or the operation was cancelled",
+  "admission": null
+}

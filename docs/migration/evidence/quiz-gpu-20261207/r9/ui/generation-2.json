@@ -1,0 +1,1354 @@
+{
+  "deck": 2,
+  "language": "en",
+  "retirement": null,
+  "events": [
+    {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "type": "starting",
+      "workspace": 1
+    },
+    {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "type": "plan",
+      "unitCount": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "type": "unit",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "ordinal": 1,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "ordinal": 2,
+      "type": "question",
+      "unitIndex": 1,
+      "unitTitle": "ALPHA-47 project",
+      "unitTotal": 1,
+      "workspace": 1
+    },
+    {
+      "deck": 2,
+      "deckId": 2,
+      "epoch": 0,
+      "operation": 1,
+      "type": "done",
+      "workspace": 1
+    }
+  ],
+  "polls": [
+    {
+      "observedAt": 1796659199458,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659199983,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659200498,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659201017,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659201534,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659202046,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659202565,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659203084,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659203597,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659204117,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659204632,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659205149,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659205665,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659206181,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659206695,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659207217,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659207733,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659208249,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659208763,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659209282,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659209800,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659210314,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659210834,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659211351,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659211864,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659212384,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659212901,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659213415,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659213933,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659214450,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659214967,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659215484,
+      "status": "generating",
+      "questionCount": 0,
+      "storedQuestionCount": 0,
+      "job": {
+        "deck": 2,
+        "epoch": 0,
+        "operation": 1,
+        "stopping": false
+      }
+    },
+    {
+      "observedAt": 1796659216000,
+      "status": "ready",
+      "questionCount": 2,
+      "storedQuestionCount": 2,
+      "job": null
+    }
+  ],
+  "startedAt": "2026-12-07T15:59:59.450Z",
+  "settled": true,
+  "result": {
+    "epoch": 0,
+    "operation": 1,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796659199,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 2,
+        "language": "en",
+        "name": "Real en Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 2,
+          "deckId": 2,
+          "explanation": "The source material states that the review takes place on Tuesday, following the start of the project on Monday and preceding the final delivery on Friday. This timing implies the review serves to assess progress or readiness prior to completion. The other options incorrectly con",
+          "id": 4,
+          "options": [
+            "To finalize the budget allocation for Friday.",
+            "To determine which room will be used for team meetings.",
+            "To evaluate progress and readiness before final delivery on Friday.",
+            "To assign Mira as the coordinator for future projects."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "What is the primary purpose of the ALPHA-47 project's review session?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 2,
+          "explanation": "According to the document, 'Its coordinator is Mira.' The other options are either incorrect names or non-human entities mentioned in relation to location or group composition but not leadership roles.",
+          "id": 5,
+          "options": [
+            "Mira",
+            "LokLM",
+            "Room 204",
+            "The team"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Which individual holds the role of coordinator for the ALPHA-47 project?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "0e500feaa245f5f82288d924bf78dc5368fbed1a52839c0e0f4adaf8bf6fae69"
+    },
+    "workspace": 1
+  },
+  "error": null,
+  "admission": {
+    "trigger": {
+      "deck": 2,
+      "epoch": 0,
+      "operation": 1,
+      "type": "starting",
+      "workspace": 1
+    },
+    "settled": true,
+    "probes": [
+      {
+        "name": "stale-delete",
+        "reject": true,
+        "input": {
+          "action": "quiz",
+          "command": "delete",
+          "workspace": 1,
+          "deck": 2,
+          "revision": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "requestedAt": 1796659199454,
+        "before": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "error": "Invalid input: QUIZ: Quiz changed; reload before retrying",
+        "after": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "finishedAt": 1796659199461,
+        "overlapped": true,
+        "coverage": "same-live-job-preserved"
+      },
+      {
+        "name": "foreign-workspace-gpu-selection",
+        "reject": true,
+        "input": {
+          "action": "select_gpu",
+          "workspace": 999999,
+          "revision": 0,
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "requestedAt": 1796659199461,
+        "before": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "error": "Invalid input: Wait for the quiz operation to finish stopping before using or replacing models",
+        "after": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "finishedAt": 1796659199466,
+        "overlapped": true,
+        "coverage": "same-live-job-preserved"
+      },
+      {
+        "name": "select-current-workspace",
+        "reject": false,
+        "input": {
+          "action": "select_workspace",
+          "id": 1
+        },
+        "requestedAt": 1796659199466,
+        "before": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "value": {
+          "conversation_page": null,
+          "conversations": {
+            "items": [
+              {
+                "active_document_ids": [
+                  1
+                ],
+                "created_at": 1795045833,
+                "id": 1,
+                "last_activity_at": 1795045833,
+                "message_count": 2,
+                "title": "Synthetic citations"
+              }
+            ],
+            "offset": 0,
+            "page_size": 50,
+            "total": 1
+          },
+          "documents": [
+            {
+              "byte_size": null,
+              "chunk_count": 1,
+              "content_hash": "synthetic-original-v1",
+              "id": 1,
+              "mime_type": "text/markdown",
+              "source_path": "synthetic://Berlin.md",
+              "title": "Berlin / Grüße"
+            },
+            {
+              "byte_size": 76,
+              "chunk_count": 1,
+              "content_hash": "2d3278a669c8995de0cd234a2f1d6c424575984321615a63f2ff34f2a0f9a95a",
+              "id": 2,
+              "mime_type": "text/markdown",
+              "source_path": "synthetic://quiz-alpha.md",
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "byte_size": 205,
+              "chunk_count": 1,
+              "content_hash": "3d3bc86c29d880e0efb6ab2c83f6f734d40e0e6376836efb0fd21f94f8a0d44d",
+              "id": 3,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:11980b01-b825-485c-b2d8-57c111f8ef75.md",
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "byte_size": 239,
+              "chunk_count": 1,
+              "content_hash": "956a4dce40c6eefc02e36547da854fa782c42496615a64c0b80442b7faf9f700",
+              "id": 4,
+              "mime_type": "text/markdown",
+              "source_path": "loklm-generated:4b0121d9-4a91-4d19-b821-3667801ec421.md",
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "epoch": 0,
+          "status": {
+            "backup": false,
+            "epoch": 0,
+            "gpu": {
+              "acceptance": "gpu_runtime_validation_pending",
+              "build": {
+                "cloud_fallback": false,
+                "compiled_gpu_backend": "cuda",
+                "cpu_fallback": false,
+                "engine": "llama.cpp",
+                "execution_proof": "not_observed",
+                "load_blocker": null,
+                "model_loaded": false,
+                "operations": [
+                  {
+                    "adapter_built": true,
+                    "operation": "generate"
+                  },
+                  {
+                    "adapter_built": true,
+                    "operation": "generate_checked"
+                  },
+                  {
+                    "adapter_built": true,
+                    "operation": "embed"
+                  },
+                  {
+                    "adapter_built": true,
+                    "operation": "rerank"
+                  }
+                ],
+                "required_at_load": [
+                  "explicit_device",
+                  "pinned_model_digest",
+                  "native_memory_admission",
+                  "observed_weight_placement"
+                ],
+                "required_per_request": [
+                  "model_operation_compatibility",
+                  "current_ticket",
+                  "fresh_decode_execution_proof"
+                ],
+                "runtime_status": "not_probed",
+                "version": "loklm-engine-capabilities-v1"
+              },
+              "devices": [
+                {
+                  "description": "NVIDIA GeForce RTX 5090",
+                  "device": {
+                    "backend": "cuda",
+                    "registry_index": 0
+                  },
+                  "free_bytes": 32496418816,
+                  "hardware_id": "0000:01:00.0",
+                  "integrated": false,
+                  "memory_is_reserved": false,
+                  "name": "CUDA0",
+                  "total_bytes": 34162343936
+                }
+              ],
+              "inventory_current": true,
+              "loaded": {
+                "embedding": null,
+                "generator": {
+                  "allocated_weight_bytes": 2729969664,
+                  "device": {
+                    "backend": "cuda",
+                    "registry_index": 0
+                  },
+                  "execution_proof": "not_reported_by_status",
+                  "full_offload_proven": false,
+                  "name": "CUDA0",
+                  "observation": "load_placement",
+                  "requested_layers": 33,
+                  "weight_regions": 426
+                },
+                "reranker": null
+              },
+              "revision": 3,
+              "selected": {
+                "backend": "cuda",
+                "registry_index": 0
+              }
+            },
+            "models": {
+              "embedding": false,
+              "generator": true,
+              "reranker": false
+            },
+            "registered": true,
+            "settings": {
+              "autoLockMinutes": 15,
+              "theme": "system"
+            },
+            "unlocked": true,
+            "workspace": 1,
+            "workspaces": [
+              {
+                "id": 1,
+                "name": "Synthetic DE/EN"
+              }
+            ]
+          }
+        },
+        "after": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "finishedAt": 1796659199472,
+        "overlapped": true,
+        "coverage": "same-live-job-preserved"
+      },
+      {
+        "name": "select-invalid-workspace",
+        "reject": true,
+        "input": {
+          "action": "select_workspace",
+          "id": 999999
+        },
+        "requestedAt": 1796659199472,
+        "before": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "error": "Vault is locked or the operation was cancelled",
+        "after": {
+          "epoch": 0,
+          "quiz_documents": [
+            {
+              "id": 1,
+              "title": "Berlin / Grüße"
+            },
+            {
+              "id": 2,
+              "title": "Quiz ALPHA-47"
+            },
+            {
+              "id": 3,
+              "title": "Synthetic Quiz GPU en (en).md"
+            },
+            {
+              "id": 4,
+              "title": "Synthetic Quiz GPU de (de).md"
+            }
+          ],
+          "quiz_job": {
+            "deck": 2,
+            "epoch": 0,
+            "operation": 1,
+            "stopping": false
+          },
+          "quiz_language": "de",
+          "quizzes": {
+            "items": [
+              {
+                "attemptCount": 0,
+                "createdAt": 1796659199,
+                "documentIds": [
+                  3
+                ],
+                "error": null,
+                "id": 2,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Real en Quiz",
+                "questionCount": 0,
+                "status": "generating",
+                "workspaceId": 1
+              },
+              {
+                "attemptCount": 0,
+                "createdAt": 1796643041,
+                "documentIds": [
+                  2
+                ],
+                "error": null,
+                "id": 1,
+                "language": "en",
+                "lastFinishedAt": null,
+                "lastScore": null,
+                "name": "Synthetic ALPHA-47",
+                "questionCount": 3,
+                "status": "ready",
+                "workspaceId": 1
+              }
+            ],
+            "offset": 0,
+            "pageSize": 50,
+            "total": 2
+          },
+          "workspace": 1
+        },
+        "finishedAt": 1796659199477,
+        "overlapped": true,
+        "coverage": "same-live-job-preserved"
+      }
+    ],
+    "error": null
+  },
+  "finalPersisted": {
+    "epoch": 0,
+    "quiz": {
+      "deck": {
+        "createdAt": 1796659199,
+        "documentIds": [
+          3
+        ],
+        "error": null,
+        "id": 2,
+        "language": "en",
+        "name": "Real en Quiz",
+        "questionCount": 2,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 2,
+          "deckId": 2,
+          "explanation": "The source material states that the review takes place on Tuesday, following the start of the project on Monday and preceding the final delivery on Friday. This timing implies the review serves to assess progress or readiness prior to completion. The other options incorrectly con",
+          "id": 4,
+          "options": [
+            "To finalize the budget allocation for Friday.",
+            "To determine which room will be used for team meetings.",
+            "To evaluate progress and readiness before final delivery on Friday.",
+            "To assign Mira as the coordinator for future projects."
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "What is the primary purpose of the ALPHA-47 project's review session?",
+          "themeTitle": "ALPHA-47 project"
+        },
+        {
+          "correctIndex": 0,
+          "deckId": 2,
+          "explanation": "According to the document, 'Its coordinator is Mira.' The other options are either incorrect names or non-human entities mentioned in relation to location or group composition but not leadership roles.",
+          "id": 5,
+          "options": [
+            "Mira",
+            "LokLM",
+            "Room 204",
+            "The team"
+          ],
+          "ordinal": 1,
+          "sourceChunkIds": [
+            3
+          ],
+          "stem": "Which individual holds the role of coordinator for the ALPHA-47 project?",
+          "themeTitle": "ALPHA-47 project"
+        }
+      ],
+      "revision": "0e500feaa245f5f82288d924bf78dc5368fbed1a52839c0e0f4adaf8bf6fae69"
+    },
+    "quiz_job": null,
+    "quiz_language": "de",
+    "workspace": 1
+  },
+  "publicationCoverage": "non-ready observations contained zero questions; final ready count consistent"
+}
