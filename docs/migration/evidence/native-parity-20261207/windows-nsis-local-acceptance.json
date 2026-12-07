@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "checkedUtc": "2026-12-07T23:43:49.3104608Z",
+  "testedCheckout": "66c8435ebec8c4c559679fb201e61927bda19694",
+  "artifactSourceCommit": "b391979133b68ea05701a158133547ade42f0324",
+  "installer": {
+    "path": "C:\\Users\\2D-Base\\AppData\\Local\\LokLM-build-cache\\bundle-3c7404040de3433595ce4fecf8f4beb4\\x86_64-pc-windows-msvc\\release\\bundle\\nsis\\LokLM Native Preview_0.1.0_x64-setup.exe",
+    "sha256": "d4feb6b5be13ca453dc97f2e0e492de0dac036873f765933df05aa28479a8b21",
+    "bytes": 70107616,
+    "signed": false,
+    "archivedFiles": 2685,
+    "licenseFiles": 762,
+    "extractionLog": "C:/loklm-acceptance-20261208/extraction.log"
+  },
+  "sidecarManifest": {
+    "path": "C:/nic/bundle-sidecars-pinned/manifest.json",
+    "sha256": "b4cbc9256ef74e1cf096d6a9c62468a2942defb8a6ab9b87542c359ec6c73e65"
+  },
+  "standalone": {
+    "executableSha256": "b967d866e84bc1de59bcd8c8d9d58bf04aa987303f3c0186d8d9015a59b0d487",
+    "executablePath": "C:/loklm-acceptance-20261208/standalone/loklm-native.exe",
+    "freshProfile": true,
+    "firstRunDisplayNameVisible": true,
+    "registered": false,
+    "unlocked": false,
+    "sidecarHashesVerified": 1915,
+    "ocrFixtureRecognized": true,
+    "ocrResult": [
+      [
+        1,
+        "VIOLET LANTERN",
+        []
+      ]
+    ],
+    "appData": "C:/loklm-acceptance-20261208/standalone-receipt/profile",
+    "webviewData": "C:/loklm-acceptance-20261208/standalone-receipt/webview",
+    "localReceipt": "C:/loklm-acceptance-20261208/standalone-receipt/installer-smoke.json",
+    "screenshot": "windows-standalone-fresh-profile.png",
+    "screenshotSha256": "b8c5bf0bb3ed0d5b11e1bedd89d77a43528e26fec35522f8fe39596fcd040c0d"
+  },
+  "extractedInstallerPayload": {
+    "executableSha256": "2c791ed354a4cea121002e1489e7c0e1dea9409d7ff1846b10865b98964b61a1",
+    "executablePath": "C:/loklm-acceptance-20261208/extracted/loklm-native.exe",
+    "freshProfile": true,
+    "firstRunDisplayNameVisible": true,
+    "registered": false,
+    "unlocked": false,
+    "sidecarHashesVerified": 1915,
+    "ocrFixtureRecognized": true,
+    "ocrResult": [
+      [
+        1,
+        "VIOLET LANTERN",
+        []
+      ]
+    ],
+    "appData": "C:/loklm-acceptance-20261208/extracted-receipt/profile",
+    "webviewData": "C:/loklm-acceptance-20261208/extracted-receipt/webview",
+    "localReceipt": "C:/loklm-acceptance-20261208/extracted-receipt/installer-smoke.json",
+    "screenshot": "windows-extracted-fresh-profile.png",
+    "screenshotSha256": "92e196595865de2c13d0764056fcb044daad6989e5b1f379f7078789310164e7"
+  },
+  "executableDifference": "Three bytes at file offsets 0x11c6ef8 through 0x11c6efa in .rdata, changing __TAURI_BUNDLE_TYPE_VAR_UNK to __TAURI_BUNDLE_TYPE_VAR_NSS.",
+  "installTested": false,
+  "installBlocker": "The generated currentUser NSIS installer writes the manufacturer product key and Add/Remove Programs key in HKCU even with /S /NS /D. This host has no available disposable Windows account or Windows Sandbox. Run the unmodified installer in a disposable Windows account or VM to verify registration, the generated uninstaller, and post-install launch.",
+  "fullDependencyLicenseInventoryReviewed": false,
+  "missingLicenseTextCount": 40
+}
