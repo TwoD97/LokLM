@@ -1,5 +1,8 @@
 #![cfg(feature = "storage")]
-use loklm_core::vault::{Vault, backup_path};
+use loklm_core::{
+    session::Sessions,
+    vault::{Vault, backup_path},
+};
 use serde_json::json;
 
 #[test]
@@ -16,6 +19,15 @@ fn backup_write_failure_preserves_authoritative_primary() {
     std::fs::create_dir(backup_path(&path)).unwrap();
     vault.body["kv"]["next-generation"] = json!("must not replace primary on backup failure");
     assert!(vault.persist(&path).is_err());
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    assert!(
+        vault
+            .rename_profile("Another user", &path, &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.header.display_name, "Synthetic");
     assert_eq!(std::fs::read(&path).unwrap(), original);
     assert_eq!(
         std::fs::read(root.path().join("saved-backup")).unwrap(),

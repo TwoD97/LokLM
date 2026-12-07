@@ -1,6 +1,7 @@
 use crate::{
     Error, Result,
     crypto::{self, Secret, WrappedKey},
+    session::Ticket,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -316,6 +317,22 @@ impl Vault {
         atomic_write(&backup_path(path), &bytes)?;
         atomic_write(path, &bytes)
     }
+    pub fn rename_profile(&mut self, name: &str, path: &Path, ticket: &Ticket) -> Result<()> {
+        let name = name.trim();
+        if name.is_empty() || name.encode_utf16().count() > 40 {
+            return Err(Error::Invalid(
+                "Display name must contain 1–40 characters after trimming".into(),
+            ));
+        }
+        ticket.check()?;
+        let previous = std::mem::replace(&mut self.header.display_name, name.to_owned());
+        if let Err(error) = self.persist(path) {
+            self.header.display_name = previous;
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn workspace_key(&self, id: u64) -> Result<(String, Secret)> {
         let entry = self.body["manifest"]["workspaces"]
             .as_array()

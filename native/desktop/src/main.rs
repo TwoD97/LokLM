@@ -171,6 +171,9 @@ enum Request {
         kind: loklm_core::organizer::Kind,
         input: Value,
     },
+    RenameProfile {
+        name: String,
+    },
     SaveSettings {
         settings: loklm_core::settings::DesktopSettings,
     },
@@ -671,7 +674,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -958,6 +961,11 @@ impl Runtime {
                             Ok(
                                 json!({"organizer":vault.organizer(&ticket)?,"preferences":vault.organizer_preferences(),"epoch":ticket.epoch()}),
                             )
+                        }
+                        Request::RenameProfile { name } => {
+                            live.vault.as_mut().ok_or(Error::Revoked)?
+                                .rename_profile(&name, &self.root.join("loklm.vault"), &ticket)?;
+                            Ok(json!({"status":self.status(&live),"message":"Display name saved."}))
                         }
                         Request::SaveSettings { settings } => {
                             live.vault

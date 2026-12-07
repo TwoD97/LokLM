@@ -1,0 +1,59 @@
+{
+  "sha256": "2cdbbedcfbe135c18a41966148705b57f69578a4dbf3460110c27eb297649a34",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "profile rename validates input and reopens with the trimmed name in German after restart"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 6400,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\profile-ui-r1\\original\\loklm.vault",
+      "dialog": 24840230,
+      "filename_control": 3607306,
+      "open_control": 2165504,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6400,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\profile-ui-r1\\original\\loklm.vault",
+      "dialog": 9963070,
+      "filename_control": 6820002,
+      "open_control": 6293594,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6400,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\profile-ui-r1\\integrated-fixture.md",
+      "dialog": 10028606,
+      "filename_control": 5310312,
+      "open_control": 2296576,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6400,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\profile-ui-r1\\replacement-fixture.md",
+      "dialog": 7538746,
+      "filename_control": 7471816,
+      "open_control": 6424666,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
