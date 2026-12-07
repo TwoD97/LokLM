@@ -74,6 +74,7 @@ def main():
             # time, so the UI check and trunk bundle precede the desktop tests.
             ('ui-clippy', [cargo, 'clippy', '--offline', '--locked', '-p', 'loklm-ui', '--all-targets', '--target', 'wasm32-unknown-unknown', '-j', '1', '--', '-D', 'warnings'], ROOT/'native', frontend_env),
             ('wasm', [shutil.which('trunk'), 'build', '--release', '--offline', '--locked'], ROOT / 'native', frontend_env),
+            ('seed-conversation', [cargo, 'build', *common, '-p', 'loklm-core', '--example', 'seed_translation_conversation'], ROOT, env),
             # Keep the application roots/host dependency features selected. A
             # standalone inference root selects a different bindgen/walkdir
             # graph and needlessly rebuilds the same CUDA backend from scratch.
@@ -113,9 +114,13 @@ def main():
                                      'elapsed_seconds': round(time.monotonic() - phase_start, 3)})
             if child.returncode:
                 raise RuntimeError(f'{name} failed; inspect retained log')
-        built = module.TARGET / 'x86_64-pc-windows-msvc/release/loklm-native.exe'
+        release = module.TARGET / 'x86_64-pc-windows-msvc/release'
+        built = release / 'loklm-native.exe'
         shutil.copyfile(built, output / 'loklm-native.exe')
         report['executable'] = {'path': str(output / 'loklm-native.exe'), 'sha256': sha(built), 'bytes': built.stat().st_size}
+        seeder = output / 'seed-translation-conversation.exe'
+        shutil.copyfile(release / 'examples/seed_translation_conversation.exe', seeder)
+        report['seeder'] = {'path': str(seeder), 'sha256': sha(seeder), 'bytes': seeder.stat().st_size}
         report['dist_sha256'] = {p.name: sha(p) for p in (ROOT / 'native/dist').iterdir() if p.is_file()}
         report['state'] = 'passed'
     except BaseException as exc:

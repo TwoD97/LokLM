@@ -190,3 +190,43 @@ conversation has no assistant message; the panel is compiled and Clippy-clean
 but not UI-tested. Evidence: `evidence/translation-native-20261204`. Positive
 translations and clipboard remain in-page adapters; no model ran and no
 translation quality, GPU or embedding-after-save runtime is claimed.
+
+## Seeded chat panel and German UI acceptance (2026-12-07)
+
+The normal Windows CPU release executable passed all ten phases of
+`normal-translation.mjs` under `supervise-translation.py`. The harness seeds a
+synthetic assistant answer with a citation into a copy of the committed vault
+fixture and verifies the original vault and metadata hashes after the run. The
+seeded answer and its citation persisted across restart.
+
+With the real no-model status, the chat panel shows the readiness hint and
+closes through its own button. With a synthetic readiness flag, the panel shows
+the real blank-request progress event, keeps the selected target after Stop,
+retires the late reply, and renders the subsequent synthetic Markdown result.
+Both renderer requests carry the complete answer and `strip_citations: true`.
+The original chat message retains its citation. The Settings language switch
+updates the workbench, chat action and panel, and the Advanced Translation
+label. The workbench and chat panel default to German after switching to German
+and return to English after switching back.
+
+Rust 1.95.0 built the locked, offline Trunk release bundle from `native` using
+`C:/ltw` and the desktop release executable and fixture seeder using `C:/lth`.
+The initial desktop configuration failed the vendored MSVC CRT guard. Repeating
+the build with `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` passed. The first
+harness attempt reached both new phases and then timed out on the pre-localization
+document picker label. The corrected locator uses the current accessible name.
+The passing run exited in 18.796 seconds with no renderer errors or surviving
+supervisor-owned processes.
+
+Ten core tests (language, Settings, Translation and translated documents),
+31 inference tests and 14 desktop tests passed. Strict Clippy passed for those
+core test targets and the fixture seeder, the WASM UI targets, and the desktop
+and inference targets. Cargo reported the existing vendored llama.cpp warnings.
+The inference Translation example was compile-checked.
+
+The [evidence manifest](evidence/translation-native-20261204-r2/manifest.json)
+records commands, hashes, logs, earlier failures and screenshots. Positive
+translations, the chat panel's loaded-model state, and clipboard responses
+came from in-page adapters. GPU builds and runtime, live model quality,
+model-backed GUI streaming and cancellation, OS clipboard, and saving with a
+loaded embedding model remain unrun.

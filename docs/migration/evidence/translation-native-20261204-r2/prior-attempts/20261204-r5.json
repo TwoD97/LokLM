@@ -1,0 +1,10 @@
+{
+  "error": "Error: expect(locator).toBeEnabled() failed\n\nLocator: getByRole('region', { name: 'Translate', exact: true }).getByRole('button', { name: 'Translate', exact: true })\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.enabled\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Translate', exact: true }).getByRole('button', { name: 'Translate', exact: true })\n",
+  "stack": "Error: expect(locator).toBeEnabled() failed\n\nLocator: getByRole('region', { name: 'Translate', exact: true }).getByRole('button', { name: 'Translate', exact: true })\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.enabled\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Translate', exact: true }).getByRole('button', { name: 'Translate', exact: true })\n\n    at captureRawStack (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright-core@1.60.0\\node_modules\\playwright-core\\lib\\coreBundle.js:3130:17)\n    at callMatcherAsStep (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12873:57)\n    at Object.toBeEnabled (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12863:23)\n    at C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\scripts\\normal-translation.mjs:158:142",
+  "phases": [
+    "chat-translate-panel-no-model-hint-close",
+    "settings-translation-status-not-loaded",
+    "real-empty-progress-target-size-model-readiness-workspace-boundaries"
+  ],
+  "errors": []
+}

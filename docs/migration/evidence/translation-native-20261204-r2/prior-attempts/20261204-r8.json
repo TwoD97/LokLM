@@ -1,0 +1,11 @@
+{
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chat__message-row').filter({ hasText: 'Synthetic translation answer' }).getByRole('button', { name: 'Übersetzen', exact: true })\u001b[22m\n",
+  "stack": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.chat__message-row').filter({ hasText: 'Synthetic translation answer' }).getByRole('button', { name: 'Übersetzen', exact: true })\u001b[22m\n\n    at C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\scripts\\normal-translation.mjs:169:92",
+  "phases": [
+    "chat-translate-panel-no-model-hint-close",
+    "settings-translation-status-not-loaded",
+    "real-empty-progress-target-size-model-readiness-workspace-boundaries",
+    "chat-translate-panel-synthetic-readiness-progress-stop-markdown-result-strip-citations"
+  ],
+  "errors": []
+}

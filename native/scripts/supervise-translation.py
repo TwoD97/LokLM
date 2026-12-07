@@ -19,13 +19,11 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--build', required=True, type=Path)
-    parser.add_argument('--output', required=True, type=Path)
-    args = parser.parse_args()
-    build, output = args.build.absolute(), args.output.absolute()
-    output.mkdir()
+def stage_preview_runtime(build):
+    profile = json.loads((build / 'result.json').read_text(encoding='utf-8'))
+    if (profile.get('features') == ['engine-llama']
+            and 'gpu_backend' in profile and profile['gpu_backend'] is None):
+        return
     package = Path('E:/LokLM-Releases/Windows-CUDA-Preview-20261129')
     manifest = json.loads((package / 'package-report.json').read_text())
     for row in manifest['files']:
@@ -39,6 +37,16 @@ def main():
                 shutil.copyfileobj(src, dst)
         if sha(target) != row['sha256']:
             raise RuntimeError('Runtime DLL does not match accepted preview')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--build', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    args = parser.parse_args()
+    build, output = args.build.absolute(), args.output.absolute()
+    output.mkdir()
+    stage_preview_runtime(build)
     result = {'state': 'starting', 'model_execution': False}
     started = time.monotonic()
     job = k.CreateJobObjectW(None, None)

@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "run_date": "2026-12-07",
+  "model_execution": false,
+  "gpu_backends": {
+    "GGML_CUDA": "OFF",
+    "GGML_HIP": "OFF",
+    "GGML_SYCL": "OFF",
+    "GGML_VULKAN": "OFF"
+  },
+  "checks": [
+    {
+      "name": "trunk",
+      "command_from_native": "trunk build --release --offline --locked",
+      "state": "passed"
+    },
+    {
+      "name": "seed-build",
+      "command_from_native": "cargo +1.95.0 build --offline --locked --release -p loklm-core --example seed_translation_conversation",
+      "state": "passed"
+    },
+    {
+      "name": "desktop-build",
+      "command_from_native": "cargo +1.95.0 build --offline --locked --release -p loklm-native",
+      "state": "passed"
+    },
+    {
+      "name": "core-test",
+      "command_from_native": "cargo +1.95.0 test --offline --locked -p loklm-core --test translation --test translation_documents --test settings --test language",
+      "state": "passed",
+      "test_groups_passed": [
+        2,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "desktop-inference-test",
+      "command_from_native": "cargo +1.95.0 test --offline --locked --release -p loklm-native -p loklm-inference --lib --bin loklm-native",
+      "state": "passed",
+      "test_groups_passed": [
+        31,
+        14
+      ]
+    },
+    {
+      "name": "core-clippy",
+      "command_from_native": "cargo +1.95.0 clippy --offline --locked -p loklm-core --test translation --test translation_documents --test settings --test language --example seed_translation_conversation -- -D warnings",
+      "state": "passed"
+    },
+    {
+      "name": "ui-clippy",
+      "command_from_native": "cargo +1.95.0 clippy --offline --locked -p loklm-ui --all-targets --target wasm32-unknown-unknown -- -D warnings",
+      "state": "passed"
+    },
+    {
+      "name": "desktop-inference-clippy",
+      "command_from_native": "cargo +1.95.0 clippy --offline --locked --release -p loklm-native -p loklm-inference --lib --bin loklm-native -- -D warnings",
+      "state": "passed"
+    },
+    {
+      "name": "inference-example-check",
+      "command_from_native": "cargo +1.95.0 check --offline --locked --release -p loklm-inference --example translation",
+      "state": "passed"
+    }
+  ],
+  "scope": "Real normal backend no-model boundaries, indexed source read, generated document save/restart, chat panel on a seeded synthetic conversation and DE/EN strings. Positive translations, model readiness in the chat panel phase and clipboard are explicit in-page adapters, not model, quality or OS clipboard acceptance.",
+  "unrun": [
+    "model-backed translation quality and GUI streaming",
+    "GPU builds and model cancellation",
+    "OS clipboard",
+    "loaded embedding model on save"
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "39fd3bb9ec6bfa6a412cbd75f811d1c27252df18f1bbc75d5827f043fc9b7394",
+      "bytes": 115
+    },
+    {
+      "path": "build/result.json",
+      "sha256": "eb84b1b10491af35266e02ca8b652f2af5d94af86e1241e67c2eb699efbdb708",
+      "bytes": 3838
+    },
+    {
+      "path": "checks/core-clippy.log",
+      "sha256": "1db52ec59d441e137c1c42a81eec54c86c578cb6380c3ea7f6904c299f65aea7",
+      "bytes": 2693
+    },
+    {
+      "path": "checks/core-test.log",
+      "sha256": "cbef137e0b5de2f3b808f178478d6f6c50d05682be8bf521f91a95bd67b9bc10",
+      "bytes": 4899
+    },
+    {
+      "path": "checks/desktop-build-crt-failure-excerpt.log",
+      "sha256": "49d0fd1877e75911a13a90c38787fd868b2606dfd616a54cd3ba6a2e672c9d32",
+      "bytes": 770
+    },
+    {
+      "path": "checks/desktop-build.log",
+      "sha256": "fc64b589c5a74c30119e0067c6821470b256aaa314fe28e37c4f6fdf042cc24a",
+      "bytes": 1950
+    },
+    {
+      "path": "checks/desktop-inference-clippy.log",
+      "sha256": "1bec2c3092f54d083f33f32cf5044ede02e6f9a6a14cebfa154f9c30cc076e38",
+      "bytes": 8707
+    },
+    {
+      "path": "checks/desktop-inference-test.log",
+      "sha256": "dd63be7dd438ec98b1d74b8358c9ff7e89e75c4dd36fe725cce6541fb69b94de",
+      "bytes": 5626
+    },
+    {
+      "path": "checks/inference-example-check.log",
+      "sha256": "9f87aac3bd48b5694d0935ee41736b1434745aa7b95ccf838d40376f00668f48",
+      "bytes": 2924
+    },
+    {
+      "path": "checks/seed-build.log",
+      "sha256": "866a54f2039af9e80676bff3a4a7546b2810515ba98686c214c87a0c883908d2",
+      "bytes": 3305
+    },
+    {
+      "path": "checks/trunk.log",
+      "sha256": "c5f2d18f37ba3951352905a9d95b23d68e21aca3f9d6bae16ca28ff7e9d3c986",
+      "bytes": 6589
+    },
+    {
+      "path": "checks/ui-clippy.log",
+      "sha256": "ea785367d8e04ce6b6a20d98d6428c8e4b62d9b61ec3d377b95ebfbadbf04b5f",
+      "bytes": 6336
+    },
+    {
+      "path": "prior-attempts/20261204-r4.json",
+      "sha256": "6d3dde6c3079fe6661ec057302d5e67fa567af6ee65c9e2a243aca36f34a564a",
+      "bytes": 1715
+    },
+    {
+      "path": "prior-attempts/20261204-r5.json",
+      "sha256": "2e72bdb1fdd8f60f636cedfb5bcfe9681f2b40cc86e2159af48df74dc1a7e07c",
+      "bytes": 1805
+    },
+    {
+      "path": "prior-attempts/20261204-r6.json",
+      "sha256": "2e72bdb1fdd8f60f636cedfb5bcfe9681f2b40cc86e2159af48df74dc1a7e07c",
+      "bytes": 1805
+    },
+    {
+      "path": "prior-attempts/20261204-r7.json",
+      "sha256": "25e3da1baadabd9d797cb75c9a14a54c6ae7880324f1cd6268830aebe0907de4",
+      "bytes": 2129
+    },
+    {
+      "path": "prior-attempts/20261204-r8.json",
+      "sha256": "6cf5349f901b453a563d540264949a1ac21aa25a0894876860a7e9c9fe33243b",
+      "bytes": 937
+    },
+    {
+      "path": "prior-attempts/acceptance-1.json",
+      "sha256": "7afa68de99296c63a1989815a6d8bd866e16d6928abdef47a8949f41995afca8",
+      "bytes": 828
+    },
+    {
+      "path": "ui/result.json",
+      "sha256": "b60e93cb81e96a8888e5ec27ae7fff964645d001d2c4f578ce834b062bc10be0",
+      "bytes": 1512
+    },
+    {
+      "path": "ui/supervisor.json",
+      "sha256": "7210a124a8c6e1ee9acd6248af5d5b18f1d7cbec3df7dd64023cfb69468a0484",
+      "bytes": 775
+    },
+    {
+      "path": "ui/translation-chat-panel.png",
+      "sha256": "b627fe296718ea5ca7de135ee5cd11d233929fd24b3c1d1b63d99aff3129e769",
+      "bytes": 103312
+    },
+    {
+      "path": "ui/translation-dark.png",
+      "sha256": "1d1d0514c04197fe0176539444718accc1d46e66fa4d7d94d2dadd493669772b",
+      "bytes": 107073
+    },
+    {
+      "path": "ui/translation-german.png",
+      "sha256": "33c7fa786cae1ec516ce321022d567fa16429f1c8fd56e9b825b7095ececf6c7",
+      "bytes": 94897
+    },
+    {
+      "path": "ui/translation-light.png",
+      "sha256": "7e47105fc783f9a151287ffa31b023208a82444d5b1b994951e6ff6a4fcc5d3b",
+      "bytes": 107065
+    }
+  ]
+}

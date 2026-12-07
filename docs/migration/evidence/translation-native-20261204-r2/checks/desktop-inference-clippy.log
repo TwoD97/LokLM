@@ -1,0 +1,245 @@
+    Checking cfg-if v1.0.5
+    Checking windows-link v0.2.1
+    Checking serde_core v1.0.229
+    Checking zerofrom v0.1.8
+    Checking stable_deref_trait v1.2.1
+    Checking typenum v1.20.1
+    Checking memchr v2.8.3
+    Checking writeable v0.6.4
+    Checking getrandom v0.2.17
+    Checking windows-sys v0.61.2
+    Checking litemap v0.8.3
+    Checking yoke v0.8.4
+    Checking rand_core v0.6.4
+    Checking utf_types v1.0.0
+    Checking smallvec v1.16.6
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+    Checking itoa v1.0.19
+    Checking thiserror v2.0.21
+    Checking utf8_iter v1.1.0
+    Checking subtle v2.6.1
+    Checking windows-result v0.4.1
+    Checking windows-strings v0.5.1
+    Checking zmij v1.0.23
+    Checking once_cell v1.21.4
+    Checking icu_properties_data v2.4.0
+    Checking generic-array v0.14.7
+    Checking icu_normalizer_data v2.4.0
+    Checking windows-core v0.62.2
+    Checking aho-corasick v1.1.5
+    Checking equivalent v1.0.3
+    Checking scopeguard v1.2.0
+    Checking hashbrown v0.17.1
+    Checking regex-syntax v0.8.12
+    Checking tinystr v0.8.5
+    Checking potential_utf v0.1.6
+    Checking icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+    Checking crypto-common v0.1.7
+    Checking block-padding v0.3.3
+    Checking indexmap v2.14.2
+    Checking inout v0.1.4
+    Checking windows-threading v0.2.1
+    Checking log v0.4.35
+    Checking cpufeatures v0.2.17
+    Checking cipher v0.4.4
+    Checking windows-future v0.3.2
+    Checking block-buffer v0.10.4
+    Checking serde v1.0.229
+    Checking bitflags v2.13.2
+    Checking serde_json v1.0.154
+    Checking windows-numerics v0.3.1
+    Checking windows-collections v0.3.2
+    Checking raw-window-handle v0.6.2
+    Checking num-conv v0.2.2
+    Checking icu_provider v2.4.0
+    Checking rand_core v0.10.1
+    Checking powerfmt v0.2.1
+    Checking percent-encoding v2.3.2
+    Checking time-core v0.1.9
+    Checking deranged v0.5.9
+    Checking windows v0.62.2
+    Checking form_urlencoded v1.2.2
+    Checking icu_properties v2.4.0
+    Checking regex-automata v0.4.19
+    Checking icu_normalizer v2.4.0
+    Checking digest v0.10.7
+    Checking pin-project-lite v0.2.17
+    Checking bytes v1.12.2
+    Checking alloc-no-stdlib v3.0.0
+    Checking typeid v1.0.3
+    Checking alloc-stdlib v0.3.0
+    Checking getrandom v0.4.3
+    Checking dpi v0.1.2
+    Checking uuid v1.29.3
+    Checking tracing-core v0.1.36
+    Checking quick-xml v0.42.0
+    Checking siphasher v1.0.4
+    Checking time v0.3.55
+    Checking web-time v1.1.0
+    Checking idna_adapter v1.2.2
+    Checking fnv v1.0.7
+    Checking winnow v1.0.5
+    Checking cfb v0.14.0
+    Checking idna v1.1.0
+    Checking tracing v0.1.44
+    Checking url v2.5.8
+    Checking toml_parser v1.1.5+spec-1.1.0
+    Checking phf_shared v0.13.1
+    Checking winapi-util v0.1.11
+    Checking erased-serde v0.4.11
+    Checking regex v1.13.2
+    Checking http v1.5.0
+    Checking same-file v1.0.6
+    Checking brotli-decompressor v6.3.2
+    Checking crossbeam-utils v0.8.23
+    Checking jsonptr v0.7.1
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking serde_spanned v1.1.3
+    Checking windows-version v0.1.7
+    Checking toml_writer v1.2.0+spec-1.1.0
+    Checking base64 v0.23.1
+    Checking tinyvec v1.13.3
+    Checking dunce v1.0.5
+    Checking crossbeam-channel v0.5.17
+    Checking toml v1.2.1+spec-1.1.0
+    Checking json-patch v4.2.0
+    Checking zeroize v1.9.2
+    Checking unicode-normalization v0.1.26
+    Checking parking_lot_core v0.9.12
+    Checking anyhow v1.0.104
+    Checking serde-untagged v0.1.9
+    Checking plist v1.10.4
+    Checking brotli v9.1.3
+    Checking cookie v0.18.2
+    Checking urlpattern v0.6.0
+    Checking walkdir v2.5.0
+    Checking phf v0.13.1
+    Checking zerocopy v0.8.63
+    Checking infer v0.22.0
+    Checking aes v0.8.4
+    Checking serde_with v3.24.0
+    Checking universal-hash v0.5.1
+    Checking lock_api v0.4.14
+    Checking glob v0.3.4
+    Checking semver v1.0.28
+    Checking adler2 v2.0.1
+    Checking foldhash v0.1.5
+    Checking ctor v1.0.14
+    Checking simd-adler32 v0.3.10
+    Checking opaque-debug v0.3.1
+    Checking hashbrown v0.15.5
+    Checking polyval v0.6.2
+    Checking parking_lot v0.12.5
+    Checking miniz_oxide v0.9.1
+    Checking libc v0.2.191
+    Checking crc32fast v1.5.5
+    Checking icu_locale_fallback_data v2.4.0
+    Checking sha2 v0.10.9
+    Checking simdutf8 v0.1.5
+    Checking option-ext v0.2.0
+    Checking zlib-rs v0.6.8
+    Checking core_detect v1.0.0
+    Checking base64ct v1.8.3
+    Checking cpufeatures v0.3.1
+    Checking unicode-segmentation v1.13.3
+    Checking chacha20 v0.10.2
+    Checking password-hash v0.5.0
+    Checking encoding_rs v0.8.44
+    Checking dirs-sys v0.5.0
+    Checking hashlink v0.10.0
+warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead
+   --> crates\inference\vendor\llama-cpp-sys-2-0.1.161\build.rs:694:14
+    |
+694 |             .env()
+    |              ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `llama-cpp-sys-2` (build script) generated 1 warning
+    Checking icu_locale_fallback v2.4.0
+    Checking libsqlite3-sys v0.35.0
+    Checking icu_segmenter_data v2.4.0
+    Checking ghash v0.5.1
+    Checking softbuffer v0.4.8
+    Checking blake2 v0.10.6
+    Checking flate2 v1.1.11
+    Checking keyboard-types v0.8.3
+    Checking ctr v0.9.2
+    Checking aead v0.5.2
+   Compiling loklm-core v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\core)
+    Checking fastrand v2.5.0
+    Checking unicode-bidi v0.3.18
+    Checking fallible-iterator v0.3.0
+    Checking tauri-utils v2.10.4
+    Checking unicode-properties v0.1.5
+    Checking fallible-streaming-iterator v0.1.9
+    Checking pom v1.1.0
+    Checking rusqlite v0.37.0
+    Checking muda v0.20.0
+    Checking stringprep v0.1.5
+    Checking tempfile v3.27.0
+    Checking ppv-lite86 v0.2.21
+    Checking serialize-to-javascript v0.1.2
+    Checking aes-gcm v0.10.3
+    Checking argon2 v0.5.3
+    Checking icu_segmenter v2.4.0
+    Checking dirs v7.0.0
+    Checking rand_chacha v0.3.1
+    Checking num-traits v0.2.19
+    Checking getrandom v0.3.4
+    Checking rand v0.8.8
+    Checking rand v0.10.4
+    Checking window-vibrancy v0.8.1
+    Checking tokio v1.54.1
+    Checking md-5 v0.10.6
+    Checking ecb v0.1.2
+    Checking cbc v0.1.2
+    Checking nom v8.0.0
+    Checking mime v0.3.18
+    Checking weezl v0.1.12
+    Checking ttf-parser v0.25.1
+    Checking hex v0.4.3
+    Checking rangemap v1.8.0
+    Checking base64 v0.22.1
+    Checking enumflags2 v0.7.12
+    Checking euclid v0.20.14
+    Checking llama-cpp-sys-2 v0.1.161 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\inference\vendor\llama-cpp-sys-2-0.1.161)
+    Checking constant_time_eq v0.6.1
+    Checking adobe-cmap-parser v0.4.1
+    Checking type1-encoding-parser v0.1.1
+    Checking typed-path v0.13.0
+    Checking postscript v0.14.1
+    Checking cff-parser v0.2.0
+    Checking llama-cpp-2 v0.1.161 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\inference\vendor\llama-cpp-2-0.1.161)
+   Compiling loklm-native v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\desktop)
+    Checking zip v9.7.0
+warning: variant `Mtmd` is never constructed
+  --> crates\inference\vendor\llama-cpp-2-0.1.161\src\log.rs:75:5
+   |
+71 | pub(super) enum Module {
+   |                 ------ variant in this enum
+...
+75 |     Mtmd,
+   |     ^^^^
+   |
+   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+    Checking rfd v0.17.2
+warning: `llama-cpp-2` (lib) generated 1 warning
+    Checking lopdf v0.42.0
+    Checking pdf-extract v0.12.1
+    Checking webview2-com-sys v0.39.1
+    Checking tao v0.37.3
+    Checking webview2-com v0.39.1
+    Checking loklm-inference v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\inference)
+    Checking loklm-documents v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-translation-parity-20261201\native\crates\documents)
+    Checking wry v0.57.3
+    Checking tauri-runtime v2.12.4
+    Checking tauri-runtime-wry v2.12.5
+    Checking tauri v2.12.7
+    Checking tauri-plugin-fs v2.7.1
+    Checking tauri-plugin-dialog v2.8.4
+    Finished `release` profile [optimized] target(s) in 43.42s
