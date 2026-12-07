@@ -1,0 +1,18 @@
+Verified 876 CUTLASS files, five lockfiles and 7 build sources
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.45
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+   Compiling loklm-mistral-adapter v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-mistral-engine\native\engines\mistral-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.75s
+  Executable unittests src\lib.rs (C:\Users\2D-Base\AppData\Local\LokLM-build-cache\mistral-fb4cdc3-sm120a\target-runtime\debug\deps\loklm_mistral_adapter-ccfadb27f706b30c.exe)
+  Executable tests\contracts.rs (C:\Users\2D-Base\AppData\Local\LokLM-build-cache\mistral-fb4cdc3-sm120a\target-runtime\debug\deps\contracts-13795066a457262e.exe)
+  Executable tests\json_feature_compat.rs (C:\Users\2D-Base\AppData\Local\LokLM-build-cache\mistral-fb4cdc3-sm120a\target-runtime\debug\deps\json_feature_compat-6c2c92d76b41c18d.exe)
+  Executable tests\topology_sdk.rs (C:\Users\2D-Base\AppData\Local\LokLM-build-cache\mistral-fb4cdc3-sm120a\target-runtime\debug\deps\topology_sdk-822085aa62009d69.exe)
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.45
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s

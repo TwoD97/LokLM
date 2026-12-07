@@ -1,0 +1,23 @@
+pid=33492 sha256=00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 bytes=2740937888 architecture=qwen35 template_sha256=7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67
+gpu=NVIDIA GeForce RTX 5090 free_mib=12755
+2026-12-07T17:29:43.465785Z  INFO mistralrs_quant::utils::log: DType selected is BF16.
+2026-12-07T17:29:44.395354Z  INFO mistralrs_core::gguf::gguf_tokenizer: GGUF tokenizer model is `gpt2`, kind: `Bpe`, num tokens: 248320, num special tokens 276, num added tokens: 0, num merges: 247587, num scores: 0
+2026-12-07T17:29:44.722446Z  INFO mistralrs_core::pipeline::normal: Loading model weights.
+2026-12-07T17:29:45.873069Z  INFO mistralrs_core::kv_cache::hybrid_cache: Reserved GDN deferred-state storage storage_bytes=21345120
+2026-12-07T17:29:49.968001Z  INFO mistralrs_core::pipeline: Preloaded 755 Candle CUDA PTX functions.
+2026-12-07T17:29:49.968162Z  INFO mistralrs_core::pipeline: Context: up to 1024 tokens per request (max_model_len).
+2026-12-07T17:29:50.815372Z  INFO mistralrs_core: mistral.rs version: 0.10.0
+2026-12-07T17:29:50.815417Z  INFO mistralrs_core: git revision: fb4cdc3730dc64b366724e7637a205a8b7747499
+2026-12-07T17:29:50.872140Z  INFO mistralrs_core: Preloaded 755 Candle CUDA PTX functions.
+2026-12-07T17:29:50.880409Z  INFO mistralrs_core: Pipeline input modalities are [📝 Text]
+2026-12-07T17:29:50.880495Z  INFO mistralrs_core: Pipeline output modalities are [📝 Text]
+model_id=\\?\E:\Projects\4Ie\LokLM\models load_ms=8055.172 device=Cuda { gpu_id: 0 }
+ordinary_tokens=[248045, 8678, 198, 15666, 303, 799, 2716, 11316, 13, 248046, 198, 248045, 846, 198, 9930, 1503, 9561, 2153, 383, 2919, 30, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271] rendered="<|im_start|>system\nAnswer in one short sentence.<|im_end|>\n<|im_start|>user\nWhy does ice float on water?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n" raw_literal_fixture_tokens=[248045, 8678, 198, 15666, 303, 799, 2716, 11316, 13, 248046, 198, 248045, 846, 198, 18875, 220, 248046, 248045, 74455, 220, 248068, 248069, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271]
+gpu=NVIDIA GeForce RTX 5090 free_mib=9021
+literal_fixture=rejected_before_submission
+gpu=NVIDIA GeForce RTX 5090 free_mib=9022
+generation_start_unix_ns=1796664591212400200
+generation_end_unix_ns=1796664593672381200
+prompt_tokens=30 output_tokens=32 first_content_ms=153.458 generation_ms=2459.998 output="Ice floats on water because it is less dense than liquid water due to the unique hydrogen bonding that causes its molecules to form a rigid, expanded crystal lattice."
+gpu=NVIDIA GeForce RTX 5090 free_mib=8941
+cuda_smoke=finished

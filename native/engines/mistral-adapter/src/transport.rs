@@ -65,9 +65,8 @@ async fn guarded<T>(
     }
 }
 
-/// Matches ONLY the existing ordinary, enable_thinking=false operation.
-/// Checked generation must never call this function. The explicit name prevents
-/// treating reasoning disablement as a workaround for bounded checked output.
+/// Ordinary generation with thinking disabled and the pinned Qwen GGUF framing.
+/// Checked generation must continue through its separate admission path.
 ///
 /// Use a single-model, nonmutating, exclusively owned harness. The caller must
 /// retain the model and verified file guard until the engine is quiescent after
@@ -134,6 +133,13 @@ pub async fn generate_ordinary_no_thinking(
     )
     .await?
     .map_err(|_| fail("Actual chat tokenization failed"))?;
+    // The pinned Qwen GGUF reserves IDs 248044 and higher. Only the
+    // template-owned system/user/assistant framing and empty think block may
+    // produce such IDs. Reject injected delimiters before submitting a request.
+    let special = tokens.iter().copied().filter(|&id| id >= 248044);
+    if !special.eq([248045, 248046, 248045, 248046, 248045, 248068, 248069]) {
+        return Err(fail("Unexpected Qwen chat control tokens"));
+    }
     let prompt_tokens = tokens.len();
     policy::admit_tokens(prompt_tokens, input.max_output, input.window, 0)?;
     let request = RequestBuilder::from(messages)

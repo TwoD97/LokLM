@@ -1,0 +1,40 @@
+Running loklm_mistral_adapter-ccfadb27f706b30c.exe
+
+running 5 tests
+test stream::tests::every_split_hides_private_text_and_partial_delimiters ... ok
+test stream::tests::final_text_omits_reasoning_and_rejects_late_content ... ok
+test stream::tests::result_requires_successful_terminal_and_exact_final_usage ... ok
+test stream::tests::stream_does_not_commit_output_after_revocation_or_callback_failure ... ok
+test transport::tests::cancellation_drops_a_pending_wait_without_gpu_or_model ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+Running contracts-13795066a457262e.exe
+
+running 7 tests
+test checked_preparation_requires_a_bundle_and_live_ticket ... ok
+test checked_preparation_uses_original_ordered_schema_and_rejects_untrusted_envelopes ... ok
+test family_name_or_similar_quant_is_not_baseline_identity ... ok
+test memory_admission_refuses_unknown_stale_wrong_device_and_overflow ... ok
+test token_admission_uses_combined_actual_budget_without_truncation ... ok
+test unsupported_baselines_and_checked_composition_never_admit ... ok
+test vector_domain_never_reuses_llama_or_other_backend_profiles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+Running json_feature_compat-6c2c92d76b41c18d.exe
+
+running 2 tests
+test existing_vector_fingerprint_bytes_are_feature_independent ... ok
+test ordered_schema_and_duplicate_key_rejection_survive_feature_unification ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Running topology_sdk-822085aa62009d69.exe
+
+running 2 tests
+test topology_keeps_range_and_regex_precedence_without_device_initialization ... ok
+test topology_rejects_bad_ranges_regex_and_duplicate_yaml_keys ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

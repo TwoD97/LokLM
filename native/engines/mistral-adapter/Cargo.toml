@@ -26,3 +26,7 @@ candle-core = { version = "=0.11.1", optional = true, default-features = false }
 
 [patch.crates-io]
 serde-saphyr = { path = "vendor/serde-saphyr-0.0.16" }
+
+[[example]]
+name = "cuda_smoke"
+required-features = ["cuda"]

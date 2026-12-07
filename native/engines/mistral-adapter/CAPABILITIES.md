@@ -1,5 +1,13 @@
 # mistral.rs adapter boundary (2026-11-19)
 
+The 2026-12-07 Windows smoke ran ordinary, non-thinking generation on the
+RTX 5090 with the exact Qwen GGUF. The harness verified the GGUF tokenizer
+and template, rejected extra chat-control IDs before submission, and observed
+generation kernels with Nsight Systems. See [the smoke results](CUDA_SMOKE_RESULTS_20261207.txt).
+The table below records the original audit. Production model ownership,
+GGUF embedding and reranking, checked generation, and strict YAML fidelity
+remain open.
+
 This is an experimental, independently rooted engine crate, not an enabled LokLM
 engine or a parity claim. Root and L01 approved this boundary. No desktop, UI,
 core, existing inference/vendor, shared Cargo manifest or lockfile is changed.

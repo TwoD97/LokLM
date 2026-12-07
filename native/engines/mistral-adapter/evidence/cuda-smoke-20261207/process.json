@@ -1,0 +1,8 @@
+{
+  "profiler_exit": 0,
+  "elapsed_seconds": 65.7382399,
+  "peak_working_set_bytes": 4236853248,
+  "sampled_peak_private_bytes": 6028242944,
+  "executable_sha256": "3d6571d01ae4642b38a327e89a39dbb28426ea41250c05177d1594c17653aa9c",
+  "trace_sha256": "08e511d616178215e1c9f94792023f594880cea4394dc90997993364b0677130"
+}

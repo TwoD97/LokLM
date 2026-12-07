@@ -14,7 +14,8 @@ import sys
 import time
 
 ADAPTER = Path(__file__).resolve().parents[1]
-PREVIOUS = Path('C:/Users/denys/AppData/Local/LokLM-build-cache/mistral-fb4cdc3-sm120a/sdk-compile-20261121-continuation2-plan')
+PREVIOUS = (Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData' / 'Local') / 'LokLM-build-cache'
+            / 'mistral-fb4cdc3-sm120a' / 'sdk-compile-20261121-continuation2-plan')
 PINS = {
     'supervise-2700s-proposal.py': 'c521bb27d36c2d66ce1ab3e80b6b1df48e18ded3b37165e83b56a399430d9115',
     'timing_telemetry.py': '25a49843a21bbacae743d211a5f3d5a65ace73c54b16dbff8ca156f4833878d1',
@@ -28,7 +29,11 @@ RUST_COMMIT = '59807616e1fa2540724bfbac14d7976d7e4a3860'
 def pin_compiler():
     # Match the retained target's measured compiler. Never follow moving stable
     # or ask rustup to install/update a toolchain while resuming native caches.
-    binary = Path('C:/Users/denys/.rustup/toolchains') / RUST_VERSION / 'bin'
+    rustc = subprocess.check_output(
+        ['rustup', 'which', '--toolchain', RUST_VERSION, 'rustc'],
+        text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    binary = Path(rustc.strip()).parent
     for name in ('cargo.exe', 'rustc.exe', 'rustdoc.exe'):
         if not (binary / name).is_file():
             raise RuntimeError('Pinned compiler missing: ' + str(binary / name))
@@ -51,6 +56,9 @@ def digest(path):
 
 
 def load_supervisor():
+    if not PREVIOUS.is_dir():
+        raise RuntimeError(f'Retained continuation cache missing at {PREVIOUS}; '
+                           'use build_cuda_smoke.ps1 for a fresh runtime target')
     for name, expected in PINS.items():
         if digest(PREVIOUS / name) != expected:
             raise RuntimeError('Retained compiler evidence changed: ' + name)

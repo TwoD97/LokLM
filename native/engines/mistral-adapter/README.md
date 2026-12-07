@@ -7,7 +7,8 @@ the application and does not implement Model::load or checked generation.
 
 `transport::generate_ordinary_no_thinking` sends actual SDK requests to an already
 loaded, explicitly named model, checks configured GPU device, uses actual
-tokenizer counts, disables silent prompt truncation, bounds ordinary output,
+tokenizer counts and pinned Qwen chat framing, disables silent prompt truncation,
+bounds ordinary output,
 filters private fields, polls Ticket while awaiting responses, and validates
 terminal/usage data. It only represents the original ordinary non-thinking mode;
 it must never replace checked mode. Its execution evidence is explicitly
@@ -25,8 +26,8 @@ Original/patched file hashes and lock differences are under provenance/.
 
 The policy-only adapter now compiles: all 13 tests pass both without extra
 features and with serde_json/preserve_order, and strict all-target Clippy passes.
-The SDK transport remains uncompiled; no backend/GPU initialization or model
-access occurred. The separately locked YAML probes now emit 144 identical
+SDK_LINK_RESULTS_20261202.txt records the linked CUDA SDK and no-device tests.
+The separately locked YAML probes now emit 144 identical
 observations and 57 selected patched-package tests pass, but both strict fidelity
 tests fail on `_10` and trailing-space inputs. See compat/OBSERVATION_RESULTS.md;
 equal defects are not general YAML fidelity or SDK acceptance. VALIDATION.md records exact
@@ -54,11 +55,10 @@ the Cargo dependency build can fail earlier if that host lacks both toolchains.
 
 The SDK wait-cancellation test is `cargo test --offline --locked --no-default-features --features
 cuda --lib transport::tests::cancellation_drops_a_pending_wait_without_gpu_or_model
--j 2`; it builds the GPU library but never initializes a device/model. Runtime
-model commands are deliberately deferred: there is no safe runnable loader or
-telemetry harness in this slice, and inventing a CLI command would imply one.
-L01 must first wire verified local artifact ownership, template fixtures and GPU
-execution observation, then request the serialized baseline evaluation slot.
+-j 2`; it builds the GPU library but never initializes a device/model.
+CUDA_SMOKE_RESULTS_20261207.txt documents the separate Windows RTX 5090
+harness for the pinned local Qwen GGUF, the profiler command, and the remaining
+integration gaps. Run it in the serialized GPU evaluation slot.
 See compat/README.md for scoped YAML evidence and remaining topology/JSON gates.
 
 ## Manual testing

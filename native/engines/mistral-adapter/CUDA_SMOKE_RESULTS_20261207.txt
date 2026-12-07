@@ -1,0 +1,113 @@
+Experimental RTX 5090 ordinary-generation smoke, 2026-12-07
+
+Source base and inputs
+
+This continuation starts at 8baeb1c402b5be583de78e0a52a071fb87254d96.
+SDK_LINK_RESULTS_20261202.txt records the previous link and no-device tests.
+The old account's build directory and retained partial caches are absent on
+this host. The new build target is scoped to the current account under
+%LOCALAPPDATA%/LokLM-build-cache/mistral-fb4cdc3-sm120a/target-runtime.
+The historical receipts retain their original paths.
+
+The locked SDK remains fb4cdc3730dc64b366724e7637a205a8b7747499.
+Cargo.lock SHA-256 is
+afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd.
+All five recorded lock hashes and seven audited build-source hashes match.
+The restored CUTLASS checkout is 7127592069c2fe01b041e174ba4345ef9b279671,
+tree d88924300503de08ec598fa97f977ba036e5b2ae. All 876 files in the prior
+inventory match its exact byte counts and SHA-256 values.
+Rust is 1.95.0 (59807616e1fa2540724bfbac14d7976d7e4a3860)
+and nvcc is CUDA 13.3.73. The target is sm120a.
+The first build was stopped during Candle native compilation to increase
+CUDA compiler concurrency. The continuation reused completed work in the
+same target, with four CUDA workers, one Cargo job, and the same locked
+sources and compiler options.
+The continuation linked the CUDA tests in 48 minutes 36 seconds and built the
+smoke executable in a further 14.25 seconds. Four linked binaries ran
+sequentially and all 16 tests passed without a model or device. Both Q4_K
+objects and the core GDN object contain sm_120a cubins. The Candle quantized
+PTX reports version 9.3 and target sm_120a.
+
+The local Qwen3.5-4B-Q4_K_M.gguf is 2,740,937,888 bytes with exact SHA-256
+00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4.
+The harness repeats both checks on the caller's file and keeps a Windows
+read guard. The profiler launcher keeps a second guard through process exit.
+
+Scope
+
+The experimental harness requests CUDA ordinal zero, disables automatic
+device mapping and prefix cache, and uses one sequence, a 512-token window,
+32 output tokens, and deterministic sampling. The SDK opens the local GGUF
+with Hugging Face offline mode and no token source. The transport admits
+the exact Qwen framing and rejects additional reserved token IDs before
+submission. Literal special-token preservation remains an integration gap.
+
+The first device run loaded the exact model and passed the tokenizer,
+chat-template, and reserved-delimiter checks. It failed during the first
+completion step. The pinned SDK cache requested 542 slots after a
+30-token prompt, exceeding the configured 512-slot limit. The harness
+now allows a 1,024-token SDK cache limit while keeping the adapter's
+512-token request window. The build remains locked to the same SDK.
+
+RTX 5090 rerun
+
+The rerun completed and the adapter returned this answer to
+"Why does ice float on water?"
+
+  Ice floats on water because it is less dense than liquid water due to the
+  unique hydrogen bonding that causes its molecules to form a rigid,
+  expanded crystal lattice.
+
+The pinned GGUF supplied the BPE tokenizer and embedded chat template.
+The SDK reported 248,320 vocabulary entries and 276 special tokens. The
+ordinary fixture rendered the system and user roles and the assistant prefix
+with a closed, empty think block. The thinking fixture ended with an open
+think block. EOS, padding, role, and thinking tokens matched their expected
+GGUF IDs and were skipped by special-token filtering during detokenization.
+Literal role and think tags introduced four additional control IDs in raw
+SDK chat tokenization. The adapter rejected that fixture before submission.
+The successful request used 30 prompt and 32 output tokens.
+
+The RTX 5090 was CUDA ordinal zero, compute capability 12.0, driver 621.47.
+Nsight Systems 2026.1.3 recorded 24,529 CUDA kernels from the smoke process.
+24,164 ran within the request's generation timestamps and were attributed
+to the RTX 5090, including Q4_K and Q6_K BF16 matvec and Qwen GDN decode
+recurrence. The traced device allocation peak was 3,370,845,232 bytes
+(3.14 GiB). The process peak working set was 4,236,853,248 bytes (3.95 GiB)
+and sampled peak private memory was 6,028,242,944 bytes (5.61 GiB).
+Whole-device memory was 18,503 MiB at the start, peaked at 23,247 MiB,
+and ended at 19,327 MiB. Darner was independently active, so these
+whole-device values and elapsed times include shared-device effects.
+
+SDK model load took 8.055 s, first visible content arrived after 153.458 ms,
+and the complete adapter request took 2.460 s under profiling. The host
+profiler run took 65.738 s including the debug-build file hash, model load,
+requests, and trace export. Both the smoke and profiler processes exited.
+The coordinator was notified that the GPU was released for integrated E2E.
+
+The build receipts, no-device tests, first failure, successful runtime
+output, per-kernel counts, and sampled memory are under
+evidence/cuda-smoke-20261207. The raw Nsight report and SQLite export are
+retained locally under artifacts/cuda-smoke-20261207-r2 with their SHA-256
+identities recorded in the evidence directory.
+
+GGUF BGE and Qwen embeddings and the BGE reranker remain unsupported.
+Checked generation still requires the private 128-token reasoning phase,
+verified closure, and post-closure grammar transition that the pinned SDK
+cannot compose. The YAML strict-fidelity failures on _10 and trailing spaces
+remain open. This branch is an experimental engine slice.
+
+Reproduction
+
+1. Restore the locked Cargo source cache with `cargo +1.95.0 fetch --locked`
+   and prepare the sparse CUTLASS checkout from CUTLASS_SOURCE_PLAN.md under
+   the current-account cache at cudaforge/git/checkouts/cutlass-7127592069c2fe01.
+2. From this adapter, run
+   `pwsh -NoProfile -File scripts/build_cuda_smoke.ps1 -CudaWorkers 4`.
+   It verifies the previous source inventory and builds the locked offline
+   CUDA tests and smoke executable.
+3. During the reserved RTX 5090 window, run
+   `pwsh -NoProfile -File scripts/profile_cuda_smoke.ps1 -Model <local-gguf>
+   -Nsight <nsys.exe> -Output <fresh-directory>`.
+   Inspect the runtime log, the CUDA kernel summary, GPU memory samples,
+   process peak working set and raw Nsight capture.

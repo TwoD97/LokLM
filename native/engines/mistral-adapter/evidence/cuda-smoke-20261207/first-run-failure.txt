@@ -1,0 +1,7 @@
+pid=7000 sha256=00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 bytes=2740937888 architecture=qwen35 template_sha256=7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67
+model_id=\\?\E:\Projects\4Ie\LokLM\models load_ms=36114.173 device=Cuda { gpu_id: 0 }
+ordinary_tokens=[248045, 8678, 198, 15666, 303, 799, 2716, 11316, 13, 248046, 198, 248045, 846, 198, 9930, 1503, 9561, 2153, 383, 2919, 30, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271] rendered="<|im_start|>system\nAnswer in one short sentence.<|im_end|>\n<|im_start|>user\nWhy does ice float on water?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n" raw_literal_fixture_tokens=[248045, 8678, 198, 15666, 303, 799, 2716, 11316, 13, 248046, 198, 248045, 846, 198, 18875, 220, 248046, 248045, 74455, 220, 248068, 248069, 13, 248046, 198, 248045, 74455, 198, 248068, 271, 248069, 271]
+literal_fixture=rejected_before_submission
+generation_start_unix_ns=1796664402349817600
+2026-12-07T17:26:42.472901Z ERROR mistralrs_core::engine: completion step - Model failed with error: kv-cache: requested capacity (542) above max seq len (512)
+Error: Invalid("mistral returned a non-stream or failed response")

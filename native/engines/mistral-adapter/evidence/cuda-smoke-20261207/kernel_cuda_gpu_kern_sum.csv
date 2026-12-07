@@ -1,0 +1,58 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+22.2,20970585,683,30703.6,13152.0,2624,2579983,121946.1,mmvq_gguf_q6_k_bf16_plain_cuda1
+20.4,19272830,992,19428.3,17889.0,16704,597131,24420.4,mmvq_gguf_q4_k_bf16_fused_glu_cuda1
+12.9,12240339,1798,6807.8,5120.0,2240,434920,11771.1,mmvq_gguf_q4_k_bf16_plain_cuda1
+12.8,12111335,1488,8139.3,9296.5,5376,305990,9802.3,mmvq_gguf_q5_k_bf16_plain_cuda1
+4.2,3976503,5488,724.6,704.0,672,4769,94.8,mmvq_gguf_quantize_q8_1_bf16
+3.4,3238782,2048,1581.4,1536.0,1472,2592,102.8,"void add_rms_norm_vec8_kernel<__nv_bfloat16>(const T1 *, const T1 *, const T1 *, T1 *, T1 *, int, float)"
+2.9,2771801,744,3725.5,3648.0,3424,5216,212.9,"void gdn_decode_recurrence_kernel_value_major<__nv_bfloat16, float, (int)4>(const T1 *, const T1 *, const T1 *, const float *, const float *, T2 *, T1 *, int, int, int, int, long long, long long, long long, long long, const int *)"
+2.3,2149927,131,16411.7,14720.0,3776,307398,34236.1,"void mul_mat_q<(ggml_type)12, (int)32, (bool)0>(const char *, const int *, const int *, const int *, void *, float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, ggml_type, uint3)"
+2.2,2072391,768,2698.4,2688.0,2400,3392,120.1,"void gdn_rmsnorm_gated_warp_kernel<__nv_bfloat16, (int)128, (int)8>(const T1 *, const T1 *, const T1 *, T1 *, int, int, int, long long, long long, long long, long long, long long, long long, float, int)"
+2.2,2066312,2600,794.7,736.0,608,4640,169.6,copy2d_bf16
+1.9,1813245,1488,1218.6,1184.0,1120,1856,92.4,mmvq_gguf_q8_0_bf16_plain_cuda1
+1.3,1225301,536,2286.0,1984.0,1760,6720,563.5,ucopy_bf16
+1.2,1124150,93,12087.6,11841.0,11296,16961,969.9,mmvq_gguf_q4_k_bf16_fused_qkv_cuda1
+1.0,973651,744,1308.7,1280.0,1152,2208,119.3,"void causal_conv1d_update_width4_kernel<__nv_bfloat16>(const T1 *, const T1 *, T1 *, T1 *, int, int, long long, long long, long long, const int *)"
+1.0,929522,48,19365.0,19329.0,19232,19744,91.0,"void mul_mat_q_stream_k_fixup<(ggml_type)8, (int)32, (bool)1>(const int *, const int *, void *, ggml_type, float *, uint3, int, int, int, uint3, int, uint3, int, uint3)"
+0.8,802827,768,1045.3,928.0,832,2080,190.6,"gdn_flush_deferred_state_value_major_128_kernel(float *, const unsigned int *, const float *, const float *, const float *, const unsigned int *, int, int, int, int, int)"
+0.7,705132,320,2203.5,832.0,736,8576,2568.9,cast_bf16_f32
+0.6,571369,48,11903.5,11824.5,8512,15520,2853.4,"void mul_mat_q<(ggml_type)13, (int)32, (bool)0>(const char *, const int *, const int *, const int *, void *, float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, ggml_type, uint3)"
+0.5,502093,131,3832.8,3361.0,3168,6336,729.1,"void mul_mat_q_stream_k_fixup<(ggml_type)12, (int)32, (bool)0>(const int *, const int *, void *, ggml_type, float *, uint3, int, int, int, uint3, int, uint3, int, uint3)"
+0.5,501806,256,1960.2,1952.0,1760,2848,140.9,"void qk_rms_norm_rope_kernel<__nv_bfloat16, (bool)1>(const T1 *, const T1 *, const T1 *, const T1 *, const T1 *, const T1 *, T1 *, T1 *, long long, long long, long long, long long, long long, long long, long long, long long, int, int, int, int, int, int, int, float, float, bool)"
+0.5,474499,768,617.8,576.0,544,1504,79.5,"gdn_deferred_cursor_clear_kernel(unsigned int *, const unsigned int *, int, int)"
+0.5,472555,320,1476.7,1472.0,1088,2272,178.6,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)6, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)"
+0.4,390316,24,16263.2,16272.0,15937,16640,170.6,"void gated_delta_rule_recurrence_kernel_vmajor_grouped<float, (int)2, (int)4>(const float *, const float *, const float *, const float *, const float *, T1 *, float *, int, const int *, int)"
+0.4,377378,21,17970.4,21568.0,4480,24256,7722.5,"void mul_mat_q<(ggml_type)14, (int)32, (bool)0>(const char *, const int *, const int *, const int *, void *, float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, ggml_type, uint3)"
+0.4,368070,411,895.5,800.0,544,3744,337.6,cast_f32_bf16
+0.4,344231,256,1344.7,1344.0,1088,2272,85.9,softmax_f32
+0.3,286531,256,1119.3,1120.0,1024,1472,62.6,"void fused_glu_kernel_vec4<__nv_bfloat16, unsigned long long>(const T1 *, const T1 *, T2 *, unsigned int, unsigned int, unsigned int, unsigned long long, int)"
+0.2,196231,48,4088.1,4464.0,3392,6657,673.0,"void mul_mat_q_stream_k_fixup<(ggml_type)13, (int)32, (bool)0>(const int *, const int *, void *, ggml_type, float *, uint3, int, int, int, uint3, int, uint3, int, uint3)"
+0.2,186179,128,1454.5,1440.0,1312,2528,183.0,"void gemv2T_kernel_val<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (int)128, (int)16, (int)4, (int)4, (bool)0, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13, T6, T6)"
+0.2,147172,48,3066.1,3008.5,2912,3456,136.8,"void mul_mat_q<(ggml_type)8, (int)32, (bool)1>(const char *, const int *, const int *, const int *, void *, float *, uint3, int, int, int, int, int, uint3, uint3, int, int, int, uint3, uint3, int, int, int, ggml_type, uint3)"
+0.1,134978,248,544.3,544.0,416,1120,72.6,"apply_causal_mask_f32_kernel(float *, int, int, int, int, int)"
+0.1,114850,125,918.8,928.0,640,1120,48.7,"void quantize_mmq_q8_1<__nv_bfloat16, (mmq_q8_1_ds_layout)1>(const T1 *, const int *, void *, long long, long long, long long, long long, long long, int, int)"
+0.1,101890,21,4851.9,4640.0,4448,5696,451.8,"void mul_mat_q_stream_k_fixup<(ggml_type)14, (int)32, (bool)0>(const int *, const int *, void *, ggml_type, float *, uint3, int, int, int, uint3, int, uint3, int, uint3)"
+0.1,87427,32,2732.1,2752.0,672,3104,392.8,rmsnorm_bf16
+0.1,80577,24,3357.4,3264.0,3040,6112,606.1,"void causal_conv1d_full_width4_tiled_kernel<__nv_bfloat16, (int)64>(const T1 *, const T1 *, const T1 *, T1 *, int, int, int, long long, long long, long long, const int *)"
+0.1,79650,105,758.6,704.0,576,2304,222.3,affine_f32
+0.1,71042,24,2960.1,2976.0,2816,3168,92.5,"void gdn_prepare_recurrence_kernel<__nv_bfloat16, float>(const T1 *, const T1 *, const T1 *, const float *, const float *, T2 *, T2 *, T2 *, float *, float *, int, int, int, int, int, int, int, int)"
+0.1,65313,32,2041.0,1920.0,1760,3200,327.2,"void <unnamed>::gather_rows<(int)13, __nv_bfloat16>(<unnamed>::GatherArgs, int)"
+0.1,64099,89,720.2,704.0,544,992,82.2,affine_bf16
+0.1,57121,32,1785.0,1920.0,1216,2528,330.7,"std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)5, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>, float>>(T13)"
+0.1,56290,32,1759.1,1728.0,1664,2880,207.6,"void top1_large_stage1<float, (bool)0, (bool)0>(const T1 *, float *, unsigned int *, float *, int, int, const float *)"
+0.1,54977,32,1718.0,1696.0,1505,1888,71.0,"void top1_large_stage2_f32_packed<(bool)0>(const float *, const unsigned int *, float *, unsigned int *, int)"
+0.1,48193,24,2008.0,1984.0,1952,2369,81.5,copy2d_f32
+0.0,46880,48,976.7,800.0,736,1536,310.0,copy2d_u32
+0.0,46752,53,882.1,896.0,576,1056,80.0,"void quantize_mmq_q8_1<__nv_bfloat16, (mmq_q8_1_ds_layout)0>(const T1 *, const int *, void *, long long, long long, long long, long long, long long, int, int)"
+0.0,34144,24,1422.7,1376.0,1344,1504,62.6,"void save_conv_state_kernel<__nv_bfloat16>(const T1 *, const T1 *, T1 *, int, int, int, int, long long, long long, long long, const int *)"
+0.0,32772,32,1024.1,1024.0,960,1408,77.9,"void rope_sincos_positions_kernel<__nv_bfloat16>(const unsigned int *, const float *, T1 *, T1 *, int, long long)"
+0.0,25824,16,1614.0,1568.0,1504,2336,195.5,void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align2>(T1::Params)
+0.0,23296,16,1456.0,1440.0,1376,1536,58.4,"void quantize_mmq_q8_1_glu<__nv_bfloat16, (mmq_q8_1_ds_layout)1>(const T1 *, const T1 *, const int *, void *, long long, long long, long long, int, int)"
+0.0,22816,16,1426.0,1440.0,1120,1728,124.2,"void quantize_mmq_q8_1_glu<__nv_bfloat16, (mmq_q8_1_ds_layout)0>(const T1 *, const T1 *, const int *, void *, long long, long long, long long, int, int)"
+0.0,21952,8,2744.0,2720.0,2656,2912,83.4,badd_bf16
+0.0,20832,8,2604.0,2480.0,2432,3520,370.8,void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align2>(T1::Params)
+0.0,19200,24,800.0,800.0,704,896,37.7,ulog_f32
+0.0,12160,8,1520.0,1472.0,1408,1888,151.1,void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_32x1_nn_align2>(T1::Params)
+0.0,3840,2,1920.0,1920.0,1856,1984,90.5,"void gemmSN_NN_kernel<float, (int)256, (int)4, (int)2, (int)8, (int)2, (int)4, (bool)0, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<const __nv_bfloat16>, cublasGemvTensorStridedBatched<__nv_bfloat16>>(cublasGemmSmallNParams<T9, T10, T11, T1>)"
+0.0,2528,1,2528.0,2528.0,2528,2528,0.0,where_u8_bf16
+0.0,608,1,608.0,608.0,608,608,0.0,const_set_f32

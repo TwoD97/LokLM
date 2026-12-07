@@ -1,0 +1,10 @@
+{
+  "sample_count": 240,
+  "device_used_mib_initial": 18503,
+  "device_used_mib_end": 19327,
+  "device_used_mib_min": 18503.0,
+  "device_used_mib_max": 23247.0,
+  "cuda_smoke_processes_remaining": 0,
+  "nsys_processes_remaining": 0,
+  "trace_sqlite_sha256": "8300f4b96a2e54311a4e65234adc010a979b2dc7e828e7072bd224967282c960"
+}

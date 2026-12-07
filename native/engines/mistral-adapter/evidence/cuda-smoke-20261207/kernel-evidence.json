@@ -1,0 +1,235 @@
+{
+  "pid": 33492,
+  "global_pid": 282036879228928,
+  "devices": [
+    {
+      "id": 0,
+      "name": "NVIDIA GeForce RTX 5090",
+      "busLocation": "0000:01:00.0",
+      "computeMajor": 12,
+      "computeMinor": 0,
+      "kernel_launches": 24529
+    }
+  ],
+  "generation_start_ns_from_trace_epoch": 51108007100,
+  "generation_end_ns_from_trace_epoch": 53567988100,
+  "generation_kernel_launches": 24164,
+  "generation_kernels": [
+    {
+      "kernel": "mmvq_gguf_q6_k_bf16_plain_cuda1",
+      "launches": 683,
+      "duration_ns": 20970585
+    },
+    {
+      "kernel": "mmvq_gguf_q4_k_bf16_fused_glu_cuda1",
+      "launches": 992,
+      "duration_ns": 19272830
+    },
+    {
+      "kernel": "mmvq_gguf_q4_k_bf16_plain_cuda1",
+      "launches": 1798,
+      "duration_ns": 12240339
+    },
+    {
+      "kernel": "mmvq_gguf_q5_k_bf16_plain_cuda1",
+      "launches": 1488,
+      "duration_ns": 12111335
+    },
+    {
+      "kernel": "mmvq_gguf_quantize_q8_1_bf16",
+      "launches": 5488,
+      "duration_ns": 3976503
+    },
+    {
+      "kernel": "mul_mat_q",
+      "launches": 248,
+      "duration_ns": 3245846
+    },
+    {
+      "kernel": "add_rms_norm_vec8_kernel",
+      "launches": 2048,
+      "duration_ns": 3238782
+    },
+    {
+      "kernel": "gdn_decode_recurrence_kernel_value_major",
+      "launches": 744,
+      "duration_ns": 2771801
+    },
+    {
+      "kernel": "gdn_rmsnorm_gated_warp_kernel",
+      "launches": 768,
+      "duration_ns": 2072391
+    },
+    {
+      "kernel": "copy2d_bf16",
+      "launches": 2600,
+      "duration_ns": 2066312
+    },
+    {
+      "kernel": "mmvq_gguf_q8_0_bf16_plain_cuda1",
+      "launches": 1488,
+      "duration_ns": 1813245
+    },
+    {
+      "kernel": "mul_mat_q_stream_k_fixup",
+      "launches": 248,
+      "duration_ns": 1729736
+    },
+    {
+      "kernel": "ucopy_bf16",
+      "launches": 536,
+      "duration_ns": 1225301
+    },
+    {
+      "kernel": "mmvq_gguf_q4_k_bf16_fused_qkv_cuda1",
+      "launches": 93,
+      "duration_ns": 1124150
+    },
+    {
+      "kernel": "causal_conv1d_update_width4_kernel",
+      "launches": 744,
+      "duration_ns": 973651
+    },
+    {
+      "kernel": "gdn_flush_deferred_state_value_major_128_kernel",
+      "launches": 768,
+      "duration_ns": 802827
+    },
+    {
+      "kernel": "cast_bf16_f32",
+      "launches": 320,
+      "duration_ns": 705132
+    },
+    {
+      "kernel": "kernel",
+      "launches": 352,
+      "duration_ns": 529676
+    },
+    {
+      "kernel": "qk_rms_norm_rope_kernel",
+      "launches": 256,
+      "duration_ns": 501806
+    },
+    {
+      "kernel": "gdn_deferred_cursor_clear_kernel",
+      "launches": 768,
+      "duration_ns": 474499
+    },
+    {
+      "kernel": "gated_delta_rule_recurrence_kernel_vmajor_grouped",
+      "launches": 24,
+      "duration_ns": 390316
+    },
+    {
+      "kernel": "softmax_f32",
+      "launches": 256,
+      "duration_ns": 344231
+    },
+    {
+      "kernel": "fused_glu_kernel_vec4",
+      "launches": 256,
+      "duration_ns": 286531
+    },
+    {
+      "kernel": "cast_f32_bf16",
+      "launches": 282,
+      "duration_ns": 258597
+    },
+    {
+      "kernel": "gemv2T_kernel_val",
+      "launches": 128,
+      "duration_ns": 186179
+    },
+    {
+      "kernel": "quantize_mmq_q8_1",
+      "launches": 178,
+      "duration_ns": 161602
+    },
+    {
+      "kernel": "apply_causal_mask_f32_kernel",
+      "launches": 248,
+      "duration_ns": 134978
+    },
+    {
+      "kernel": "rmsnorm_bf16",
+      "launches": 32,
+      "duration_ns": 87427
+    },
+    {
+      "kernel": "causal_conv1d_full_width4_tiled_kernel",
+      "launches": 24,
+      "duration_ns": 80577
+    },
+    {
+      "kernel": "gdn_prepare_recurrence_kernel",
+      "launches": 24,
+      "duration_ns": 71042
+    },
+    {
+      "kernel": "gather_rows",
+      "launches": 32,
+      "duration_ns": 65313
+    },
+    {
+      "kernel": "Kernel2",
+      "launches": 32,
+      "duration_ns": 58816
+    },
+    {
+      "kernel": "top1_large_stage1",
+      "launches": 32,
+      "duration_ns": 56290
+    },
+    {
+      "kernel": "top1_large_stage2_f32_packed",
+      "launches": 32,
+      "duration_ns": 54977
+    },
+    {
+      "kernel": "copy2d_f32",
+      "launches": 24,
+      "duration_ns": 48193
+    },
+    {
+      "kernel": "quantize_mmq_q8_1_glu",
+      "launches": 32,
+      "duration_ns": 46112
+    },
+    {
+      "kernel": "save_conv_state_kernel",
+      "launches": 24,
+      "duration_ns": 34144
+    },
+    {
+      "kernel": "rope_sincos_positions_kernel",
+      "launches": 32,
+      "duration_ns": 32772
+    },
+    {
+      "kernel": "copy2d_u32",
+      "launches": 24,
+      "duration_ns": 27008
+    },
+    {
+      "kernel": "badd_bf16",
+      "launches": 8,
+      "duration_ns": 21952
+    },
+    {
+      "kernel": "affine_bf16",
+      "launches": 8,
+      "duration_ns": 6592
+    },
+    {
+      "kernel": "where_u8_bf16",
+      "launches": 1,
+      "duration_ns": 2528
+    },
+    {
+      "kernel": "const_set_f32",
+      "launches": 1,
+      "duration_ns": 608
+    }
+  ],
+  "peak_traced_device_allocation_bytes": 3370845232
+}

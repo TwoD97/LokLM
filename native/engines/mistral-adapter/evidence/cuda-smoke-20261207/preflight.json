@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-07T16:34:33.9662552Z",
+  "source_base": "8baeb1c402b5be583de78e0a52a071fb87254d96",
+  "model": {
+    "path": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+    "bytes": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "architecture": "qwen35",
+    "gguf_version": 3,
+    "tensors": 426,
+    "eos_token_id": 248046,
+    "padding_token_id": 248055,
+    "template_sha256": "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67"
+  },
+  "compiler": {
+    "rustc_verbose": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "nvcc_verbose": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Tue_Jun__9_14:30:19_Pacific_Daylight_Time_2026\nCuda compilation tools, release 13.3, V13.3.73\nBuild cuda_13.3.r13.3/compiler.38244171_0",
+    "compute_cap": "120a",
+    "nvcc_append_flags": "-Xcompiler=/Zc:preprocessor --verbose"
+  },
+  "locked": {
+    "Cargo.lock": "afa542061d1c748ef57ce34e592a8d812ee4f977e078f872c13fb4aaaa8ba4dd",
+    "vendor/serde-saphyr-0.0.16/Cargo.lock": "3f5dc00665159514d85e261836cb510579952a4aecbbe9dd5a0ba416233bed9d",
+    "compat/baseline/Cargo.lock": "28bda18007839b1591eb9209e2e9282f73b18613f4ba3199f1d2e37ca76e755e",
+    "compat/patched/Cargo.lock": "aa59069338b96a5c01dc8daa2467898c36cc1d3791c35a4e61ec14b459b7108b",
+    "compat/upstream-tests/Cargo.lock": "707ab1c76858fdd9399c0719c34de6faaa06d2e0c2ec482b8c7d07277a3a453c"
+  },
+  "cutlass": {
+    "head": "7127592069c2fe01b041e174ba4345ef9b279671",
+    "tree": "d88924300503de08ec598fa97f977ba036e5b2ae",
+    "matched_files": 876,
+    "matched_bytes": 27093911,
+    "inventory_sha256": "90f5b4e7bf4d3eed8e5e8e2d91eca9336ecbc5f5fc6b7db02fbd9cee11c9535e"
+  },
+  "audited_build_sources": 7
+}

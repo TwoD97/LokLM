@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-07T16:49:30.8689755Z",
+  "mistral_q4k": {
+    "name": "mmq_instance_q4_k-65fe87826831146a.o",
+    "sha256": "62e63ea2342f4c6a46beefd9aba1777a36ad55d5fc8c561d2497c81aa4359102",
+    "cuobjdump": "ELF file    1: mmq_instance_q4_k-65fe87826831146a.1.sm_120a.cubin"
+  },
+  "candle_q4k": {
+    "name": "mmq_instance_q4_k-d5cc79b5a51515fc.o",
+    "sha256": "40ca20184c99ce4311c6c97b9483f179a7d9cb2e0a7586b7534b58c8624a261e",
+    "cuobjdump": "ELF file    1: mmq_instance_q4_k-d5cc79b5a51515fc.1.sm_120a.cubin"
+  },
+  "candle_quantized_ptx": {
+    "directives": [
+      ".version 9.3",
+      ".target sm_120a"
+    ],
+    "sha256": "9062da830f173f8290fdd0e883e965042150ecb2e00cb6d9d53ac90a355508c4"
+  },
+  "mistral_quant_archive": {
+    "name": "mistralrsquant.lib",
+    "sha256": "cf9c0472c1785370cf64a876445673e7ea9bacd5a2b2f2c85f325c7599bc5e25",
+    "bytes": 124858182
+  },
+  "mistral_quant_objects": 61,
+  "gdn": {
+    "name": "gdn-e24d001ddcbbacdf.o",
+    "sha256": "6695851bcf028b4c2673b7ec27474a99d607826ad36d35a5dc7f3fe4c6def39d",
+    "cuobjdump": "ELF file    1: gdn-e24d001ddcbbacdf.1.sm_120a.cubin"
+  },
+  "mistral_core_archive": {
+    "name": "mistralrscuda.lib",
+    "sha256": "e2bacd6b9526f9631ad2597fef63d410339eb1e63163b1b95a95fc8ace5c2a44",
+    "bytes": 12348966
+  }
+}
