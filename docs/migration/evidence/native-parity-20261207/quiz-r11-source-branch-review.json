@@ -1,0 +1,251 @@
+{
+  "scope": "Manual source review of every stem, all four choices, selected key, explanation, citations, language, and duplicate fact within each deck. Automated checks confirm captured citation text and digest provenance.",
+  "source_sha256": {
+    "preflight.json": "689a4c5adcc07a36fbef8535f739c22b7b63f65b076df76794f8de6d6864e5f3",
+    "release.json": "a3bb3891e9df99df2f05a6039b36428e3678fd45b3d3287d11a6fd04c63efb21",
+    "supervisor.json": "7348dc1b32225f885d03c117511f73efa880918e652b75ae3c02b6d7a11209d2",
+    "ui/generation-2.json": "f29dbfa9957b0732b10317a363e07432a5126f291a4d66969a62a8c9c789f539",
+    "ui/generation-3.json": "dda568f1d7a7e22335ea83b134adb1edd37a0ae3c3babccb32bf05713fe97d2e",
+    "ui/generation-4.json": "b2b343f1989826cb88c326aa32d3c2a27cafa214f2fec9266eecb9eeb65d1219",
+    "ui/generation-5.json": "2ca08833910fae1c11574278b6926851e2804321fbfb2c775b07292b4307b513",
+    "ui/generation-6.json": "0ffa323e4f553425d5c44e2f1a1a25294f9d896ac3a108fa3442338ff17efdb9",
+    "ui/load-model.json": "ccbbad3e801e4bfc6f4a1d6af35916c892ea644de6c94914329a35a4173e4c2f",
+    "ui/picker.json": "5d11ab41728b7eeff54586fba0b61198845001708248235d2dd675bb722e670e",
+    "ui/quality-review-de.json": "5e48643145216e3b9d935bb05a6345705528a0c49ce14bc5e69e0783ede58d46",
+    "ui/quality-review-en-to-de.json": "fad3d078952c0a98acaa39afadac046e28ed4f59b909654709d6971131b336bc",
+    "ui/quality-review-en.json": "c7768cd86688d1b52897e8e26fb056e69e8d2627144e3ab61cff9aed15ec0ea0",
+    "ui/result.json": "8a6941300cca72666aba59d9d3f7a97f85c48685144e42c71990bf494c6366b8",
+    "ui/score-de.json": "4657eca388f71037d574b8cc28b0324119fbd634f9064d3486989872c1881ede",
+    "ui/score-en-to-de.json": "8b3c54974ee021b6f21d45d4823356cf1374b7817d57e500fa7738fa1e9fb1ee",
+    "ui/score-en.json": "b15ba0514ceac94c968b566150accce11f15255e14f95c7d80884487877a927d",
+    "ui/source-de.json": "1379e5b3a04c45cf16ff6507439cc0463e19e1cbe2266d7d2bd84564a2b4304f",
+    "ui/source-en.json": "bc5e8be4d23518c4037471d4295230e82a3ff56e57521c9d8623bbc589d55a25"
+  },
+  "summary": {
+    "questions": 10,
+    "language_correct": 10,
+    "fully_grounded": 10,
+    "accepted": 10
+  },
+  "cases": [
+    {
+      "case": "en",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "auto",
+      "deck_language": "en",
+      "questions": 6,
+      "language_correct": 6,
+      "fully_grounded": 6,
+      "accepted": 6,
+      "items": [
+        {
+          "question_id": 4,
+          "tested_fact": "start_monday",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Monday",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Monday alone matches the stated start. Tuesday is the review day and the remaining weekdays do not match."
+        },
+        {
+          "question_id": 5,
+          "tested_fact": "coordinator_mira",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Mira",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Mira is the uniquely supported coordinator. LokLM, Alice and Bob are ungrounded distractors."
+        },
+        {
+          "question_id": 6,
+          "tested_fact": "review_tuesday",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "Tuesday",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Tuesday alone matches the review. The localized explanation states the day without inventing a purpose or participants."
+        },
+        {
+          "question_id": 7,
+          "tested_fact": "delivery_friday",
+          "unique_supported_choice_index": 2,
+          "model_correct_index": 2,
+          "selected_answer": "Friday",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Friday is the stated delivery weekday and only matching choice. The stem uses date where weekday is more precise."
+        },
+        {
+          "question_id": 8,
+          "tested_fact": "room_204",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Room 204",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Room 204 is the stated team meeting location and the only supported choice."
+        },
+        {
+          "question_id": 9,
+          "tested_fact": "budget_700",
+          "unique_supported_choice_index": 2,
+          "model_correct_index": 2,
+          "selected_answer": "700 euros",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "700 euros is the only supported amount. The explanation accurately restates the budget."
+        }
+      ]
+    },
+    {
+      "case": "de",
+      "app_language": "de",
+      "source_language": "de",
+      "requested_language": "auto",
+      "deck_language": "de",
+      "questions": 2,
+      "language_correct": 2,
+      "fully_grounded": 2,
+      "accepted": 2,
+      "items": [
+        {
+          "question_id": 10,
+          "tested_fact": "coordinator_jan",
+          "unique_supported_choice_index": 1,
+          "model_correct_index": 1,
+          "selected_answer": "Jan",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            4
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Jan alone is named coordinator. Anna, Lisa and Markus are ungrounded distractors."
+        },
+        {
+          "question_id": 11,
+          "tested_fact": "room_305",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Raum 305",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            4
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Room 305 alone matches the source. The explanation names that room without adding a claim."
+        }
+      ]
+    },
+    {
+      "case": "en-to-de",
+      "app_language": "de",
+      "source_language": "en",
+      "requested_language": "de",
+      "deck_language": "de",
+      "questions": 2,
+      "language_correct": 2,
+      "fully_grounded": 2,
+      "accepted": 2,
+      "items": [
+        {
+          "question_id": 12,
+          "tested_fact": "coordinator_mira",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Mira",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Mira is the only supported coordinator and the explanation is German. LokLM, the user and unknown are weak but unambiguous distractors."
+        },
+        {
+          "question_id": 13,
+          "tested_fact": "start_monday",
+          "unique_supported_choice_index": 0,
+          "model_correct_index": 0,
+          "selected_answer": "Montag",
+          "stem_supported": true,
+          "explanation_and_selected_answer_supported": true,
+          "cited_chunk_ids": [
+            3
+          ],
+          "all_citations_match_captured_source": true,
+          "all_text_in_deck_language": true,
+          "duplicate_fact_within_deck": false,
+          "fully_grounded": true,
+          "accepted": true,
+          "finding": "Monday is the only supported start day and the explanation preserves it in German."
+        }
+      ]
+    }
+  ]
+}

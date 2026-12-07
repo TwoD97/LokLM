@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "phases": [
+    "real-seeded-get-start-incomplete-foreign-scope-rejection",
+    "real-practice-keyboard-source-mapping-score-idempotence",
+    "real-test-back-edit-complete-submit-results-history",
+    "actual-committed-finish-held-response-lock-retirement",
+    "real-create-estimate-model-readiness-failure-retry-delete",
+    "real-restart-completed-receipts-delete-cascade"
+  ],
+  "errors": [],
+  "languageCases": [
+    {
+      "appLanguage": "de",
+      "requestedLanguage": "auto",
+      "deckLanguage": "en"
+    },
+    {
+      "appLanguage": "de",
+      "requestedLanguage": "de",
+      "deckLanguage": "de"
+    }
+  ],
+  "executable": {
+    "sha256": "a24f7af0d12e8890781f49e9601e7203bbfe8fb7eff8a952438a90d5e0b8f798"
+  },
+  "scope": "Real seeded encrypted persistence and play/score/restart; model/GPU generation and quality remain untested. Response hold delays real committed output only.",
+  "fixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "dff7c06e469c192ec2cf189b0b5646574a76d62ff018a3b181889a1720ed5da9"
+  ]
+}
