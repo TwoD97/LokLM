@@ -1,0 +1,55 @@
+{
+  "source_commit": "538520401b2b22c0ddbdda7f2d64531f515d14ad",
+  "state": "passed",
+  "source_unchanged": true,
+  "normal_executable": true,
+  "features": [
+    "gpu-cuda"
+  ],
+  "model_execution": false,
+  "owned_processes_after_cleanup": 0,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "cmake_configuration": [
+    "CMAKE_CUDA_ARCHITECTURES:UNINITIALIZED=120a-real",
+    "CMAKE_MSVC_RUNTIME_LIBRARY:UNINITIALIZED=MultiThreadedDLL",
+    "GGML_CUDA:BOOL=ON",
+    "GGML_VULKAN:BOOL=OFF"
+  ],
+  "executable": {
+    "path": "C:\\nic\\cuda\\loklm-native.exe",
+    "sha256": "17450f37e66fa2b0f9dfb29ce23e98c058f8847c0137dad25282e705b586313a",
+    "bytes": 57227264
+  },
+  "runtime_dlls": [
+    {
+      "path": "C:\\nic\\cuda\\cublas64_13.dll",
+      "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+      "bytes": 51870320
+    },
+    {
+      "path": "C:\\nic\\cuda\\cublasLt64_13.dll",
+      "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+      "bytes": 460301424
+    },
+    {
+      "path": "C:\\nic\\cuda\\msvcp140.dll",
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "bytes": 557728
+    },
+    {
+      "path": "C:\\nic\\cuda\\vcruntime140.dll",
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "bytes": 124544
+    },
+    {
+      "path": "C:\\nic\\cuda\\vcruntime140_1.dll",
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+      "bytes": 49792
+    }
+  ],
+  "hashed_input_count": 2453,
+  "full_manifest": {
+    "path": "C:\\nic\\cuda\\result.json",
+    "sha256": "8822f1b53e61ba9c5f3bb74710c0eb1d7c2fa7fe7126e6e8db2dae8dc40c59bc"
+  }
+}

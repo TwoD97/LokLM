@@ -1,0 +1,52 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35230.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\nic\cuda\loklm-native.exe
+
+File Type: EXECUTABLE IMAGE
+
+  Image has the following dependencies:
+
+    bcryptprimitives.dll
+    ntdll.dll
+    kernel32.dll
+    shell32.dll
+    combase.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    user32.dll
+    oleaut32.dll
+    ole32.dll
+    comctl32.dll
+    shlwapi.dll
+    gdi32.dll
+    imm32.dll
+    advapi32.dll
+    dwmapi.dll
+    api-ms-win-core-winrt-error-l1-1-0.dll
+    ADVAPI32.dll
+    cublas64_13.dll
+    bcrypt.dll
+    KERNEL32.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-convert-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-environment-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-time-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+    api-ms-win-crt-utility-l1-1-0.dll
+    MSVCP140.dll
+
+  Summary
+
+       F0000 .data
+        1000 .nvFatBi
+     125E000 .nv_fatb
+       B0000 .pdata
+      C94000 .rdata
+       11000 .reloc
+        4000 .rsrc
+     16C5000 .text
