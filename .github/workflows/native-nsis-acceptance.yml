@@ -80,13 +80,12 @@ jobs:
           $report = Get-Content C:/nci/installer-report.json -Raw | ConvertFrom-Json
           if (!$report.bundled -or $report.sourceCommit -ne $env:GITHUB_SHA) { throw 'Bundle provenance differs' }
           if ((Get-FileHash -LiteralPath $report.installer.path).Hash -ne $report.installer.sha256) { throw 'Installer hash differs' }
-          $install = 'C:
-ciinstalled'
+          $install = [IO.Path]::GetFullPath('C:/nci/installed')
           if (Test-Path $install) { throw 'Expected a fresh installation directory' }
           $installer = Start-Process -FilePath $report.installer.path -ArgumentList @('/S', '/NS', "/D=$install") -PassThru -WindowStyle Hidden
           if (!$installer.WaitForExit(480000)) { $installer.Kill(); throw 'Detached installer did not finish in eight minutes' }
           if ($installer.ExitCode -ne 0) { throw "NSIS exited $($installer.ExitCode)" }
-          $key = 'HKCU:SoftwareMicrosoftWindowsCurrentVersionUninstallLokLM Native Preview'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LokLM Native Preview'
           if (!(Test-Path $key)) { throw 'Expected per-user uninstall registration' }
       - name: Check installed desktop and OCR
         run: |
