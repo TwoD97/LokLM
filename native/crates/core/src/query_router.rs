@@ -1,5 +1,82 @@
 //! Bilingual literal routing and retrieval breadth from the original QA router.
 
+/// Use recent user turns only when they materially strengthen the scoped BM25
+/// signal. The returned string is for retrieval, not the conversation prompt.
+pub fn contextualize(
+    history: &[crate::qa::HistoryMessage],
+    query: &str,
+    mut score: impl FnMut(&str) -> crate::Result<f64>,
+) -> crate::Result<String> {
+    use std::sync::LazyLock;
+    static DEFINITIONS: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)^(was (ist|sind|war|waren)|wer (ist|sind|war)|what(?:'s| is| are| was| were)|who(?:'s| is| are)|define|definiere)\b").unwrap()
+    });
+    static COMPARISONS: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\b(unterschied\w*|vergleich\w*|verglichen|gegen[üu]ber|gegenteil|difference|differs?|different|compared?|comparison|contrast)\b").unwrap()
+    });
+    let query = query.trim();
+    if DEFINITIONS.is_match(query) && !COMPARISONS.is_match(query) {
+        return Ok(query.to_owned());
+    }
+    let mut subjects = Vec::new();
+    for turn in history
+        .iter()
+        .rev()
+        .filter(|turn| matches!(turn.role, crate::qa::Role::User))
+        .take(2)
+    {
+        let subject = turn.content.trim();
+        if !subject.is_empty() && !subjects.contains(&subject) {
+            subjects.push(subject);
+        }
+    }
+    if subjects.is_empty() {
+        return Ok(query.to_owned());
+    }
+    let enriched = subjects
+        .into_iter()
+        .rev()
+        .chain([query])
+        .flat_map(str::split_whitespace)
+        .collect::<Vec<_>>()
+        .join(" ");
+    let bare = score(query)?;
+    let anchored = score(&enriched)?;
+    Ok(if anchored > bare.max(1e-6) * 2.0 {
+        enriched
+    } else {
+        query.to_owned()
+    })
+}
+
+#[test]
+fn scoped_signal_uses_only_recent_user_anchors_and_keeps_standalone_questions() {
+    use crate::qa::{HistoryMessage, Role};
+    let history = [
+        HistoryMessage {
+            role: Role::User,
+            content: "When is the lantern event?".into(),
+        },
+        HistoryMessage {
+            role: Role::Assistant,
+            content: "Unverified station".into(),
+        },
+    ];
+    let score = |query: &str| Ok(if query.contains("lantern") { 3.0 } else { 0.0 });
+    assert_eq!(
+        contextualize(&history, "And the cost?", score).unwrap(),
+        "When is the lantern event? And the cost?"
+    );
+    assert_eq!(
+        contextualize(&history, "What is Berlin?", score).unwrap(),
+        "What is Berlin?"
+    );
+    assert_eq!(
+        contextualize(&history, "And the cost?", |_| Ok(0.0)).unwrap(),
+        "And the cost?"
+    );
+}
+
 const TITLE_STOPWORDS: &[&str] = &[
     "the",
     "a",

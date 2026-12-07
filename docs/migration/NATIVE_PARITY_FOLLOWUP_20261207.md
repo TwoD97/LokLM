@@ -111,3 +111,7 @@ node native/scripts/native-integration.mjs C:\nic\cuda-r11-expand\loklm-native.e
 ```
 
 The remaining product gaps include advanced provider and on-demand model settings, follow-up query contextualization and broader retrieval calibration, codebase directory rules, v4 PGlite archive export, full PDF form and outline support, microphone capture and audio queuing, broader UI localization and Profile settings, installer sidecar provisioning and non-Windows acceptance. Broader real-model quality, more varied document and conversation fixtures, and speaker-label accuracy also need validation.
+
+## Scoped follow-up retrieval
+
+The native retrieval route now uses the original two-turn BM25 signal on the active source selection before lexical search, embedding and reranking. It keeps the typed question for the chat prompt and history, ignores assistant text as an anchor, and preserves standalone definitional queries. The normal Windows CPU fixture reached generation readiness for an otherwise unanchored follow-up and refused an unrelated standalone question. Model-backed quality on this changed route still needs an assigned device run. [Desktop receipt](evidence/native-parity-20261207/cpu-contextual-followup.json)

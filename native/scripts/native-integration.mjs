@@ -674,6 +674,22 @@ try {
       phases.push('scoped corpus answer and readable source citation restored after restart')
     }
     phases.push('conversation source scope and preferences restored after restart')
+    if (process.env.LOKLM_CONTEXTUALIZE === '1') {
+      await label('Answer language').selectOption('en')
+      const send = async query => {
+        await label('Message').fill(query)
+        await click('Send')
+      }
+      const alert = page.locator('.native-feedback [role=alert]')
+      await send('Violet source')
+      await expect(alert).toContainText('Load the Qwen3.5-4B answer model')
+      await send('And the cost?')
+      await expect(alert).toContainText('Load the Qwen3.5-4B answer model')
+      await send('What is Zqxvh?')
+      await expect(page.locator('.chat__message-row.bubble--assistant .native-message-content').last())
+        .toContainText('enough information to answer')
+      phases.push('scoped contextual follow-up reaches generation readiness and standalone topic refuses cleanly')
+    }
     await click('Library')
   }
   await click('replacement-fixture.md')

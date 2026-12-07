@@ -1688,7 +1688,15 @@ impl Runtime {
                                     .store
                                     .as_ref()
                                     .ok_or(Error::Invalid("Select a workspace".into()))?;
-                                let lexical = store.search_scoped(&query, 16, search_scope, &ticket)?;
+                                let retrieval_query = if summary.is_none() {
+                                    router::contextualize(&history, &query, |probe| {
+                                        store.search_scoped(probe, 1, search_scope, &ticket)
+                                            .map(|hits| hits.first().map_or(0.0, |hit| hit.score))
+                                    })?
+                                } else {
+                                    query.clone()
+                                };
+                                let lexical = store.search_scoped(&retrieval_query, 16, search_scope, &ticket)?;
                                 let mut hits = lexical.clone();
                                 let mut mode = "lexical";
                                 if let Some(model) = &live.embedder {
@@ -1704,7 +1712,7 @@ impl Runtime {
                                                 .into(),
                                         ));
                                     }
-                                    let vector = model.embed(&query, true, false, &ticket)?;
+                                    let vector = model.embed(&retrieval_query, true, false, &ticket)?;
                                     let dense = store.dense_scoped(
                                         &vector,
                                         &fingerprint,
@@ -1738,7 +1746,7 @@ impl Runtime {
                                 {
                                     let documents =
                                         hits.iter().map(|h| h.text.clone()).collect::<Vec<_>>();
-                                    let scores = reranker.rerank(&query, &documents, &ticket)?;
+                                    let scores = reranker.rerank(&retrieval_query, &documents, &ticket)?;
                                     for (hit, score) in hits.iter_mut().zip(scores) {
                                         hit.score = score;
                                     }
