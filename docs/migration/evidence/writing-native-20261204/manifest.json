@@ -14,12 +14,12 @@
     "sha256": "9379dbce66f5f7c6df66c34b864966fc21d10080e5ae16eb224b633a3bc0a5e4",
     "bytes": 56647168
   },
-  "gpu_runtime_state": "blocked_before_model_load",
+  "gpu_runtime_state": "smoke_passed_quality_review_pending",
   "screenshots_manually_inspected": [
     "ui/writing-light.png",
     "ui/writing-dark.png"
   ],
-  "gpu_rewrites_recorded": 0,
+  "gpu_rewrites_recorded": 12,
   "normal_ui_passed": true,
   "real_os_clipboard": {
     "webviewRejected": true,
@@ -31,7 +31,7 @@
   "full_parity": false,
   "source_harness_sha256": {
     "native/scripts/build-notes-preview.py": "50a8ba4830d127edb8c34ec59656b1c350932a173644a9401b8ede1b166738b1",
-    "native/scripts/validate-writing-gpu.py": "b62ea367b9b4903d9be4d6eaec6ca23eb595ff54f06c6077beb850619117306e",
+    "native/scripts/validate-writing-gpu.py": "22c5338e0f9874ba76d6bc46b1095dcb4bc12364693473d8df9c4aa060be0185",
     "native/scripts/normal-writing.mjs": "192977254ee982b30a44d786bcd3e36c6ce9ac98ddbf59b45aeaf4d77e24680a",
     "native/scripts/writing_cuda.py": "553396a52dd0fd132fe83fe1adb3083b8a20090b793630b4a7cab88e5dde2553"
   },
@@ -102,6 +102,31 @@
       "sha256": "0ea59a220fb3e3c010c74a7b7adeb6e35e372d0cfc875ef42ef44a8e8a819aa9"
     },
     {
+      "path": "gpu/build.log",
+      "bytes": 857,
+      "sha256": "c7b353cd7e1229ab847a75a8b53b03e53099ca30c0308b475da42cdaf4250cae"
+    },
+    {
+      "path": "gpu/clippy.log",
+      "bytes": 857,
+      "sha256": "a4f6bf5634e889741a72e8644506366eb67ecd88fed86cf31b8b315b3fcde909"
+    },
+    {
+      "path": "gpu/quality-review.json",
+      "bytes": 11043,
+      "sha256": "f5219dd1408ceabf44907fc38366bee9ae8b19e4c2e1e24c749e1885b9ca5953"
+    },
+    {
+      "path": "gpu/result.json",
+      "bytes": 28178,
+      "sha256": "3030474050bd86db41ec4c1feffbf7197c5e6499f102d08f553965cfa3566eb8"
+    },
+    {
+      "path": "gpu/runtime.log",
+      "bytes": 11411,
+      "sha256": "c58ea2bf9a27e3887748fe77fd25b5f3c7ec637f4a045cd4f471d6dd052d439e"
+    },
+    {
       "path": "gpu-preflight/build.log",
       "bytes": 988,
       "sha256": "de014c143df0af91f3d26536fdb7a9a29f903ef98e56a2275069594274128d79"
@@ -115,6 +140,16 @@
       "path": "gpu-preflight/result.json",
       "bytes": 11912,
       "sha256": "3e1cc4ab5b5d834358a89727cefb044cb050b70d7bffc4b3ff6f4103a73e155b"
+    },
+    {
+      "path": "gpu-preflight-console/result.json",
+      "bytes": 13100,
+      "sha256": "7d7f99bb261e6a1275b3854a379cfd589adefb986353ebbae43255de82e22911"
+    },
+    {
+      "path": "gpu-preflight-ollama/result.json",
+      "bytes": 11914,
+      "sha256": "dea48594fed386c2c2288abe47559feb04a6bbefa84bb96a9d5f1ee4ec2340ff"
     },
     {
       "path": "ui/output.log",
@@ -151,5 +186,8 @@
       "bytes": 544,
       "sha256": "1295e419fce131d3063e3dc6f68dc418259e8dfce52c7b87b4df8b9ac6baaf34"
     }
-  ]
+  ],
+  "gpu_quality_review_completed": true,
+  "exact_matches_to_20261201_utf8_outputs": 12,
+  "gpu_output_language_mismatches": 0
 }

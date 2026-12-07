@@ -268,16 +268,31 @@ request unchanged and verified the Windows Unicode clipboard contents by
 hash, including the whitespace, line break and emoji. The remaining positive
 Writing samples in that UI check were adapter responses.
 
-The separate CUDA Writing example compiled and passed strict Clippy. Its
-first runtime preflight measured 10,059 MiB free on the RTX 5090 at 100%
-utilization, below the supervisor's 12 GiB minimum. The preflight stopped
-before loading the model. The twelve English-baseline rewrites and the
-comparison to the 2026-12-01 case review remain pending.
+The first CUDA example preflight measured 10,059 MiB free on the RTX 5090
+at 100% utilization and stopped before model load. After GPU scheduling was
+confirmed, the existing process check also rejected an idle Ollama listener.
+The revised preflight retains the 12 GiB minimum and other workload checks.
+It now verifies the listener PID, checks for model-runner child processes and
+GPU engine activity, and requires an empty model inventory from the local
+Ollama instance. Windows' console host is included in the GPU engine check.
 
-The English standard session prompt explicitly requires English output, while
-the Writing instruction for detected German explicitly requires German.
-That conflict exists before a model is loaded. A runtime result is needed to
-measure how often it changes the output language on these samples.
+The pinned Qwen3.5-4B example then completed all twelve rewrites on the
+RTX 5090 with 33 requested layers and the English standard session prompt.
+Cancellation took 172 ms, lock revocation took 176 ms, and a clean request
+succeeded afterward. All owned processes exited. The desktop fixture UI
+language was German, while the separate inference example used the English
+prompt that an English app baseline would select.
+
+The English session prompt requires English, and the detected German rewrite
+instruction requires German. All six German samples still returned German
+and all six English samples returned English. All twelve results exactly
+matched the prior UTF-8 runtime output and preserved the meeting ID, weekday,
+time and instruction to bring the report. English Concise returned its source
+unchanged, German Concise switched to formal address, and German Expand
+introduced unsupported details and a grammatical error. These three quality
+issues recurred under the agreed prompt policy. The per-case evidence records
+the two historical digest discrepancies alongside the exact UTF-8 comparison.
+[Per-case review](evidence/writing-native-20261204/gpu/quality-review.json)
 
 Positive-model IPC in the normal desktop, inheritance after a live chat turn,
 on-demand readiness, broader quality and validation on the GTX 1080 Ti remain

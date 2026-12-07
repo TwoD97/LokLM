@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
+from urllib.request import ProxyHandler, build_opener
 from writing_cuda import PACKAGE, configure
 from pinned_rust import configure as pinned_rust
 
@@ -18,6 +19,55 @@ from job_api import C, EXTENDED, active, checked, k, memory, n
 def sha(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def check_windows_workloads(report):
+    result = subprocess.run(
+        ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', r"""
+$ErrorActionPreference = 'Stop'
+$processes = @(Get-CimInstance Win32_Process)
+$ollama = @($processes | Where-Object Name -eq 'ollama.exe')
+$other = @($processes | Where-Object {
+    $_.Name -match '^(ollama_llama_server|llama-server|vllm|loklm-native|writing)\.exe$' -or
+    ($_.Name -match '^python(w)?\.exe$' -and $_.CommandLine -match 'train_lora|recover_deltanet|hf_runner|vllm')
+})
+$ids = @($ollama | ForEach-Object ProcessId)
+$listeners = @()
+$engines = @()
+$children = @()
+if ($ids.Count) {
+    $listeners = @(Get-NetTCPConnection -LocalPort 11434 -State Listen | ForEach-Object OwningProcess)
+    $childProcesses = @($processes | Where-Object ParentProcessId -In $ids)
+    $children = @($childProcesses | Where-Object Name -ne 'conhost.exe' | ForEach-Object ProcessId)
+    $gpuPids = $ids + @($childProcesses | ForEach-Object ProcessId)
+    $engines = @(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine |
+        Where-Object { $_.Name -match '^pid_(\d+)_' -and [int]$Matches[1] -in $gpuPids -and $_.UtilizationPercentage -gt 0 } |
+        Select-Object Name,UtilizationPercentage)
+}
+@{other = $other.Count; ollama_pids = $ids; listener_pids = $listeners;
+  ollama_child_pids = $children; active_ollama_gpu_engines = $engines} | ConvertTo-Json -Compress
+"""],
+        capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    if result.returncode:
+        raise RuntimeError('Windows process or GPU engine inventory failed')
+    inventory = json.loads(result.stdout)
+    report['windows_model_workload_preflight'] = inventory
+    if inventory['other']:
+        raise RuntimeError('Another known model workload exists')
+    if not inventory['ollama_pids']:
+        return
+    if (set(inventory['listener_pids']) != set(inventory['ollama_pids'])
+            or inventory['ollama_child_pids'] or inventory['active_ollama_gpu_engines']):
+        raise RuntimeError('Could not establish that local Ollama is idle')
+    with build_opener(ProxyHandler({})).open('http://127.0.0.1:11434/api/ps', timeout=3) as response:
+        models = json.load(response)['models']
+    if not isinstance(models, list):
+        raise RuntimeError('Malformed local Ollama model inventory')
+    inventory['loaded_ollama_models'] = len(models)
+    if models:
+        raise RuntimeError('Local Ollama has loaded models')
+
 
 
 def main():
@@ -89,16 +139,6 @@ def main():
                 # Registry identity/admission is separately validated by the loader.
                 if capacity.returncode or len(rows) != 1 or len(rows[0]) != 4 or int(rows[0][2]) < 12288:
                     raise RuntimeError('Need one inventoried GPU with at least 12 GiB free VRAM')
-                workload = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
-                    "@(Get-CimInstance Win32_Process | Where-Object { "
-                    "$_.Name -match '^(ollama|llama-server|vllm|loklm-native|writing)\\.exe$' -or "
-                    "($_.Name -match '^python(w)?\\.exe$' -and $_.CommandLine -match "
-                    "'train_lora|recover_deltanet|hf_runner|vllm') }).Count"],
-                    capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
-                if workload.returncode or workload.stdout.strip() != '0':
-                    raise RuntimeError('Another known model workload exists or process check failed')
-                report['known_windows_model_workloads'] = 0
-                report['exclusive_gpu_performance_measurement'] = False
                 wsl = subprocess.run(['wsl.exe', '-e', 'pgrep', '-af',
                     'training[.]train_lora|training[.]macro_v3[.]recover_deltanet|training[.]eval[.]hf_runner'],
                     capture_output=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -118,6 +158,7 @@ def main():
                         dlls.append(row)
                 report.update(executable=dict(path=str(executable), sha256=sha(executable), bytes=executable.stat().st_size), dlls=dlls)
                 command = [str(executable), str(args.model), str(args.registry_index), '33']
+                check_windows_workloads(report)
                 report['model_execution'] = True
             else:
                 command = next(command for name, command in commands if name == phase)

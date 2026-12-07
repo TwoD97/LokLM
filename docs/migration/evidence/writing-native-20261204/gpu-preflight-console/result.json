@@ -1,0 +1,214 @@
+{
+  "state": "failed",
+  "model_execution": false,
+  "phases": [
+    {
+      "name": "clippy",
+      "argv": [
+        "C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "-p",
+        "loklm-native",
+        "-p",
+        "loklm-inference",
+        "--no-default-features",
+        "--features",
+        "loklm-native/gpu-cuda",
+        "--bin",
+        "loklm-native",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "--example",
+        "writing",
+        "-j",
+        "1",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.766
+    },
+    {
+      "name": "build",
+      "argv": [
+        "C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe",
+        "build",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "-p",
+        "loklm-native",
+        "-p",
+        "loklm-inference",
+        "--no-default-features",
+        "--features",
+        "loklm-native/gpu-cuda",
+        "--bin",
+        "loklm-native",
+        "--target",
+        "x86_64-pc-windows-msvc",
+        "--release",
+        "--example",
+        "writing",
+        "-j",
+        "1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.015
+    }
+  ],
+  "source_sha256": {
+    "native\\Cargo.lock": "c78eb94b0b77c478d08df9e4e823a8ce5716c539e0b3cc16776e7f77b5a9a30c",
+    "native\\Cargo.toml": "1763b3ff2dd0688da1099ab5ac272c62e121c6817eaa46ae55f1b4aa5ec9036f",
+    "native\\index.html": "fbfc4ae6a33ee1853b79cf50ea0cf719098173c198a884c8d417ba5466e60ee4",
+    "native\\style.css": "3c74d85a67bf013b615489b583fc5bd44d7a26db00be36c1d9367656664cf4ee",
+    "native\\crates\\core\\Cargo.toml": "54e6990ac571244f5507ed8c6bfbd50505c55dfff0b2385705ba3df02d66bf36",
+    "native\\crates\\inference\\Cargo.toml": "cd627a94e5b7c2d01b3d23e41f46ab10465a2ecfab4dbca89e3a0afc6677647a",
+    "native\\desktop\\Cargo.toml": "e9a07503bc257edd949d1dedcf709f65ff786df73c8b8348008166582e01a400",
+    "native\\crates\\ui\\src\\answer_parts.rs": "74741d24e50b7614f79548714c26dbd71343f7efb44ac866ad5547c650e76de7",
+    "native\\crates\\ui\\src\\calendar.rs": "7baeaa00fa18316b25aa9b617f1b4fada32a19f779ccf59e02650007ac655be2",
+    "native\\crates\\ui\\src\\lib.rs": "94bc96f0b0df0cf2292ff5e667da1414dec2bc4bee0aca0723003ff5e0e1aa76",
+    "native\\crates\\ui\\src\\main.rs": "d3b0451d73e1f0bf3ca809fdba31be47b14a00c757ccbb475e9272b9154ab07a",
+    "native\\crates\\ui\\src\\markdown.rs": "7914801cc33a1e422bac270e79f6ec29a94da3e63a361362a752bf1d001126d6",
+    "native\\crates\\ui\\src\\notes.rs": "d8658617e1f39e1834cfd38584c1629d9ce840be9c911a495004abfb8cb665ce",
+    "native\\crates\\ui\\src\\organizer_dates.rs": "b81f36960cd56885e86062d516e3819afc175972d75430a339bfc5ae4632994e",
+    "native\\crates\\ui\\src\\reader.rs": "d1158a23eb4dcdf11fb1b52925858522b0360be952dc9d84ae0f45fbae45e6d1",
+    "native\\crates\\ui\\src\\tasks.rs": "6959f229acd9e441f78c101a865563fe8a79834f7229651ff862173b1ea516b6",
+    "native\\crates\\ui\\src\\views.rs": "eaba609c3ff63e980690984e4a321663d486f7d1207444e3ed490e17c08431d7",
+    "native\\crates\\ui\\src\\writing.rs": "c02375c8650c898a4174d53e3e64044e01b4fa57bb20d7e530d6dcfdadd79321",
+    "native\\crates\\ui\\src\\writing_text.rs": "034577d2cb1a0ed5c3684cd2d8f6f9fc9540fd8614cab85b9c4ff30b05c2dbb2",
+    "native\\crates\\ui\\tests\\writing_text.rs": "27532662f16b9bc398474e52bd64bbaab3fbfd2f6d7256d197f9a2215188d4f5",
+    "native\\crates\\ui\\Cargo.toml": "647e666e925e34863c9d23a135b499edd033ba592002fc1ebe0c509a792e8868",
+    "native\\crates\\core\\src\\answer_format.rs": "7e444488f36338dadc4171f7cb164e06658c05f5896de6afbdb55ef2aa8b1ed8",
+    "native\\crates\\core\\src\\checked_answer.rs": "f9eb27b4aa4491fc5bf6b38c61e2c59b8370a6372859f45e538a1def85ff9fc1",
+    "native\\crates\\core\\src\\chunking.rs": "1bd79ca227849321033cb3d8b33381bc1496f6b1e16e944e4ecaca6dc752c623",
+    "native\\crates\\core\\src\\citation_markers.rs": "c3c079d70b4ed3b071f639f6787031f2c564dbd857da305f5c8f5f9483c765d4",
+    "native\\crates\\core\\src\\comparison_answer.rs": "6ffb330d241e2dcd7dc8c65f8238f378cd99ab49d505696305eeab2b9b3f5cff",
+    "native\\crates\\core\\src\\conflict_summary.rs": "3d555f28c592e5b7fc706d8f4966bdf93522fc0f99e3535be6fcb94749c85354",
+    "native\\crates\\core\\src\\context_budget.rs": "621b9e1813eeba027bd1d81adc68e974a7a0572bdb16eb14a4e4c4711ecb0626",
+    "native\\crates\\core\\src\\conversations.rs": "6ae811406cf08ace758577c7c15aa75ba41d34c1065aadc78a39dc77fdaa338c",
+    "native\\crates\\core\\src\\crypto.rs": "8aa8ff15bc9b8d0de28e9333c1560198646fc699bbe2ae5b04791419ff68017d",
+    "native\\crates\\core\\src\\language.rs": "34f7546dff9ed9a665a1af2462d3ad44132c39b65e78d003bf06d4d717ce6924",
+    "native\\crates\\core\\src\\lib.rs": "79c698b702c1bebc37b67d126bfd25998f06647ec779479c3a2befeab02cdb74",
+    "native\\crates\\core\\src\\migration.rs": "eb178034393bc66e8ac1bd99453f04360c6ac62bcb3f6c23fec9f7bb39f295e7",
+    "native\\crates\\core\\src\\models.rs": "675ae630e514ae6d95d99e6840662f34a50b0445a071cb84dda026bd7301f5b0",
+    "native\\crates\\core\\src\\ordered_json.rs": "71eb8375be8a0ef9e1174eb1123c8318be87f1ae885c425b043218cb5c8caede",
+    "native\\crates\\core\\src\\organizer.rs": "53d99f03c8a6a1ac49e246cbd55db2da2e1ee015f3896fc0418608433737433b",
+    "native\\crates\\core\\src\\qa.rs": "301cca8e0f294d3ad37be7245c717131f05899bbcc9a717f02fc72d112473afd",
+    "native\\crates\\core\\src\\retrieval.rs": "24ddcd03ab65c311707990b0fd78073a15bcef0b677747767d3664ebfa909100",
+    "native\\crates\\core\\src\\session.rs": "54580eefde2e5de2010ac7d98feefad436f3fda9d8c8e0dfee2b1304c5b19a01",
+    "native\\crates\\core\\src\\settings.rs": "3c019375ff74a6179e5f5330121b3191fe278a8038719e643a9d0003d5dc4887",
+    "native\\crates\\core\\src\\source_calculations.rs": "2032996be354f6ba89bfcb92e838339fe6131b9f70a232d9d8949d115a94c12d",
+    "native\\crates\\core\\src\\source_fragments.rs": "61f83aeaf12ef655062ef43d780948b9043a42c5a5dc45d506e5c86c18135bb5",
+    "native\\crates\\core\\src\\source_linked_answer.rs": "94ff779752a3fd0d6158aaf266d4c09a5220095c096f5e1681b826bc6e23e9d0",
+    "native\\crates\\core\\src\\source_quantities.rs": "43ee605163339a983ab8e8d4bcb0f6e32026b61b0fbc126c1a83ba9580e4c5b6",
+    "native\\crates\\core\\src\\source_quote.rs": "44c8cdd24ceb11a2e3041e491cf9e223d8acf861b791b0e455fe894fa50268b4",
+    "native\\crates\\core\\src\\source_units.rs": "046824b14dfd1f3a6064d12580f45eaa7ebb16273418db55b205394da376858d",
+    "native\\crates\\core\\src\\store.rs": "a5a8e274b2a00b241cb58446f82f7abe0fc1de0f45d55516ac428444e78c7f04",
+    "native\\crates\\core\\src\\vault.rs": "81753d11ceb149e714519044caaecf7af7af5e51dd3c2af48ea49575c05b980c",
+    "native\\crates\\core\\src\\writing.rs": "cd8edd2ac2ddde1b97037de2c2aed007161bfd87c616a155e4872a26b089bb82",
+    "native\\crates\\core\\tests\\organizer.rs": "b7e8547d3e38cc6600934796479d64aeb9c3ebffd46ea25695c5c21835467b59",
+    "native\\crates\\core\\tests\\settings.rs": "d8ded1f733a6fb362ec7e6f70ddc335080f2d0034193940ece7adc343fc69796",
+    "native\\crates\\core\\tests\\writing.rs": "0dd135bfa462e7c9305e1da36c43ca56d1c8525225f471b54257b06556f1c693",
+    "native\\crates\\core\\tests\\language.rs": "7d36e364404275d6eb8196aa2c18078d7a0cb141a64af429ced11bd7f8014391",
+    "native\\crates\\core\\vendor\\eld-original\\.gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+    "native\\crates\\core\\vendor\\eld-original\\LICENSE": "15a78c262700061d71622488f313a99112cc11b5d26b3de3f74558ded8524431",
+    "native\\crates\\core\\vendor\\eld-original\\metadata.json": "60f46ee39b0aa452918897b6aaa03eba0a12e7d41c9fdaaedfe1fbb33bbc6b66",
+    "native\\crates\\core\\vendor\\eld-original\\ngrams.bin": "8370c2103a824ebaa07d732bcb2dce9dd57c75ab015a93b027e306b493bb701e",
+    "native\\crates\\core\\vendor\\eld-original\\PROVENANCE.json": "e4c6154dd752a50439b60d7b1630daf693bd92e5a64f4f5bbd91393a7246d56e",
+    "native\\crates\\core\\vendor\\eld-original\\unicode-flags.bin": "77a764ecb3f4696f72b67ae5e2c08e062e9c8d41b35825ddaf3ff6f05b503174",
+    "native\\crates\\core\\tests\\fixtures\\writing-original.json": "da8eccb79dce9b125f45b4716f17474395a7f7e1617716c6bb5e289b8702c8dd",
+    "native\\crates\\core\\tests\\fixtures\\language-original.json": "dd50937b348a8c452ac54b7b22e08c4d826976c7515a2915b019ad60abefb4e9",
+    "native\\crates\\inference\\src\\bounded.rs": "4be94fa48d103bb9db8548a8e5c1f57f2ff004f072d834160ddaf71be31f988b",
+    "native\\crates\\inference\\src\\capabilities.rs": "5737e85a5c0ad5808cb2429c461590ae4869dc918ea03d90dc5d7b50f037b0a9",
+    "native\\crates\\inference\\src\\gpu_devices.rs": "4276fe3a0700dad7df824365b7338037b17d55d755cddd0ab6d63a0e96eff683",
+    "native\\crates\\inference\\src\\gpu_policy.rs": "035c000f9c16d40ef46337f4a2a702f11298a5b8b747371ccbbc978ee81be8ae",
+    "native\\crates\\inference\\src\\gpu_runtime_policy.rs": "ab011a57b9cb761fb3c4c791ec9982d3ae78d1aca71c426e1b0d2eea74a7f538",
+    "native\\crates\\inference\\src\\lib.rs": "24919556168f587a9dd9329efbd561670035cfee59614de2638166526f8ae341",
+    "native\\crates\\inference\\src\\llama.rs": "343db0b09cd44423bd41b3754dc9d6b9d4c9cc7ddfdb49fedc220bcfae95db92",
+    "native\\crates\\inference\\src\\llama_gpu.rs": "7c7853985b8201607c910ae05b381f962736cf7600747d818152629e628b7acd",
+    "native\\crates\\inference\\src\\stream.rs": "e5785cc5cae80508293e451fe88b4935c48184b381f2d59860224d215b2c36eb",
+    "native\\crates\\core\\tests\\fixtures\\original-organizer-v1.json": "8e197767c53fbbdf59ab940f7bc90432852e628580d56d98bc9b6b76dcf58cec",
+    "native\\desktop\\src\\main.rs": "40e3078a14e1822387c0e85bf6632a86bec7873795e6e02d0f449a906d2b1d55",
+    "src\\renderer\\src\\organizer\\organizer.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+    "src\\renderer\\src\\writing\\writing.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5",
+    "native/crates/inference/Cargo.toml": "cd627a94e5b7c2d01b3d23e41f46ab10465a2ecfab4dbca89e3a0afc6677647a",
+    "native/crates/inference/examples/writing.rs": "85e83995d008476c87b07ad1943cde621eae771fd7cb03501e8c3360cf598873"
+  },
+  "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "registry_index": 0,
+  "layers": 33,
+  "model": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+  "toolchain": {
+    "version": "1.95.0-x86_64-pc-windows-msvc",
+    "rustc_verbose": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-pc-windows-msvc\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "cargo": "C:\\Users\\2D-Base\\.rustup\\toolchains\\1.95.0-x86_64-pc-windows-msvc\\bin\\cargo.exe"
+  },
+  "session_prompt_language": "en",
+  "session_prompt_depth": "standard",
+  "gpu_process_preflight": {
+    "exit_code": 0,
+    "output": "10708, [N/A]\n10268, [N/A]\n11400, [N/A]\n10580, [N/A]\n12300, [N/A]\n14956, [N/A]\n17392, [N/A]\n20964, [N/A]\n9624, [N/A]\n9880, [N/A]\n27572, [N/A]\n29396, [N/A]\n636, [N/A]\n8676, [N/A]\n20812, [N/A]\n10348, [N/A]\n25920, [N/A]\n19696, [N/A]\n11768, [N/A]\n12280, [N/A]\n13368, [N/A]\n28896, [N/A]\n24324, [N/A]"
+  },
+  "gpu_capacity_preflight": {
+    "exit_code": 0,
+    "output": "0, NVIDIA GeForce RTX 5090, 15047, 93"
+  },
+  "executable": {
+    "path": "C:\\w1207-gpu-r3\\writing.exe",
+    "sha256": "b69ee186d3fdb796d8cc7449a8769930f14c2840f703b0d751807706a4c65f64",
+    "bytes": 44535296
+  },
+  "dlls": [
+    {
+      "path": "cublas64_13.dll",
+      "bytes": 51870320,
+      "sha256": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63"
+    },
+    {
+      "path": "cublasLt64_13.dll",
+      "bytes": 460301424,
+      "sha256": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68"
+    },
+    {
+      "path": "msvcp140.dll",
+      "bytes": 557728,
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+    },
+    {
+      "path": "vcruntime140.dll",
+      "bytes": 124544,
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    {
+      "path": "vcruntime140_1.dll",
+      "bytes": 49792,
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  ],
+  "windows_model_workload_preflight": {
+    "ollama_child_pids": [
+      3372
+    ],
+    "active_ollama_gpu_engines": [],
+    "ollama_pids": [
+      18284
+    ],
+    "listener_pids": [
+      18284
+    ],
+    "other": 0
+  },
+  "error": "Could not establish that local Ollama is idle",
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "source_unchanged": true,
+  "elapsed_seconds": 14.875
+}
