@@ -271,17 +271,6 @@ pub(super) struct GenerationInput {
     pub stream: tauri::ipc::JavaScriptChannelId,
 }
 
-/// Original Quiz unit calls inherited the chat session's system prompt in the
-/// application response language (`basic.language`), never the deck language,
-/// which only shapes the user prompt. The vault preference is already
-/// normalized to exactly "en" or "de"; anything else is refused, not defaulted.
-fn system_language(preference: &str) -> Result<core::Language> {
-    match preference {
-        "en" => Ok(core::Language::En),
-        "de" => Ok(core::Language::De),
-        _ => Err(Error::Invalid("Unsupported application language".into())),
-    }
-}
 pub(super) fn generate(
     runtime: Arc<Runtime>,
     input: GenerationInput,
@@ -296,7 +285,7 @@ pub(super) fn generate(
         stream,
     } = input;
     let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
-    let (job, generation, model, system_language) = {
+    let (job, generation, model) = {
         let mut live = runtime.live.lock().map_err(|_| Error::Revoked)?;
         if runtime.cancellations.load(Ordering::SeqCst) != admitted
             || runtime.sessions.epoch() != epoch
@@ -305,14 +294,6 @@ pub(super) fn generate(
         }
         Runtime::require_workspace(&live, workspace)?;
         let ticket = runtime.sessions.ticket()?;
-        let system_language = system_language(
-            &live
-                .vault
-                .as_ref()
-                .ok_or(Error::Revoked)?
-                .organizer_preferences()
-                .language,
-        )?;
         let mut slot = runtime.quiz_job.lock().map_err(|_| Error::Revoked)?;
         if slot.is_some() {
             return Err(Error::Invalid(
@@ -357,7 +338,7 @@ pub(super) fn generate(
         };
         live.last_activity = Instant::now();
         *slot = Some(job.clone());
-        (job, generation, model, system_language)
+        (job, generation, model)
     };
     let owner = Owner {
         runtime: runtime.clone(),
@@ -386,11 +367,7 @@ pub(super) fn generate(
                 "No indexable content in selected documents".into(),
             ));
         }
-        let language = match generation.view().deck.language.as_str() {
-            "de" => core::Language::De,
-            "en" => core::Language::En,
-            _ => return Err(Error::Invalid("Unsupported stored quiz language".into())),
-        };
+        let language = generation.view().deck.output_language()?;
         progress(json!({"type":"plan","unitCount":plan.units.len()}))?;
         let mut accepted = Vec::new();
         let mut stems = Vec::new();
@@ -400,9 +377,7 @@ pub(super) fn generate(
             progress(
                 json!({"type":"unit","unitIndex":index+1,"unitTotal":plan.units.len(),"unitTitle":unit.title}),
             )?;
-            if let Some(generated) =
-                model.generate_quiz(system_language, language, unit, &stems, &job.ticket)?
-            {
+            if let Some(generated) = model.generate_quiz(language, unit, &stems, &job.ticket)? {
                 job.ticket.check()?;
                 for question in generated.unit.questions {
                     bytes = bytes
@@ -461,14 +436,6 @@ pub(super) fn generate(
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn system_language_follows_application_preference_not_deck_language() {
-        assert_eq!(system_language("en").unwrap(), core::Language::En);
-        assert_eq!(system_language("de").unwrap(), core::Language::De);
-        for invalid in ["auto", "EN", "", "fr"] {
-            assert!(system_language(invalid).is_err(), "{invalid}");
-        }
-    }
     #[test]
     fn rejected_deletion_preserves_live_job_then_valid_deletion_retires_it() {
         struct Fixture(std::path::PathBuf);

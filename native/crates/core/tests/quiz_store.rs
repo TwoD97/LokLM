@@ -125,6 +125,51 @@ fn original_encrypted_capture_roundtrips_and_completed_submission_is_atomic() {
 }
 
 #[test]
+fn automatic_and_translated_decks_use_their_persisted_language_in_both_prompts() {
+    let root = tempfile::tempdir().unwrap();
+    let sessions = session();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&root.path().join("meta.db"), &[0x42; 32], true).unwrap();
+
+    for (source_language, text) in [
+        ("en", "The code ALPHA-47 starts Monday."),
+        ("de", "Das Projekt BETA-62 beginnt am Mittwoch."),
+    ] {
+        let document = store
+            .import_text(
+                &format!("synthetic://{source_language}.md"),
+                "Synthetic",
+                text,
+                &ticket,
+            )
+            .unwrap();
+        let other_language = if source_language == "en" { "de" } else { "en" };
+        for (request, expected) in [("auto", source_language), (other_language, other_language)] {
+            let created = store
+                .quiz_create("Language test", &[document], request, &ticket)
+                .unwrap();
+            let generation = store
+                .quiz_begin_generation(created.deck.id, &created.revision, &ticket)
+                .unwrap();
+            let deck = &generation.view().deck;
+            assert_eq!(deck.language, expected);
+            let plan = quiz::plan_quiz(generation.material().documents()).unwrap();
+            let prompts = quiz::prepare_unit(deck.output_language().unwrap(), &plan.units[0])
+                .unwrap()
+                .unwrap();
+            let (system_start, prompt_start) = if expected == "en" {
+                ("You are LokLM", "Write multiple-choice questions")
+            } else {
+                ("Du bist LokLM", "Du schreibst Multiple-Choice-Fragen")
+            };
+            assert!(prompts.system_prompt.starts_with(system_start));
+            assert!(prompts.prompt.starts_with(prompt_start));
+            assert!(prompts.prompt.contains(text));
+        }
+    }
+}
+
+#[test]
 fn publication_rolls_back_faults_and_rejects_source_or_connection_changes() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("meta.db");

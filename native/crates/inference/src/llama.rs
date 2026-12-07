@@ -832,13 +832,10 @@ impl Model {
     /// One original Quiz unit, fixed schema and exact 2624-token ceiling. This
     /// never accepts caller GBNF/schema, clips material or retries another path.
     /// The ordinary verified closed-think framing has no private decode stage.
-    /// `system_language` is the application response language whose original
-    /// session system prompt the call inherits; `language` is the deck language
-    /// of the user prompt. Sampling is the original greedy chat profile with the
-    /// response-window repeat penalty, see QUIZ_GENERATION_PROFILE.md.
+    /// The deck's output language controls both prompts. Sampling uses the
+    /// original greedy chat profile with a response-window repeat penalty.
     pub fn generate_quiz(
         &self,
-        system_language: Language,
         language: Language,
         unit: &loklm_core::quiz::Unit,
         accepted_stems: &[String],
@@ -856,7 +853,7 @@ impl Model {
         let grammar = quiz_grammar()?;
         let generated = self.generate_inner(
             GenerationInput {
-                system: loklm_core::quiz::system_prompt(system_language),
+                system: plan.system_prompt,
                 prompt: &plan.prompt,
                 max_output: loklm_core::quiz::MAX_OUTPUT_TOKENS,
                 window: 8192,

@@ -358,18 +358,16 @@ fn collapse_space(text: &str) -> String {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GenerationPlan {
+    #[serde(skip)]
+    pub system_prompt: &'static str,
     pub prompt: String,
     pub json_schema: Value,
     pub max_tokens: usize,
     pub no_think: bool,
 }
 
-/// Original a38ea025 chat-session system prompt that every Quiz unit call
-/// inherited: `buildSystemPrompt(responseLanguage, 'standard')`, the depth of the
-/// full (Qwen 4B) profile. The language is the application response language,
-/// not the deck language, which only shapes the user prompt. The bytes are the
-/// original prompt.ts output and intentionally differ from the newer `qa` prompts.
-/// See QUIZ_GENERATION_PROFILE.md.
+/// Original a38ea025 standard-depth session prompt bytes in the selected deck
+/// language. See QUIZ_GENERATION_PROFILE.md.
 pub fn system_prompt(language: Language) -> &'static str {
     match language {
         Language::En => include_str!("quiz_prompts/en-standard.txt"),
@@ -392,6 +390,7 @@ pub fn prepare_unit(language: Language, unit: &Unit) -> Result<Option<Generation
         .collect::<Vec<_>>()
         .join("\n");
     Ok(Some(GenerationPlan {
+        system_prompt: system_prompt(language),
         prompt: build_prompt(&PromptInput {
             language,
             doc_title: unit.doc_title.clone(),

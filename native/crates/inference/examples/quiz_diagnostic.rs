@@ -55,9 +55,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let unit = &planned.units[0];
     let plan = quiz::prepare_unit(quiz::Language::En, unit)?.ok_or("Empty r4 unit")?;
-    // The explicit application language supplies the original session system
-    // prompt; the deck language stays English for this English fixture.
-    let system_language = quiz::Language::En;
     println!("{}", json!({"phase":"input", "synthetic":true,
         "fixture_sha256":fixture_sha, "language":"en", "system_language":"en", "unit":unit,
         "accepted_stems":[], "plan":plan, "token_count_provenance":"derived from captured ASCII text using store formula"}));
@@ -81,7 +78,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Exactly one production call. Empty accepted results are diagnostic data,
     // never rewritten into success or retried with another generation path.
     let generated = match model.generate_quiz(
-        system_language, quiz::Language::En, unit, &[], &ticket,
+        quiz::Language::En, unit, &[], &ticket,
     ) {
         Ok(Some(value)) => value,
         Ok(None) => return Err("Production method unexpectedly skipped the nonempty unit".into()),

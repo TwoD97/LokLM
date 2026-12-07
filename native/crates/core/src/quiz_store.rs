@@ -41,6 +41,15 @@ pub struct Deck {
     pub language: String,
     pub created_at: i64,
 }
+impl Deck {
+    pub fn output_language(&self) -> Result<quiz::Language> {
+        match self.language.as_str() {
+            "en" => Ok(quiz::Language::En),
+            "de" => Ok(quiz::Language::De),
+            _ => Err(invalid("Unsupported stored quiz language")),
+        }
+    }
+}
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Question {

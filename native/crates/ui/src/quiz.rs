@@ -78,9 +78,13 @@ impl Editor {
         } else {
             "en"
         };
-        // Original a38ea025 commonDict labels; the pinned Quiz-only dictionary
-        // remains unchanged. Native bounded list/history pages share these keys.
         match (language, key) {
+            ("de", "quiz.create.languageAuto") => "Dokumentsprache".into(),
+            ("de", "quiz.create.languageDe") => "Ins Deutsche übersetzen".into(),
+            ("de", "quiz.create.languageEn") => "Ins Englische übersetzen".into(),
+            (_, "quiz.create.languageAuto") => "Document language".into(),
+            (_, "quiz.create.languageDe") => "Translate to German".into(),
+            (_, "quiz.create.languageEn") => "Translate to English".into(),
             ("de", "common.back") => "Zurück".into(),
             ("de", "common.next") => "Weiter".into(),
             (_, "common.back") => "Back".into(),
@@ -94,6 +98,9 @@ impl Editor {
         self.waiting.set(false);
         self.error.set(String::new());
         self.deleting.set(0);
+        if page == "create" {
+            self.language.set("auto");
+        }
         if page == "list" {
             self.data.set(Value::Null);
             self.attempt.set(Value::Null);
@@ -586,7 +593,26 @@ fn Create(e: Editor) -> impl IntoView {
         <label class="quiz-field"><span class="quiz-field__label">{move||e.t("quiz.create.nameLabel")}</span><input class="quiz-field__input" maxlength="128" prop:value=move||e.name.get() placeholder=move||e.t("quiz.create.namePlaceholder") on:input=move|v|e.name.set(event_target_value(&v))/></label>
         <div class="quiz-field"><span class="quiz-field__label">{move||e.t("quiz.create.documentsLabel")}</span><Show when=move||e.documents.get().is_empty()><p class="quiz-create__empty">{move||e.t("quiz.create.noDocuments")}</p></Show><ul class="quiz-create__docs">{move||e.documents.get().into_iter().map(|d|{let id=number(&d,"id");view!{<li><label class="quiz-create__doc-row"><input type="checkbox" prop:checked=move||e.selected.get().contains(&id) on:change=move|_|{e.selected.update(|ids|if let Some(i)=ids.iter().position(|v|*v==id){ids.remove(i);}else{ids.push(id);});e.estimate();}/><span class="quiz-create__doc-title">{text(&d,"title")}</span></label></li>}}).collect_view()}</ul>
         <p class="quiz-create__estimate">{move||e.estimate.get().map(|n|if n==0{e.t("quiz.create.estimateEmpty")}else{e.t("quiz.create.estimate").replace("{sections}",&n.to_string())})}</p></div>
-        <div class="quiz-field"><span class="quiz-field__label">{move||e.t("quiz.create.languageLabel")}</span><div class="quiz-segmented">{[("auto","quiz.create.languageAuto"),("de","quiz.create.languageDe"),("en","quiz.create.languageEn")].into_iter().map(|(lang,label)|view!{<button class=move||if e.language.get()==lang{"quiz-segmented__btn quiz-segmented__btn--active"}else{"quiz-segmented__btn"} on:click=move|_|e.language.set(lang)>{move||e.t(label)}</button>}).collect_view()}</div></div>
+        <div class="quiz-field">
+          <span id="quiz-create-language" class="quiz-field__label">{move || e.t("quiz.create.languageLabel")}</span>
+          <div class="quiz-segmented" role="group" aria-labelledby="quiz-create-language">
+            {[
+                ("auto", "quiz.create.languageAuto"),
+                ("de", "quiz.create.languageDe"),
+                ("en", "quiz.create.languageEn"),
+            ].into_iter().map(|(lang, label)| {
+                let selected = move || e.language.get() == lang;
+                view! {
+                    <button
+                        class="quiz-segmented__btn"
+                        class:quiz-segmented__btn--active=selected
+                        aria-pressed=move || if selected() { "true" } else { "false" }
+                        on:click=move |_| e.language.set(lang)
+                    >{move || e.t(label)}</button>
+                }
+            }).collect_view()}
+          </div>
+        </div>
         <div class="quiz-create__footer"><button class="quiz-btn quiz-btn--primary" disabled=move||e.waiting.get()||e.generating.get()||e.ui.busy.get()||organizer_blank(&e.name.get())||e.selected.get().is_empty()||e.estimate.get().is_none_or(|n|n==0) on:click=move|_|e.create()>{move||e.t(if e.waiting.get(){"quiz.create.generating"}else{"quiz.create.generate"})}</button></div>
     </section>}
 }

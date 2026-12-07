@@ -1,7 +1,7 @@
 # Quiz generation profile parity
 
-The native Quiz unit call now inherits the original chat-session system prompt
-and the original greedy repeat-penalty sampling profile. This is a source-level
+The native Quiz profile used in r7 inherited the original chat-session system
+prompt and the original greedy repeat-penalty sampling profile. This is a source-level
 parity change verified against the a38ea025 original and the pinned
 node-llama-cpp 3.18.1 package. It is **not** GPU acceptance and does not claim
 to fix the r5 (5/11) or r6 (7/9) factual results; those remain open gates in
@@ -70,7 +70,7 @@ llama.rs`). The vendored `json_schema_to_grammar` space rule
 (`common/json-schema-to-grammar.cpp:229`, `| " " | "\n"{1,2} [ \t]{0,20}`)
 admits newline tokens inside Quiz output, so newline exclusion is not moot.
 
-## Native implementation
+## Native implementation in the r7 baseline
 
 - `core::quiz::system_prompt(Language)` returns the original standard-depth
   prompt for the application response language.
@@ -158,3 +158,21 @@ The first real-model run with this profile (r7, 4 December 2026) passed its
 runtime phases but produced German questions for the English deck because the
 fixture's application language is `de`; see QUIZ_GPU_RESULTS_20261204.md. The
 factual gate remains open.
+
+### Deck-language policy for the rerun
+
+New native decks default to the selected documents' detected Quiz language and
+offer explicit German or English translation at creation. The resolved deck
+language is persisted. Generation and retry use it for both the original
+standard-depth system prompt and the unit prompt. For translation, the unit
+still carries the original source text and chunk IDs. The application language
+continues to localize the Quiz interface.
+
+Rerun the normal CUDA build and the supervised Quiz harnesses with fresh
+outputs after GPU release. The real-model harness uses the German app fixture,
+automatic English and German decks, and a German translation of the same
+English source. Compare the first two case receipts against
+`QUIZ_GPU_RESULTS_20261204.md` r7 and report the translation separately using
+`quality-review-en-to-de.json` against `source-en.json`. Check the language
+of each stem, option and explanation, and review the grounding of every
+question against its citations, including names such as BETA-62.

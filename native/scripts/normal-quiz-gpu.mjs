@@ -270,23 +270,32 @@ try{
     const source=await invoke({action:'document',workspace:seed.workspace,document_id:saved.saved_document,offset:0})
     assert.ok(source.document_page.chunks.length>0)
     await writeFile(join(output,`source-${language}.json`),JSON.stringify({text,sha256:sha(Buffer.from(text)),saved,source,origin:'Authored synthetic facts saved through real generated-document API; no translation/model claim'},null,2))
-    const view=(await api('create',{name:`Real ${language} Quiz`,documents:[saved.saved_document],language})).quiz
+  }
+  assert.equal((await api('list',{offset:0})).quiz_language,seed.uiLanguage)
+  assert.equal(seed.uiLanguage,'de','Expected German app language with an English default deck')
+  for(const [key,sourceLanguage,requestedLanguage,language] of [
+    ['en','en','auto','en'],
+    ['de','de','auto','de'],
+    ['en-to-de','en','de','de'],
+  ]){
+    const text=texts[sourceLanguage],document=documents[sourceLanguage]
+    const view=(await api('create',{name:`Real ${key} Quiz`,documents:[document],language:requestedLanguage})).quiz
     const generated=await generate(view,null,language==='en'),quiz=generated.result.quiz
     assert.ok(quiz.questions.length>0);assert.equal(quiz.deck.language,language)
     const review=[]
     for(const q of quiz.questions){
       assert.equal(q.options.length,4);assert.ok(q.options.every(o=>o.trim()));assert.ok(q.correctIndex>=0&&q.correctIndex<4)
       assert.ok(q.sourceChunkIds.length>0);const citations=[]
-      for(const id of q.sourceChunkIds){const cited=await invoke({action:'source',workspace:seed.workspace,chunk_id:id});assert.equal(cited.source.document_id,saved.saved_document);citations.push(cited)}
+      for(const id of q.sourceChunkIds){const cited=await invoke({action:'source',workspace:seed.workspace,chunk_id:id});assert.equal(cited.source.document_id,document);citations.push(cited)}
       review.push({question:q,selectedModelAnswer:q.options[q.correctIndex],citations,review:{language:null,answerSupported:null,distractorsUnambiguous:null,explanationSupported:null}})
     }
-    await writeFile(join(output,`quality-review-${language}.json`),JSON.stringify({language,sourceText:text,questions:review,qualityAccepted:false},null,2))
+    await writeFile(join(output,`quality-review-${key}.json`),JSON.stringify({language,sourceLanguage,requestedLanguage,appLanguage:seed.uiLanguage,sourceText:text,questions:review,qualityAccepted:false},null,2))
     const started=(await api('start',{deck:quiz.deck.id,revision:quiz.revision})).started
     const answers=quiz.questions.map(q=>({questionId:q.id,selectedIndex:q.correctIndex}))
     const receipt=(await api('finish',{deck:quiz.deck.id,revision:quiz.revision,attempt:started.attempt.id,answers})).attempt
     assert.equal(receipt.score,quiz.questions.length);assert.ok(receipt.finishedAt)
     const history=(await api('history',{deck:quiz.deck.id,offset:0})).history;assert.deepEqual(history.items[0],receipt)
-    await writeFile(join(output,`score-${language}.json`),JSON.stringify({receipt,history,scope:'Answers use model-labelled correctIndex; verifies scoring/persistence only, not correctness'},null,2))
+    await writeFile(join(output,`score-${key}.json`),JSON.stringify({receipt,history,scope:'Answers use model-labelled correctIndex; verifies scoring/persistence only, not correctness'},null,2))
   }
   report.phases.push('real-DE-EN-generation-citations-persisted-score-review-pending')
   for(const retirement of ['cancel','lock']){
