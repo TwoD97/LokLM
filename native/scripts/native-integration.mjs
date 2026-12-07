@@ -463,7 +463,9 @@ try {
     await click('Import document')
     await pickFile('Import document', invalid)
     await expect(page.getByRole('alert').filter({ hasText: 'Offline OCR failed' })).toBeVisible()
-    for (const filename of ['lantern.png', 'lantern.pdf']) {
+    const ocrFiles = ['lantern.png', 'lantern.pdf']
+    if (process.env.LOKLM_DOCX_OCR) ocrFiles.push('lantern.docx')
+    for (const filename of ocrFiles) {
       const fixture = join(output, filename)
       await copyFile(join(process.env.LOKLM_OCR_FIXTURES, filename), fixture)
       await click('Import document')
@@ -471,10 +473,15 @@ try {
       await click(filename)
       await expect(reader()).toContainText('Garden lantern document')
       await expect(reader()).toContainText('Berlin station fixture')
+      if (filename.endsWith('.docx')) {
+        await expect(reader()).toContainText('Reisen')
+        assert.equal(await page.evaluate(() => Boolean(window.__documentExecuted)), false)
+      }
       await screenshot('ocr-' + filename.split('.').at(-1))
       await click('Close source')
     }
     phases.push('offline OCR via physical raster and scanned PDF import with invalid-image error')
+    if (process.env.LOKLM_DOCX_OCR) phases.push('DOCX embedded-image OCR preserves its heading with inert imported content')
   }
 
   await click('Notes')
@@ -582,6 +589,11 @@ try {
     await click('lantern.pdf')
     await expect(reader()).toContainText('Garden lantern document')
     await click('Close source')
+    if (process.env.LOKLM_DOCX_OCR) {
+      await click('lantern.docx')
+      await expect(reader()).toContainText('Garden lantern document')
+      await click('Close source')
+    }
     phases.push('recognized PDF text available after restart')
   }
   if (savedTranscript) {

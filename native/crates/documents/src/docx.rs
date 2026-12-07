@@ -1,7 +1,7 @@
 //! Bounded OOXML text/heading/table import. Unsupported content is an explicit
 //! whole-document error. No ZIP entry is ever extracted onto the filesystem.
 use crate::{INPUT_LIMIT, OUTPUT_LIMIT};
-use loklm_core::{Error, Result};
+use loklm_core::{Error, Result, session::Ticket};
 use quick_xml::{
     XmlVersion,
     events::{BytesStart, Event},
@@ -252,32 +252,64 @@ fn styles(bytes: Option<&Vec<u8>>, numbering: Option<&Vec<u8>>) -> Result<StyleC
     }
     Ok(catalog)
 }
-pub(crate) fn extract(bytes: &[u8]) -> Result<ParsedDocx> {
+fn open_archive(bytes: &[u8]) -> Result<zip::ZipArchive<Cursor<&[u8]>>> {
     if bytes.len() > INPUT_LIMIT {
         return Err(invalid());
     }
-    let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| invalid())?;
+    let archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| invalid())?;
     if archive.len() > 4096 {
         return Err(invalid());
     }
+    Ok(archive)
+}
+
+fn check_entry<R: Read>(
+    entry: &zip::read::ZipFile<'_, R>,
+    names: &mut HashSet<String>,
+    total: &mut u64,
+) -> Result<String> {
+    let name = entry.name().map_err(|_| invalid())?.into_owned();
+    if name.contains('\\')
+        || name.starts_with('/')
+        || name.split('/').any(|p| p == "..")
+        || !names.insert(name.clone())
+        || entry.encrypted()
+    {
+        return Err(invalid());
+    }
+    *total = total.checked_add(entry.size()).ok_or_else(invalid)?;
+    if *total > 64 * 1024 * 1024 {
+        return Err(invalid());
+    }
+    Ok(name)
+}
+
+// Before passing the package to the external converter, consume each entry
+// with its declared limit. Do not let a malformed ZIP inflate in that worker.
+pub fn check_ocr_archive(bytes: &[u8], ticket: &Ticket) -> Result<()> {
+    let mut archive = open_archive(bytes)?;
+    let mut names = HashSet::new();
+    let mut total = 0u64;
+    for index in 0..archive.len() {
+        ticket.check()?;
+        let entry = archive.by_index(index).map_err(|_| invalid())?;
+        check_entry(&entry, &mut names, &mut total)?;
+        let size = entry.size();
+        if std::io::copy(&mut entry.take(size + 1), &mut std::io::sink())? != size {
+            return Err(invalid());
+        }
+    }
+    ticket.check()
+}
+
+pub(crate) fn extract(bytes: &[u8]) -> Result<ParsedDocx> {
+    let mut archive = open_archive(bytes)?;
     let mut parts = HashMap::new();
     let mut names = HashSet::new();
     let mut total = 0u64;
     for index in 0..archive.len() {
         let entry = archive.by_index(index).map_err(|_| invalid())?;
-        let name = entry.name().map_err(|_| invalid())?.into_owned();
-        if name.contains('\\')
-            || name.starts_with('/')
-            || name.split('/').any(|p| p == "..")
-            || !names.insert(name.clone())
-            || entry.encrypted()
-        {
-            return Err(invalid());
-        }
-        total = total.checked_add(entry.size()).ok_or_else(invalid)?;
-        if total > 64 * 1024 * 1024 {
-            return Err(invalid());
-        }
+        let name = check_entry(&entry, &mut names, &mut total)?;
         let lowercase_name = name.to_ascii_lowercase();
         if [
             "word/media/",

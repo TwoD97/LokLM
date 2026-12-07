@@ -18,7 +18,7 @@ pub const HTML_WORKER_ARGUMENT: &str = "--loklm-html-worker-v1";
 pub mod code;
 mod docx;
 mod html;
-pub use docx::ParsedDocx;
+pub use docx::{ParsedDocx, check_ocr_archive};
 pub use html::ParsedHtml;
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ParsedPdf {

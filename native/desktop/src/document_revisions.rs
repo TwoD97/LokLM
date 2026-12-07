@@ -174,17 +174,30 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                             || message.contains("Inline PDF images")
                             || message.contains("no extractable text")) =>
                 {
-                    crate::ocr::extract(bytes, true, ticket)?
+                    crate::ocr::extract(bytes, crate::ocr::Format::Pdf, ticket)?
                 }
                 Err(error) => return Err(error),
             };
             chunking::chunk_pages_checked(&pages, ticket)?
         }
         "image/png" | "image/jpeg" | "image/webp" | "image/tiff" | "image/bmp" | "image/gif" => {
-            chunking::chunk_pages_checked(&crate::ocr::extract(bytes, false, ticket)?, ticket)?
+            chunking::chunk_pages_checked(
+                &crate::ocr::extract(bytes, crate::ocr::Format::Image, ticket)?,
+                ticket,
+            )?
         }
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => {
-            let parsed = loklm_documents::parse_docx_isolated(bytes, ticket)?;
+            let parsed = match loklm_documents::parse_docx_isolated(bytes, ticket) {
+                Ok(parsed) => parsed,
+                Err(Error::Unsupported(message))
+                    if crate::ocr::available()
+                        && message.starts_with("This DOCX contains content requiring") =>
+                {
+                    let pages = crate::ocr::extract(bytes, crate::ocr::Format::Docx, ticket)?;
+                    return chunking::chunk_markdown_checked(&pages[0].1, ticket);
+                }
+                Err(error) => return Err(error),
+            };
             let sections = parsed
                 .sections
                 .into_iter()

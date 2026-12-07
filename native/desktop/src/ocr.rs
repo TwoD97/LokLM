@@ -25,19 +25,35 @@ fn runtime() -> Result<PathBuf> {
     ))
 }
 
-pub fn extract(bytes: &[u8], pdf: bool, ticket: &Ticket) -> Result<Vec<(u32, String)>> {
+pub enum Format {
+    Image,
+    Pdf,
+    Docx,
+}
+
+pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<(u32, String)>> {
     ticket.check()?;
     let root = runtime()?;
+    let format = match format {
+        Format::Image => "image",
+        Format::Pdf => "pdf",
+        Format::Docx => {
+            loklm_documents::check_ocr_archive(bytes, ticket)?;
+            "docx"
+        }
+    };
     let input = tempfile::NamedTempFile::new()?;
     input.as_file().write_all(bytes)?;
     let output = tempfile::NamedTempFile::new()?;
     let script = tempfile::Builder::new().suffix(".cjs").tempfile()?;
-    script.as_file().write_all(include_bytes!("ocr_worker.cjs"))?;
+    script
+        .as_file()
+        .write_all(include_bytes!("ocr_worker.cjs"))?;
     let request = tempfile::NamedTempFile::new()?;
     serde_json::to_writer(
         request.as_file(),
         &serde_json::json!({
-            "root": root, "input": input.path(), "output": output.path(), "pdf": pdf
+            "root": root, "input": input.path(), "output": output.path(), "format": format
         }),
     )?;
     let mut command = Command::new(root.join(if cfg!(windows) { "node.exe" } else { "node" }));

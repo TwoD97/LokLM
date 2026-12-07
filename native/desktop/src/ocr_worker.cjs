@@ -20,12 +20,33 @@ async function run() {
   let task
   try {
     const recognize = async image => (await worker.recognize(image)).data.text.trim()
-    if (!config.pdf) {
-      const sharp = load('sharp')
-      const image = await sharp(fs.readFileSync(config.input), { limitInputPixels: 24_000_000 })
-        .rotate().resize(4000, 4000, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
-      return [[1, await recognize(image)]]
+    const normalizeImage = bytes => load('sharp')(bytes, { limitInputPixels: 24_000_000 })
+      .rotate().resize(4000, 4000, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
+    if (config.format === 'image') {
+      return [[1, await recognize(await normalizeImage(fs.readFileSync(config.input)))]]
     }
+    if (config.format === 'docx') {
+      const mammoth = load('mammoth')
+      const images = []
+      const convertImage = mammoth.images.imgElement(async image => {
+        if (images.length >= 50) return { src: '' }
+        const index = images.push(null) - 1
+        images[index] = await image.readAsBuffer().catch(() => null)
+        return { src: images[index] ? 'loklm-ocr:' + index : '' }
+      })
+      const { value } = await mammoth.convertToMarkdown(
+        { buffer: fs.readFileSync(config.input) }, { convertImage, externalFileAccess: false })
+      const text = []
+      for (const data of images) {
+        const image = data ? await normalizeImage(data).catch(() => null) : null
+        text.push(image ? await recognize(image) : '')
+      }
+      const markdown = value.replace(/!\[[^\]]*\]\(loklm-ocr:(\d+)\)/g, (_, id) => {
+        return text[id] ? '\n\n' + text[id] + '\n\n' : ''
+      }).replace(/!\[[^\]]*\]\([^)]*\)|\n{3,}/g, match => match.startsWith('!') ? '' : '\n\n')
+      return [[1, markdown]]
+    }
+    if (config.format !== 'pdf') throw new Error('Unsupported OCR input format')
     const canvas = load('@napi-rs/canvas')
     globalThis.DOMMatrix ??= canvas.DOMMatrix
     globalThis.ImageData ??= canvas.ImageData
