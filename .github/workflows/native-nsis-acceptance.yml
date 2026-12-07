@@ -1,0 +1,105 @@
+name: Native NSIS acceptance
+
+on:
+  push:
+    branches: ['TwoD97/loklm-native-integration']
+    paths:
+      - 'native/**'
+      - '.github/workflows/native-nsis-acceptance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: github.ref == 'refs/heads/TwoD97/loklm-native-integration'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: '1.95.0'
+      CARGO_BUILD_JOBS: '2'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      CMAKE_GENERATOR: Visual Studio 17 2022
+      CMAKE_GENERATOR_TOOLSET: host=x64
+      CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreadedDLL
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision scoped build tools
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup target add wasm32-unknown-unknown --toolchain 1.95.0
+          python -m pip install --target C:/nci/clang libclang==18.1.1
+          $clang = Get-ChildItem C:/nci/clang -Recurse -Filter libclang.dll | Select-Object -First 1
+          if (!$clang) { throw 'libclang missing' }
+          "LIBCLANG_PATH=$($clang.DirectoryName)" >> $env:GITHUB_ENV
+          $env:CARGO_TARGET_DIR = 'C:/nci/tools-target'
+          cargo install --locked --root C:/nci/tools trunk --version 0.22.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo install --locked --root C:/nci/tools tauri-cli --version 2.11.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'C:/nci/tools/bin' >> $env:GITHUB_PATH
+      - name: Build admitted CPU desktop
+        run: |
+          $env:CARGO_TARGET_DIR = 'C:/nci/wasm'
+          trunk build --release --locked --config native/Trunk.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:CARGO_TARGET_DIR = 'C:/nci/desktop'
+          cargo build --release --locked --manifest-path native/Cargo.toml -p loklm-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $admitted = "$env:LOCALAPPDATA/LokLM-build-cache/native-ci/release"
+          New-Item -ItemType Directory -Force $admitted | Out-Null
+          Copy-Item C:/nci/desktop/release/loklm-native.exe $admitted
+          $exe = Get-Item "$admitted/loklm-native.exe"
+          $inputs = @(git ls-files native | ForEach-Object {
+            @{ path = $_; sha256 = (Get-FileHash -LiteralPath $_).Hash.ToLowerInvariant() }
+          })
+          @{
+            normalExecutable = $true; compiledGpuBackend = $null; features = @()
+            externalTaskLocalTarget = $true; executable = $exe.FullName; bytes = $exe.Length
+            sha256 = (Get-FileHash -LiteralPath $exe.FullName).Hash.ToLowerInvariant()
+            sourceCommit = $env:GITHUB_SHA; trackedInputs = $inputs
+          } | ConvertTo-Json -Depth 6 | Set-Content C:/nci/build.json
+      - name: Stage OCR and collect distribution notices
+        run: |
+          ./native/scripts/stage-windows-ocr.ps1 -Root C:/nci/sidecars
+          python native/scripts/collect-licenses.py
+          if ($LASTEXITCODE -notin @(0, 2)) { exit $LASTEXITCODE }
+          # The installed artifact is for CI only. Preserve the collector's notice gaps.
+          Copy-Item native/artifacts/license-inventory/manifest.json C:/nci/license-report.json
+      - name: Build NSIS and install in the runner profile
+        run: |
+          ./native/scripts/package-windows.ps1 -BuildManifest C:/nci/build.json -SidecarManifest C:/nci/sidecars/manifest.json -Bundle |
+            Set-Content C:/nci/installer-report.json
+          $report = Get-Content C:/nci/installer-report.json -Raw | ConvertFrom-Json
+          if (!$report.bundled -or $report.sourceCommit -ne $env:GITHUB_SHA) { throw 'Bundle provenance differs' }
+          if ((Get-FileHash -LiteralPath $report.installer.path).Hash -ne $report.installer.sha256) { throw 'Installer hash differs' }
+          $install = 'C:
+ciinstalled'
+          if (Test-Path $install) { throw 'Expected a fresh installation directory' }
+          $installer = Start-Process -FilePath $report.installer.path -ArgumentList @('/S', '/NS', "/D=$install") -PassThru -WindowStyle Hidden
+          if (!$installer.WaitForExit(480000)) { $installer.Kill(); throw 'Detached installer did not finish in eight minutes' }
+          if ($installer.ExitCode -ne 0) { throw "NSIS exited $($installer.ExitCode)" }
+          $key = 'HKCU:SoftwareMicrosoftWindowsCurrentVersionUninstallLokLM Native Preview'
+          if (!(Test-Path $key)) { throw 'Expected per-user uninstall registration' }
+      - name: Check installed desktop and OCR
+        run: |
+          npm --prefix C:/nci/smoke install --no-audit --no-fund --ignore-scripts @playwright/test@1.60.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node native/scripts/windows-installed-smoke.mjs C:/nci/installed C:/nci/sidecars/manifest.json C:/nci/smoke/node_modules/@playwright/test/index.mjs C:/nci/receipt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-nsis-acceptance
+          path: |
+            C:/nci/build.json
+            C:/nci/installer-report.json
+            C:/nci/license-report.json
+            C:/nci/receipt/installer-smoke.json
+            C:/nci/receipt/fresh-profile.png

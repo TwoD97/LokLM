@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "version": "1.0.0",
+  "name": "loklm-ocr-runtime",
+  "dependencies": {
+    "pdfjs-dist": "6.3.289",
+    "mammoth": "1.12.0",
+    "tesseract.js": "6.0.1",
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.5"
+  }
+}
