@@ -119,3 +119,7 @@ The native retrieval route now uses the original two-turn BM25 signal on the act
 ## PDF forms and outline import
 
 The offline PDF importer now maps local bookmark destinations onto stored page headings and indexes filled text, choice and button widgets as inert label/value text. The importer skips password fields, scripts, external destinations and actions. Blank fields, interactive editing and XFA remain outside this path. The Windows desktop fixture imported a PDF with an outline and filled text field, then reopened the heading and value after restart. Raster, scanned PDF and embedded DOCX OCR also passed. [Reader screenshot](evidence/native-parity-20261207/pdf-form-outline.png) [Receipt](evidence/native-parity-20261207/cpu-pdf-form-outline.json)
+
+## Audio file queue
+
+The transcription screen accepts up to eight files in one native multiselect picker and processes them serially. Each result or error remains selectable when the batch finishes. The Windows CPU fixture selected a valid recording and a malformed WAV together, switched to the error, and returned to the successful transcript. The same run exercised ordinary single-file transcription, subtitle export and encrypted transcript persistence after restart. Queue entries and edits are session state until exported or saved. [Queue screenshot](evidence/native-parity-20261207/transcription-queue.png) [Receipt](evidence/native-parity-20261207/cpu-audio-queue.json)
