@@ -16,13 +16,16 @@ const speechFixture = process.env.LOKLM_SPEECH_FIXTURE
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
+const legacyVault = process.env.LOKLM_LEGACY_VAULT
+assert(!legacyVault || !baseline, 'The historical baseline did not support copying a v5 vault')
+const originalVault = legacyVault ? resolve(legacyVault) : join(fixture, 'original-v6.vault')
 const credentials = JSON.parse(await readFile(join(fixture, 'synthetic-credentials.json'), 'utf8'))
 const writing = JSON.parse(await readFile('native/crates/ui/tests/fixtures/writing-dictionary.json', 'utf8')).dictionary
 const vault = join(output, 'vault')
 const original = join(output, 'original')
 const workspace = join(original, 'workspaces', 'ws-' + credentials.workspaceId)
 await mkdir(workspace, { recursive: true })
-await copyFile(join(fixture, 'original-v6.vault'), join(original, 'loklm.vault'))
+await copyFile(originalVault, join(original, 'loklm.vault'))
 await copyFile(join(fixture, 'original-meta.db'), join(workspace, 'meta.db'))
 await writeFile(join(original, 'unrelated-cache'), 'Synthetic browser cache')
 if (baseline) {
@@ -101,7 +104,18 @@ async function launch(name) {
     await pickFile('Select the original LokLM vault', join(original, 'loklm.vault'))
     await expect(page.getByRole('status')).toContainText('Existing account copied')
     await assert.rejects(access(join(vault, 'unrelated-cache')), { code: 'ENOENT' })
-    assert.deepEqual(await readFile(join(vault, 'loklm.vault')), await readFile(join(original, 'loklm.vault')))
+    const copied = await readFile(join(vault, 'loklm.vault'))
+    const originalBytes = await readFile(join(original, 'loklm.vault'))
+    if (legacyVault) {
+      assert.equal(copied.subarray(0, 8).toString(), 'LOKLM06\0')
+      assert.deepEqual(await readFile(join(vault, 'legacy-v5', 'loklm.vault')), originalBytes)
+      const receipt = JSON.parse(await readFile(join(vault, 'native-copy-receipt.json'), 'utf8'))
+      assert.equal(receipt.legacy.source_version, 5)
+      assert.equal(receipt.legacy.published_vault_sha256, createHash('sha256').update(copied).digest('hex'))
+      phases.push('v5 account converted in the isolated native copy and original encrypted archive preserved')
+    } else {
+      assert.deepEqual(copied, originalBytes)
+    }
     phases.push('physical account copy, wrong-password rejection and isolation from unrelated files')
   }
   await label('Password').fill(credentials.password)
@@ -660,7 +674,7 @@ try {
     phases.push('module visibility and start view persist across restart, and hiding preserves calendar data')
   }
   await stop()
-  assert.deepEqual(await readFile(join(original, 'loklm.vault')), await readFile(join(fixture, 'original-v6.vault')))
+  assert.deepEqual(await readFile(join(original, 'loklm.vault')), await readFile(originalVault))
   assert.deepEqual(await readFile(join(workspace, 'meta.db')), await readFile(join(fixture, 'original-meta.db')))
   assert.deepEqual(errors, [])
   assert.deepEqual(external, [])

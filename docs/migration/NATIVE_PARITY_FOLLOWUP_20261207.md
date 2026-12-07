@@ -2,7 +2,7 @@
 
 ## Account copy, standalone summary, and chat settings
 
-The normal Rust 1.95.0 CPU desktop executable exercised wrong-password rejection and successful account copy through the physical Windows picker, then opened the encrypted copy. The harness compared the original vault and workspace database with the committed fixture bytes after restart. The copy omits unrelated account-root files and temporary workspace vector work directories. It admits the v6 vault format and preserves encrypted workspace records for the native reader. Legacy v4 and v5 conversion and broader installed-user migration still need separate compatibility coverage.
+The normal Rust 1.95.0 CPU desktop executable exercised wrong-password rejection and successful account copy through the physical Windows picker, then opened the encrypted copy. The harness compared the original vault and workspace database with the committed fixture bytes after restart. The copy omits unrelated account-root files and temporary workspace vector work directories. It admits the v6 vault format and preserves encrypted workspace records for the native reader. The later v5 conversion is covered below. Historical v4 and broader installed-user migration still need separate compatibility coverage.
 
 The Library action menu opens a standalone document summary dialog. The CPU run checked the real model-unavailable error and keyboard focus return. Core tests used deterministic generated text to exercise large-passage splitting and reduction. The implementation uses the document language, preserves the original 512-token whole/partial/reduce prompts, and saves only against the source snapshot that supplied the text. Model-backed summary quality and summary-embedding retrieval are pending GPU and routing validation.
 
@@ -52,7 +52,7 @@ node native/scripts/native-integration.mjs C:\nic\cuda-autosync\loklm-native.exe
 
 The CUDA phase uses the physical model selection dialogs, builds the embedding index, checks a cited answer, checks the Writing and Translation fixtures, and checks standalone summaries and their cache after restart. Run the separate Quiz supervisor from the compiled source commit using the manifest SHA above, C:\nic\quiz-seed and the owner-assigned registry index. Preserve the existing Quiz deck language policy and compare generated English and German choices against their fixture evidence.
 
-The remaining items include real-model retrieval and generation, advanced provider settings, broader locale coverage, codebase folder policies, legacy vault conversion, embedded DOCX-image OCR, speech capture and queuing, installer provisioning and platform-specific acceptance. The v6 fixture copy and Windows runtime prerequisites above cover the tested paths.
+The remaining items include real-model retrieval and generation, advanced provider settings, broader locale coverage, codebase folder policies, historical v4 vault export, embedded DOCX-image OCR, speech capture and queuing, installer provisioning and platform-specific acceptance. The v6 fixture copy and Windows runtime prerequisites above cover the tested paths.
 
 ## Module preferences and speaker names
 
@@ -67,3 +67,9 @@ The 236512ea normal CPU executable completed 23 desktop phases, and 103 core tes
 The same CPU executable passed the six seeded Quiz phases, including practice and test, keyboard and source mapping, lock retirement and restart history. German UI with automatic language still created an English deck for the English fixture, and explicit German remained German. It also passed the seeded Translation panel tests, including no-model readiness, source reads, cancellation and restart. The positive panel responses in that CPU suite use documented in-page adapters. [Quiz CPU receipt](evidence/native-parity-20261207/cpu-guided-quiz.json) [Translation CPU receipt](evidence/native-parity-20261207/cpu-guided-translation.json)
 
 The chat composer now follows the original keyboard behavior. Enter sends, Shift+Enter inserts a newline, and IME composition or modifier keys leave the draft in the editor. The normal desktop fixture confirmed the newline and sent a scoped corpus question using Enter. [Keyboard CPU receipt](evidence/native-parity-20261207/cpu-chat-keyboard-workflows.json)
+
+## Legacy v5 account copy
+
+Selecting an original v5 vault in the native account-copy picker now converts the staged account’s encrypted manifest to v6. The original workspace key and external workspace files are retained. The copied v5 ciphertext and any copied old backup are kept under legacy-v5 in the new account so the original PGlite archive tail remains recoverable for separate export. The source vault and the source workspace database are unchanged. Historical v4 vaults contain only the old archive and still require an exporter that can recover the data from that archive.
+
+The normal CPU desktop run opened a fixture generated in Node following the original v5 framing, rejected the wrong password, verified the encrypted archive copy, unlocked the converted account, opened its existing workspace, and verified persisted changes after restart. Core tests additionally checked original-backup archival and exact workspace key preservation. Reproduce the desktop case by setting LOKLM_LEGACY_VAULT to the staged C:\nic\legacy-v5-fixture.vault. The fixture SHA-256 is 434527f7a027095c25f3ebbcd44f039d3439d97acd157e093292498bf26bce16. [Legacy CPU receipt](evidence/native-parity-20261207/cpu-v5-account-copy.json)

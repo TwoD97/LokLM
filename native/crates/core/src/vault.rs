@@ -14,6 +14,7 @@ use zeroize::Zeroize;
 use zeroize::Zeroizing;
 
 const MAGIC: &[u8; 8] = b"LOKLM06\0";
+pub(crate) const MAGIC_V5: &[u8; 8] = b"LOKLM05\0";
 const MAX_VAULT: u64 = 32 * 1024 * 1024;
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -39,7 +40,7 @@ pub struct RecoveryEntry {
 }
 
 /// Preserve unknown manifest/KV fields verbatim when writing v6. No implicit
-/// v4/v5 migration: those formats can contain otherwise unrepresented records.
+/// legacy migration during unlock. The copy path preserves the v5 original archive.
 pub struct Vault {
     pub header: Header,
     pub body: Value,
@@ -170,20 +171,27 @@ impl Vault {
         }
     }
     pub fn decode(bytes: &[u8], secret: &[u8], recovery: bool) -> Result<Self> {
+        Self::decode_version(bytes, secret, recovery, 6)
+    }
+    pub(crate) fn read_v5_copy(path: &Path, password: &[u8]) -> Result<Self> {
+        Self::decode_version(&read_limited(path)?, password, false, 5)
+    }
+    fn decode_version(bytes: &[u8], secret: &[u8], recovery: bool, version: u32) -> Result<Self> {
         if bytes.len() < 40 || bytes.len() as u64 > MAX_VAULT {
             return Err(Error::Authentication);
         }
-        if &bytes[..8] != MAGIC {
+        let magic = if version == 5 { MAGIC_V5 } else { MAGIC };
+        if &bytes[..8] != magic {
             return Err(Error::Unsupported(
-                "Only v6 vaults are readable; v4/v5 need lossless export".into(),
+                "Unlock requires v6. Use account copy for v5; earlier archives require separate export.".into(),
             ));
         }
         let n = u32::from_be_bytes(bytes[8..12].try_into().unwrap()) as usize;
         if n > 1024 * 1024 || 12 + n + 28 > bytes.len() {
             return Err(Error::Authentication);
         }
-        let header: Header = serde_json::from_slice(&bytes[12..12 + n])?;
-        if header.version != 6 || header.recovery_entries.len() > 32 {
+        let mut header: Header = serde_json::from_slice(&bytes[12..12 + n])?;
+        if header.version != version || header.recovery_entries.len() > 32 {
             return Err(Error::Authentication);
         }
         let dek = if recovery {
@@ -217,7 +225,23 @@ impl Vault {
         let mut ct = frame[28..].to_vec();
         ct.extend(&frame[12..28]);
         let clear = crypto::decrypt(&dek, &frame[..12], &ct, &[])?;
-        let body: Value = serde_json::from_slice(&clear)?;
+        let body = if version == 5 {
+            // Electron v5 stored a framed manifest followed by the retired
+            // PGlite tar. Migration keeps the original ciphertext separately.
+            let length: [u8; 4] = clear
+                .get(..4)
+                .ok_or(Error::Authentication)?
+                .try_into()
+                .map_err(|_| Error::Authentication)?;
+            let length =
+                usize::try_from(u32::from_be_bytes(length)).map_err(|_| Error::Authentication)?;
+            let end = 4usize.checked_add(length).ok_or(Error::Authentication)?;
+            let manifest: Value =
+                serde_json::from_slice(clear.get(4..end).ok_or(Error::Authentication)?)?;
+            json!({"manifest":manifest,"kv":{}})
+        } else {
+            serde_json::from_slice(&clear)?
+        };
         if body.pointer("/manifest/version") != Some(&json!(1))
             || !body["manifest"]["workspaces"].is_array()
             || !body["kv"].is_object()
@@ -226,6 +250,7 @@ impl Vault {
                 "Vault manifest or key/value schema".into(),
             ));
         }
+        header.version = 6;
         Ok(Self {
             header,
             body,
