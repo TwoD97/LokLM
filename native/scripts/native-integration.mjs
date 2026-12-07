@@ -121,7 +121,9 @@ async function launch(name) {
   await label('Password').fill(credentials.password)
   await click('Unlock')
   await label('Workspace').selectOption(String(credentials.workspaceId))
-  if (name === 'navigation-restart') await expect(button('Chat')).toHaveAttribute('aria-current', 'page')
+  if (name === 'navigation-restart' || (name === 'deletion-restart' && process.env.LOKLM_MODULE_PREFS)) {
+    await expect(button('Chat')).toHaveAttribute('aria-current', 'page')
+  }
   else await expect(page.locator('.library__table tbody tr').first()).toBeVisible()
 }
 
@@ -706,6 +708,7 @@ try {
     await expect(page.getByRole('button', { name: /Disposable synthetic chat/ })).toHaveCount(0)
     await stop()
     await launch('deletion-restart')
+    await click('Library')
     await expect(button('replacement-fixture.md')).toBeVisible()
     await click('Chat')
     await click('History')

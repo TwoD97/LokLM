@@ -1,0 +1,154 @@
+{
+  "sha256": "af80d3ffd727dc64e66f2989c4468026c558b865b2896a3562a863464c96b971",
+  "phases": [
+    "v5 account converted in the isolated native copy and original encrypted archive preserved",
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "Shift+Enter inserts a newline and Enter sends the scoped message",
+    "nested folder assignment, pin, tag and tag filter",
+    "folder sync imports, refreshes, retains missing sources and recognizes restored files",
+    "connected folder imports edits automatically while the app is idle",
+    "offline OCR via physical raster and scanned PDF import with invalid-image error",
+    "DOCX embedded-image OCR preserves its heading with inert imported content",
+    "notes, tasks and calendar saves through real IPC",
+    "physical import and reading of an original-supported TOML source",
+    "CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "recognized PDF text available after restart",
+    "saved transcript available after restart",
+    "speaker alias applied on screen, in SRT and in the saved transcript",
+    "organization and folder list persist, disconnect removes only indexed copies",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "module visibility and start view persist across restart, and hiding preserves calendar data",
+    "conversation deletion confirms intent, persists across restart and preserves the library and other chats"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 43992,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\original\\loklm.vault",
+      "dialog": 4458122,
+      "filename_control": 6816376,
+      "open_control": 5113946,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\original\\loklm.vault",
+      "dialog": 5375444,
+      "filename_control": 5179482,
+      "open_control": 5244742,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\integrated-fixture.md",
+      "dialog": 5440980,
+      "filename_control": 8914494,
+      "open_control": 5245018,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\replacement-fixture.md",
+      "dialog": 6687104,
+      "filename_control": 5113506,
+      "open_control": 5375814,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Select a folder to sync",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\watched",
+      "dialog": 13369378,
+      "filename_control": 5572052,
+      "open_control": 3278796,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\invalid.png",
+      "dialog": 6360574,
+      "filename_control": 9307338,
+      "open_control": 15272330,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\lantern.png",
+      "dialog": 6359106,
+      "filename_control": 7996010,
+      "open_control": 24250406,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\lantern.pdf",
+      "dialog": 3344798,
+      "filename_control": 10420920,
+      "open_control": 1903920,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\lantern.docx",
+      "dialog": 4589604,
+      "filename_control": 4394418,
+      "open_control": 5769030,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\synthetic-settings.toml",
+      "dialog": 7210940,
+      "filename_control": 5113744,
+      "open_control": 7275368,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\invalid-audio.wav",
+      "dialog": 5245206,
+      "filename_control": 7473974,
+      "open_control": 12846462,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\speech-fixture.wav",
+      "dialog": 5179018,
+      "filename_control": 6752322,
+      "open_control": 2166064,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 43992,
+      "title": "Export transcript",
+      "selected_path": "C:\\nic\\combined-cpu-r1\\transcript.srt",
+      "dialog": 7014458,
+      "filename_control": 6490144,
+      "open_control": 4917284,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
