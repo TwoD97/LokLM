@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$BuildManifest,
     [string]$LicenseInventoryManifest,
+    [string]$SidecarManifest,
     [switch]$Bundle
 )
 
@@ -15,6 +16,8 @@ $baseConfig = Join-Path $desktopRoot 'tauri.conf.json'
 $installerConfig = Join-Path $desktopRoot 'tauri.installer.conf.json'
 . (Join-Path $PSScriptRoot 'package-license-input.ps1')
 . (Join-Path $PSScriptRoot 'package-target-input.ps1')
+. (Join-Path $PSScriptRoot 'package-sidecar-input.ps1')
+$sidecars = if ($SidecarManifest) { Resolve-PackageSidecars $SidecarManifest } else { $null }
 $cacheRoot = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'LokLM-build-cache'
 $manifestPath = (Resolve-Path -LiteralPath $BuildManifest).Path
 $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
@@ -66,6 +69,10 @@ $protectedPaths = @($manifestPath, $baseConfig, $installerConfig,
     (Join-Path $desktopRoot 'Cargo.toml'), $PSCommandPath,
     (Join-Path $PSScriptRoot 'package-target-input.ps1'), (Join-Path $PSScriptRoot 'package-license-input.ps1'),
     $licenseInput.Path)
+if ($null -ne $sidecars) {
+    $protectedPaths += @($sidecars.Path, (Join-Path $PSScriptRoot 'package-sidecar-input.ps1'))
+    $protectedPaths += @($sidecars.Files.Values | ForEach-Object Source)
+}
 foreach ($resource in $overlay.bundle.resources.PSObject.Properties.Name) {
     $path = Join-Path $desktopRoot $resource
     if (-not (Get-Item -LiteralPath $path).PSIsContainer) { $protectedPaths += $path }
@@ -95,6 +102,7 @@ $report = [ordered]@{
     licenseInventoryManifest = $licenseInput.Path
     dependencyResource = $licenseInput.Resource
     effectiveInstallerConfigSha256 = $effectiveConfigHash
+    sidecarResources = if ($null -ne $sidecars) { $sidecars.Files.Count } else { 0 }
 }
 if (-not $Bundle) { $report | ConvertTo-Json -Depth 6; return }
 
@@ -111,6 +119,16 @@ try {
         -StagePath (Join-Path $cacheRoot ('bundle-' + [Guid]::NewGuid().ToString('N'))) `
         -Executable $executable -Sha256 $binaryHash -Bytes $manifest.bytes
     $report.staging = $stage.Target
+    if ($null -ne $sidecars) {
+        $sidecarStage = Copy-PackageSidecars $sidecars (Join-Path $stage.Target 'sidecars')
+        foreach ($tree in $sidecars.Trees) {
+            $source = (Join-Path $sidecarStage $tree).Replace('\', '/')
+            $overlay.bundle.resources | Add-Member -NotePropertyName $source -NotePropertyValue "$tree/"
+        }
+        $effectiveConfig = $overlay | ConvertTo-Json -Depth 20 -Compress
+        $report.effectiveInstallerConfigSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($effectiveConfig))).ToLowerInvariant()
+        $report['sidecarManifestSha256'] = (Get-FileHash -LiteralPath $sidecars.Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
     $bundleArguments = Get-PackageBundleArguments -Stage $stage -Config $effectiveConfig
     $report['bundleArguments'] = $bundleArguments
     $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $stage.Target 'admission.json') -Encoding UTF8
@@ -130,6 +148,12 @@ try {
         Assert-PackageSnapshotEqual -Before $inputsBefore -After $inputsAfter
         Assert-PackageBinary -Path $executable -Sha256 $binaryHash -Bytes $manifest.bytes
         Assert-PackageBinary -Path $stage.Executable -Sha256 $binaryHash -Bytes $manifest.bytes
+        if ($null -ne $sidecars) {
+            foreach ($relative in $sidecars.Files.Keys) {
+                $entry = $sidecars.Files[$relative]
+                Assert-PackageBinary (Join-Path $sidecarStage $relative) $entry.Hash $entry.Bytes
+            }
+        }
         $noticeAfter = Resolve-PackageLicenseInput -NativeRoot $nativeRoot `
             -InventoryManifest $LicenseInventoryManifest -ExpectedLockHash $lockInput[0].sha256
         if ($noticeAfter.Sha256 -ne $licenseInput.Sha256) { throw 'Notice inventory changed during bundling.' }

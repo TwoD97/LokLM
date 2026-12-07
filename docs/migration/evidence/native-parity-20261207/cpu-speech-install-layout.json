@@ -1,0 +1,104 @@
+{
+  "sha256": "535986473386de733af980a5a8f71d0fb8b05df9d0b2fda8230be2f6f9cbe86a",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "physical import and reading of an original-supported TOML source",
+    "CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save",
+    "physical audio multiselect keeps successful transcript selectable after another file fails",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "saved transcript available after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 32868,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\original\\loklm.vault",
+      "dialog": 22415874,
+      "filename_control": 19532282,
+      "open_control": 11798162,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\original\\loklm.vault",
+      "dialog": 13110916,
+      "filename_control": 71567536,
+      "open_control": 15796814,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\integrated-fixture.md",
+      "dialog": 12914712,
+      "filename_control": 7868538,
+      "open_control": 31984190,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\replacement-fixture.md",
+      "dialog": 11994770,
+      "filename_control": 9832500,
+      "open_control": 13043922,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\synthetic-settings.toml",
+      "dialog": 47581532,
+      "filename_control": 11931240,
+      "open_control": 10160086,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\invalid-audio.wav",
+      "dialog": 10291242,
+      "filename_control": 71829680,
+      "open_control": 9179218,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\speech-fixture.wav",
+      "dialog": 13240786,
+      "filename_control": 31196864,
+      "open_control": 12650228,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Export transcript",
+      "selected_path": "C:\\nic\\speech-install-layout-ui-r1\\transcript.srt",
+      "dialog": 48105820,
+      "filename_control": 10356694,
+      "open_control": 10489266,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 32868,
+      "title": "Select audio files to queue",
+      "selected_path": "\"C:\\nic\\speech-install-layout-ui-r1\\speech-fixture.wav\" \"C:\\nic\\speech-install-layout-ui-r1\\invalid-audio.wav\"",
+      "dialog": 31327936,
+      "filename_control": 2953584,
+      "open_control": 7997846,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
