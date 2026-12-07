@@ -43,11 +43,12 @@ jobs:
           Invoke-WebRequest 'https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-pc-windows-msvc.zip' -OutFile $trunk
           if ((Get-FileHash $trunk).Hash -ne 'd8bb35a396c6bc3df97ce108b945cb4b2f15f71b8be0972efd48b5e02664bcef') { throw 'Trunk archive hash differs' }
           Expand-Archive $trunk -DestinationPath C:/nci/trunk
-          $env:CARGO_TARGET_DIR = 'C:/nci/tools-target'
-          cargo install --locked --root C:/nci/tools tauri-cli --version 2.11.2
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tauri = 'C:/nci/tauri.zip'
+          Invoke-WebRequest 'https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.11.2/cargo-tauri-x86_64-pc-windows-msvc.zip' -OutFile $tauri
+          if ((Get-FileHash $tauri).Hash -ne 'b6844470bcbf1da6e5dbf01990ae317d4d7969171628bb8badbdbff2e3d06d23') { throw 'Tauri archive hash differs' }
+          Expand-Archive $tauri -DestinationPath C:/nci/tauri
           'C:/nci/trunk' >> $env:GITHUB_PATH
-          'C:/nci/tools/bin' >> $env:GITHUB_PATH
+          'C:/nci/tauri' >> $env:GITHUB_PATH
       - name: Build admitted CPU desktop
         run: |
           $env:CARGO_TARGET_DIR = 'C:/nci/wasm'
