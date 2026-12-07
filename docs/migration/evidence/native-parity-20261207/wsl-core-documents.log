@@ -1,0 +1,361 @@
+ Downloading crates ...
+  Downloaded fallible-iterator v0.3.0
+  Downloaded fallible-streaming-iterator v0.1.9
+  Downloaded once_cell v1.21.4
+  Downloaded errno v0.3.15
+  Downloaded fastrand v2.5.0
+  Downloaded foldhash v0.1.5
+  Downloaded pkg-config v0.3.34
+  Downloaded hashlink v0.10.0
+  Downloaded tempfile v3.27.0
+  Downloaded hashbrown v0.15.5
+  Downloaded rusqlite v0.37.0
+  Downloaded vcpkg v0.2.15
+  Downloaded rustix v1.1.6
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded libsqlite3-sys v0.35.0
+   Compiling bitflags v2.13.2
+   Compiling vcpkg v0.2.15
+   Compiling pkg-config v0.3.34
+   Compiling foldhash v0.1.5
+   Compiling libsqlite3-sys v0.35.0
+   Compiling rustix v1.1.6
+   Compiling hashbrown v0.15.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling hashlink v0.10.0
+   Compiling loklm-core v0.1.0 (/mnt/c/Users/2D-Base/orca/workspaces/LokLM/loklm-native-integration/native/crates/core)
+   Compiling once_cell v1.21.4
+   Compiling fallible-iterator v0.3.0
+   Compiling fastrand v2.5.0
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling rusqlite v0.37.0
+   Compiling tempfile v3.27.0
+   Compiling lopdf v0.42.0
+   Compiling pdf-extract v0.12.1
+   Compiling loklm-documents v0.1.0 (/mnt/c/Users/2D-Base/orca/workspaces/LokLM/loklm-native-integration/native/crates/documents)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.02s
+     Running unittests src/lib.rs (/var/tmp/loklm-52d0-target/debug/deps/loklm_core-787e5f46744fa226)
+
+running 14 tests
+test models::tests::instructions_and_vector_validation ... ok
+test migration::tests::copy_preserves_all_bytes_and_refuses_overwrite ... ok
+test models::tests::rerank_limits_utf16_without_splitting_unicode_or_normalizing_source ... ok
+test retrieval::tests::fusion_is_stable_and_deduplicates ... ok
+test session::tests::stale_work_and_pending_unlock_stay_revoked ... ok
+test chunking::tests::headings_code_and_unicode ... ok
+test ordered_json::tests::order_duplicates_and_transport_bounds ... ok
+test query_router::scoped_signal_uses_only_recent_user_anchors_and_keeps_standalone_questions ... ok
+test chunking::tests::long_table_repeats_header_without_losing_rows ... ok
+test query_router::tests::corpus_gate_preserves_content_questions_and_named_breadth ... ok
+test conflict_summary::tests::original_injected_visibility_failure_rejects ... ok
+test writing::tests::native_guidance_keeps_detected_language_and_targets_concise_and_expand ... ok
+test summary::tests::splits_large_passages_and_reduces_their_nonempty_summaries ... ok
+test migration::tests::v5_conversion_archives_originals_and_preserves_workspace_key ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.50s
+
+     Running tests/actual_vectors.rs (/var/tmp/loklm-52d0-target/debug/deps/actual_vectors-d23b521002a69dc4)
+
+running 1 test
+test actual_qwen_vectors_retrieve_correct_original_sources_after_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/checked_prompt_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/checked_prompt_compat-96302be62b4d15af)
+
+running 1 test
+test original_checked_contexts_preserve_contracts_sources_and_arithmetic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/citation_markers_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/citation_markers_compat-fd4ee0a561c39599)
+
+running 1 test
+test original_markers_literal_mask_and_label_cleanup_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/comparison_answer_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/comparison_answer_compat-c7eb5160a3e6631c)
+
+running 1 test
+test original_comparison_catalog_schema_parsing_and_rendering_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/compatibility.rs (/var/tmp/loklm-52d0-target/debug/deps/compatibility-e7d1cbe5657603ab)
+
+running 4 tests
+test original_block_cipher_and_tamper_detection ... ok
+test original_chunking_fixtures_match_text_and_provenance ... ok
+test encrypted_import_reopen_cancel_and_no_results ... ok
+test original_vault_and_database_are_readable_without_conversion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.20s
+
+     Running tests/conflict_summary_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/conflict_summary_compat-6f8865c990ff94ed)
+
+running 1 test
+test original_conflict_reporting_format_and_escaping_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/context_budget_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/context_budget_compat-593866cf388cf458)
+
+running 2 tests
+test unrepresentable_provider_window_does_not_saturate_to_a_valid_plan ... ok
+test original_context_allocation_retains_metadata_and_final_checked_bundle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/conversations.rs (/var/tmp/loklm-52d0-target/debug/deps/conversations-2b88b834fedca00f)
+
+running 6 tests
+test regenerate_removes_only_the_unchanged_latest_pair_atomically ... ok
+test encrypted_turns_keep_only_persisted_citations_and_rollback_partial_answers ... ok
+test regeneration_revision_covers_hidden_history_and_revocation_without_deleting ... ok
+test oversized_regeneration_snapshot_keeps_history_readable_and_unchanged ... ok
+test conversation_and_message_pages_are_ordered_scoped_and_deletion_preserves_sources ... ok
+test original_electron_history_and_citation_rows_are_read_without_rewriting ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+     Running tests/document_chunk_parity.rs (/var/tmp/loklm-52d0-target/debug/deps/document_chunk_parity-d9372a1ab74ad1a4)
+
+running 2 tests
+test production_limits_reject_without_truncating_and_honor_revocation ... ok
+test actual_original_document_fixture_matches_lossless_and_sqlite_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/document_library.rs (/var/tmp/loklm-52d0-target/debug/deps/document_library-7766a77833f68778)
+
+running 2 tests
+test ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_original_file ... ok
+test original_database_reader_preserves_original_chunk_provenance_and_cascades_citations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/document_revisions.rs (/var/tmp/loklm-52d0-target/debug/deps/document_revisions-bb7c2aee610f2b49)
+
+running 14 tests
+test explicitly_selected_legacy_document_can_be_revised_without_backfilling_other_rows ... ok
+test legacy_unrelated_rows_are_unchanged_and_unsupported_units_remain_lexical_only ... ok
+test malformed_native_cascade_schema_and_metadata_budget_refuse_before_retirement ... ok
+test missing_source_preserves_index_citations_and_first_timestamp_after_reopen ... ok
+test insertion_failure_rolls_back_old_chunk_citation_fts_and_vector_retirement ... ok
+test changed_refresh_retires_citations_fts_vectors_and_preserves_document_organization ... ok
+test foreign_stale_content_provenance_and_generated_snapshots_are_rejected ... ok
+test precancelled_and_revoked_revision_requests_preserve_existing_source ... ok
+test missing_source_rejects_foreign_stale_cancelled_and_revoked_snapshots ... ok
+test replace_source_collision_is_atomic_and_success_clears_generated_text ... ok
+test same_bytes_forced_reindex_has_new_chunk_ids_and_invalidates_old_revision ... ok
+test replacement_collision_preflight_is_exact_and_does_not_mutate_storage ... ok
+test unchanged_refresh_needs_no_parser_and_preserves_chunks_summary_and_vectors ... ok
+test cancellation_after_observed_write_lock_rolls_back_the_whole_revision ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/encrypted_index.rs (/var/tmp/loklm-52d0-target/debug/deps/encrypted_index-59192cd668a4cc9d)
+
+running 1 test
+test index_is_scoped_versioned_encrypted_and_resumable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/language.rs (/var/tmp/loklm-52d0-target/debug/deps/language-d5a3a7b636fa83e8)
+
+running 2 tests
+test pinned_detector_artifacts_match_original_capture_provenance ... ok
+test original_normalization_scores_reliability_and_caller_results_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/organizer.rs (/var/tmp/loklm-52d0-target/debug/deps/organizer-c819b6e2995b3762)
+
+running 3 tests
+test original_limits_dates_corruption_and_utf16_boundaries ... ok
+test reads_actual_original_snapshot_and_matches_original_validation ... ok
+test original_schema_encrypted_roundtrip_conflicts_and_failure_preserve_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s
+
+     Running tests/parsed_sources.rs (/var/tmp/loklm-52d0-target/debug/deps/parsed_sources-822f59c68384734e)
+
+running 1 test
+test parsed_pages_preserve_citations_and_reject_partial_or_changed_revisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/qa_compatibility.rs (/var/tmp/loklm-52d0-target/debug/deps/qa_compatibility-a1997567b73b2288)
+
+running 3 tests
+test original_prompt_rendering_and_budgeting ... ok
+test source_identity_is_not_model_generated ... ok
+test only_visible_canonical_markers_can_satisfy_source_identity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/quiz.rs (/var/tmp/loklm-52d0-target/debug/deps/quiz-aca3c67010730a99)
+
+running 9 tests
+test original_session_system_prompts_match_a38ea025_bytes_and_differ_from_qa_prompts ... ok
+test scoring_preserves_submission_order_and_refuses_corrupt_deck_shape ... ok
+test completed_attempt_scoring_matches_valid_capture_and_closes_original_defects ... ok
+test original_whitespace_numeric_json_and_unicode_boundaries_are_explicit ... ok
+test captured_parser_retains_valid_outputs_and_rejects_fabricated_citations ... ok
+test captured_plans_schema_normalization_and_grounded_prompt_delta_match ... ok
+test captured_unit_call_preparation_dedup_and_ceiling_match_without_a_provider ... ok
+test rejects_mutated_source_identifiers_in_stems_without_restricting_distractors ... ok
+test bounds_fail_explicitly_without_slicing_original_material ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/quiz_store.rs (/var/tmp/loklm-52d0-target/debug/deps/quiz_store-de4f355b36be4f7c)
+
+running 8 tests
+test export_synthetic_normal_quiz_fixture ... ignored, Explicit synthetic normal-app fixture preparation; requires an assigned CPU slot and LOKLM_QUIZ_FIXTURE_OUT
+test cancellation_stale_finish_delete_and_workspace_ids_do_not_authorize_mutations ... ok
+test original_encrypted_capture_roundtrips_and_completed_submission_is_atomic ... ok
+test a_fresh_ticket_cannot_revive_cancelled_generation_publication ... ok
+test generation_identity_survives_neither_retry_nor_delete_recreate ... ok
+test direct_malformed_public_question_inputs_cannot_publish_partial_ready_decks ... ok
+test automatic_and_translated_decks_use_their_persisted_language_in_both_prompts ... ok
+test publication_rolls_back_faults_and_rejects_source_or_connection_changes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/scoped_retrieval.rs (/var/tmp/loklm-52d0-target/debug/deps/scoped_retrieval-6b42156babfb6772)
+
+running 3 tests
+test scoped_reads_reject_invalid_ids_and_cancelled_or_locked_tickets ... ok
+test unrelated_missing_vectors_do_not_block_an_indexed_document_selection ... ok
+test selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/settings.rs (/var/tmp/loklm-52d0-target/debug/deps/settings-6cdecff3f6244e79)
+
+running 2 tests
+test response_language_follows_forced_answer_language_then_ui_locale ... ok
+test settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.21s
+
+     Running tests/source_calculations_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/source_calculations_compat-5a60d42c3fba5e5c)
+
+running 1 test
+test original_numeric_interpretation_and_source_spans_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/source_fragments_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/source_fragments_compat-530a07f0b3e59ecb)
+
+running 1 test
+test original_exact_fragments_excerpts_and_rejection_categories_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/source_quantities_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/source_quantities_compat-0b3d03873099519e)
+
+running 1 test
+test original_arithmetic_catalogs_and_utf16_spans_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/source_quote_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/source_quote_compat-5224476f2f8aff82)
+
+running 2 tests
+test byte_offsets_and_cached_results_cannot_be_forged_by_mutation ... ok
+test actual_original_quote_and_catalog_outputs_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/source_units_compat.rs (/var/tmp/loklm-52d0-target/debug/deps/source_units_compat-925ccf3f2e16e468)
+
+running 1 test
+test original_complete_units_and_exact_labelled_passages_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/translation.rs (/var/tmp/loklm-52d0-target/debug/deps/translation-aa2049b52e3bdcab)
+
+running 3 tests
+test original_admission_and_empty_output_failure_boundaries ... ok
+test original_utf16_byte_budget_boundaries_and_sentence_counts ... ok
+test original_service_languages_prompts_budgets_and_successful_reassembly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/translation_documents.rs (/var/tmp/loklm-52d0-target/debug/deps/translation_documents-11c4258b6feb324c)
+
+running 4 tests
+test original_translation_filename_boundaries ... ok
+test saved_translation_embedding_scope_covers_only_the_new_document ... ok
+test generated_source_is_durable_before_indexing_and_never_replaces_source ... ok
+test translation_document_join_limits_reject_without_truncating_or_mutating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/vault_lifecycle.rs (/var/tmp/loklm-52d0-target/debug/deps/vault_lifecycle-197bfc496c307899)
+
+running 5 tests
+test legacy_corruption_and_traversal_fail_closed ... ok
+test backup_fallback_never_overwrites_damaged_primary ... ok
+test backup_write_failure_preserves_authoritative_primary ... ok
+test profile_recovery_replaces_the_phrase_without_rekeying_the_workspace ... ok
+test recovery_rotates_credentials_preserves_records_and_rekeys_backup ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.04s
+
+     Running tests/versioned_imports.rs (/var/tmp/loklm-52d0-target/debug/deps/versioned_imports-bf6988bf267c1d52)
+
+running 6 tests
+test partial_schema_initialization_rolls_back_without_touching_sources ... ok
+test raw_bytes_idempotency_atomic_failure_cancellation_and_legacy_preservation ... ok
+test vector_binding_schema_requires_composite_key_and_cascade_before_commit ... ok
+test vector_admission_is_snapshot_bound_fail_closed_and_cascades ... ok
+test cancellation_during_write_transaction_rolls_back_all_new_rows ... ok
+test original_sqlite_rows_and_lossless_input_survive_encrypted_restart ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/writing.rs (/var/tmp/loklm-52d0-target/debug/deps/writing-5afe972cf7a55f55)
+
+running 3 tests
+test detector_boundary_preserves_utf16_and_does_not_guess_language ... ok
+test twelve_original_prompts_match_byte_for_byte ... ok
+test original_service_budgets_and_cleanup_match_actual_capture ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (/var/tmp/loklm-52d0-target/debug/deps/loklm_documents-cc7ec57c86ecb7ec)
+
+running 14 tests
+test code::tests::revoked_requests_and_output_publication_are_fail_closed ... ok
+test docx::tests::literal_markdown_is_not_reinterpreted_as_docx_heading_metadata ... ok
+test docx::tests::table_cells_remain_in_rows ... ok
+test html::tests::source_is_inert_and_preserved_without_heading_or_entity_reinterpretation ... ok
+test docx::tests::unicode_headings_and_untrusted_literals_survive ... ok
+test docx::tests::unsupported_content_and_entities_fail_the_whole_document ... ok
+test tests::output_expansion_is_bounded_without_partial_scalar_writes ... ok
+test code::tests::exact_budget_options_and_null_path_distinctions ... ok
+test tests::later_page_error_and_ocr_requirements_never_return_partial_pages ... ok
+test tests::preserves_page_identity_and_unicode ... ok
+test html::tests::agrees_with_original_parser_reference_cases ... ok
+test code::tests::original_chunker_and_actual_sqlite_outputs_match_without_losing_intermediate_units ... ok
+test html::tests::strips_exactly_one_bom_and_rejects_whole_output_on_expansion ... ok
+test code::tests::quotas_fail_whole_operation_including_serialized_expansion_and_chunk_count ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+   Doc-tests loklm_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests loklm_documents
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
