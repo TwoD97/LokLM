@@ -1,0 +1,57 @@
+{
+  "sha256": "c1532ee03368f39a21fcfd09a5deebe7b5c4c787042510e653ad849cf38f942b",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "normal microphone capture and CPU transcription from a WebView synthetic audio device",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "recorded microphone transcript remains readable after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 37196,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\mic-ui-r2\\original\\loklm.vault",
+      "dialog": 7473100,
+      "filename_control": 8849306,
+      "open_control": 8194454,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 37196,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\mic-ui-r2\\original\\loklm.vault",
+      "dialog": 13371318,
+      "filename_control": 8259990,
+      "open_control": 35456868,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 37196,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\mic-ui-r2\\integrated-fixture.md",
+      "dialog": 11471466,
+      "filename_control": 35522404,
+      "open_control": 4984032,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 37196,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\mic-ui-r2\\replacement-fixture.md",
+      "dialog": 3410730,
+      "filename_control": 5049568,
+      "open_control": 4984890,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
