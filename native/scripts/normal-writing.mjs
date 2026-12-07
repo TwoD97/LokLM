@@ -68,7 +68,7 @@ async function close(){
 }
 async function installAdapter(){
   await page.evaluate(()=>{
-    const probe={mode:'success',calls:[],copyMode:'success',copies:[],fallbacks:[],release:null,rejectCopy:null,
+    const probe={mode:'success',calls:[],copyMode:'success',copies:[],fallbacks:[],fallbackRequests:0,release:null,rejectCopy:null,
       text:'  **Original-style rewrite** 😀\n<script>window.__writingExecuted=true</script>  '}
     const realFetch=window.fetch
     window.fetch=async function(resource,options){
@@ -77,6 +77,7 @@ async function installAdapter(){
         try{input=JSON.parse(options.body).input}catch{}
       }
       if(input?.action==='copy_text'){
+        probe.fallbackRequests++
         // Simulate backend denial for the error/late-reply probes only.
         if(probe.copyMode==='throw'||probe.copyMode==='pending'){
           return new Response(JSON.stringify('Synthetic fallback failure'),{status:200,
@@ -180,6 +181,7 @@ try{
     await expect(page.locator('html')).toHaveAttribute('data-theme',theme);await page.keyboard.press('Escape')
     await page.screenshot({path:join(output,`writing-${theme}.png`),fullPage:true,animations:'disabled'})
   }
+  const fallbackRequests=await page.evaluate(()=>window.__writingProbe.fallbackRequests)
   await page.evaluate(()=>window.__writingProbe.copyMode='pending');await click(t('copy'))
   await click('Library');await click('Writing');await page.evaluate(()=>window.__writingProbe.rejectCopy(new Error('Late denial')))
   await expect(alert()).toHaveCount(0)
@@ -187,6 +189,7 @@ try{
   await expect(page.getByLabel('Password',{exact:true})).toBeVisible()
   await page.evaluate(()=>window.__writingProbe.rejectCopy(new Error('Locked denial')))
   assert.equal(await page.locator('body').textContent().then(x=>x.includes(draft)),false)
+  assert.equal(await page.evaluate(()=>window.__writingProbe.fallbackRequests),fallbackRequests)
   await close();await launch()
   await expect(source()).toHaveValue('');await expect(outputText()).toContainText(t('outputEmpty'))
   const after=await invoke({action:'refresh_workspace',workspace:credentials.workspaceId})

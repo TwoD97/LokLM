@@ -27,6 +27,6 @@
   "scope": "Real seeded encrypted persistence and play/score/restart; model/GPU generation and quality remain untested. Response hold delays real committed output only.",
   "fixtureHashes": [
     "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
-    "364b47199b96aecdfa06327fe07720242cb9a3e0e373a5109e778c9f89b85e38"
+    "dff7c06e469c192ec2cf189b0b5646574a76d62ff018a3b181889a1720ed5da9"
   ]
 }
