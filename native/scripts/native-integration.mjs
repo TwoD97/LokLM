@@ -341,8 +341,16 @@ try {
     await screenshot('conversation-sources')
     phases.push('conversation source scoping and rename through encrypted storage')
     if (process.env.LOKLM_ROUTE_PARITY) {
-      await label('Message').fill('How many documents do I have?')
-      await click('Send')
+      const composer = label('Message')
+      await composer.fill('How many documents do I have?')
+      if (process.env.LOKLM_CHAT_KEYS) {
+        await composer.press('Shift+Enter')
+        await expect(composer).toHaveValue('How many documents do I have?\n')
+        await composer.press('Backspace')
+        await composer.press('Enter')
+      } else {
+        await click('Send')
+      }
       await expect(page.locator('.native-message-content').last()).toContainText('You have 1 document in your current source selection')
       await expect(page.locator('.native-message-content .citation').last()).toBeVisible()
       await screenshot('conversation-scoped-corpus-count')
@@ -352,6 +360,7 @@ try {
       await expect(page.locator('.native-message-content').last()).toContainText('You have 1 document in your current source selection')
       await expect(page.locator('.chat__message-row')).toHaveCount(2)
       phases.push('regenerate replaces the latest scoped turn without duplicate messages')
+      if (process.env.LOKLM_CHAT_KEYS) phases.push('Shift+Enter inserts a newline and Enter sends the scoped message')
     }
 
     await click('Settings')

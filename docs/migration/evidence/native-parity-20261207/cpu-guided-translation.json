@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "phases": [
+    "chat-translate-panel-no-model-hint-close",
+    "settings-translation-status-not-loaded",
+    "real-empty-progress-target-size-model-readiness-workspace-boundaries",
+    "chat-translate-panel-synthetic-readiness-progress-stop-markdown-result-strip-citations",
+    "german-strings-default-target-follow-language",
+    "real-document-read-delayed-publication-cancel-reselection",
+    "real-indexed-source-new-generated-save-preserved-original-adapter-output",
+    "real-save-committed-before-cancel-visible-uncertainty-no-automatic-retry",
+    "real-blank-progress-adapter-cancel-late-result-retired",
+    "clipboard-errors-lock-restart-ephemeral-draft-durable-source"
+  ],
+  "errors": [],
+  "executable": {
+    "sha256": "d37cf3ecdd972702c36e7c3967d8f01e482a33a89ae50b376cfc5767261ecd07"
+  },
+  "scope": "Real normal backend no-model boundaries, indexed source read, generated document save/restart, chat panel on a seeded synthetic conversation and DE/EN strings. Positive translations, model readiness in the chat panel phase and clipboard are explicit in-page adapters, not model, quality or OS clipboard acceptance.",
+  "originalFixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50"
+  ]
+}

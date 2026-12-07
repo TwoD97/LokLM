@@ -325,6 +325,21 @@ fn ConversationSources(ui: Ui) -> impl IntoView {
 fn Chat(ui: Ui) -> impl IntoView {
     let draft = RwSignal::new(String::new());
     let language = RwSignal::new("auto".to_string());
+    let submit = move || {
+        let workspace = ui.workspace();
+        let query = draft.get_untracked();
+        if ui.busy.get_untracked() || workspace.is_null() || organizer_blank(&query) {
+            return;
+        }
+        ui.run(json!({
+            "action":"ask",
+            "workspace":workspace,
+            "conversation":ui.conversation(),
+            "query":query,
+            "language":answer_language_payload(&language.get_untracked()),
+        }));
+        draft.set(String::new());
+    };
     let history = RwSignal::new(false);
     let rename = RwSignal::new(false);
     let title = RwSignal::new(String::new());
@@ -375,8 +390,21 @@ fn Chat(ui: Ui) -> impl IntoView {
             <Show when=move||ui.conversation_page.get()["messages"].as_array().is_none_or(|a|a.is_empty())&&!ui.answering.get()><div class="chat__messages-empty"><h2>"Ask your documents"</h2><p>"Start a conversation with sources from this workspace."</p></div></Show>
             <Show when=move||ui.answering.get()><article class="chat__message-row bubble bubble--user native-message--user"><div class="native-message-content">{move||ui.pending_question.get()}</div></article><article class="native-message"><span class="muted">"Provisional answer · checking citations"</span><div class="native-message-content">{move||ui.answer.get()}</div></article></Show>
         </div></div>
-        <form class="chat__input-wrap native-composer" on:submit=move|e|{e.prevent_default();if !ui.busy.get_untracked(){let query=draft.get_untracked();if !query.trim().is_empty(){ui.run(json!({"action":"ask","workspace":ui.workspace(),"conversation":ui.conversation(),"query":query,"language":answer_language_payload(&language.get_untracked())}));draft.set(String::new());}}}>
-            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…" prop:value=move||draft.get() on:input=move|e|draft.set(event_target_value(&e)) rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="auto">"Account preference"</option><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
+        <form class="chat__input-wrap native-composer" on:submit=move|event|{
+            event.prevent_default();
+            submit();
+        }>
+            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…"
+                prop:value=move||draft.get() on:input=move|event|draft.set(event_target_value(&event))
+                on:keydown=move|event|{
+                    if event.key()=="Enter" && !event.is_composing() && event.key_code()!=229
+                        && !event.shift_key() && !event.ctrl_key() && !event.meta_key() && !event.alt_key()
+                    {
+                        event.prevent_default();
+                        submit();
+                    }
+                }
+                rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="auto">"Account preference"</option><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
         </form>
     </section>}
 }
