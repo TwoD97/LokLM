@@ -39,11 +39,14 @@ jobs:
           $clang = Get-ChildItem C:/nci/clang -Recurse -Filter libclang.dll | Select-Object -First 1
           if (!$clang) { throw 'libclang missing' }
           "LIBCLANG_PATH=$($clang.DirectoryName)" >> $env:GITHUB_ENV
+          $trunk = 'C:/nci/trunk.zip'
+          Invoke-WebRequest 'https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-pc-windows-msvc.zip' -OutFile $trunk
+          if ((Get-FileHash $trunk).Hash -ne 'd8bb35a396c6bc3df97ce108b945cb4b2f15f71b8be0972efd48b5e02664bcef') { throw 'Trunk archive hash differs' }
+          Expand-Archive $trunk -DestinationPath C:/nci/trunk
           $env:CARGO_TARGET_DIR = 'C:/nci/tools-target'
-          cargo install --locked --root C:/nci/tools trunk --version 0.22.2
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo install --locked --root C:/nci/tools tauri-cli --version 2.11.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'C:/nci/trunk' >> $env:GITHUB_PATH
           'C:/nci/tools/bin' >> $env:GITHUB_PATH
       - name: Build admitted CPU desktop
         run: |
