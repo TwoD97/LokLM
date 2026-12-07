@@ -85,10 +85,6 @@ impl Editor {
             (_, "quiz.create.languageAuto") => "Document language".into(),
             (_, "quiz.create.languageDe") => "Translate to German".into(),
             (_, "quiz.create.languageEn") => "Translate to English".into(),
-            ("de", "common.back") => "Zurück".into(),
-            ("de", "common.next") => "Weiter".into(),
-            (_, "common.back") => "Back".into(),
-            (_, "common.next") => "Next".into(),
             _ => DICT.with(|d| d[language][key].as_str().unwrap_or(key).into()),
         }
     }

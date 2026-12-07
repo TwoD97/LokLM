@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
 
 const [binary, artifactDir, playwright] = process.argv.slice(2)
 assert(binary && artifactDir && playwright, 'Usage: node native/scripts/native-integration.mjs <exe> <new-output-directory> <@playwright/test/index.mjs>')
@@ -28,6 +29,16 @@ const click = name => button(name).click()
 const label = name => page.getByLabel(name, { exact: true })
 const screenshot = name => page.screenshot({ path: join(output, name + '.png') })
 const invoke = input => page.evaluate(input => window.__TAURI__.core.invoke('dispatch', { input }), input)
+const pickerReceipts = []
+
+async function pickFile(title, file) {
+  const { stdout } = await promisify(execFile)('python', [
+    '-c',
+    'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3])))',
+    String(child.pid), title, file,
+  ], { cwd: resolve('native/scripts'), timeout: 35000, windowsHide: true })
+  pickerReceipts.push(JSON.parse(stdout))
+}
 
 async function launch(name) {
   const webview = join(output, 'webview-' + name)
@@ -37,7 +48,7 @@ async function launch(name) {
       ...process.env,
       LOKLM_NATIVE_DATA_DIR: vault,
       WEBVIEW2_USER_DATA_FOLDER: webview,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
     },
   })
   let port
@@ -95,9 +106,34 @@ try {
   await actions.focus()
   await page.keyboard.press('ArrowDown')
   await expect(page.getByRole('menuitem').first()).toBeFocused()
+  await screenshot('library-keyboard-focus')
   await page.keyboard.press('Escape')
   await expect(actions).toBeFocused()
   phases.push('original encrypted library and document actions keyboard focus')
+
+  const source = join(output, 'integrated-fixture.md')
+  const replacement = join(output, 'replacement-fixture.md')
+  const reader = page.getByRole('dialog', { name: 'Indexed source reader' })
+  const documentActions = () => page.getByRole('row').filter({ has: button('integrated-fixture.md') })
+    .getByRole('button', { name: 'Document actions' })
+  await writeFile(source, '# Fixture\n\nAmber source revision.')
+  await click('Import document')
+  await pickFile('Import document', source)
+  await click('integrated-fixture.md')
+  await expect(reader).toContainText('Amber source revision.')
+  await click('Close source')
+  await writeFile(source, '# Fixture\n\nCobalt source revision with more details.')
+  await documentActions().click()
+  await page.getByRole('menuitem', { name: 'Refresh' }).click()
+  await click('integrated-fixture.md')
+  await expect(reader).toContainText('Cobalt source revision')
+  await click('Close source')
+  await writeFile(replacement, '# Replaced\n\nViolet source after replacement.')
+  await documentActions().click()
+  await page.getByRole('menuitem', { name: 'Replace file…' }).click()
+  await pickFile('Replace document source', replacement)
+  await expect(page.getByRole('row').filter({ hasText: 'replacement-fixture.md' })).toBeVisible()
+  phases.push('physical Markdown import, refresh, replacement and reader')
 
   await click('Notes')
   await click('New note')
@@ -109,12 +145,12 @@ try {
   await label('New task').fill('Integrated fixture task')
   await page.locator('[name=task-due]').fill('2028-02-29')
   await click('Add task')
-  await expect(page.getByRole('button', { name: /Integrated fixture task/ }).first()).toBeVisible()
+  await expect(button('Edit task Integrated fixture task')).toBeVisible()
   await click('Calendar')
   await click('Add event')
   await label('Event title').fill('Integrated fixture event')
   await click('Save event')
-  await expect(page.getByRole('button', { name: /Integrated fixture event/ }).first()).toBeVisible()
+  await expect(page.locator('.organizer__event').filter({ hasText: 'Integrated fixture event' })).toBeVisible()
   await screenshot('calendar-en-1200')
   phases.push('notes, tasks and calendar saves through real IPC')
 
@@ -144,6 +180,9 @@ try {
   await stop()
 
   await launch('restart')
+  await click('replacement-fixture.md')
+  await expect(reader).toContainText('Violet source after replacement.')
+  await click('Close source')
   await click('Translation')
   await expect(page.getByRole('heading', { name: 'Übersetzung', exact: true })).toBeVisible()
   await click('Writing')
@@ -153,7 +192,7 @@ try {
   await page.getByRole('button', { name: /Integrated fixture note/ }).click()
   await expect(label('Content')).toHaveValue('Note survives desktop restart.')
   await click('Todos')
-  await expect(page.getByRole('button', { name: /Integrated fixture task/ }).first()).toBeVisible()
+  await expect(button('Edit task Integrated fixture task')).toBeVisible()
   const organizer = (await invoke({ action: 'organizer_list' })).organizer
   assert(organizer.events.some(event => event.title === 'Integrated fixture event'))
   phases.push('encrypted locale and organizer persistence after clean restart, ephemeral Writing draft')
@@ -168,5 +207,5 @@ try {
   if (child?.exitCode === null) {
     await stop().catch(() => child.kill())
   }
-  await writeFile(join(output, 'result.json'), JSON.stringify({ sha256, phases, errors, external, failure }, null, 2) + '\n')
+  await writeFile(join(output, 'result.json'), JSON.stringify({ sha256, phases, errors, external, pickerReceipts, failure }, null, 2) + '\n')
 }

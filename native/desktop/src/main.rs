@@ -394,6 +394,7 @@ impl Runtime {
             } else {
                 app.dialog()
                     .file()
+                    .set_title("Replace document source")
                     .add_filter(
                         "Documents",
                         &["txt", "md", "markdown", "html", "pdf", "docx"],
@@ -978,6 +979,7 @@ impl Runtime {
                             } else {
                                 app.dialog()
                                     .file()
+                                    .set_title("Import document")
                                     .add_filter(
                                         "Text, Markdown, HTML source, PDF and DOCX",
                                         &["txt", "md", "markdown", "html", "pdf", "docx"],
@@ -1345,9 +1347,6 @@ impl Runtime {
                                 json!({"saved_title":title,"saved_document":id,"documents":store.list(&ticket)?,"message":message,"epoch":ticket.epoch()}),
                             )
                         }
-                        Request::WriteText { text, mode } => {
-                            use loklm_core::{qa, writing};
-    },
                         Request::WriteText { text, mode } => {
                             use loklm_core::writing;
                             let text = Zeroizing::new(text);

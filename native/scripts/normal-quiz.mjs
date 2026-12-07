@@ -25,7 +25,7 @@ const invoke=input=>page.evaluate(input=>window.__TAURI__.core.invoke('dispatch'
 const api=(command,data={})=>invoke({action:'quiz',command,workspace:seed.workspace,...data})
 const dictionary=JSON.parse(await readFile('native/quiz-reference-dict.json','utf8'))[seed.uiLanguage]
 const keys={'New Quiz':'quiz.list.newQuiz','Start':'quiz.list.start','Test':'quiz.runner.modeTest','Submit':'quiz.runner.submit','Back to list':'quiz.results.backToList','View source':'quiz.card.viewSource','Generate':'quiz.create.generate','Delete deck':'quiz.list.deleteDeck'}
-const label=name=>dictionary[keys[name]]??name
+const label=name=>dictionary[keys[name]]??dictionary['common.'+name.toLowerCase()]??name
 const click=name=>page.getByRole('button',{name:label(name),exact:true}).click()
 const readyCard=()=>page.locator('.quiz-card').filter({has:page.getByRole('heading',{name:seed.ready.deck.name,exact:true})})
 const question=()=>page.locator('.quiz-card-q')
@@ -81,7 +81,7 @@ async function startTest(){
 async function answerTest(){
   for(let i=0;i<seed.ready.questions.length;i++){
     await chooseCorrect();await expect(question().locator('.quiz-card-q__reveal')).toHaveCount(0)
-    if(i+1<seed.ready.questions.length)await page.locator('.quiz-runner__footer').getByRole('button',{name:'Next',exact:true}).click()
+    if(i+1<seed.ready.questions.length)await page.locator('.quiz-runner__footer').getByRole('button',{name:label('Next'),exact:true}).click()
   }
 }
 try{
@@ -109,7 +109,7 @@ try{
   const wrong=structuredClone(finishCall);wrong.answers[0].selectedIndex=(wrong.answers[0].selectedIndex+1)%4;await assert.rejects(api('finish',wrong))
   phases.push('real-practice-keyboard-source-mapping-score-idempotence')
   await click('Back to list');await startTest();await chooseCorrect()
-  await page.locator('.quiz-runner__footer').getByRole('button',{name:'Next',exact:true}).click();await click('Back')
+  await page.locator('.quiz-runner__footer').getByRole('button',{name:label('Next'),exact:true}).click();await click('Back')
   await question().locator('.quiz-opt').first().click();await chooseCorrect();await answerTest()
   await click('Submit');await expect(page.locator('.quiz-results__score-num')).toHaveText('3/3')
   await page.screenshot({path:join(output,'quiz-results.png'),fullPage:true,animations:'disabled'})
@@ -146,8 +146,8 @@ try{
     const storedDeck=(await api('list',{offset:0})).quizzes.items.find(deck=>deck.name===name)
     assert.equal(storedDeck.language,language)
     languageCases.push({appLanguage,requestedLanguage:createCall.language,deckLanguage:storedDeck.language})
-    await failed.getByRole('button',{name:'Retry',exact:true}).click();await expect(failed).toContainText('model_not_ready')
-    await failed.getByRole('button',{name:label('Delete deck'),exact:true}).click();await failed.getByRole('button',{name:'Delete',exact:true}).click();await expect(failed).toHaveCount(0)
+    await failed.getByRole('button',{name:label('Retry'),exact:true}).click();await expect(failed).toContainText('model_not_ready')
+    await failed.getByRole('button',{name:label('Delete deck'),exact:true}).click();await failed.getByRole('button',{name:label('Delete'),exact:true}).click();await expect(failed).toHaveCount(0)
   }
   phases.push('real-create-estimate-model-readiness-failure-retry-delete')
   const status=await invoke({action:'status'});assert.deepEqual(status.models,{generator:false,embedding:false,reranker:false});assert.equal(status.gpu.inventory_current,false)

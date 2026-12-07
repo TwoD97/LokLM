@@ -1,5 +1,7 @@
 {
   "en": {
+    "common.back": "Back",
+    "common.next": "Next",
     "common.close": "Close",
     "common.cancel": "Cancel",
     "common.delete": "Delete",
@@ -60,6 +62,8 @@
     "quiz.history.empty": "No attempts yet."
   },
   "de": {
+    "common.back": "Zurück",
+    "common.next": "Weiter",
     "common.close": "Schließen",
     "common.cancel": "Abbrechen",
     "common.delete": "Löschen",
