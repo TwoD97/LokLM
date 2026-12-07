@@ -13,10 +13,10 @@ gpu-cuda = ["engine-llama", "loklm-inference/gpu-cuda"]
 gpu-vulkan = ["engine-llama", "loklm-inference/gpu-vulkan"]
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = "2"
+tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tempfile = "3"
 loklm-core = { path = "../crates/core" }

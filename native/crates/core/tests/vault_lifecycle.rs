@@ -107,3 +107,32 @@ fn backup_fallback_never_overwrites_damaged_primary() {
     assert!(vault.persist(&path).is_err());
     assert_eq!(std::fs::read(&path).unwrap(), b"damaged primary");
 }
+
+#[test]
+fn profile_recovery_replaces_the_phrase_without_rekeying_the_workspace() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-pass-47!";
+    let old = Vault::new_recovery_phrase();
+    let mut vault = Vault::create("Synthetic", password, old.as_bytes()).unwrap();
+    let id = vault.add_workspace("Fixture").unwrap();
+    let (_, workspace_key) = vault.workspace_key(id).unwrap();
+    vault.header.recovery_lang = "de".into();
+    vault.persist(&path).unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    assert!(matches!(
+        vault.regenerate_profile_recovery(b"wrong", &path, &ticket),
+        Err(loklm_core::Error::Authentication)
+    ));
+    let next = vault.regenerate_profile_recovery(password, &path, &ticket).unwrap();
+    let words = include_str!("../src/recovery-words-de.txt");
+    assert_eq!(next.split_whitespace().count(), 18);
+    assert!(next.split_whitespace().all(|word| words.lines().any(|entry| entry == word)));
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(Vault::decode(&bytes, old.as_bytes(), true).is_err());
+    let recovered = Vault::decode(&bytes, next.as_bytes(), true).unwrap();
+    assert_eq!(recovered.workspace_key(id).unwrap().1.as_slice(), workspace_key.as_slice());
+    assert!(Vault::open(&path, password).is_ok());
+}

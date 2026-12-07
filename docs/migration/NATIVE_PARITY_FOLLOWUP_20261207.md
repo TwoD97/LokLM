@@ -169,3 +169,11 @@ node native/scripts/native-integration.mjs C:\nic\settings-reranker-build\loklm-
 ```
 
 The normal Windows desktop switched Settings and Profile between German and English, saved the original advanced reranker setting, reopened it disabled after restart, and verified module visibility and startup view through another restart. Turning off reranking releases the current native reranker and blocks a new load while disabled. The model-backed path still needs its assigned GPU run. [Desktop receipt](evidence/native-parity-20261207/cpu-settings-locale-reranker.json) [German Profile screenshot](evidence/native-parity-20261207/settings-profile-de.png)
+
+## Windows recovery rotation and generation on demand
+
+The Profile can replace its recovery phrase after verifying the current password. It uses the vault's existing recovery language, invalidates the previous phrase, and keeps the existing password and workspace encryption keys. Core tests verified German phrase generation and old-phrase rejection. The desktop rejected a wrong password, displayed and dismissed the replacement, then reopened the existing workspace after restart. The screenshot was taken after dismissing the phrase. [CPU desktop receipt](evidence/native-parity-20261207/cpu-profile-recovery.json)
+
+System settings can remember a pinned Qwen generation model for on-demand use. After a restart the user finds and selects a GPU, then the first generation request verifies and loads the remembered model. The real CUDA desktop exercised restart and on-demand Writing, retired the loaded BGE reranker when disabled, re-enabled and reloaded it, and generated a cited follow-up. Writing, Translation and cached document summaries passed on the same candidate. [GPU receipt](evidence/native-parity-20261207/gpu-on-demand-reranker-followup.json)
+
+The profile recovery German wordlist is the curated original copy from src/shared/passPhraseWords/wordlist-de.ts. It was generated from dys2p/wordlists-de, distributed under the original upstream choice of CC0, Unlicense, or BSD-3-Clause.

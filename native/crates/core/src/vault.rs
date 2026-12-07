@@ -121,8 +121,16 @@ impl Vault {
         Ok((vault, new_phrase))
     }
     pub fn new_recovery_phrase() -> String {
-        let words = include_str!("recovery-words.txt")
-            .lines()
+        Self::recovery_phrase_for("en")
+    }
+
+    fn recovery_phrase_for(language: &str) -> String {
+        let list = if language == "de" {
+            include_str!("recovery-words-de.txt")
+        } else {
+            include_str!("recovery-words.txt")
+        };
+        let words = list.lines()
             .collect::<Vec<_>>();
         assert_eq!(words.len(), 2048);
         let bytes = crypto::random::<36>();
@@ -362,6 +370,32 @@ impl Vault {
             return Err(error);
         }
         Ok(())
+    }
+
+    pub fn regenerate_profile_recovery(
+        &mut self,
+        current: &[u8],
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<Zeroizing<String>> {
+        ticket.check()?;
+        let key = crypto::derive(current, &crypto::decode(&self.header.password_salt)?)?;
+        crypto::unwrap(&key, &self.header.password_wrapped_dek)?;
+        let phrase = Zeroizing::new(Self::recovery_phrase_for(&self.header.recovery_lang));
+        let salt = crypto::random::<32>();
+        let entry = RecoveryEntry {
+            salt: crypto::encode(&salt),
+            wrapped_dek: crypto::wrap(&crypto::derive(phrase.as_bytes(), &salt)?, &self.dek)?,
+            created_at: now_ms(),
+            used_at: None,
+        };
+        ticket.check()?;
+        let previous = std::mem::replace(&mut self.header.recovery_entries, vec![entry]);
+        if let Err(error) = self.persist(path) {
+            self.header.recovery_entries = previous;
+            return Err(error);
+        }
+        Ok(phrase)
     }
 
     pub fn rename_profile(&mut self, name: &str, path: &Path, ticket: &Ticket) -> Result<()> {

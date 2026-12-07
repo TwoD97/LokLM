@@ -256,6 +256,25 @@ async function exerciseCuda() {
     await expect(page.getByText(new RegExp('^' + kind + ': Model loaded on '))).toBeVisible({ timeout: 120000 })
     modelReceipts[kind] = (await invoke({ action: 'status' })).gpu.loaded[kind]
   }
+  if (retrieval && process.env.LOKLM_CUDA_RERANKER === '1') {
+    await click('Advanced')
+    const preference = settingsDialog().getByRole('checkbox', { name: 'Rerank search results' })
+    await preference.uncheck()
+    await click('Save settings')
+    await expect(settingsDialog()).toContainText('Settings saved')
+    assert.equal((await invoke({ action: 'status' })).models.reranker, false)
+    await click('System')
+    await expect(button('Load BGE reranker')).toBeDisabled()
+    await click('Advanced')
+    await preference.check()
+    await click('Save settings')
+    await expect(settingsDialog()).toContainText('Settings saved')
+    await click('System')
+    await click('Load BGE reranker')
+    await pickFile('Select bge-reranker-v2-m3-Q4_K_M.gguf', resolve(models.reranker))
+    await expect(page.getByText(/^reranker: Model loaded on /)).toBeVisible({ timeout: 120000 })
+    phases.push('real reranker retires when disabled and reloads after re-enabling')
+  }
   if (retrieval) {
     await click('Index workspace')
     await expect(settingsDialog().getByRole('status')).toContainText('Indexed', { timeout: 120000 })
@@ -280,6 +299,15 @@ async function exerciseCuda() {
     await citation.click()
     await expect(page.getByRole('dialog', { name: 'Indexed source reader' })).toContainText('Violet source after replacement.')
     await click('Close source')
+    if (process.env.LOKLM_CUDA_FOLLOWUP === '1') {
+      await label('Message').fill('And what color was it?')
+      await click('Send')
+      await expect(page.locator('.chat__message-row.bubble--assistant .native-message-content')).toHaveCount(2, { timeout: 180000 })
+      await expect(answer).toContainText(/violet/i, { timeout: 180000 })
+      await expect(answer.locator('.citation').first()).toBeVisible()
+      modelReceipts.followup = await answer.innerText()
+      phases.push('real follow-up answer retains the cited document context')
+    }
     phases.push('real CUDA generation, embeddings, reranker load and cited replacement answer')
   }
 
@@ -362,6 +390,38 @@ async function exerciseCuda() {
     await expect(cached).toHaveText(modelReceipts.summary)
     await page.keyboard.press('Escape')
     phases.push('real GPU document summary and cached text after restart without a loaded model')
+  }
+  if (process.env.LOKLM_CUDA_ON_DEMAND === '1') {
+    // The full suite restarts after reading the cached summary, clearing the GPU inventory.
+    if (!runs('summary') || baseline) throw new Error('On-demand check requires the full native suite')
+    await click('Settings')
+    await click('System')
+    await click('Find GPUs')
+    await label('GPU').selectOption('cuda:' + registryIndex, { timeout: 15000 })
+    await click('Load Qwen3.5-4B')
+    await pickFile('Select Qwen3.5-4B-Q4_K_M.gguf', resolve(models.generator))
+    await expect(page.getByText(/^generator: Model loaded on /)).toBeVisible({ timeout: 120000 })
+    await settingsDialog().getByRole('checkbox', { name: 'Keep generation model available on demand' }).check()
+    await expect(settingsDialog()).toContainText('Model preference saved')
+    await page.keyboard.press('Escape')
+    await stop()
+    await launch('generator-on-demand-restart')
+    await click('Settings')
+    await click('System')
+    await expect(settingsDialog().getByText('Generation model prepared for on-demand use.')).toBeVisible()
+    await click('Find GPUs')
+    await label('GPU').selectOption('cuda:' + registryIndex, { timeout: 15000 })
+    await page.keyboard.press('Escape')
+    const prepared = (await invoke({ action: 'status' })).models
+    assert.equal(prepared.generator_ready, true)
+    assert.equal(prepared.generator, false)
+    await click('Writing')
+    await label(writing.en['writing.sourceLabel']).fill(input)
+    await page.getByRole('tab', { name: writing.en['writing.mode.formal'], exact: true }).click()
+    await click(writing.en['writing.rewrite'])
+    await expect(page.locator('.writing-view__output')).toContainText('ALPHA-47', { timeout: 180000 })
+    assert.equal((await invoke({ action: 'status' })).models.generator, true)
+    phases.push('saved generator remains nonresident across restart until real Writing loads it on demand')
   }
   assert.deepEqual(writingFindings, [], 'Writing regression checks')
 }
@@ -950,6 +1010,31 @@ try {
     await screenshot('profile-name-de-restart')
     await page.keyboard.press('Escape')
     phases.push('profile rename validates input and reopens with the trimmed name in German after restart')
+  }
+  if (process.env.LOKLM_PROFILE_RECOVERY === '1') {
+    await click('Settings')
+    await click('Profile')
+    const modal = settingsDialog()
+    await label('Password to confirm').fill('Deliberately incorrect')
+    await click('Generate new recovery phrase')
+    await expect(modal.getByRole('alert')).toContainText('Current password is incorrect')
+    await label('Password to confirm').fill(credentials.password)
+    await click('Generate new recovery phrase')
+    const generated = modal.getByLabel('New recovery phrase', { exact: true })
+    await expect(generated).toBeVisible()
+    const phrase = (await generated.innerText()).trim()
+    assert.equal(phrase.split(/\s+/).length, 18)
+    assert.notEqual(phrase, credentials.recovery)
+    await modal.getByRole('button', { name: 'I saved the phrase' }).click()
+    await expect(generated).toHaveCount(0)
+    await screenshot('profile-recovery-acknowledged')
+    await page.keyboard.press('Escape')
+    await stop()
+    await launch('profile-recovery-restart')
+    await click('replacement-fixture.md')
+    await expect(reader()).toContainText('Violet source after replacement.')
+    await click('Close source')
+    phases.push('Profile recovery rejects a wrong password, rotates and dismisses the new phrase, and preserves normal restart')
   }
   if (process.env.LOKLM_PROFILE_PASSWORD === '1') {
     await click('Settings')

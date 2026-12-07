@@ -533,9 +533,10 @@ pub fn Translation(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let stopped = editor.stopped;
     let stopping = editor.stopping;
     let document = editor.document;
-    // Native model readiness is a loaded generator; there is no separate
-    // installed-but-unloaded provider state to show.
-    let model_loaded = move || ui.status.get()["models"]["generator"] == true;
+    let model_loaded = move || {
+        let status = ui.status.get();
+        status["models"]["generator"] == true || status["models"]["generator_ready"] == true
+    };
     let saved = editor.saved;
     let save_uncertain = editor.save_uncertain;
     let progress = editor.progress;
@@ -609,7 +610,10 @@ pub fn TranslatePanel(
     let alive = Arc::new(AtomicBool::new(true));
     let cleanup = alive.clone();
     on_cleanup(move || cleanup.store(false, Ordering::SeqCst));
-    let model_loaded = move || ui.status.get()["models"]["generator"] == true;
+    let model_loaded = move || {
+        let status = ui.status.get();
+        status["models"]["generator"] == true || status["models"]["generator_ready"] == true
+    };
     let valid = {
         let alive = alive.clone();
         move |generation: u64| {

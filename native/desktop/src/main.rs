@@ -117,6 +117,7 @@ struct Live {
     sync_fingerprint: Option<[u8; 32]>,
     failures: Vec<Instant>,
     generator: Option<Arc<loklm_inference::Model>>,
+    generator_source: Option<PathBuf>,
     embedder: Option<loklm_inference::Model>,
     reranker: Option<loklm_inference::Model>,
     gpu: GpuSession,
@@ -128,9 +129,42 @@ struct Live {
 impl Live {
     fn unload_models(&mut self) {
         self.generator = None;
+        self.generator_source = None;
         self.embedder = None;
         self.reranker = None;
     }
+    fn prepared_generator(&self) -> Option<PathBuf> {
+        self.vault.as_ref()?.body["kv"]["native.generatorPath"]
+            .as_str()
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+    }
+
+    fn generation_model(&mut self, ticket: &Ticket) -> Result<Option<Arc<loklm_inference::Model>>> {
+        if let Some(model) = &self.generator {
+            return Ok(Some(model.clone()));
+        }
+        let Some(path) = self.prepared_generator() else {
+            return Ok(None);
+        };
+        if self.gpu.selected.is_none() {
+            return Ok(None);
+        }
+        let device = self.gpu.load_device(self.gpu.revision, ticket.epoch(), self.workspace)?;
+        let (kind, _, requested_layers) = model_profile("generator")?;
+        let model = loklm_inference::Model::load_on_gpu(
+            &path,
+            kind,
+            loklm_inference::GpuLoadRequest { device, requested_layers },
+            ticket,
+        )?;
+        ticket.check()?;
+        let model = Arc::new(model);
+        self.generator = Some(model.clone());
+        self.generator_source = Some(path);
+        Ok(Some(model))
+    }
+
     fn retire_gpu(&mut self) -> Result<()> {
         self.unload_models();
         self.gpu.retire()
@@ -175,6 +209,7 @@ enum Request {
         current: String,
         replacement: String,
     },
+    RegenerateProfileRecovery { current: String },
     RenameProfile {
         name: String,
     },
@@ -297,6 +332,7 @@ enum Request {
     },
     Cancel,
     Close,
+    SetGeneratorOnDemand { enabled: bool },
     LoadModel {
         kind: String,
         gpu_revision: u64,
@@ -381,7 +417,7 @@ impl Runtime {
         if let Some(summary) = input.cached {
             return Ok(loklm_core::context_budget::Summary { title: input.title, summary });
         }
-        let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
+        let model = live.generation_model(ticket)?.ok_or_else(|| Error::Invalid(
             "model_not_ready: Load a language model first".into()
         ))?;
         let baseline = live.vault.as_ref().ok_or(Error::Revoked)?.response_language();
@@ -685,7 +721,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"generator_on_demand":live.prepared_generator().is_some(),"generator_ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some()),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -807,6 +843,7 @@ impl Runtime {
                 | Request::TranslateText { .. }
                 | Request::Index
                 | Request::LoadModel { .. }
+                | Request::SetGeneratorOnDemand { .. }
                 | Request::UnloadModels
                 | Request::DiscoverGpu { .. }
                 | Request::SelectGpu { .. }
@@ -1023,6 +1060,26 @@ impl Runtime {
                                 Ok(()) => {
                                     live.failures.clear();
                                     Ok(json!({"message":"Password changed."}))
+                                }
+                                Err(Error::Authentication) => {
+                                    live.failures.push(Instant::now());
+                                    Err(Error::Invalid("Current password is incorrect".into()))
+                                }
+                                Err(error) => Err(error),
+                            }
+                        }
+                        Request::RegenerateProfileRecovery { current } => {
+                            let current = Zeroizing::new(current);
+                            live.failures.retain(|attempt| attempt.elapsed() < Duration::from_secs(300));
+                            if live.failures.len() >= 5 {
+                                return Err(Error::Invalid("Too many attempts; wait five minutes".into()));
+                            }
+                            let change = live.vault.as_mut().ok_or(Error::Revoked)?
+                                .regenerate_profile_recovery(current.as_bytes(), &self.root.join("loklm.vault"), &ticket);
+                            match change {
+                                Ok(phrase) => {
+                                    live.failures.clear();
+                                    Ok(json!({"recovery":phrase.as_str(),"message":"Recovery phrase replaced."}))
                                 }
                                 Err(Error::Authentication) => {
                                     live.failures.push(Instant::now());
@@ -1317,6 +1374,30 @@ impl Runtime {
                             live.unload_models();
                             Ok(json!({"status":self.status(&live),"message":"GPU selected"}))
                         }
+                        Request::SetGeneratorOnDemand { enabled } => {
+                            let path = if enabled {
+                                let path = live.generator_source.as_ref().and_then(|path| path.to_str())
+                                    .ok_or_else(|| Error::Invalid("Load the pinned generation model before enabling on-demand use".into()))?;
+                                Some(path.to_owned())
+                            } else {
+                                None
+                            };
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            let kv = vault.body["kv"].as_object_mut().ok_or(Error::Authentication)?;
+                            let previous = kv.remove("native.generatorPath");
+                            if let Some(path) = path {
+                                kv.insert("native.generatorPath".into(), json!(path));
+                            }
+                            if let Err(error) = ticket.check().and_then(|_| vault.persist(&self.root.join("loklm.vault"))) {
+                                if let Some(previous) = previous {
+                                    vault.body["kv"]["native.generatorPath"] = previous;
+                                } else {
+                                    vault.body["kv"].as_object_mut().unwrap().remove("native.generatorPath");
+                                }
+                                return Err(error);
+                            }
+                            Ok(json!({"status":self.status(&live),"message":"Model preference saved"}))
+                        }
                         Request::LoadModel {
                             kind,
                             gpu_revision,
@@ -1357,6 +1438,7 @@ impl Runtime {
                                 // Release only our own idle slot; no shared service is contacted.
                                 if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
                                     live.generator = None;
+                                    live.generator_source = None;
                                 } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
                                     live.reranker = None;
                                 } else {
@@ -1377,6 +1459,7 @@ impl Runtime {
                                 ticket.check()?;
                                 if matches!(kind, loklm_inference::ModelKind::Qwen4B) {
                                     live.generator = Some(Arc::new(model));
+                                    live.generator_source = Some(path);
                                 } else if matches!(kind, loklm_inference::ModelKind::BgeReranker) {
                                     live.reranker = Some(model);
                                 } else {
@@ -1436,7 +1519,7 @@ impl Runtime {
                             let model = if blank {
                                 None
                             } else {
-                                Some(live.generator.as_ref().ok_or_else(||Error::Invalid("model_not_ready: Load the selected generation model in Settings first.".into()))?)
+                                Some(live.generation_model(&ticket)?.ok_or_else(||Error::Invalid("model_not_ready: Load the selected generation model in Settings first.".into()))?)
                             };
                             let plan =
                                 translation::prepare_with_locale(&text, &target, 4096, &locale)
@@ -1454,7 +1537,7 @@ impl Runtime {
                             for chunk in &plan.requests {
                                 ticket.check()?;
                                 let raw = Zeroizing::new(
-                                    model.ok_or(Error::Revoked)?.generate_translation(
+                                    model.as_ref().ok_or(Error::Revoked)?.generate_translation(
                                         translation::SYSTEM_PROMPT,
                                         &chunk.prompt,
                                         chunk.max_tokens,
@@ -1548,7 +1631,7 @@ impl Runtime {
                                 Error::Invalid(format!("{}: {error}", error.code()))
                             };
                             writing::source(&text).map_err(writing_error)?;
-                            let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
+                            let model = live.generation_model(&ticket)?.ok_or_else(|| Error::Invalid(
                                 "model_not_ready: Load the selected generation model in Settings first.".into()
                             ))?;
                             let (plan, detected) =
@@ -1907,7 +1990,7 @@ impl Runtime {
                                     );
                                 }
                                 session_turn = Some((language, codebase));
-                                let model = live.generator.as_ref().ok_or(Error::Invalid(
+                                let model = live.generation_model(&ticket)?.ok_or(Error::Invalid(
                                     "Load the Qwen3.5-4B answer model first".into(),
                                 ))?;
                                 let to_context = |h: &loklm_core::store::SourceHit| {
@@ -2318,6 +2401,7 @@ fn main() {
                     sync_fingerprint: None,
                     failures: vec![],
                     generator: None,
+                    generator_source: None,
                     embedder: None,
                     reranker: None,
                     gpu: GpuSession::default(),

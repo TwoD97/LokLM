@@ -308,7 +308,7 @@ pub(super) fn generate(
             .map_err(|_| Error::Invalid("Quiz operation IDs exhausted; restart".into()))?
             + 1;
         let prepared = (|| -> Result<(Generation, Arc<loklm_inference::Model>)> {
-            let model = live.generator.clone().ok_or_else(|| {
+            let model = live.generation_model(&ticket)?.ok_or_else(|| {
                 Error::Invalid(
                     "model_not_ready: Load the selected generation model in Settings first.".into(),
                 )
