@@ -123,3 +123,7 @@ The offline PDF importer now maps local bookmark destinations onto stored page h
 ## Audio file queue
 
 The transcription screen accepts up to eight files in one native multiselect picker and processes them serially. Each result or error remains selectable when the batch finishes. The Windows CPU fixture selected a valid recording and a malformed WAV together, switched to the error, and returned to the successful transcript. The same run exercised ordinary single-file transcription, subtitle export and encrypted transcript persistence after restart. Queue entries and edits are session state until exported or saved. [Queue screenshot](evidence/native-parity-20261207/transcription-queue.png) [Receipt](evidence/native-parity-20261207/cpu-audio-queue.json)
+
+## Legacy v4 PGlite archive export
+
+The locked-account screen can now authenticate an original v4 vault and export the original archive bytes through a separate Save dialog. It creates a new unencrypted tar file without extracting the archive or updating the source vault. The Windows fixture verified wrong-password rejection, successful byte-exact export and an unchanged encrypted input. The same run exercised v5 conversion and normal restart. Opening the exported archive as a historic database or importing its tables into native SQLite requires a compatible PGlite runtime and an additional conversion step. [Export screenshot](evidence/native-parity-20261207/v4-archive-export.png) [Receipt](evidence/native-parity-20261207/cpu-v4-archive-export.json)

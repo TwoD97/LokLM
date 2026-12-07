@@ -1,0 +1,84 @@
+{
+  "sha256": "535986473386de733af980a5a8f71d0fb8b05df9d0b2fda8230be2f6f9cbe86a",
+  "phases": [
+    "physical v4 archive export rejects wrong password and preserves source and tar bytes",
+    "v5 account converted in the isolated native copy and original encrypted archive preserved",
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 44100,
+      "title": "Select the original v4 LokLM vault",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\legacy-input.vault",
+      "dialog": 9114004,
+      "filename_control": 11603494,
+      "open_control": 2363682,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Select the original v4 LokLM vault",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\legacy-input.vault",
+      "dialog": 38667808,
+      "filename_control": 9045864,
+      "open_control": 8718244,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Export legacy PGlite archive",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\loklm-v4-pglite.tar",
+      "dialog": 7278714,
+      "filename_control": 19660834,
+      "open_control": 7866210,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\original\\loklm.vault",
+      "dialog": 10750160,
+      "filename_control": 12126306,
+      "open_control": 5966838,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\original\\loklm.vault",
+      "dialog": 4395240,
+      "filename_control": 9113764,
+      "open_control": 7145476,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\integrated-fixture.md",
+      "dialog": 11340160,
+      "filename_control": 10422298,
+      "open_control": 11666830,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 44100,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\v4-export-ui-r1\\replacement-fixture.md",
+      "dialog": 23268980,
+      "filename_control": 11405696,
+      "open_control": 12126486,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

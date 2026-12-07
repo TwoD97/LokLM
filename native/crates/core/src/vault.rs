@@ -178,10 +178,64 @@ impl Vault {
         Self::decode_version(&read_limited(path)?, password, false, 5)
     }
     fn decode_version(bytes: &[u8], secret: &[u8], recovery: bool, version: u32) -> Result<Self> {
+        let (mut header, dek, clear) = Self::decrypt_version(bytes, secret, recovery, version)?;
+        let body = if version == 5 {
+            // Electron v5 stored a framed manifest followed by the retired
+            // PGlite tar. Migration keeps the original ciphertext separately.
+            let length: [u8; 4] = clear
+                .get(..4)
+                .ok_or(Error::Authentication)?
+                .try_into()
+                .map_err(|_| Error::Authentication)?;
+            let length =
+                usize::try_from(u32::from_be_bytes(length)).map_err(|_| Error::Authentication)?;
+            let end = 4usize.checked_add(length).ok_or(Error::Authentication)?;
+            let manifest: Value =
+                serde_json::from_slice(clear.get(4..end).ok_or(Error::Authentication)?)?;
+            json!({"manifest":manifest,"kv":{}})
+        } else {
+            serde_json::from_slice(&clear)?
+        };
+        if body.pointer("/manifest/version") != Some(&json!(1))
+            || !body["manifest"]["workspaces"].is_array()
+            || !body["kv"].is_object()
+        {
+            return Err(Error::Unsupported(
+                "Vault manifest or key/value schema".into(),
+            ));
+        }
+        header.version = 6;
+        Ok(Self {
+            header,
+            body,
+            dek,
+            loaded_from_backup: false,
+        })
+    }
+    pub fn legacy_v4_archive(path: &Path, password: &[u8]) -> Result<Secret> {
+        let (_, _, archive) = Self::decrypt_version(&read_limited(path)?, password, false, 4)?;
+        if archive.len() < 1024 || archive.len() % 512 != 0 {
+            return Err(Error::Invalid(
+                "Legacy vault does not contain a complete tar archive".into(),
+            ));
+        }
+        Ok(archive)
+    }
+
+    fn decrypt_version(
+        bytes: &[u8],
+        secret: &[u8],
+        recovery: bool,
+        version: u32,
+    ) -> Result<(Header, Secret, Secret)> {
         if bytes.len() < 40 || bytes.len() as u64 > MAX_VAULT {
             return Err(Error::Authentication);
         }
-        let magic = if version == 5 { MAGIC_V5 } else { MAGIC };
+        let magic = match version {
+            4 => b"LOKLM04\0",
+            5 => MAGIC_V5,
+            _ => MAGIC,
+        };
         if &bytes[..8] != magic {
             return Err(Error::Unsupported(
                 "Unlock requires v6. Use account copy for v5; earlier archives require separate export.".into(),
@@ -191,7 +245,7 @@ impl Vault {
         if n > 1024 * 1024 || 12 + n + 28 > bytes.len() {
             return Err(Error::Authentication);
         }
-        let mut header: Header = serde_json::from_slice(&bytes[12..12 + n])?;
+        let header: Header = serde_json::from_slice(&bytes[12..12 + n])?;
         if header.version != version || header.recovery_entries.len() > 32 {
             return Err(Error::Authentication);
         }
@@ -226,38 +280,7 @@ impl Vault {
         let mut ct = frame[28..].to_vec();
         ct.extend(&frame[12..28]);
         let clear = crypto::decrypt(&dek, &frame[..12], &ct, &[])?;
-        let body = if version == 5 {
-            // Electron v5 stored a framed manifest followed by the retired
-            // PGlite tar. Migration keeps the original ciphertext separately.
-            let length: [u8; 4] = clear
-                .get(..4)
-                .ok_or(Error::Authentication)?
-                .try_into()
-                .map_err(|_| Error::Authentication)?;
-            let length =
-                usize::try_from(u32::from_be_bytes(length)).map_err(|_| Error::Authentication)?;
-            let end = 4usize.checked_add(length).ok_or(Error::Authentication)?;
-            let manifest: Value =
-                serde_json::from_slice(clear.get(4..end).ok_or(Error::Authentication)?)?;
-            json!({"manifest":manifest,"kv":{}})
-        } else {
-            serde_json::from_slice(&clear)?
-        };
-        if body.pointer("/manifest/version") != Some(&json!(1))
-            || !body["manifest"]["workspaces"].is_array()
-            || !body["kv"].is_object()
-        {
-            return Err(Error::Unsupported(
-                "Vault manifest or key/value schema".into(),
-            ));
-        }
-        header.version = 6;
-        Ok(Self {
-            header,
-            body,
-            dek,
-            loaded_from_backup: false,
-        })
+        Ok((header, dek, clear))
     }
     pub fn create(name: &str, password: &[u8], recovery: &[u8]) -> Result<Self> {
         validate_password(password)?;

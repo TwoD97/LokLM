@@ -769,6 +769,17 @@ fn App() -> impl IntoView {
                         ui.run(json!({"action":"import_account","password":secret}));
                     }>"Copy existing LokLM account"</button>
                 </Show>
+                <Show when=move||!recovering.get()>
+                    <details>
+                        <summary>"Export v4 data"</summary>
+                        <p class="muted">"Enter the v4 vault password above. Export saves the original PGlite data as an unencrypted tar file."</p>
+                        <button disabled=move||ui.busy.get()||password.get().is_empty() on:click=move|_|{
+                            let secret=password.get_untracked();
+                            password.set(String::new());
+                            ui.run(json!({"action":"export_legacy_archive","password":secret}));
+                        }>"Export v4 archive"</button>
+                    </details>
+                </Show>
                 <Show when=move||ui.status.get()["registered"]==true><button on:click=move|_|{recovering.update(|v|*v = !*v);password.set(String::new());phrase.set(String::new());}>{move||if recovering.get(){"Back to unlock"}else{"Recover with saved phrase"}}</button></Show>
             </main>
         }>

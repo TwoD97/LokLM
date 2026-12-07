@@ -54,7 +54,7 @@ async function pickFile(title, file) {
   try {
     const { stdout } = await python('python', [
       '-B', '-c',
-      'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3],saving=p.TITLE=="Export transcript")))',
+      'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3],saving=p.TITLE in ["Export transcript","Export legacy PGlite archive"])))',
       String(child.pid), title, file,
     ], options)
     pickerReceipts.push(JSON.parse(stdout))
@@ -104,6 +104,28 @@ async function launch(name) {
     const url = new URL(request.url())
     if (['http:', 'https:'].includes(url.protocol) && !['tauri.localhost', 'ipc.localhost'].includes(url.hostname)) external.push(url.origin)
   })
+  if (process.env.LOKLM_V4_FIXTURE && name === 'first') {
+    const source = join(output, 'legacy-input.vault')
+    await copyFile(resolve(process.env.LOKLM_V4_FIXTURE), source)
+    const sourceBytes = await readFile(source)
+    const archive = join(output, 'loklm-v4-pglite.tar')
+    await page.getByText('Export v4 data', { exact: true }).click()
+    await label('Password').fill('Deliberately incorrect legacy password')
+    await click('Export v4 archive')
+    await pickFile('Select the original v4 LokLM vault', source)
+    await expect(page.getByRole('alert')).toBeVisible()
+    await assert.rejects(access(archive), { code: 'ENOENT' })
+    await label('Password').fill(credentials.password)
+    await click('Export v4 archive')
+    await pickFile('Select the original v4 LokLM vault', source)
+    // Pick a file in the fixture output folder through the normal Save dialog.
+    await pickFile('Export legacy PGlite archive', archive)
+    await expect(page.getByRole('status')).toContainText('Legacy PGlite archive exported')
+    assert.deepEqual(await readFile(archive), await readFile(process.env.LOKLM_V4_EXPECTED_ARCHIVE))
+    assert.deepEqual(await readFile(source), sourceBytes)
+    await screenshot('v4-archive-export')
+    phases.push('physical v4 archive export rejects wrong password and preserves source and tar bytes')
+  }
   if (!baseline && name === 'first') {
     await label('Password').fill('Deliberately incorrect synthetic password')
     await click('Copy existing LokLM account')

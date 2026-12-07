@@ -181,6 +181,9 @@ enum Request {
         name: String,
         password: String,
     },
+    ExportLegacyArchive {
+        password: String,
+    },
     ImportAccount {
         password: String,
     },
@@ -812,6 +815,35 @@ impl Runtime {
                 Ok(self.status(&live))
             }
             Request::Cancel => Ok(json!({"cancelled":true})),
+            Request::ExportLegacyArchive { password } => {
+                let password = Zeroizing::new(password);
+                if live.vault.is_some() {
+                    return Err(Error::Invalid("Lock the native account before exporting a legacy archive".into()));
+                }
+                let Some(source) = app.dialog().file().set_title("Select the original v4 LokLM vault")
+                    .add_filter("LokLM vault", &["vault"]).blocking_pick_file() else {
+                        return Ok(json!({"cancelled":true}));
+                    };
+                let source = source.into_path().map_err(|_|Error::Invalid("Vault file path".into()))?;
+                let archive = Vault::legacy_v4_archive(&source, password.as_bytes())?;
+                if self.cancellations.load(Ordering::SeqCst) != admitted {
+                    return Err(Error::Revoked);
+                }
+                let Some(destination) = app.dialog().file().set_title("Export legacy PGlite archive")
+                    .set_file_name("loklm-v4-pglite.tar").add_filter("PGlite archive", &["tar"]).blocking_save_file() else {
+                        return Ok(json!({"cancelled":true}));
+                    };
+                let destination = destination.into_path().map_err(|_|Error::Invalid("Archive file path".into()))?;
+                let folder = destination.parent().ok_or_else(||Error::Invalid("Archive destination".into()))?;
+                let mut staging = tempfile::NamedTempFile::new_in(folder)?;
+                std::io::Write::write_all(staging.as_file_mut(), &archive)?;
+                staging.as_file().sync_all()?;
+                if self.cancellations.load(Ordering::SeqCst) != admitted {
+                    return Err(Error::Revoked);
+                }
+                staging.persist_noclobber(&destination).map_err(|error| error.error)?;
+                Ok(json!({"message":"Legacy PGlite archive exported."}))
+            }
             Request::ImportAccount { password } => {
                 let password = Zeroizing::new(password);
                 if live.vault.is_some() || self.root.exists() {
