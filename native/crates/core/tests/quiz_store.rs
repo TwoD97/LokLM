@@ -163,6 +163,12 @@ fn automatic_and_translated_decks_use_their_persisted_language_in_both_prompts()
                 ("Du bist LokLM", "Du schreibst Multiple-Choice-Fragen")
             };
             assert!(prompts.system_prompt.starts_with(system_start));
+            let exact_identifier_rule = if expected == "en" {
+                "Copy names and identifiers exactly"
+            } else {
+                "Übernimm Namen und Kennungen genau"
+            };
+            assert!(prompts.system_prompt.contains(exact_identifier_rule));
             assert!(prompts.prompt.starts_with(prompt_start));
             assert!(prompts.prompt.contains(text));
         }

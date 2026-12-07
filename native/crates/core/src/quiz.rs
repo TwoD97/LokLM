@@ -375,7 +375,20 @@ pub fn system_prompt(language: Language) -> &'static str {
     }
 }
 
-/// Prepare one original per-unit call; an empty unit makes no call. Never clips
+fn generation_system_prompt(language: Language) -> &'static str {
+    match language {
+        Language::En => concat!(
+            include_str!("quiz_prompts/en-standard.txt"),
+            "\n\nFor quizzes, every premise in a question must come directly from the cited source. Copy names and identifiers exactly, including every letter, digit, and hyphen. Do not add a role, event type, or other detail the source does not state."
+        ),
+        Language::De => concat!(
+            include_str!("quiz_prompts/de-standard.txt"),
+            "\n\nBei Quizfragen muss jede Voraussetzung direkt aus der zitierten Quelle stammen. Übernimm Namen und Kennungen genau, einschließlich aller Buchstaben, Ziffern und Bindestriche. Ergänze keine Rollen, Terminarten oder sonstigen Details, die die Quelle nicht nennt."
+        ),
+    }
+}
+
+/// Prepare one per-unit call; an empty unit makes no call. Never clips
 /// source text or substitutes a model. The output budget is not context admission.
 pub fn prepare_unit(language: Language, unit: &Unit) -> Result<Option<GenerationPlan>> {
     let mut bytes = 0;
@@ -390,7 +403,7 @@ pub fn prepare_unit(language: Language, unit: &Unit) -> Result<Option<Generation
         .collect::<Vec<_>>()
         .join("\n");
     Ok(Some(GenerationPlan {
-        system_prompt: system_prompt(language),
+        system_prompt: generation_system_prompt(language),
         prompt: build_prompt(&PromptInput {
             language,
             doc_title: unit.doc_title.clone(),
