@@ -1,0 +1,69 @@
+{
+  "sha256": "60f067e313efa4b94a30b0e615cdbbb5e741e7c6838621a840f6b0deb92f29da",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "codebase folder respects nested ignore overrides, data file exclusions and build output defaults",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "filtered codebase index remains available after restart",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 38660,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\codebase-ui-r2\\original\\loklm.vault",
+      "dialog": 12127044,
+      "filename_control": 7735306,
+      "open_control": 11473010,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38660,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\codebase-ui-r2\\original\\loklm.vault",
+      "dialog": 4066090,
+      "filename_control": 12453538,
+      "open_control": 16911740,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38660,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\codebase-ui-r2\\integrated-fixture.md",
+      "dialog": 7344468,
+      "filename_control": 5574844,
+      "open_control": 11406830,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38660,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\codebase-ui-r2\\replacement-fixture.md",
+      "dialog": 33818662,
+      "filename_control": 11472366,
+      "open_control": 10880406,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38660,
+      "title": "Select a folder to sync",
+      "selected_path": "C:\\nic\\codebase-ui-r2\\codebase",
+      "dialog": 14815244,
+      "filename_control": 6491874,
+      "open_control": 4262698,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

@@ -747,6 +747,13 @@ impl Runtime {
         let store = self.prepare_workspace(live, id, ticket)?;
         self.publish_workspace(live, id, store, ticket)
     }
+    fn codebase_workspace(live: &Live, workspace: u64) -> bool {
+        live.vault.as_ref()
+            .and_then(|vault| vault.body["manifest"]["workspaces"].as_array())
+            .and_then(|entries| entries.iter().find(|entry| entry["id"].as_u64() == Some(workspace)))
+            .is_some_and(|entry| entry["type"] == "codebase")
+    }
+
     fn poll_sync_folders(&self, workspace: u64) -> Result<Value> {
         let Ok(mut live) = self.live.try_lock() else {
             return Ok(Value::Null);
@@ -760,12 +767,13 @@ impl Runtime {
             live.sync_fingerprint = None;
             return Ok(Value::Null);
         }
-        let fingerprint = folder_sync::fingerprint(&roots, &ticket)?;
+        let rules = folder_sync::root_rules(live.store.as_ref().ok_or(Error::Revoked)?, &roots, Self::codebase_workspace(&live, workspace), &ticket)?;
+        let fingerprint = folder_sync::fingerprint(&roots, &rules, &ticket)?;
         if live.sync_fingerprint == Some(fingerprint) {
             return Ok(Value::Null);
         }
         let store = live.store.as_mut().ok_or(Error::Revoked)?;
-        let receipt = folder_sync::sync(store, &roots, &ticket)?;
+        let receipt = folder_sync::sync(store, &roots, &rules, &ticket)?;
         let documents = receipt.has_updates().then(|| store.list(&ticket)).transpose()?;
         live.sync_fingerprint = Some(fingerprint);
         ticket.check()?;
@@ -1182,9 +1190,11 @@ impl Runtime {
                         }
                         Request::SyncFolders { workspace } => {
                             Self::require_workspace(&live, workspace)?;
+                            let codebase = Self::codebase_workspace(&live, workspace);
                             let store = live.store.as_mut().ok_or(Error::Revoked)?;
                             let roots = store.sync_roots(&ticket)?;
-                            let receipt = folder_sync::sync(store, &roots, &ticket)?;
+                            let rules = folder_sync::root_rules(store, &roots, codebase, &ticket)?;
+                            let receipt = folder_sync::sync(store, &roots, &rules, &ticket)?;
                             let mut value = self.workspace_view(&live, &ticket)?;
                             value["sync_receipt"] = json!(receipt);
                             Ok(value)

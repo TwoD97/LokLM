@@ -143,3 +143,9 @@ The normal Windows desktop used the WebView synthetic microphone device with a d
 ## Profile password change
 
 The Profile settings can change the password protecting the existing encrypted account. The current password must verify, repeated failures share the authentication rate limit, and the workspace and recovery keys are preserved. The Windows desktop fixture rejected mismatched confirmation and a wrong current password, accepted the new password, rejected the old password on restart, and reopened the existing document with the new one. The new Profile controls have English and German labels. [Profile receipt](evidence/native-parity-20261207/cpu-profile-password.json)
+
+### Codebase folder rules
+
+The Windows desktop test imported a disposable v6 codebase vault, selected a local folder through the native picker, and ran sync. Root ignore rules, a nested negation, build-directory and data-file exclusions produced the expected two documents, which were still visible after restart. The implementation uses preserved directory allowlists for existing codebase workspaces. Codebase creation, editing directory allowlists, and a separate code embedding model remain open. The smoke fixture uses Markdown with body text after an initial heading-only fixture was rejected by the existing import validator.
+
+Evidence is in [the desktop receipt](evidence/native-parity-20261207/cpu-codebase-folder-rules.json) and [the library screenshot](evidence/native-parity-20261207/codebase-folder-rules.png).

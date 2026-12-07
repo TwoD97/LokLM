@@ -20,7 +20,10 @@ await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
 const legacyVault = process.env.LOKLM_LEGACY_VAULT
 assert(!legacyVault || !baseline, 'The historical baseline did not support copying a v5 vault')
-const originalVault = legacyVault ? resolve(legacyVault) : join(fixture, 'original-v6.vault')
+const codebaseVault = process.env.LOKLM_CODEBASE_VAULT
+const originalVault = legacyVault || codebaseVault
+  ? resolve(legacyVault || codebaseVault)
+  : join(fixture, 'original-v6.vault')
 const credentials = JSON.parse(await readFile(join(fixture, 'synthetic-credentials.json'), 'utf8'))
 let unlockPassword = credentials.password
 const writing = JSON.parse(await readFile('native/crates/ui/tests/fixtures/writing-dictionary.json', 'utf8')).dictionary
@@ -563,6 +566,31 @@ try {
     if (process.env.LOKLM_DOCX_OCR) phases.push('DOCX embedded-image OCR preserves its heading with inert imported content')
   }
 
+  if (codebaseVault) {
+    const root = join(output, 'codebase')
+    await mkdir(join(root, 'nested'), { recursive: true })
+    await mkdir(join(root, 'dist'), { recursive: true })
+    await writeFile(join(root, '.gitignore'), '*.ts\n')
+    await writeFile(join(root, 'excluded-root.ts'), 'export const excluded = true')
+    await writeFile(join(root, 'readme.md'), '# Included documentation\n\nThe shared library opens at seven.')
+    await writeFile(join(root, 'payload.json'), '{"excluded":"non-code data"}')
+    await writeFile(join(root, 'dist', 'build-output.md'), '# Excluded output')
+    await writeFile(join(root, 'nested', '.gitignore'), '!included-source.ts\n')
+    await writeFile(join(root, 'nested', 'included-source.ts'), 'export const lantern = "green"')
+    await writeFile(join(root, 'nested', 'excluded-nested.ts'), 'export const excluded = true')
+    await click('Library')
+    await page.getByText('Synced folders', { exact: true }).click()
+    await click('Connect folder')
+    await pickFile('Select a folder to sync', root)
+    await click('Sync now')
+    await expect(button('readme.md')).toBeVisible()
+    await expect(button('included-source.ts')).toBeVisible()
+    for (const name of ['excluded-root.ts', 'excluded-nested.ts', 'payload.json', 'build-output.md']) {
+      await expect(button(name)).toHaveCount(0)
+    }
+    await screenshot('codebase-folder-rules')
+    phases.push('codebase folder respects nested ignore overrides, data file exclusions and build output defaults')
+  }
   await click('Notes')
   await click('New note')
   await label('Title').fill('Integrated fixture note')
@@ -697,6 +725,11 @@ try {
   await stop()
 
   await launch('restart')
+  if (codebaseVault) {
+    await expect(button('included-source.ts')).toBeVisible()
+    await expect(button('excluded-root.ts')).toHaveCount(0)
+    phases.push('filtered codebase index remains available after restart')
+  }
   if (savedMicrophone) {
     await click(savedMicrophone)
     await expect(reader()).toContainText(/blue train/i)

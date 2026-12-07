@@ -212,6 +212,15 @@ impl Store {
         Ok(roots)
     }
 
+    pub fn sync_root_directories(&self, root: &str, ticket: &Ticket) -> Result<std::collections::BTreeSet<String>> {
+        ticket.check()?;
+        let mut query = self.db.prepare("SELECT dir FROM sync_folder_index_dirs WHERE folder_path=?1")?;
+        let directories = query.query_map([root], |row| Ok(row.get::<_, String>(0)?.to_ascii_lowercase()))?
+            .collect::<rusqlite::Result<_>>()?;
+        ticket.check()?;
+        Ok(directories)
+    }
+
     pub fn connect_sync_root(&mut self, root: &str, ticket: &Ticket) -> Result<()> {
         ticket.check()?;
         let tx = self.db.transaction()?;
