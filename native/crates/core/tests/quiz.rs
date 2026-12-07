@@ -22,8 +22,30 @@ fn row<'a>(rows: &'a Value, id: &str) -> &'a Value {
         .unwrap()
 }
 
+fn grounded_prompt_from_reference(prompt: &str) -> String {
+    prompt
+        .replace(
+            "- Test understanding or application, NOT trivial recall.",
+            "- Ask about one fact explicitly stated in the source per question. If the source only says when something happened, ask when it happened. Do not infer its purpose or who participated.",
+        )
+        .replace(
+            "- Teste Verständnis oder Anwendung, NICHT triviales Auswendiglernen.",
+            "- Frage nach genau einer ausdrücklich genannten Tatsache pro Frage. Wenn die Quelle nur sagt, wann etwas stattfand, frage nach dem Zeitpunkt. Leite daraus keinen Zweck und keine zusätzlichen Beteiligten ab.",
+        )
+        .replace("all plausible, exactly ONE correct.", "all plausible and of the same kind, exactly ONE correct.")
+        .replace("alle plausibel, genau EINE richtig.", "alle plausibel und vom gleichen Typ, genau EINE richtig.")
+        .replace(
+            "- The explanation must justify the correct answer using the material.",
+            "- Explain why the correct answer is right in one short, complete English sentence using your own words. Do not quote another language or explain the distractors.",
+        )
+        .replace(
+            "- Die Erklärung muss begründen, warum die richtige Antwort stimmt, und sich auf das Material stützen.",
+            "- Begründe die richtige Antwort in einem kurzen, vollständigen deutschen Satz mit eigenen Worten. Übernimm keine fremdsprachigen Zitate und erkläre keine falschen Optionen.",
+        )
+}
+
 #[test]
-fn captured_original_plans_prompts_schema_and_normalization_match() {
+fn captured_plans_schema_normalization_and_grounded_prompt_delta_match() {
     let original = fixture();
     assert_eq!(original["modelExecution"], false);
     assert_eq!(original["databaseExecution"], false);
@@ -43,7 +65,7 @@ fn captured_original_plans_prompts_schema_and_normalization_match() {
         let input = serde_json::from_value(row["input"].clone()).unwrap();
         assert_eq!(
             quiz::build_prompt(&input).unwrap(),
-            row["prompt"].as_str().unwrap()
+            grounded_prompt_from_reference(row["prompt"].as_str().unwrap())
         );
     }
     assert_eq!(quiz::question_list_schema(), original["questionSchema"]);
@@ -106,7 +128,11 @@ fn captured_unit_call_preparation_dedup_and_ceiling_match_without_a_provider() {
         let calls = row["calls"].as_array().unwrap();
         if let Some(prepared) = prepared {
             assert_eq!(calls.len(), 1, "{id}");
-            assert_eq!(prepared.prompt, calls[0]["prompt"], "{id}");
+            assert_eq!(
+                prepared.prompt,
+                grounded_prompt_from_reference(calls[0]["prompt"].as_str().unwrap()),
+                "{id}"
+            );
             assert_eq!(
                 prepared.max_tokens,
                 calls[0]["options"]["maxTokens"].as_u64().unwrap() as usize

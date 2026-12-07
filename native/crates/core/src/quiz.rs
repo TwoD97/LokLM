@@ -280,10 +280,10 @@ Anforderungen:
 - Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens {max}). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge.
 - Keine Füllfragen: jede Frage muss eine eigenständige, prüfungswürdige Information testen. Wenn das Material nur eine Kernaussage hat, schreibe nur eine Frage.
 - Alle Fragen klar voneinander verschieden, ausschließlich auf dem Quellmaterial oben basierend.
-- Teste Verständnis oder Anwendung, NICHT triviales Auswendiglernen.
-- Jede Frage hat genau 4 Antwortmöglichkeiten — ALLE VIER MÜSSEN UNTERSCHIEDLICH sein (keine Duplikate, keine Umformulierungen derselben Antwort), alle plausibel, genau EINE richtig.
+- Frage nach genau einer ausdrücklich genannten Tatsache pro Frage. Wenn die Quelle nur sagt, wann etwas stattfand, frage nach dem Zeitpunkt. Leite daraus keinen Zweck und keine zusätzlichen Beteiligten ab.
+- Jede Frage hat genau 4 Antwortmöglichkeiten — ALLE VIER MÜSSEN UNTERSCHIEDLICH sein (keine Duplikate, keine Umformulierungen derselben Antwort), alle plausibel und vom gleichen Typ, genau EINE richtig.
 - Die richtige Antwort muss eine inhaltliche Aussage sein — niemals "alle/keine der genannten".
-- Die Erklärung muss begründen, warum die richtige Antwort stimmt, und sich auf das Material stützen.
+- Begründe die richtige Antwort in einem kurzen, vollständigen deutschen Satz mit eigenen Worten. Übernimm keine fremdsprachigen Zitate und erkläre keine falschen Optionen.
 - "source_chunk_ids" enthält nur Chunk-IDs, die oben tatsächlich vorkommen, primär zuerst.
 
 Antworte AUSSCHLIESSLICH mit einem JSON-Array:
@@ -314,10 +314,10 @@ Requirements:
 - Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most {max}). YOU decide the count from the content — not from the text length.
 - No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.
 - All questions clearly distinct from each other, grounded solely in the source material above.
-- Test understanding or application, NOT trivial recall.
-- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible, exactly ONE correct.
+- Ask about one fact explicitly stated in the source per question. If the source only says when something happened, ask when it happened. Do not infer its purpose or who participated.
+- Each question has exactly 4 options — ALL FOUR MUST BE DISTINCT (no duplicates, no rewordings of the same answer), all plausible and of the same kind, exactly ONE correct.
 - The correct answer must be a substantive statement — never "all/none of the above".
-- The explanation must justify the correct answer using the material.
+- Explain why the correct answer is right in one short, complete English sentence using your own words. Do not quote another language or explain the distractors.
 - "source_chunk_ids" lists only chunk ids that actually appear above, primary first.
 
 Reply with ONLY a JSON array:
