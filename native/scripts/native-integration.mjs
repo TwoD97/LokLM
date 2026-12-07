@@ -33,7 +33,7 @@ const pickerReceipts = []
 
 async function pickFile(title, file) {
   const { stdout } = await promisify(execFile)('python', [
-    '-c',
+    '-B', '-c',
     'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3])))',
     String(child.pid), title, file,
   ], { cwd: resolve('native/scripts'), timeout: 35000, windowsHide: true })
@@ -113,20 +113,20 @@ try {
 
   const source = join(output, 'integrated-fixture.md')
   const replacement = join(output, 'replacement-fixture.md')
-  const reader = page.getByRole('dialog', { name: 'Indexed source reader' })
+  const reader = () => page.getByRole('dialog', { name: 'Indexed source reader' })
   const documentActions = () => page.getByRole('row').filter({ has: button('integrated-fixture.md') })
     .getByRole('button', { name: 'Document actions' })
   await writeFile(source, '# Fixture\n\nAmber source revision.')
   await click('Import document')
   await pickFile('Import document', source)
   await click('integrated-fixture.md')
-  await expect(reader).toContainText('Amber source revision.')
+  await expect(reader()).toContainText('Amber source revision.')
   await click('Close source')
   await writeFile(source, '# Fixture\n\nCobalt source revision with more details.')
   await documentActions().click()
   await page.getByRole('menuitem', { name: 'Refresh' }).click()
   await click('integrated-fixture.md')
-  await expect(reader).toContainText('Cobalt source revision')
+  await expect(reader()).toContainText('Cobalt source revision')
   await click('Close source')
   await writeFile(replacement, '# Replaced\n\nViolet source after replacement.')
   await documentActions().click()
@@ -163,7 +163,8 @@ try {
   await expect(page.locator('.writing-view [role=alert]')).toBeVisible()
   await screenshot('writing-en-model-error-1200')
   await click('Translation')
-  await label('Source text').fill('Translate this synthetic sentence.')
+  await page.getByRole('textbox', { name: 'Source text', exact: true })
+    .fill('Translate this synthetic sentence.')
   await expect(page.locator('.translation-view__install')).toBeVisible()
   await checkLayout(900, 620)
   await screenshot('translation-en-900')
@@ -176,12 +177,13 @@ try {
   await screenshot('translation-de-900')
   await click('Writing')
   await expect(page.getByRole('heading', { name: writing.de['writing.title'], exact: true })).toBeVisible()
+  await expect(page.locator('.writing-view [role=alert]')).toContainText('Lade')
   await screenshot('writing-de-900')
   await stop()
 
   await launch('restart')
   await click('replacement-fixture.md')
-  await expect(reader).toContainText('Violet source after replacement.')
+  await expect(reader()).toContainText('Violet source after replacement.')
   await click('Close source')
   await click('Translation')
   await expect(page.getByRole('heading', { name: 'Übersetzung', exact: true })).toBeVisible()

@@ -7,6 +7,12 @@ use std::sync::{
 
 const MODES: [&str; 6] = ["improve", "formal", "casual", "concise", "expand", "simplify"];
 
+#[derive(Clone)]
+enum WritingFailure {
+    Rewrite(String),
+    Copy,
+}
+
 /// Original `writeErrorText`: match the service code anywhere in the rejection,
 /// otherwise show the generic line with the real detail in parentheses.
 fn error_text(language: &str, raw: &str) -> String {
@@ -27,7 +33,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let source = RwSignal::new(String::new());
     let result = RwSignal::new(Value::Null);
     let elapsed = RwSignal::new(0.0f64);
-    let error = RwSignal::new(String::new());
+    let error = RwSignal::new(None::<WritingFailure>);
     let copied = RwSignal::new(false);
     let pending = RwSignal::new(false);
     let revision = RwSignal::new(0u64);
@@ -51,7 +57,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         result.set(Value::Null);
         elapsed.set(0.0);
         copied.set(false);
-        error.set(String::new());
+        error.set(None);
         revision.update(|n| *n = n.wrapping_add(1));
     };
     let rewrite_alive = alive.clone();
@@ -64,7 +70,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         }
         pending.set(true);
         ui.busy.set(true);
-        error.set(String::new());
+        error.set(None);
         let generation = ui.generation.get_untracked();
         let start = js_sys::Date::now();
         let input = json!({"action":"write_text","text":source.get_untracked(),"mode":mode.get_untracked()});
@@ -86,7 +92,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     copied.set(false);
                     revision.update(|n| *n = n.wrapping_add(1));
                 }
-                Err(reason) => error.set(error_text(language(), &reason)),
+                Err(reason) => error.set(Some(WritingFailure::Rewrite(reason))),
             }
         });
     };
@@ -124,7 +130,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 }
             }
             if outcome.is_err() {
-                error.set(t("writing.copyFailed").into());
+                error.set(Some(WritingFailure::Copy));
             } else {
                 copied.set(true);
                 gloo_timers::callback::Timeout::new(1500, move || {
@@ -154,7 +160,11 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 {move||if pending.get(){t("writing.rewriting")}else{t("writing.rewrite")}}
             </button></div>
             <Show when=move||pending.get()><p class="writing-view__meta" role="status">{move||t("writing.waiting")}</p></Show>
-            <Show when=move||!error.get().is_empty()><p class="writing-view__output-error" role="alert">{move||error.get()}</p></Show>
+            <Show when=move||error.get().is_some()><p class="writing-view__output-error" role="alert">{move||match error.get() {
+                Some(WritingFailure::Rewrite(reason)) => error_text(language(), &reason),
+                Some(WritingFailure::Copy) => t("writing.copyFailed").into(),
+                None => String::new(),
+            }}</p></Show>
             <div class="writing-view__workbench"><div class="writing-view__pane">
                 <div class="writing-view__pane-head"><span class="writing-view__pane-label">{move||t("writing.sourceLabel")}</span></div>
                 <textarea class="writing-view__textarea" aria-label=move||t("writing.sourceLabel") prop:value=move||source.get()

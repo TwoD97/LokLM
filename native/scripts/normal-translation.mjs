@@ -62,7 +62,7 @@ async function launch(){
   const webview=join(output,`webview-${++launches}`)
   child=spawn(exe,[],{cwd:buildDir,windowsHide:true,stdio:'ignore',env:{...process.env,
     LOKLM_NATIVE_DATA_DIR:vault,WEBVIEW2_USER_DATA_FOLDER:webview,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=0 --remote-debugging-address=127.0.0.1'}})
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1'}})
   let port
   for(let start=Date.now();Date.now()-start<45000;){
     assert.equal(child.exitCode,null)
@@ -236,6 +236,7 @@ try{
   await page.evaluate(()=>{window.__translationProbe.mode='pending';window.__translationProbe.release=null});await click('Translate')
   await expect.poll(()=>page.evaluate(()=>Boolean(window.__translationProbe.release))).toBe(true)
   await expect(page.locator('.translation-view__controls [role=status]')).toHaveText('0 of 0 sections translated')
+  await page.screenshot({path:join(output,'translation-pending.png'),animations:'disabled'})
   await click('Stop');await expect(page.getByRole('button',{name:'Translate',exact:true})).toBeEnabled();await page.evaluate(()=>window.__translationProbe.release())
   await expect(source()).toHaveValue(draft);await expect(outputText()).toContainText('appears here');phases.push('real-blank-progress-adapter-cancel-late-result-retired')
   await page.evaluate(()=>window.__translationProbe.mode='success');await click('Translate');await expect(outputText()).toContainText('ALPHA-19')

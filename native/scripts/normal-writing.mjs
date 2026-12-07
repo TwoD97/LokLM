@@ -46,7 +46,7 @@ async function launch(){
   const webview=join(output,`webview-${++launches}`)
   child=spawn(exe,[],{cwd:buildDir,windowsHide:true,stdio:'ignore',env:{...process.env,
     LOKLM_NATIVE_DATA_DIR:vault,WEBVIEW2_USER_DATA_FOLDER:webview,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=0 --remote-debugging-address=127.0.0.1'}})
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1'}})
   let port
   for(let start=Date.now();Date.now()-start<45000;){
     assert.equal(child.exitCode,null)
@@ -165,6 +165,7 @@ try{
   await expect(alert()).toHaveCount(0)
   await page.evaluate(()=>{window.__writingProbe.mode='pending';window.__writingProbe.release=null})
   await click(t('rewrite'));await expect(writingButton('rewriting')).toBeDisabled()
+  await page.screenshot({path:join(output,'writing-pending.png'),animations:'disabled'})
   await expect(source()).toHaveAttribute('readonly','')
   await expect.poll(()=>page.evaluate(()=>Boolean(window.__writingProbe.release))).toBe(true)
   await click('Cancel');await expect(writingButton('rewrite')).toBeEnabled()
