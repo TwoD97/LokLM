@@ -115,3 +115,7 @@ The remaining product gaps include advanced provider and on-demand model setting
 ## Scoped follow-up retrieval
 
 The native retrieval route now uses the original two-turn BM25 signal on the active source selection before lexical search, embedding and reranking. It keeps the typed question for the chat prompt and history, ignores assistant text as an anchor, and preserves standalone definitional queries. The normal Windows CPU fixture reached generation readiness for an otherwise unanchored follow-up and refused an unrelated standalone question. Model-backed quality on this changed route still needs an assigned device run. [Desktop receipt](evidence/native-parity-20261207/cpu-contextual-followup.json)
+
+## PDF forms and outline import
+
+The offline PDF importer now maps local bookmark destinations onto stored page headings and indexes filled text, choice and button widgets as inert label/value text. The importer skips password fields, scripts, external destinations and actions. Blank fields, interactive editing and XFA remain outside this path. The Windows desktop fixture imported a PDF with an outline and filled text field, then reopened the heading and value after restart. Raster, scanned PDF and embedded DOCX OCR also passed. [Reader screenshot](evidence/native-parity-20261207/pdf-form-outline.png) [Receipt](evidence/native-parity-20261207/cpu-pdf-form-outline.json)

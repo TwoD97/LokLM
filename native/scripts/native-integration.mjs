@@ -518,6 +518,17 @@ try {
       await click('Close source')
     }
     phases.push('offline OCR via physical raster and scanned PDF import with invalid-image error')
+    if (process.env.LOKLM_PDF_FORMS === '1') {
+      const fixture = join(output, 'form-outline.pdf')
+      await copyFile(join(process.env.LOKLM_OCR_FIXTURES, 'form-outline.pdf'), fixture)
+      await click('Import document')
+      await pickFile('Import document', fixture)
+      await click('form-outline.pdf')
+      await expect(reader()).toContainText('Reading room bookmark')
+      await expect(reader()).toContainText('Permit code: OAK-581')
+      await screenshot('pdf-form-outline')
+      await click('Close source')
+    }
     if (process.env.LOKLM_DOCX_OCR) phases.push('DOCX embedded-image OCR preserves its heading with inert imported content')
   }
 
@@ -632,6 +643,13 @@ try {
       await click('Close source')
     }
     phases.push('recognized PDF text available after restart')
+    if (process.env.LOKLM_PDF_FORMS === '1') {
+      await click('form-outline.pdf')
+      await expect(reader()).toContainText('Reading room bookmark')
+      await expect(reader()).toContainText('Permit code: OAK-581')
+      await click('Close source')
+      phases.push('PDF bookmark and inert form value persist across restart')
+    }
   }
   if (savedTranscript) {
     await click(savedTranscript)

@@ -1,0 +1,108 @@
+{
+  "sha256": "ba134ff51ea72fbe4f3d51bf92bee7e2f240af570c926b00463b5580f6745a8d",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "offline OCR via physical raster and scanned PDF import with invalid-image error",
+    "DOCX embedded-image OCR preserves its heading with inert imported content",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "recognized PDF text available after restart",
+    "PDF bookmark and inert form value persist across restart",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "scoped contextual follow-up reaches generation readiness and standalone topic refuses cleanly",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 16924,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\original\\loklm.vault",
+      "dialog": 8063594,
+      "filename_control": 2232514,
+      "open_control": 10226130,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\original\\loklm.vault",
+      "dialog": 18810904,
+      "filename_control": 10357120,
+      "open_control": 8783710,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\integrated-fixture.md",
+      "dialog": 10946166,
+      "filename_control": 3607846,
+      "open_control": 10422656,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\replacement-fixture.md",
+      "dialog": 4655874,
+      "filename_control": 3738918,
+      "open_control": 9963052,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\invalid.png",
+      "dialog": 10751054,
+      "filename_control": 41486826,
+      "open_control": 11011678,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\lantern.png",
+      "dialog": 4852482,
+      "filename_control": 9046768,
+      "open_control": 9897918,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\lantern.pdf",
+      "dialog": 11210182,
+      "filename_control": 9568358,
+      "open_control": 1577346,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\lantern.docx",
+      "dialog": 3476932,
+      "filename_control": 2362910,
+      "open_control": 11798430,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 16924,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\pdf-form-ui-r1\\form-outline.pdf",
+      "dialog": 11013694,
+      "filename_control": 10094524,
+      "open_control": 7934116,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

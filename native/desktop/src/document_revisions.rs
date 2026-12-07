@@ -171,10 +171,27 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                 Err(Error::Unsupported(message))
                     if crate::ocr::available()
                         && (message.contains("contains images")
+                            || message
+                                .contains("PDF forms, annotations and bookmark hierarchy")
                             || message.contains("Inline PDF images")
                             || message.contains("no extractable text")) =>
                 {
-                    crate::ocr::extract(bytes, crate::ocr::Format::Pdf, ticket)?
+                    let pages = crate::ocr::extract(bytes, crate::ocr::Format::Pdf, ticket)?;
+                    let text = pages
+                        .iter()
+                        .map(|(page, text, _)| (*page, text.clone()))
+                        .collect::<Vec<_>>();
+                    let mut chunks = chunking::chunk_pages_checked(&text, ticket)?;
+                    for chunk in &mut chunks {
+                        if let Some((_, _, headings)) = pages
+                            .iter()
+                            .find(|(page, _, _)| Some(*page) == chunk.page_from)
+                            && !headings.is_empty()
+                        {
+                            chunk.heading_path = Some(headings.clone());
+                        }
+                    }
+                    return Ok(chunks);
                 }
                 Err(error) => return Err(error),
             };
@@ -182,7 +199,10 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
         }
         "image/png" | "image/jpeg" | "image/webp" | "image/tiff" | "image/bmp" | "image/gif" => {
             chunking::chunk_pages_checked(
-                &crate::ocr::extract(bytes, crate::ocr::Format::Image, ticket)?,
+                &crate::ocr::extract(bytes, crate::ocr::Format::Image, ticket)?
+                    .into_iter()
+                    .map(|(page, text, _)| (page, text))
+                    .collect::<Vec<_>>(),
                 ticket,
             )?
         }

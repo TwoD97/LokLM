@@ -31,7 +31,9 @@ pub enum Format {
     Docx,
 }
 
-pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<(u32, String)>> {
+pub type Page = (u32, String, Vec<String>);
+
+pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<Page>> {
     ticket.check()?;
     let root = runtime()?;
     let format = match format {
@@ -77,8 +79,8 @@ pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<(u32
     if result.len() as u64 > MAX_OUTPUT {
         return Err(Error::Invalid("OCR text exceeds 4 MiB".into()));
     }
-    let mut pages: Vec<(u32, String)> = serde_json::from_slice(&result)?;
-    pages.retain(|(_, text)| !text.trim().is_empty());
+    let mut pages: Vec<Page> = serde_json::from_slice(&result)?;
+    pages.retain(|(_, text, _)| !text.trim().is_empty());
     ticket.check()?;
     if pages.is_empty() {
         return Err(Error::Invalid("No text recognized in the document".into()));

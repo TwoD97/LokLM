@@ -23,7 +23,7 @@ async function run() {
     const normalizeImage = bytes => load('sharp')(bytes, { limitInputPixels: 24_000_000 })
       .rotate().resize(4000, 4000, { fit: 'inside', withoutEnlargement: true }).png().toBuffer()
     if (config.format === 'image') {
-      return [[1, await recognize(await normalizeImage(fs.readFileSync(config.input)))]]
+      return [[1, await recognize(await normalizeImage(fs.readFileSync(config.input))), []]]
     }
     if (config.format === 'docx') {
       const mammoth = load('mammoth')
@@ -44,7 +44,7 @@ async function run() {
       const markdown = value.replace(/!\[[^\]]*\]\(loklm-ocr:(\d+)\)/g, (_, id) => {
         return text[id] ? '\n\n' + text[id] + '\n\n' : ''
       }).replace(/!\[[^\]]*\]\([^)]*\)|\n{3,}/g, match => match.startsWith('!') ? '' : '\n\n')
-      return [[1, markdown]]
+      return [[1, markdown, []]]
     }
     if (config.format !== 'pdf') throw new Error('Unsupported OCR input format')
     const canvas = load('@napi-rs/canvas')
@@ -81,20 +81,54 @@ async function run() {
     const pdf = await task.promise
     const pages = []
     if (pdf.numPages > 100) throw new Error('PDF exceeds the OCR page limit')
+    const outline = []
+    let visited = 0
+    async function walk(items, parents) {
+      if (parents.length >= 12) return
+      for (const item of items) {
+        if (++visited > 1000) return
+        const title = item.title?.trim().slice(0, 256)
+        if (!title) continue
+        const path = [...parents, title]
+        const ref = Array.isArray(item.dest) ? item.dest[0] : null
+        if (ref && typeof ref === 'object' && 'num' in ref && 'gen' in ref) {
+          const index = await pdf.getPageIndex(ref).catch(() => -1)
+          if (index >= 0) outline.push([index + 1, path])
+        }
+        await walk(item.items ?? [], path)
+      }
+    }
+    await walk(await pdf.getOutline().catch(() => []) ?? [], [])
+    outline.sort((left, right) => left[0] - right[0])
+    let bookmark = 0
+    let headings = []
     for (let number = 1; number <= pdf.numPages; number++) {
+      while (bookmark < outline.length && outline[bookmark][0] <= number) {
+        headings = outline[bookmark++][1]
+      }
       const page = await pdf.getPage(number)
       const layer = (await page.getTextContent()).items
         .map(item => item.str ? item.str + (item.hasEOL ? '\n' : ' ') : '').join('').trim()
-      if (layer.length >= 16) {
-        pages.push([number, layer])
-        page.cleanup()
-        continue
+      const forms = (await page.getAnnotations({ intent: 'display' }))
+        .filter(item => item.subtype === 'Widget' && ['Tx', 'Ch', 'Btn'].includes(item.fieldType) && !item.pushButton)
+        .slice(0, 256)
+        .flatMap(item => {
+          const label = (item.alternativeText || item.fieldName || '').trim().slice(0, 256)
+          const value = Array.isArray(item.fieldValue) ? item.fieldValue.join(', ') : item.fieldValue
+          const text = typeof value === 'string' ? value.trim().slice(0, 2048) : ''
+          return label && text && text !== 'Off' && !item.password && !(item.fieldFlags & 8192)
+            ? [label + ': ' + text] : []
+        })
+      let text = layer
+      if (layer.length < 16) {
+        const unit = page.getViewport({ scale: 1 })
+        const viewport = page.getViewport({ scale: Math.min(300 / 72, 4000 / Math.max(unit.width, unit.height)) })
+        const image = canvas.createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height))
+        await page.render({ canvasContext: image.getContext('2d'), viewport,
+          annotationMode: engine.AnnotationMode.DISABLE }).promise
+        text = await recognize(image.toBuffer('image/png')) || layer
       }
-      const unit = page.getViewport({ scale: 1 })
-      const viewport = page.getViewport({ scale: Math.min(300 / 72, 4000 / Math.max(unit.width, unit.height)) })
-      const image = canvas.createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height))
-      await page.render({ canvasContext: image.getContext('2d'), viewport }).promise
-      pages.push([number, await recognize(image.toBuffer('image/png')) || layer])
+      pages.push([number, [text, ...forms].filter(Boolean).join('\n'), headings])
       page.cleanup()
     }
     return pages
