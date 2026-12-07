@@ -1,0 +1,73 @@
+{
+  "state": "passed",
+  "source_base_commit": "855bb02a6c7219387de901491fdf30b782c4cd08",
+  "source_sha256_at_stage": {
+    "native/Cargo.lock": "4e053e7d19906b279401830e6302b00728602fb57a9f0462efed18050290bcc5",
+    "native/crates/core/examples/seed_translation_conversation.rs": "67fd093c67d4f9a17d208c7d9f7575df6531bda104b655bc2f5c74b5ef154847",
+    "native/crates/ui/src/translation.rs": "cf594c46b07c23646e629346b19c1f92c6d821550fcbd6e27bc8041fda1e119c",
+    "native/crates/ui/src/views.rs": "1a878758523fd9f563ee4f4d003eb9606c74286f73572d0521d1f4f31f27196d",
+    "native/scripts/normal-translation.mjs": "42fbdaedb4d25049130f377a1b0cb24c39d7192fe821c3a02eb372685aac8098",
+    "native/scripts/supervise-translation.py": "b5b1b7486ed9aca410c4d818e956850d13c72e29f16e54432cde3bff834c72d1"
+  },
+  "rustc_verbose": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-pc-windows-msvc",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "commands_from_native": [
+    {
+      "target_dir": "C:/ltw",
+      "environment": {
+        "RUSTUP_TOOLCHAIN": "1.95.0"
+      },
+      "command": "trunk build --release --offline --locked"
+    },
+    {
+      "target_dir": "C:/lth",
+      "command": "cargo +1.95.0 build --offline --locked --release -p loklm-core --example seed_translation_conversation"
+    },
+    {
+      "target_dir": "C:/lth",
+      "environment": {
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
+        "LIBCLANG_PATH": "<existing libclang 18.1.1 native directory>"
+      },
+      "command": "cargo +1.95.0 build --offline --locked --release -p loklm-native"
+    }
+  ],
+  "features": [
+    "engine-llama"
+  ],
+  "gpu_backend": null,
+  "model_execution": false,
+  "normal_executable": true,
+  "executable": {
+    "path": "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\artifacts\\translation-r2-build\\loklm-native.exe",
+    "bytes": 20654592,
+    "sha256": "6995e8f202e0a5c89b2449207d5ff68cb9a4acaa5f8e2b6b74d60fd16d0f6971"
+  },
+  "seeder": {
+    "path": "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\artifacts\\translation-r2-build\\seed-translation-conversation.exe",
+    "bytes": 3048960,
+    "sha256": "29dd95a36387c46cbf71c4268d5028588c8fc8f53888d31868b8c6c4a368cd2e"
+  },
+  "dist_sha256": {
+    ".trunk-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+    "index.html": "abee1e1312c73b8ea4ed2a909642b4cf2ff7ed26d375a018375476b11744c94d",
+    "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+    "loklm-ui-31ba912269e91826.js": "6807d009c5c571cae06b0f114d79c18a6648b6aa29d00bc13d5b9068a126bddd",
+    "loklm-ui-9df37da1b40d618e_bg.wasm": "2ee4debe48a303efc1a0fcc2fa55f4f892daaedf12cf8461e4b77c1b9d968aba",
+    "organizer-63c9a352a757aeb3.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+    "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+    "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+    "style-b396c93b05aafda3.css": "3c74d85a67bf013b615489b583fc5bd44d7a26db00be36c1d9367656664cf4ee",
+    "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6",
+    "translation-21c896f095a5309f.css": "7f7d1cc44b4ea9a7eed817b4d1bbbaa8fc450facf6d3532206dac38a49a9e1e4",
+    "writing-3cf2774bc0fce5a1.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5"
+  }
+}

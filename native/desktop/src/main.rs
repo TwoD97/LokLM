@@ -287,6 +287,10 @@ enum Request {
         text: String,
         target: String,
         locale: String,
+        /// The original chat panel translates an answer's prose without its
+        /// citation markers; references stay on the original message.
+        #[serde(default)]
+        strip_citations: bool,
         stream: tauri::ipc::JavaScriptChannelId,
     },
     SaveTranslation {
@@ -548,6 +552,31 @@ impl Runtime {
                 "memory_is_reserved":false})).collect::<Vec<_>>(),
             "loaded":{"generator":loaded(live.generator.as_deref()),"embedding":loaded(live.embedder.as_ref()),"reranker":loaded(live.reranker.as_ref())},
             "acceptance":"gpu_runtime_validation_pending"})
+    }
+    /// Embed every pending chunk of the given documents (all documents when
+    /// empty) with the loaded embedder. Completed chunks are restart checkpoints.
+    fn embed_documents(
+        store: &mut Store,
+        model: &loklm_inference::Model,
+        documents: &[i64],
+        ticket: &Ticket,
+    ) -> Result<usize> {
+        let fingerprint = model.embedding_fingerprint(false)?;
+        store.initialize_native_index(ticket)?;
+        let mut count = 0;
+        loop {
+            let pending = store.pending_vectors_scoped(&fingerprint, 8, documents, ticket)?;
+            if pending.is_empty() {
+                break;
+            }
+            for chunk in pending {
+                let input = store.embedding_input(chunk.chunk_id, ticket)?;
+                let vector = model.embed(&input.model_text()?, false, false, ticket)?;
+                store.put_vector_for_input(&input, &fingerprint, &vector, ticket)?;
+                count += 1;
+            }
+        }
+        Ok(count)
     }
     fn require_workspace(live: &Live, workspace: u64) -> Result<()> {
         if live.workspace != Some(workspace) {
@@ -1192,10 +1221,15 @@ impl Runtime {
                             text,
                             target,
                             locale,
+                            strip_citations,
                             stream,
                         } => {
                             use loklm_core::translation;
-                            let text = Zeroizing::new(text);
+                            let text = Zeroizing::new(if strip_citations {
+                                loklm_core::citation_markers::strip_citation_markers(&text)
+                            } else {
+                                text
+                            });
                             translation::admit(&text, &target)
                                 .map_err(|e| Error::Invalid(e.to_string()))?;
                             if locale.len() > 80 {
@@ -1264,7 +1298,10 @@ impl Runtime {
                             }
                             let title = loklm_core::translation::saved_title(&title, &target)
                                 .map_err(|e| Error::Invalid(e.to_string()))?;
-                            let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                            let Live {
+                                store, embedder, ..
+                            } = &mut *live;
+                            let store = store.as_mut().ok_or(Error::Revoked)?;
                             // Source commit deliberately precedes indexing. Cancel/lock after
                             // this point can suppress the reply but cannot lose the only copy.
                             let id = store.create_generated_markdown(&title, &text, &ticket)?;
@@ -1285,7 +1322,25 @@ impl Runtime {
                                 Ok(())
                             })();
                             ticket.check()?;
-                            let message=match indexing {Ok(())=>"Saved as a new document. Index the workspace to add semantic search.".to_owned(),Err(e)=>format!("Saved source safely; indexing failed: {e}. Reindex the new document to retry.")};
+                            // The original import pipeline embeds every saved document. The
+                            // native app embeds only the new document, and only while an
+                            // embedding model is already loaded; it never loads one here.
+                            let embedding = match (&indexing, embedder.as_ref()) {
+                                (Ok(()), Some(model)) => {
+                                    Self::embed_documents(store, model, &[id], &ticket).map(Some)
+                                }
+                                _ => Ok(None),
+                            };
+                            if matches!(embedding, Err(Error::Revoked)) {
+                                return Err(Error::Revoked);
+                            }
+                            ticket.check()?;
+                            let message = match (indexing, embedding) {
+                                (Err(e), _) => format!("Saved source safely; indexing failed: {e}. Reindex the new document to retry."),
+                                (Ok(()), Ok(Some(count))) => format!("Saved as a new document and embedded {count} passages for semantic search."),
+                                (Ok(()), Ok(None)) => "Saved as a new document. Load an embedding model and index the workspace to add semantic search.".to_owned(),
+                                (Ok(()), Err(e)) => format!("Saved as a new document; embedding failed: {e}. Index the workspace to retry."),
+                            };
                             Ok(
                                 json!({"saved_title":title,"saved_document":id,"documents":store.list(&ticket)?,"message":message,"epoch":ticket.epoch()}),
                             )
@@ -1352,25 +1407,7 @@ impl Runtime {
                                 .ok_or(Error::Invalid("Select a workspace".into()))?;
                             store.initialize_native_index(&ticket)?;
                             store.preflight_pending_inputs(&fingerprint, &ticket)?;
-                            let mut count = 0;
-                            loop {
-                                let pending = store.pending_vectors(&fingerprint, 8, &ticket)?;
-                                if pending.is_empty() {
-                                    break;
-                                }
-                                for chunk in pending {
-                                    let input = store.embedding_input(chunk.chunk_id, &ticket)?;
-                                    let vector =
-                                        model.embed(&input.model_text()?, false, false, &ticket)?;
-                                    store.put_vector_for_input(
-                                        &input,
-                                        &fingerprint,
-                                        &vector,
-                                        &ticket,
-                                    )?;
-                                    count += 1;
-                                }
-                            }
+                            let count = Self::embed_documents(store, model, &[], &ticket)?;
                             Ok(
                                 json!({"message":format!("Indexed {count} passages. Completed chunks are restart checkpoints.")}),
                             )
@@ -2206,5 +2243,59 @@ mod gpu_selection_tests {
             assert_eq!((actual_file, actual_layers), (filename, expected));
         }
         assert!(model_profile("999").is_err());
+    }
+}
+
+#[cfg(test)]
+mod translation_request_tests {
+    use super::*;
+
+    #[test]
+    fn translation_actions_require_their_scope_fields_and_exact_types() {
+        assert!(matches!(
+            serde_json::from_value::<Request>(json!({"action":"translation_languages"})).unwrap(),
+            Request::TranslationLanguages
+        ));
+        let translate = json!({"action":"translate_text","text":"Guten Morgen","target":"en","locale":"de-AT","stream":"__CHANNEL__:7"});
+        assert!(serde_json::from_value::<Request>(translate.clone()).is_ok());
+        for field in ["text", "target", "locale", "stream"] {
+            let mut missing = translate.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
+        let mut invalid = translate.clone();
+        invalid["stream"] = json!(7);
+        assert!(serde_json::from_value::<Request>(invalid).is_err());
+        // The chat panel strips citation markers; the page view keeps text literal.
+        assert!(matches!(
+            serde_json::from_value::<Request>(translate.clone()).unwrap(),
+            Request::TranslateText { strip_citations: false, .. }
+        ));
+        let mut stripped = translate.clone();
+        stripped["strip_citations"] = json!(true);
+        assert!(matches!(
+            serde_json::from_value::<Request>(stripped).unwrap(),
+            Request::TranslateText { strip_citations: true, .. }
+        ));
+        let mut wrong = translate.clone();
+        wrong["strip_citations"] = json!("yes");
+        assert!(serde_json::from_value::<Request>(wrong).is_err());
+        let read = json!({"action":"translation_document_text","workspace":1,"document_id":2});
+        assert!(serde_json::from_value::<Request>(read.clone()).is_ok());
+        for field in ["workspace", "document_id"] {
+            let mut missing = read.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
+        let mut negative = read.clone();
+        negative["workspace"] = json!(-1);
+        assert!(serde_json::from_value::<Request>(negative).is_err());
+        let save = json!({"action":"save_translation","workspace":1,"title":"report.pdf","text":"# Bericht","target":"de"});
+        assert!(serde_json::from_value::<Request>(save.clone()).is_ok());
+        for field in ["workspace", "title", "text", "target"] {
+            let mut missing = save.clone();
+            missing.as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<Request>(missing).is_err(), "{field}");
+        }
     }
 }

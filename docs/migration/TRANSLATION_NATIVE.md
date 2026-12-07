@@ -1,65 +1,4 @@
-# Translation implementation and acceptance
-
-## Current evidence — 2026-12-01
-
-The normal executable is 56,790,016 bytes, SHA256
-`469e1ff256a7a423b3d74a8e3532d3ec01c4534aeb7c91a28288e6e506b94f5b`.
-It includes the integrated source plus one compiler-required clone of the
-document selector's captured editor. The original fixture was unchanged.
-The final bounded build passed 38 core, 30 inference and 13 desktop tests,
-application/core/UI Clippy, WASM and normal CUDA compilation in 280.015 seconds.
-Existing dependency warnings remain; this is not a warning-free dependency claim.
-
-Six native UI phases passed in 18.062 seconds, including actual backend boundaries,
-document read/save/restart, cancellation before delayed publication, durable save
-uncertainty, lock and late results. Both theme screenshots were inspected and are
-legible. Positive translated output and clipboard responses used explicit in-page
-adapters; no actual native GUI model IPC or OS clipboard success is claimed.
-
-A separate actual pinned Qwen4B CUDA run completed five DE/EN/JA cases, a two-chunk
-input, cancellation at 162 ms, lock at 171 ms and a clean subsequent request.
-Its runtime exited zero in 43.344 seconds; all owned processes closed. The wrapper
-then failed decoding Japanese UTF8 with the Windows default encoding. The exact
-failed record/source/log remain preserved. A hash-bound offline reconciliation
-verified completed records and source identity without repeating inference; the
-supervisor now reads UTF8 explicitly.
-
-Mechanical identifier/time/URL/outer-whitespace checks passed, but generated
-quality did not fully pass: EN-to-JA removed an internal blank-paragraph boundary,
-and the repeated multichunk source was compressed from 13 identifier occurrences
-to 3, losing repeated sentences. Three short examples were acceptable in this
-small textual review. Do not treat this as broad translation accuracy or complete
-content preservation. No general quality, full-offload, performance, GTX 1080 Ti,
-new package, or full-parity acceptance follows.
-
-The [evidence manifest](evidence/translation-native-20261201/manifest.json) binds
-the build, both earlier failed attempts, six UI phases/two screenshots, raw GPU
-output and quality findings. The first attempt was stopped on unexpected toolchain
-messages; exact provenance later identified replayed historical proc-macro2 Cargo
-diagnostics, not a new update. The second caught the UI closure issue. Neither is
-relabeled successful.
-
-Remaining work includes the content/paragraph issues, actual GUI model IPC,
-OS clipboard, on-demand selected-provider readiness, automatic semantic indexing,
-settings/localization parity and broader quality review. Earlier preparation
-sections below retain their original scope; their pending statements are historical.
-
-### Current manual testing
-
-1. Verify the executable/hash in the evidence manifest. Open Translation with the
-   synthetic vault and run the numbered native/GPU checks below in fresh output
-   directories. Do not overwrite any recorded attempt or historical installer.
-2. In Text and Document modes, select a target language; cancel reads, generation
-   and saving. A committed source remains recoverable after cancellation/restart,
-   and save uncertainty must not imply rollback or silently retry.
-3. With the pinned Qwen4B loaded on the selected GPU, inspect actual DE/EN/JA
-   outputs, repeated sentences and paragraph boundaries. The recorded repeated
-   input currently fails preservation; a future fix must retain this negative
-   evidence and demonstrate unchanged source coverage rather than relax the check.
-4. Inspect the UTF8 reconciliation and raw output. Runtime completion and
-   mechanical checks remain distinct from the explicit quality failures.
-
-## Historical core preparation
+# Translation boundary preparation
 
 Core reference validation passed on 2026-12-01; native integration remains pending.
 No model, GPU, training or dependency change is included in this slice.
@@ -180,3 +119,114 @@ translation-quality review and would not establish actual native GUI model IPC.
 The runtime is bounded to ten minutes, the whole supervisor to thirty minutes;
 it refuses known overlapping model workloads and requires 12 GiB free GPU memory.
 It is not a GPU performance benchmark or GTX 1080 Ti acceptance.
+
+## First native compile and original wording (2026-12-04)
+
+The reinstalled machine (user `2D-Base`) compiled the native Translation line
+for the first time with the pinned Rust 1.95.0 toolchain, CPU-only features and
+the committed Cargo.lock. The deleted vendored BERT vocabulary fixture and the
+organizer build logs were restored from git before any change.
+
+The first UI compile failed: the document selector moved its editor handle into
+a `Show` child, which Leptos requires to be `Fn`. The handle is now cloned per
+render. The view then adopted the original English strings: title
+“Translation” and subtitle, “Detected: {lang}”, “Translation ({lang})”,
+“{s} s · {n} sentences”, “{n} of {total} sections translated” (shown only after
+the first progress report, as the original), “Choose a document…”/“No
+documents”, “Loading document…”, “Saved as “{title}”” and the stopped notice.
+The Stop button is labelled “Stop” and becomes a disabled “Stopping…” until the
+shared busy state settles, as the original `stopping` flag. A status notice now
+tells the user when no generation model is loaded; unlike the original
+`not_installed` gate it keeps the workbench usable, because the native app has
+no persisted installed-but-unloaded provider state and loads models explicitly
+through Settings. German UI strings still wait for the Settings language slice.
+
+Passed on this machine (debug profile, `--locked`, no model, no GPU feature):
+`loklm-core --test translation --test translation_documents` (6 tests),
+`loklm-inference` lib (31 tests), `loklm-native` bin (14 tests including a new
+Translation request-parsing test), strict Clippy for the UI crate on
+wasm32-unknown-unknown and for the desktop/inference crates, a `cargo check` of
+the `translation` inference example, and an offline release `trunk build`.
+The desktop test binary requires `native/dist` to exist, so the trunk bundle
+must precede it; `build-translation-preview.py` orders the phases the other way
+and will need the bundle from a previous run or a reordered phase list.
+`normal-translation.mjs`, `supervise-translation.py` and the GPU validator were
+re-pinned to the new profile but have not been executed. No acceptance of the
+native view, clipboard, cancellation or translation quality is claimed here.
+
+## Chat panel, Settings status and automatic embedding (2026-12-04)
+
+Assistant messages now carry the original Translate action. At most one inline
+panel is open per conversation; it owns languages, target, progress, a disabled
+“Stopping…” state and the rendered Markdown result with the original
+“{from} → {to} · {s} s” meta line, and it closes on navigation or lock. The
+panel asks the backend to strip citation markers (`strip_citations`), so
+references stay on the original answer as in the original. Settings → Advanced
+shows the Translation status row. The native states are “Ready” (generator
+loaded) and “Not loaded”; the original installed/starting/error states have no
+native equivalent because models load explicitly through Settings → System.
+
+Saving a translation now embeds the new document's chunks when an embedding
+model is already loaded, scoped to that document only; otherwise the reply
+still points to the workspace Index. The original import pipeline embeds every
+saved document unconditionally; the native app never loads a model on save. A
+revoked session during embedding propagates instead of becoming a message.
+`build-translation-preview.py` now runs UI Clippy and the trunk bundle before
+the desktop tests, because `tauri::generate_context!` needs `native/dist`.
+
+### Native harness run
+
+A CPU-only release executable (default `engine-llama`, no GPU backend, built
+by hand after the trunk bundle, not by `build-translation-preview.py`) ran
+`normal-translation.mjs` under `supervise-translation.py`. Two attempts failed
+on harness locator ambiguity introduced by the new status notices; the
+corrected harness then passed all eight phases: Settings status “Not loaded”,
+real empty/oversized/unsupported/no-model boundaries, delayed document read
+with cancel and reselection, indexed source read, generated save preserved the
+original, committed save under cancel with visible uncertainty, blank progress
+with Stop and retired late results, clipboard errors, lock, restart and the
+ephemeral draft. The chat panel phase was skipped because the synthetic fixture
+conversation has no assistant message; the panel is compiled and Clippy-clean
+but not UI-tested. Evidence: `evidence/translation-native-20261204`. Positive
+translations and clipboard remain in-page adapters; no model ran and no
+translation quality, GPU or embedding-after-save runtime is claimed.
+
+## Seeded chat panel and German UI acceptance (2026-12-07)
+
+The normal Windows CPU release executable passed all ten phases of
+`normal-translation.mjs` under `supervise-translation.py`. The harness seeds a
+synthetic assistant answer with a citation into a copy of the committed vault
+fixture and verifies the original vault and metadata hashes after the run. The
+seeded answer and its citation persisted across restart.
+
+With the real no-model status, the chat panel shows the readiness hint and
+closes through its own button. With a synthetic readiness flag, the panel shows
+the real blank-request progress event, keeps the selected target after Stop,
+retires the late reply, and renders the subsequent synthetic Markdown result.
+Both renderer requests carry the complete answer and `strip_citations: true`.
+The original chat message retains its citation. The Settings language switch
+updates the workbench, chat action and panel, and the Advanced Translation
+label. The workbench and chat panel default to German after switching to German
+and return to English after switching back.
+
+Rust 1.95.0 built the locked, offline Trunk release bundle from `native` using
+`C:/ltw` and the desktop release executable and fixture seeder using `C:/lth`.
+The initial desktop configuration failed the vendored MSVC CRT guard. Repeating
+the build with `CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL` passed. The first
+harness attempt reached both new phases and then timed out on the pre-localization
+document picker label. The corrected locator uses the current accessible name.
+The passing run exited in 18.796 seconds with no renderer errors or surviving
+supervisor-owned processes.
+
+Ten core tests (language, Settings, Translation and translated documents),
+31 inference tests and 14 desktop tests passed. Strict Clippy passed for those
+core test targets and the fixture seeder, the WASM UI targets, and the desktop
+and inference targets. Cargo reported the existing vendored llama.cpp warnings.
+The inference Translation example was compile-checked.
+
+The [evidence manifest](evidence/translation-native-20261204-r2/manifest.json)
+records commands, hashes, logs, earlier failures and screenshots. Positive
+translations, the chat panel's loaded-model state, and clipboard responses
+came from in-page adapters. GPU builds and runtime, live model quality,
+model-backed GUI streaming and cancellation, OS clipboard, and saving with a
+loaded embedding model remain unrun.

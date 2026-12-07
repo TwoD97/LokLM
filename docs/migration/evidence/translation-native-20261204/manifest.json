@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "machine_user": "2D-Base",
+  "toolchain": "1.95.0-x86_64-pc-windows-msvc",
+  "executable": "CPU-only release loklm-native (default engine-llama feature), staged manually; not a build-translation-preview.py product and not a CUDA preview",
+  "model_execution": false,
+  "gpu": false,
+  "native_harness_passed": true,
+  "harness_scope": "Real no-model backend boundaries, indexed source read, generated save/restart, cancellation/lock, Settings translation status, chat panel skipped because the synthetic fixture conversation has no assistant message; positive translations and clipboard are in-page adapters",
+  "locator_failures": "Two earlier runs failed on harness locator ambiguity (Settings dialog class, interrupted-save notice), not on application behaviour; the harness was corrected and rerun",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "303f2141580ea019e2b0c6705cba135a91b7663b26fa108e7d509e4acb1785ba",
+      "bytes": 14
+    },
+    {
+      "path": "build/result.json",
+      "sha256": "b1564d1f91d316e2cb2314cd0e58db98f8016aa2bb49a9859515ab26b8d279e7",
+      "bytes": 2090
+    },
+    {
+      "path": "locator-failures/attempt-1-failure.json",
+      "sha256": "dca49cfbd03c5394b277637cb7f37fe71134868eeae1190b41a6882f1f3ffe89",
+      "bytes": 2580
+    },
+    {
+      "path": "locator-failures/attempt-2-failure.json",
+      "sha256": "452d006a68670b6873a8e47e19e2533e570254ac476020ef2de70c01da4ade1d",
+      "bytes": 2669
+    },
+    {
+      "path": "ui/result.json",
+      "sha256": "1eedd82edc87dcea55425408631fba3e6833239dc9c930e9a6f3a8156d0c1953",
+      "bytes": 1283
+    },
+    {
+      "path": "ui/supervisor.json",
+      "sha256": "ea086cfd7f16cff326d8a9f08bfedd8339f90b29746b23e9d7a50089209af1e8",
+      "bytes": 781
+    },
+    {
+      "path": "ui/translation-dark.png",
+      "sha256": "1d1d0514c04197fe0176539444718accc1d46e66fa4d7d94d2dadd493669772b",
+      "bytes": 107073
+    },
+    {
+      "path": "ui/translation-light.png",
+      "sha256": "7e47105fc783f9a151287ffa31b023208a82444d5b1b994951e6ff6a4fcc5d3b",
+      "bytes": 107065
+    }
+  ]
+}

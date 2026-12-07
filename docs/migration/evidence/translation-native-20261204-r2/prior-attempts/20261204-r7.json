@@ -1,0 +1,10 @@
+{
+  "error": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  getByRole('region', { name: 'Translate', exact: true }).locator('.chat__translate-meta')\nExpected: \"English → German · 0.0 s\"\nReceived: \"English → English · 0.0 s\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.have.text\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Translate', exact: true }).locator('.chat__translate-meta')\n    14 × locator resolved to <div class=\"chat__translate-meta\">English → English · 0.0 s</div>\n       - unexpected value \"English → English · 0.0 s\"\n",
+  "stack": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  getByRole('region', { name: 'Translate', exact: true }).locator('.chat__translate-meta')\nExpected: \"English → German · 0.0 s\"\nReceived: \"English → English · 0.0 s\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.have.text\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Translate', exact: true }).locator('.chat__translate-meta')\n    14 × locator resolved to <div class=\"chat__translate-meta\">English → English · 0.0 s</div>\n       - unexpected value \"English → English · 0.0 s\"\n\n    at captureRawStack (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright-core@1.60.0\\node_modules\\playwright-core\\lib\\coreBundle.js:3130:17)\n    at callMatcherAsStep (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12873:57)\n    at Object.toHaveText (C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-rust-release\\node_modules\\.pnpm\\playwright@1.60.0\\node_modules\\playwright\\lib\\matchers\\expect.js:12863:23)\n    at C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-translation-parity-20261201\\native\\scripts\\normal-translation.mjs:162:58",
+  "phases": [
+    "chat-translate-panel-no-model-hint-close",
+    "settings-translation-status-not-loaded",
+    "real-empty-progress-target-size-model-readiness-workspace-boundaries"
+  ],
+  "errors": []
+}

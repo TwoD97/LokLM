@@ -51,6 +51,14 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
     sessions.publish(sessions.epoch()).unwrap();
     let ticket = sessions.ticket().unwrap();
     assert_eq!(vault.desktop_settings().unwrap().auto_lock_minutes, 5);
+    assert_eq!(vault.desktop_settings().unwrap().language, "de");
+    // Existing save payloads without a language keep the original default.
+    assert_eq!(
+        serde_json::from_value::<DesktopSettings>(json!({"theme":"dark","autoLockMinutes":5}))
+            .unwrap()
+            .language,
+        "de"
+    );
     assert_eq!(
         serde_json::to_value(vault.organizer_preferences()).unwrap(),
         json!({"language":"de","weekStartsOn":1})
@@ -64,10 +72,12 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         serde_json::to_value(vault.organizer_preferences()).unwrap(),
         json!({"language":"en","weekStartsOn":0})
     );
+    assert_eq!(vault.desktop_settings().unwrap().language, "en");
     vault.body["kv"]["user.settings"] = saved_preferences;
     let settings = DesktopSettings {
         theme: "light".into(),
         auto_lock_minutes: 60,
+        language: "en".into(),
     };
     let before = vault.body.clone();
     std::fs::write(root.path().join("blocked"), b"synthetic blocker").unwrap();
@@ -84,7 +94,7 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
     assert_eq!(reopened.desktop_settings().unwrap(), settings);
     let saved: Value =
         serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
-    assert_eq!(saved["basic"]["language"], "de");
+    assert_eq!(saved["basic"]["language"], "en");
     assert_eq!(saved["security"]["future"], true);
     assert_eq!(saved["advanced"]["unknown"], "SYNTHETIC-PRIVATE-SENTINEL");
     assert_eq!(reopened.body["kv"]["unrelated"], "untouched");
@@ -108,7 +118,21 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
             .save_desktop_settings(
                 &DesktopSettings {
                     theme: "invalid".into(),
-                    auto_lock_minutes: 15
+                    auto_lock_minutes: 15,
+                    language: "de".into()
+                },
+                &path,
+                &ticket
+            )
+            .is_err()
+    );
+    assert!(
+        vault
+            .save_desktop_settings(
+                &DesktopSettings {
+                    theme: "light".into(),
+                    auto_lock_minutes: 15,
+                    language: "fr".into()
                 },
                 &path,
                 &ticket
