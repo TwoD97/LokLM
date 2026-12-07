@@ -61,6 +61,7 @@ pub(crate) fn generate(
     let supplied = plan
         .hits()
         .iter()
+        .chain(plan.pinned_hits())
         .map(|h| h.passage().clone())
         .collect::<Vec<_>>();
     if plan.checked_bundle().is_some() {
@@ -83,7 +84,9 @@ pub(crate) fn generate(
         Ok(answer)
     } else {
         let system = qa::system_prompt(language, qa::Depth::Thorough, codebase);
-        let prompt = qa::build_prompt(query, &supplied, plan.history(), language, &[], None);
+        let hits: Vec<_> = plan.hits().iter().map(|hit| hit.passage().clone()).collect();
+        let pinned: Vec<_> = plan.pinned_hits().iter().map(|hit| hit.passage().clone()).collect();
+        let prompt = qa::build_prompt(query, &hits, plan.history(), language, &pinned, plan.context_preamble());
         provider.ordinary(system, &prompt, plan.max_tokens(), ticket, &mut emit)
     }
 }

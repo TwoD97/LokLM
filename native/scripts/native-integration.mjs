@@ -12,6 +12,7 @@ const { chromium, expect } = await import(pathToFileURL(resolve(playwright)))
 const models = modelConfig ? JSON.parse(await readFile(modelConfig, 'utf8')) : null
 const baseline = process.env.LOKLM_INTEGRATION_BASELINE === '1'
 const libraryParity = process.env.LOKLM_LIBRARY_PARITY === '1'
+const speechFixture = process.env.LOKLM_SPEECH_FIXTURE
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
@@ -38,18 +39,28 @@ let child, browser, page
 const button = name => page.getByRole('button', { name, exact: true })
 const click = name => button(name).click()
 const label = name => page.getByLabel(name, { exact: true })
-const screenshot = name => page.screenshot({ path: join(output, name + '.png') })
+const screenshot = name => page.screenshot({ path: join(output, name + '.png'), animations: 'disabled' })
 const invoke = input => page.evaluate(input => window.__TAURI__.core.invoke('dispatch', { input }), input)
 const pickerReceipts = []
 const modelReceipts = {}
 
 async function pickFile(title, file) {
-  const { stdout } = await promisify(execFile)('python', [
-    '-B', '-c',
-    'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3])))',
-    String(child.pid), title, file,
-  ], { cwd: resolve('native/scripts'), timeout: 35000, windowsHide: true })
-  pickerReceipts.push(JSON.parse(stdout))
+  const options = { cwd: resolve('native/scripts'), timeout: 35000, windowsHide: true }
+  const python = promisify(execFile)
+  try {
+    const { stdout } = await python('python', [
+      '-B', '-c',
+      'import json,sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; print(json.dumps(p.drive(p.Win32(pid),pid,sys.argv[3],saving=p.TITLE=="Export transcript")))',
+      String(child.pid), title, file,
+    ], options)
+    pickerReceipts.push(JSON.parse(stdout))
+  } catch (error) {
+    await python('python', ['-B', '-c',
+      'import sys; import quiz_model_picker as p; pid=int(sys.argv[1]); p.TITLE=sys.argv[2]; a=p.Win32(pid); d=p.choose_dialog(a.rows(),pid); d and a.message(d,0x0010)',
+      String(child.pid), title,
+    ], { ...options, timeout: 4000 }).catch(() => {})
+    throw error
+  }
 }
 
 async function launch(name) {
@@ -189,6 +200,7 @@ async function exerciseCuda() {
 }
 
 let failure
+let savedTranscript
 try {
   await launch('first')
   await checkLayout(1200, 800)
@@ -256,6 +268,14 @@ try {
     await expect(button('Sources: 1 selected')).toBeVisible()
     await screenshot('conversation-sources')
     phases.push('conversation source scoping and rename through encrypted storage')
+    if (process.env.LOKLM_ROUTE_PARITY) {
+      await label('Message').fill('How many documents do I have?')
+      await click('Send')
+      await expect(page.locator('.native-message-content').last()).toContainText('You have 1 document in your current source selection')
+      await expect(page.locator('.native-message-content .citation').last()).toBeVisible()
+      await screenshot('conversation-scoped-corpus-count')
+      phases.push('scoped corpus count answered without a generation model')
+    }
 
     await click('Settings')
     await label('Default answer language').selectOption('de')
@@ -319,6 +339,27 @@ try {
     phases.push('folder sync imports, refreshes, retains missing sources and recognizes restored files')
   }
 
+  if (process.env.LOKLM_OCR_FIXTURES) {
+    await click('Library')
+    const invalid = join(output, 'invalid.png')
+    await writeFile(invalid, 'This file is intentionally not an image.')
+    await click('Import document')
+    await pickFile('Import document', invalid)
+    await expect(page.getByRole('alert').filter({ hasText: 'Offline OCR failed' })).toBeVisible()
+    for (const filename of ['lantern.png', 'lantern.pdf']) {
+      const fixture = join(output, filename)
+      await copyFile(join(process.env.LOKLM_OCR_FIXTURES, filename), fixture)
+      await click('Import document')
+      await pickFile('Import document', fixture)
+      await click(filename)
+      await expect(reader()).toContainText('Garden lantern document')
+      await expect(reader()).toContainText('Berlin station fixture')
+      await screenshot('ocr-' + filename.split('.').at(-1))
+      await click('Close source')
+    }
+    phases.push('offline OCR via physical raster and scanned PDF import with invalid-image error')
+  }
+
   await click('Notes')
   await click('New note')
   await label('Title').fill('Integrated fixture note')
@@ -337,6 +378,49 @@ try {
   await expect(page.locator('.organizer__event').filter({ hasText: 'Integrated fixture event' })).toBeVisible()
   await screenshot('calendar-en-1200')
   phases.push('notes, tasks and calendar saves through real IPC')
+
+  if (speechFixture) {
+    await click('Library')
+    const richerSource = join(output, 'synthetic-settings.toml')
+    await writeFile(richerSource, 'fixture_name = "ALPHA-47"\nfixture_city = "Berlin"\n')
+    await click('Import document')
+    await pickFile('Import document', richerSource)
+    await click('synthetic-settings.toml')
+    await expect(reader()).toContainText('fixture_city = "Berlin"')
+    await click('Close source')
+    phases.push('physical import and reading of an original-supported TOML source')
+    await click('Transcription')
+    const invalid = join(output, 'invalid-audio.wav')
+    await writeFile(invalid, 'This file is intentionally not an audio container.')
+    await click('Choose audio file')
+    await pickFile('Select audio to transcribe', invalid)
+    await expect(page.locator('.transcription [role=alert]')).toContainText('Audio decoder failed')
+    await page.getByRole('combobox', { name: /^Audio language/ }).selectOption('en')
+    await label('Identify speakers').check()
+    await label('Speaker count (0 = automatic)').fill('2')
+    const audio = join(output, 'speech-fixture.wav')
+    await copyFile(resolve(speechFixture), audio)
+    await click('Choose audio file')
+    await pickFile('Select audio to transcribe', audio)
+    const transcript = page.locator('.transcription__segments')
+    await expect(transcript).toContainText(/blue train/i, { timeout: 90000 })
+    await expect(transcript).toContainText(/red train/i)
+    await expect(transcript).toContainText('Speaker 1:')
+    await expect(transcript).toContainText('Speaker 2:')
+    await screenshot('speech-transcript-diarized')
+    const subtitles = join(output, 'transcript.srt')
+    await click('SRT')
+    await pickFile('Export transcript', subtitles)
+    await expect.poll(async () => readFile(subtitles, 'utf8').catch(() => '')).toContain(' --> ')
+    assert.match(await readFile(subtitles, 'utf8'), /Speaker [12]:.*train/i)
+    await click('Save to library')
+    await expect(button('Saved')).toBeDisabled()
+    await click('Library')
+    const saved = page.getByRole('button', { name: /^transcript-\d+\.md$/ })
+    await expect(saved).toBeVisible()
+    savedTranscript = await saved.innerText()
+    phases.push('CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save')
+  }
 
   await click('Quiz')
   await expect(button('Quiz')).toHaveAttribute('aria-current', 'page')
@@ -363,9 +447,26 @@ try {
   await expect(page.getByRole('heading', { name: writing.de['writing.title'], exact: true })).toBeVisible()
   await expect(page.locator('.writing-view [role=alert]')).toContainText('Lade')
   await screenshot('writing-de-900')
+  if (speechFixture) {
+    await click('Transcription')
+    await expect(page.getByRole('heading', { name: 'Transkription', exact: true })).toBeVisible()
+    await screenshot('speech-de-900')
+  }
   await stop()
 
   await launch('restart')
+  if (process.env.LOKLM_OCR_FIXTURES) {
+    await click('lantern.pdf')
+    await expect(reader()).toContainText('Garden lantern document')
+    await click('Close source')
+    phases.push('recognized PDF text available after restart')
+  }
+  if (savedTranscript) {
+    await click(savedTranscript)
+    await expect(reader()).toContainText(/blue train/i)
+    await click('Close source')
+    phases.push('saved transcript available after restart')
+  }
   if (libraryParity) {
     await label('Show folder').selectOption({ label: 'Course / Notes' })
     await expect(page.locator('.library__table tbody tr')).toHaveCount(1)
@@ -391,6 +492,13 @@ try {
     await expect(button('Sources: 1 selected')).toBeVisible()
     await click('Sources: 1 selected')
     await expect(page.getByRole('checkbox', { name: 'replacement-fixture.md' })).toBeChecked()
+    if (process.env.LOKLM_ROUTE_PARITY) {
+      await expect(page.locator('.native-message-content').last()).toContainText('You have 1 document in your current source selection')
+      await page.locator('.native-message-content .citation').last().click()
+      await expect(reader()).toContainText('Violet source after replacement.')
+      await click('Close source')
+      phases.push('scoped corpus answer and readable source citation restored after restart')
+    }
     phases.push('conversation source scope and preferences restored after restart')
     await click('Library')
   }

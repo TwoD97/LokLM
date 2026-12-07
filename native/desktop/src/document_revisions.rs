@@ -104,6 +104,22 @@ pub fn read_source(path: &Path, ticket: &Ticket) -> Result<Option<Source>> {
     }))
 }
 
+const TEXT_EXTENSIONS: &[&str] = &[
+    "txt", "rst", "json", "yaml", "yml", "toml", "ts", "tsx", "js", "jsx", "mjs", "cjs", "py",
+    "go", "rs", "java", "kt", "c", "h", "cpp", "hpp", "cs", "rb", "php", "swift", "sh", "css",
+    "scss", "sql", "xml",
+];
+
+pub fn supported_extensions() -> Vec<&'static str> {
+    [
+        "md", "markdown", "html", "pdf", "docx", "png", "jpg", "jpeg", "webp", "tif", "tiff",
+        "bmp", "gif",
+    ]
+    .into_iter()
+    .chain(TEXT_EXTENSIONS.iter().copied())
+    .collect()
+}
+
 pub fn source_mime(path: &Path) -> Result<&'static str> {
     match path
         .extension()
@@ -112,13 +128,19 @@ pub fn source_mime(path: &Path) -> Result<&'static str> {
         .to_ascii_lowercase()
         .as_str()
     {
-        "txt" => Ok("text/plain"),
+        extension if TEXT_EXTENSIONS.contains(&extension) => Ok("text/plain"),
         "md" | "markdown" => Ok("text/markdown"),
         "html" => Ok("text/html"),
         "pdf" => Ok("application/pdf"),
+        "png" => Ok("image/png"),
+        "jpg" | "jpeg" => Ok("image/jpeg"),
+        "webp" => Ok("image/webp"),
+        "tif" | "tiff" => Ok("image/tiff"),
+        "bmp" => Ok("image/bmp"),
+        "gif" => Ok("image/gif"),
         "docx" => Ok("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
         _ => Err(Error::Unsupported(
-            "Select text, Markdown, HTML source, text-layer PDF or DOCX".into(),
+            "Select a text, Markdown, HTML, PDF, DOCX or raster image file".into(),
         )),
     }
 }
@@ -144,8 +166,22 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
             chunking::chunk_pages_checked(&[(1, parsed.text)], ticket)?
         }
         "application/pdf" => {
-            let parsed = loklm_documents::parse_isolated(bytes, ticket)?;
-            chunking::chunk_pages_checked(&parsed.pages, ticket)?
+            let pages = match loklm_documents::parse_isolated(bytes, ticket) {
+                Ok(parsed) => parsed.pages,
+                Err(Error::Unsupported(message))
+                    if crate::ocr::available()
+                        && (message.contains("contains images")
+                            || message.contains("Inline PDF images")
+                            || message.contains("no extractable text")) =>
+                {
+                    crate::ocr::extract(bytes, true, ticket)?
+                }
+                Err(error) => return Err(error),
+            };
+            chunking::chunk_pages_checked(&pages, ticket)?
+        }
+        "image/png" | "image/jpeg" | "image/webp" | "image/tiff" | "image/bmp" | "image/gif" => {
+            chunking::chunk_pages_checked(&crate::ocr::extract(bytes, false, ticket)?, ticket)?
         }
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => {
             let parsed = loklm_documents::parse_docx_isolated(bytes, ticket)?;

@@ -151,7 +151,28 @@ class Win32:
             raise RuntimeError('Filename read-back differs from exact pinned path')
 
 
-def drive(api, pid, path, *, seconds=30, clock=time.monotonic, sleep=time.sleep):
+def choose_save_controls(rows, dialog):
+    """Observed Windows Save dialog hierarchy for transcript export."""
+    by_handle = {row['hwnd']: row for row in rows}
+    classes = ('ComboBox', 'FloatNotifySink', 'DirectUIHWND', 'DUIViewWndClassName')
+    edits = []
+    for row in rows:
+        parents = row['parents']
+        if (row['class'], row['id']) != ('Edit', 1001) or not row['visible'] or not row['enabled']:
+            continue
+        if len(parents) == 5 and parents[-1] == dialog and all(
+            by_handle.get(parent, {}).get('class') == kind
+            for parent, kind in zip(parents, classes)
+        ):
+            edits.append(row)
+    buttons = [row for row in rows if row['class'] == 'Button' and row['id'] == 1
+               and row['parents'] == [dialog] and row['visible'] and row['enabled']]
+    if len(edits) != 1 or len(buttons) != 1:
+        raise RuntimeError('Unsupported or ambiguous transcript Save dialog')
+    return edits[0]['hwnd'], buttons[0]['hwnd']
+
+
+def drive(api, pid, path, *, seconds=30, clock=time.monotonic, sleep=time.sleep, saving=False):
     if pid <= 0 or not 1 <= seconds <= 60:
         raise ValueError('Explicit app PID and 1..60 second bound required')
     deadline = clock() + seconds
@@ -161,13 +182,14 @@ def drive(api, pid, path, *, seconds=30, clock=time.monotonic, sleep=time.sleep)
             rows = api.rows(dialog)
             if any(row['pid'] != pid for row in rows):
                 raise RuntimeError('Foreign child control')
-            edit, button = choose_controls(rows)
+            controls = (lambda values: choose_save_controls(values, dialog)) if saving else choose_controls
+            edit, button = controls(rows)
             api.set_text(edit, path)
             # Revalidate ownership, uniqueness and handles after cross-process messages.
             current_rows = api.rows(dialog)
             if (choose_dialog(api.rows(), pid) != dialog
                     or any(row['pid'] != pid for row in current_rows)
-                    or choose_controls(current_rows) != (edit, button)):
+                    or controls(current_rows) != (edit, button)):
                 raise RuntimeError('Picker ownership/controls changed before Open')
             api.message(button, 0x00F5)
             return dict(pid=pid, title=TITLE, selected_path=path, dialog=dialog,

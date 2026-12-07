@@ -3,6 +3,8 @@ mod answers;
 mod clipboard;
 mod document_revisions;
 mod folder_sync;
+mod ocr;
+mod speech;
 mod quiz;
 use loklm_core::{
     Error, Result,
@@ -14,7 +16,6 @@ use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    io::Read,
     path::PathBuf,
     sync::{
         Arc, Mutex,
@@ -329,6 +330,19 @@ enum Request {
     CopyText {
         text: String,
     },
+    TranscribeAudio {
+        options: speech::Options,
+        stream: tauri::ipc::JavaScriptChannelId,
+    },
+    ExportTranscript {
+        segments: Vec<speech::Segment>,
+        format: speech::Format,
+    },
+    SaveTranscript {
+        workspace: u64,
+        text: String,
+        markdown: bool,
+    },
     Index,
     Ask {
         workspace: u64,
@@ -339,6 +353,28 @@ enum Request {
     },
 }
 impl Runtime {
+    fn document_summary(
+        live: &mut Live,
+        document_id: i64,
+        turn: Option<(loklm_core::qa::Language, bool)>,
+        ticket: &Ticket,
+    ) -> Result<loklm_core::context_budget::Summary> {
+        let input = live.store.as_ref().ok_or(Error::Revoked)?.summary_input(document_id, ticket)?;
+        if let Some(summary) = input.cached {
+            return Ok(loklm_core::context_budget::Summary { title: input.title, summary });
+        }
+        let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
+            "model_not_ready: Load a language model first".into()
+        ))?;
+        let baseline = live.vault.as_ref().ok_or(Error::Revoked)?.response_language();
+        let system = writing_session_prompt(turn.or(live.session_prompt), baseline);
+        let summary=loklm_core::summary::summarize(&input.title,&input.chunks,ticket,|prompt|
+            model.generate_session_utility(system,prompt,loklm_core::summary::OUTPUT_TOKENS,ticket)
+        )?;
+        live.store.as_mut().ok_or(Error::Revoked)?.save_summary(document_id,&input,&summary,ticket)?;
+        Ok(loklm_core::context_budget::Summary{title:input.title,summary})
+    }
+
     fn revision_metadata(snapshot: &DocumentRevision) -> Value {
         json!({"document_id":snapshot.document_id(),"digest":snapshot.digest(),
             "generated":document_revisions::generated(snapshot.source_path()),
@@ -424,7 +460,7 @@ impl Runtime {
                     .set_title("Replace document source")
                     .add_filter(
                         "Documents",
-                        &["txt", "md", "markdown", "html", "pdf", "docx"],
+                        &document_revisions::supported_extensions(),
                     )
                     .add_filter("All files", &["*"])
                     .blocking_pick_file()
@@ -1092,7 +1128,7 @@ impl Runtime {
                                     .set_title("Import document")
                                     .add_filter(
                                         "Text, Markdown, HTML source, PDF and DOCX",
-                                        &["txt", "md", "markdown", "html", "pdf", "docx"],
+                                        &document_revisions::supported_extensions(),
                                     )
                                     .blocking_pick_file()
                                     .map(|p| p.into_path())
@@ -1101,92 +1137,14 @@ impl Runtime {
                             };
                             ticket.check()?;
                             if let Some(picked) = picked {
-                                let path = picked;
-                                let extension = path
-                                    .extension()
-                                    .and_then(|s| s.to_str())
-                                    .unwrap_or("")
-                                    .to_lowercase();
-                                if !["txt", "md", "markdown", "html", "pdf", "docx"]
-                                    .contains(&extension.as_str())
-                                {
-                                    return Err(Error::Unsupported(
-                                        "Select text, Markdown, HTML source, text-layer PDF or DOCX".into(),
-                                    ));
-                                }
-                                let file = std::fs::File::open(&path)?;
-                                let mut bytes = Zeroizing::new(Vec::new());
-                                file.take(16 * 1024 * 1024 + 1).read_to_end(&mut bytes)?;
-                                if bytes.len() > 16 * 1024 * 1024 {
-                                    return Err(Error::Invalid(
-                                        "Maximum import size is 16 MiB".into(),
-                                    ));
-                                }
-                                ticket.check()?;
-                                let title = path.file_name().unwrap_or_default().to_string_lossy();
-                                let document_id = if extension == "html" {
-                                    use sha2::{Digest, Sha256};
-                                    let parsed =
-                                        loklm_documents::parse_html_isolated(&bytes, &ticket)?;
-                                    // Original parser treats HTML as inert plain text on
-                                    // logical page 1. Hash original bytes, not lossy UTF-8.
-                                    let chunks = loklm_core::chunking::chunk_pages_checked(
-                                        &[(1, parsed.text)],
-                                        &ticket,
-                                    )?;
-                                    live.store.as_mut().unwrap().import_chunks(
-                                        &path.to_string_lossy(),
-                                        &title,
-                                        "text/html",
-                                        bytes.len(),
-                                        &hex::encode(Sha256::digest(&bytes)),
-                                        &chunks,
-                                        &ticket,
-                                    )?
-                                } else if extension == "pdf" {
-                                    use sha2::{Digest, Sha256};
-                                    let parsed = loklm_documents::parse_isolated(&bytes, &ticket)?;
-                                    let chunks = loklm_core::chunking::chunk_pages_checked(
-                                        &parsed.pages,
-                                        &ticket,
-                                    )?;
-                                    live.store.as_mut().unwrap().import_chunks(
-                                        &path.to_string_lossy(),
-                                        &title,
-                                        "application/pdf",
-                                        bytes.len(),
-                                        &hex::encode(Sha256::digest(&bytes)),
-                                        &chunks,
-                                        &ticket,
-                                    )?
-                                } else if extension == "docx" {
-                                    use sha2::{Digest, Sha256};
-                                    let parsed =
-                                        loklm_documents::parse_docx_isolated(&bytes, &ticket)?;
-                                    let sections = parsed
-                                        .sections
-                                        .into_iter()
-                                        .map(|s| loklm_core::chunking::MarkdownSection {
-                                            heading_path: s.heading_path,
-                                            text: s.text,
-                                        })
-                                        .collect::<Vec<_>>();
-                                    let chunks = loklm_core::chunking::chunk_sections_checked(
-                                        &sections, &ticket,
-                                    )?;
-                                    live.store.as_mut().unwrap().import_chunks(
-                                        &path.to_string_lossy(), &title,
-                                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                                        bytes.len(), &hex::encode(Sha256::digest(&bytes)), &chunks, &ticket,
-                                    )?
-                                } else {
-                                    live.store.as_mut().unwrap().import_text_bytes(
-                                        &path.to_string_lossy(),
-                                        &title,
-                                        &bytes,
-                                        &ticket,
-                                    )?
-                                };
+                                let mime = document_revisions::source_mime(&picked)?;
+                                let source = document_revisions::read_source(&picked, &ticket)?
+                                    .ok_or_else(|| Error::Invalid("The source file is missing".into()))?;
+                                let chunks = document_revisions::parse(&source.bytes, mime, &ticket)?;
+                                let title = picked.file_name().unwrap_or_default().to_string_lossy();
+                                let document_id = live.store.as_mut().ok_or(Error::Revoked)?.import_chunks(
+                                    &picked.to_string_lossy(), &title, mime, source.bytes.len(), &source.hash(), &chunks, &ticket
+                                )?;
                                 if let Some(message) = live
                                     .store
                                     .as_ref()
@@ -1314,23 +1272,8 @@ impl Runtime {
                         }
                         Request::SummarizeDocument { workspace, document_id } => {
                             Self::require_workspace(&live, workspace)?;
-                            let input = live.store.as_ref().ok_or(Error::Revoked)?
-                                .summary_input(document_id, &ticket)?;
-                            if let Some(summary) = input.cached {
-                                ticket.check()?;
-                                return Ok(json!({"summary":summary,"cached":true,"epoch":ticket.epoch()}));
-                            }
-                            let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
-                                "model_not_ready: Load a language model first".into()
-                            ))?;
-                            let baseline = live.vault.as_ref().ok_or(Error::Revoked)?.response_language();
-                            let system = writing_session_prompt(live.session_prompt, baseline);
-                            let summary = loklm_core::summary::summarize(&input.title, &input.chunks, &ticket, |prompt| {
-                                model.generate_session_utility(system, prompt, loklm_core::summary::OUTPUT_TOKENS, &ticket)
-                            })?;
-                            live.store.as_mut().ok_or(Error::Revoked)?
-                                .save_summary(document_id, &input, &summary, &ticket)?;
-                            Ok(json!({"summary":summary,"cached":false,"epoch":ticket.epoch()}))
+                            let summary = Self::document_summary(&mut live,document_id,None,&ticket)?;
+                            Ok(json!({"summary":summary.summary,"epoch":ticket.epoch()}))
                         }
                         Request::TranslationLanguages => Ok(
                             json!({"languages":loklm_core::translation::LANGUAGES.iter().map(|(code,name)|json!({"code":code,"name":name})).collect::<Vec<_>>()}),
@@ -1523,6 +1466,58 @@ impl Runtime {
                             clipboard::write_text(&text)?;
                             Ok(json!({"copied":true,"epoch":ticket.epoch()}))
                         }
+                        Request::TranscribeAudio { options, stream } => {
+                            options.validate()?;
+                            let file = app.dialog().file().set_title("Select audio to transcribe")
+                                .add_filter("Audio and video", &["wav","mp3","m4a","aac","flac","ogg","opus","webm","mp4","mkv","aiff","wma"])
+                                .blocking_pick_file().map(|path| path.into_path()).transpose()
+                                .map_err(|_| Error::Invalid("Audio file path".into()))?;
+                            ticket.check()?;
+                            let Some(file)=file else {return Ok(json!({"cancelled":true}));};
+                            let window = app.get_webview_window("main").ok_or(Error::Revoked)?;
+                            let stream = stream.channel_on::<_, Value>(window.as_ref().clone());
+                            let transcript = speech::transcribe(&file, options, &ticket, |phase,progress| {
+                                ticket.check()?;
+                                stream.send(json!({"phase":phase,"progress":progress})).map_err(|_|Error::Revoked)
+                            })?;
+                            Ok(json!({"transcript":transcript,"epoch":ticket.epoch()}))
+                        }
+                        Request::ExportTranscript { segments, format } => {
+                            let extension = format.extension();
+                            let path = app.dialog().file().set_title("Export transcript")
+                                .set_file_name(format!("transcript.{extension}")).add_filter("Transcript", &[extension])
+                                .blocking_save_file().map(|path| path.into_path()).transpose()
+                                .map_err(|_| Error::Invalid("Transcript path".into()))?;
+                            if let Some(path)=path {
+                                speech::export(&path,format,&segments,&ticket)?;
+                                Ok(json!({"exported":true}))
+                            } else {
+                                Ok(json!({"cancelled":true}))
+                            }
+                        }
+                        Request::SaveTranscript { workspace, text, markdown } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let text = Zeroizing::new(text);
+                            let time = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                                .map_err(|_|Error::Invalid("System clock is invalid".into()))?.as_millis();
+                            let (ext,mime) = if markdown {("md","text/markdown")} else {("txt","text/plain")};
+                            let title = format!("transcript-{time}.{ext}");
+                            let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                            let id = store.create_generated_text(&title,&text,markdown,&ticket)?;
+                            let indexing = (|| {
+                                let revision = store.document_revision(id,&ticket)?;
+                                let chunks = document_revisions::parse(text.as_bytes(),mime,&ticket)?;
+                                store.revise_document(&revision,RevisionMode::Reindex,RevisionInput {
+                                    source_bytes:text.as_bytes(),chunks:Some(&chunks),source_mtime:None
+                                },&ticket)
+                            })();
+                            ticket.check()?;
+                            let message = match indexing {
+                                Ok(_) => "Transcript saved to the library.".into(),
+                                Err(error) => format!("Transcript saved, but passage indexing failed: {error}. Reindex the document to retry.")
+                            };
+                            Ok(json!({"saved_document":id,"documents":store.list(&ticket)?,"message":message}))
+                        }
                         Request::Index => {
                             let Live {
                                 store, embedder, ..
@@ -1596,8 +1591,7 @@ impl Runtime {
                                     .is_some_and(|w| w["type"] == "codebase");
                             // Original QAService default: standalone bundled native
                             // retrieval uses checked generation; history/codebase keep
-                            // their existing prompt contracts. Summary/corpus routing
-                            // is still a separate, explicitly unported desktop scope.
+                            // their existing prompt contracts.
                             let checked = history.is_empty() && !codebase;
                             // Preserve the user's question before retrieval/generation,
                             // just as the original chat:stream admission does.
@@ -1613,6 +1607,19 @@ impl Runtime {
                             // document mode, which `checked` already implies here.
                             let mut session_turn = None;
                             let outcome = (|| -> Result<Value> {
+                                use loklm_core::query_router as router;
+                                if let Some((intent, theme)) = router::corpus_intent(&query) {
+                                    let store = live.store.as_ref().ok_or(Error::Revoked)?;
+                                    let documents = store.corpus_documents(&theme,&scope,&ticket)?;
+                                    let sources = documents.iter().take(router::CORPUS_LIMIT)
+                                        .filter_map(|doc|doc.first_chunk)
+                                        .map(|chunk|store.source(chunk,&ticket)).collect::<Result<Vec<_>>>()?;
+                                    let answer=router::render_corpus(language,intent,&theme,&documents,!scope.is_empty());
+                                    let citations=loklm_core::citation_markers::find_citation_matches(&answer);
+                                    ticket.check()?;
+                                    stream.send(answer.clone()).map_err(|_|Error::Revoked)?;
+                                    return Ok(json!({"answer":answer,"citations":citations,"hits":sources,"mode":"corpus","answer_route":"corpus","epoch":ticket.epoch()}));
+                                }
                                 if std::env::var("LOKLM_EVIDENCE_ASSESSMENT").as_deref() == Ok("1")
                                 {
                                     return Err(Error::Unsupported(
@@ -1620,19 +1627,36 @@ impl Runtime {
                                             .into(),
                                     ));
                                 }
+                                let pins = live.store.as_ref().ok_or(Error::Revoked)?.pinned_documents(&scope,&ticket)?;
+                                let mut summary = None;
+                                if router::summary_intent(&query) {
+                                    let store=live.store.as_ref().ok_or(Error::Revoked)?;
+                                    let documents=store.list(&ticket)?.into_iter().map(|doc|(doc.id,doc.title));
+                                    let fallback = if let [only]=pins.as_slice(){Some(*only)}else{None};
+                                    if let Some(document)=router::summary_target(&query,documents,&scope,fallback) {
+                                        match Self::document_summary(&mut live,document,Some((language,codebase)),&ticket) {
+                                            Ok(calculated) => summary=Some((document,calculated)),
+                                            Err(Error::Revoked) => return Err(Error::Revoked),
+                                            Err(_) => {}
+                                        }
+                                    }
+                                }
+                                let summary_scope = summary.as_ref().map(|(id,_)|[*id]);
+                                let search_scope = summary_scope.as_ref().map_or(scope.as_slice(), |ids|ids.as_slice());
                                 let store = live
                                     .store
                                     .as_ref()
                                     .ok_or(Error::Invalid("Select a workspace".into()))?;
-                                let lexical = store.search_scoped(&query, 16, &scope, &ticket)?;
+                                let lexical = store.search_scoped(&query, 16, search_scope, &ticket)?;
                                 let mut hits = lexical.clone();
                                 let mut mode = "lexical";
                                 if let Some(model) = &live.embedder {
                                     let fingerprint = model.embedding_fingerprint(false)?;
                                     store.initialize_native_index(&ticket)?;
                                     if !store
-                                        .pending_vectors_scoped(&fingerprint, 1, &scope, &ticket)?
+                                        .pending_vectors_scoped(&fingerprint, 1, search_scope, &ticket)?
                                         .is_empty()
+                                        && summary.is_none()
                                     {
                                         return Err(Error::Invalid(
                                             "Index this workspace with the selected embedder first"
@@ -1644,7 +1668,7 @@ impl Runtime {
                                         &vector,
                                         &fingerprint,
                                         16,
-                                        &scope,
+                                        search_scope,
                                         &ticket,
                                     )?;
                                     // A dense-only score is not a calibrated relevance gate.
@@ -1667,7 +1691,7 @@ impl Runtime {
                                 }
                                 // Existing conversation document scope must not silently
                                 // widen when resuming an Electron conversation.
-                                hits.retain(|h| scope.is_empty() || scope.contains(&h.document_id));
+                                hits.retain(|h| search_scope.is_empty() || search_scope.contains(&h.document_id));
                                 if let Some(reranker) = &live.reranker
                                     && !hits.is_empty()
                                 {
@@ -1692,7 +1716,13 @@ impl Runtime {
                                     }
                                     mode = "reranked-preview";
                                 }
-                                if hits.is_empty() {
+                                let top_k = if summary.is_some() {4}else{router::top_k(&query,codebase)};
+                                hits.truncate(top_k);
+                                let pinned_sources = pins.into_iter().filter(|id|search_scope.is_empty() || search_scope.contains(id))
+                                    .take(64).map(|id|{
+                                        store.document_page(id,0,None,&ticket).map(|page|page.chunks)
+                                    }).collect::<Result<Vec<_>>>()?;
+                                if hits.is_empty() && pinned_sources.iter().all(Vec::is_empty) && summary.is_none() {
                                     return Ok(
                                         json!({"answer":qa::refusal(language),"hits":[],"mode":mode}),
                                     );
@@ -1701,9 +1731,8 @@ impl Runtime {
                                 let model = live.generator.as_ref().ok_or(Error::Invalid(
                                     "Load the Qwen3.5-4B answer model first".into(),
                                 ))?;
-                                let candidates = hits
-                                    .iter()
-                                    .map(|h| qa::Passage {
+                                let to_context = |h: &loklm_core::store::SourceHit| {
+                                    let passage = qa::Passage {
                                         document_id: h.document_id,
                                         chunk_id: h.chunk_id,
                                         document_title: h.title.clone(),
@@ -1713,8 +1742,11 @@ impl Runtime {
                                         page_to: h.page_to.and_then(|p| p.try_into().ok()),
                                         language: h.language.clone(),
                                         origin: None,
-                                    })
-                                    .collect::<Vec<_>>();
+                                    };
+                                    loklm_core::context_budget::ContextHit::try_from(serde_json::to_value(passage)?)
+                                };
+                                let summary_route = summary.is_some();
+                                let checked = checked && !summary_route;
                                 // Reuse the original, fixture-tested complete-context
                                 // allocator rather than invent a separate history cap.
                                 let input = loklm_core::context_budget::ContextInput {
@@ -1723,17 +1755,15 @@ impl Runtime {
                                     language,
                                     codebase,
                                     history: history.clone(),
-                                    hits: candidates
+                                    hits: hits
                                         .iter()
-                                        .map(|p| {
-                                            loklm_core::context_budget::ContextHit::try_from(
-                                                serde_json::to_value(p)?,
-                                            )
-                                        })
+                                        .map(to_context)
                                         .collect::<std::result::Result<Vec<_>, serde_json::Error>>(
                                         )?,
-                                    pinned_groups: vec![],
-                                    summary: None,
+                                    pinned_groups: pinned_sources.iter().map(|group|
+                                        group.iter().map(to_context).collect::<std::result::Result<Vec<_>,serde_json::Error>>()
+                                    ).collect::<std::result::Result<Vec<_>,serde_json::Error>>()?,
+                                    summary: summary.map(|(_,summary)|summary),
                                     answer_mode: checked
                                         .then_some(loklm_core::context_budget::AnswerMode::Checked),
                                 };
@@ -1746,15 +1776,17 @@ impl Runtime {
                                 let supplied = plan
                                     .hits()
                                     .iter()
+                                    .chain(plan.pinned_hits())
                                     .map(|h| h.passage().clone())
                                     .collect::<Vec<_>>();
-                                if !plan.fits() || supplied.is_empty() {
+                                if !plan.fits() || supplied.is_empty() && plan.context_preamble().is_none() {
                                     return Err(Error::Invalid(
                                         "No complete passage fits the context window".into(),
                                     ));
                                 }
                                 offered_sources = hits
                                     .iter()
+                                    .chain(pinned_sources.iter().flatten())
                                     .filter(|h| {
                                         supplied.iter().any(|p| {
                                             p.chunk_id == h.chunk_id
@@ -1779,17 +1811,17 @@ impl Runtime {
                                 let cited = qa::validate_citations(&answer, &supplied)?;
                                 let citations =
                                     loklm_core::citation_markers::find_citation_matches(&answer);
-                                let sources = hits
-                                    .into_iter()
+                                let sources = offered_sources
+                                    .iter()
                                     .filter(|h| {
                                         cited.iter().any(|c| {
                                             c.chunk_id == h.chunk_id
                                                 && c.document_id == h.document_id
                                         })
                                     })
-                                    .collect::<Vec<_>>();
+                                    .cloned().collect::<Vec<_>>();
                                 Ok(
-                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"answer_route":if checked {"checked-native-bounded128"}else{"ordinary-history-or-codebase"},"epoch":ticket.epoch()}),
+                                    json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"answer_route":if summary_route {"document-summary"}else if checked {"checked-native-bounded128"}else{"ordinary-history-or-codebase"},"epoch":ticket.epoch()}),
                                 )
                             })();
                             if let Some(turn) = session_turn {

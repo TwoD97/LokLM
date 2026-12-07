@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:03,760
+Speaker 1: The Blue Train Leaves Berlin at 9.30
+
+2
+00:00:03,760 --> 00:00:06,480
+Speaker 2: Please bring the paper ticket.
+
+3
+00:00:06,480 --> 00:00:09,440
+Speaker 2: The red train leaves at 11.15
+
+4
+00:00:09,440 --> 00:00:11,840
+Speaker 2: I will meet you at the station.

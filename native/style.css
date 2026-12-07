@@ -56,3 +56,23 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
 .native-chat-controls fieldset input {
   margin-right: 6px;
 }
+
+.transcription__segments {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.transcription__segments li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 10px 12px;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.transcription__segments time {
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}

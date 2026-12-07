@@ -71,8 +71,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
                 <nav class="sidebar__rail" aria-label="Main navigation">
-                    {["Library","Chat","Notes","Calendar","Todos","Writing","Translation","Quiz"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
-                    {["Transcription"].into_iter().map(|name|view!{<button class="sidebar__rail-btn" disabled title="Still being migrated" aria-label=format!("{name} — still being migrated")><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {["Library","Chat","Notes","Calendar","Todos","Writing","Translation","Quiz","Transcription"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
@@ -90,6 +89,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                 <div class="native-view" hidden=move||tab.get()!="Calendar"><calendar::Calendar ui=ui active=Signal::derive(move||tab.get()=="Calendar")/></div>
                 <div class="native-view" hidden=move||tab.get()!="Writing"><writing::Writing ui=ui active=Signal::derive(move||tab.get()=="Writing")/></div>
                 <div class="native-view" hidden=move||tab.get()!="Quiz"><quiz::Quiz ui=ui active=Signal::derive(move||tab.get()=="Quiz")/></div>
+                <div class="native-view" hidden=move||tab.get()!="Transcription"><transcription::Transcription ui=ui/></div>
                 <div class="native-view" hidden=move||tab.get()!="Translation"><translation::Translation ui=ui active=Signal::derive(move||tab.get()=="Translation")/></div>
             </main>
         </div>

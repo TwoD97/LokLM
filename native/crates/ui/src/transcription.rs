@@ -1,0 +1,169 @@
+use super::*;
+
+#[component]
+pub fn Transcription(ui: Ui) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
+    let language = RwSignal::new("auto".to_owned());
+    let model = RwSignal::new("base".to_owned());
+    let translate = RwSignal::new(false);
+    let diarize = RwSignal::new(false);
+    let speakers = RwSignal::new("0".to_owned());
+    let pending = RwSignal::new(false);
+    let progress = RwSignal::new(Value::Null);
+    let result = RwSignal::new(Value::Null);
+    let error = RwSignal::new(String::new());
+    let saved = RwSignal::new(false);
+    Effect::new(move |_| {
+        let _ = ui.generation.get();
+        pending.set(false);
+        progress.set(Value::Null);
+        result.set(Value::Null);
+        error.set(String::new());
+        saved.set(false);
+    });
+    let start = move |_| {
+        if ui.busy.get_untracked() {
+            return;
+        }
+        let epoch = ui.generation.get_untracked();
+        ui.busy.set(true);
+        pending.set(true);
+        progress.set(Value::Null);
+        result.set(Value::Null);
+        error.set(String::new());
+        saved.set(false);
+        let options = json!({"model":model.get_untracked(),"language":language.get_untracked(),
+            "translate":translate.get_untracked(),"diarize":diarize.get_untracked(),
+            "speakers":speakers.get_untracked().parse::<u8>().unwrap_or_default()});
+        let current = move || {
+            ui.generation.try_get_untracked() == Some(epoch)
+                && pending.try_get_untracked().is_some()
+        };
+        spawn_local(async move {
+            let response = request_stream(
+                json!({"action":"transcribe_audio","options":options}),
+                move |value| {
+                    if current()
+                        && let Ok(value) = serde_wasm_bindgen::from_value(value)
+                    {
+                        progress.set(value);
+                    }
+                },
+            )
+            .await;
+            if !current() {
+                return;
+            }
+            ui.busy.set(false);
+            pending.set(false);
+            match response {
+                Ok(value) if value["cancelled"] != true => result.set(value["transcript"].clone()),
+                Ok(_) => {}
+                Err(reason) => error.set(reason),
+            }
+        });
+    };
+    let save = move |_| {
+        if ui.busy.get_untracked() || saved.get_untracked() {
+            return;
+        }
+        let data = result.get_untracked();
+        let text = data["text"].as_str().unwrap_or_default().to_owned();
+        if text.is_empty() {
+            return;
+        }
+        let markdown = data["segments"].as_array().is_some_and(|segments| {
+            segments
+                .iter()
+                .any(|segment| segment["speaker"].is_string())
+        });
+        let workspace = ui.workspace();
+        let generation = ui.generation.get_untracked();
+        ui.busy.set(true);
+        spawn_local(async move {
+            let reply=request(json!({"action":"save_transcript","workspace":workspace,"text":text,"markdown":markdown})).await;
+            if ui.generation.try_get_untracked() != Some(generation)
+                || saved.try_get_untracked().is_none()
+            {
+                return;
+            }
+            ui.busy.set(false);
+            match reply {
+                Ok(value) => {
+                    if let Some(documents) = value["documents"].as_array() {
+                        ui.docs.set(documents.clone());
+                    }
+                    saved.set(true);
+                    ui.message
+                        .set(value["message"].as_str().unwrap_or_default().to_owned());
+                }
+                Err(reason) => error.set(reason),
+            }
+        });
+    };
+    view! {
+        <section class="transcription">
+            <header class="transcription__header"><h1>{move||if german(){"Transkription"}else{"Transcription"}}</h1></header>
+            <div class="transcription__body">
+                <div class="transcription__controls">
+                    <label class="transcription__field">{move||if german(){"Sprache"}else{"Audio language"}}
+                        <select disabled=move||ui.busy.get() prop:value=move||language.get() on:change=move|event|language.set(event_target_value(&event))>
+                            <option value="auto">{move||if german(){"Automatisch"}else{"Automatic"}}</option>
+                            {["en","de","fr","es","it","pt","nl","pl","ru","ja","zh","ko"].into_iter().zip(["English","Deutsch","Français","Español","Italiano","Português","Nederlands","Polski","Русский","日本語","中文","한국어"]).map(|(value,name)|view!{<option value=value>{name}</option>}).collect_view()}
+                        </select>
+                    </label>
+                    <label class="transcription__field">{move||if german(){"Sprachmodell"}else{"Speech model"}}
+                        <select disabled=move||ui.busy.get() prop:value=move||model.get() on:change=move|event|model.set(event_target_value(&event))>
+                            <option value="tiny">"Tiny"</option><option value="base">"Base"</option><option value="small">"Small"</option><option value="medium">"Medium"</option>
+                        </select>
+                    </label>
+                    <label><input type="checkbox" disabled=move||ui.busy.get() prop:checked=move||translate.get() on:change=move|_|translate.update(|v|*v= !*v)/>{move||if german(){"Ins Englische übersetzen"}else{"Translate to English"}}</label>
+                    <label><input type="checkbox" disabled=move||ui.busy.get() prop:checked=move||diarize.get() on:change=move|_|diarize.update(|v|*v= !*v)/>{move||if german(){"Sprechende unterscheiden"}else{"Identify speakers"}}</label>
+                    <Show when=move||diarize.get()>
+                        <label class="transcription__field">{move||if german(){"Anzahl Sprechende (0 = automatisch)"}else{"Speaker count (0 = automatic)"}}
+                            <input type="number" min="0" max="20" disabled=move||ui.busy.get() prop:value=move||speakers.get() on:input=move|event|speakers.set(event_target_value(&event))/>
+                        </label>
+                    </Show>
+                    <button class="transcription__btn" disabled=move||ui.busy.get() on:click=start>{move||if german(){"Audiodatei auswählen"}else{"Choose audio file"}}</button>
+                </div>
+                <Show when=move||pending.get()>
+                    <p role="status">{move||{
+                        let stage=progress.get();
+                        match (german(),stage["phase"].as_str()){
+                            (true,Some("decoding"))=>"Audio wird vorbereitet…".into(),
+                            (false,Some("decoding"))=>"Preparing audio…".into(),
+                            (true,Some("transcribing"))=>format!("Transkription… {} %",stage["progress"]),
+                            (false,Some("transcribing"))=>format!("Transcribing… {}%",stage["progress"]),
+                            (true,Some("diarizing"))=>"Sprechende werden erkannt…".into(),
+                            (false,Some("diarizing"))=>"Identifying speakers…".into(),
+                            (true,_)=>"Audiodatei auswählen…".into(),
+                            (false,_)=>"Choose an audio file…".into(),
+                        }
+                    }}</p>
+                </Show>
+                <Show when=move||!error.get().is_empty()><p role="alert" class="transcription__error">{move||error.get()}</p></Show>
+                <Show when=move||!result.get().is_null()>
+                    <div class="transcription__result">
+                        <Show when=move||result.get()["warning"].is_string()>
+                            <p role="status">{move||format!("{} {}",if german(){"Sprechererkennung fehlgeschlagen."}else{"Speaker identification failed."},result.get()["warning"].as_str().unwrap_or_default())}</p>
+                        </Show>
+                        <Show when=move||result.get()["text"].as_str().is_some_and(|text| !text.is_empty()) fallback=move||view!{<p role="status">{if german(){"Keine Sprache erkannt."}else{"No speech detected."}}</p>}>
+                            <div class="transcription__actions">
+                                <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"copy_text","text":result.get_untracked()["text"]}))>{move||if german(){"Kopieren"}else{"Copy"}}</button>
+                                {["txt","srt","vtt"].into_iter().map(|format|view!{<button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"export_transcript","format":format,"segments":result.get_untracked()["segments"]}))>{format.to_ascii_uppercase()}</button>}).collect_view()}
+                                <button class="transcription__btn" disabled=move||ui.busy.get()||saved.get()||ui.status.get()["workspace"].is_null() on:click=save>{move||match (german(),saved.get()){(true,true)=>"Gespeichert",(false,true)=>"Saved",(true,false)=>"In Bibliothek speichern",(false,false)=>"Save to library"}}</button>
+                            </div>
+                            <ol class="transcription__segments">
+                                {move||result.get()["segments"].as_array().cloned().unwrap_or_default().into_iter().map(|segment|view!{
+                                    <li><time>{format!("{:.1} s",segment["start"].as_f64().unwrap_or_default())}</time>
+                                        <span><strong>{segment["speaker"].as_str().map(|speaker|format!("{speaker}: ")).unwrap_or_default()}</strong>
+                                        {segment["text"].as_str().unwrap_or_default().to_owned()}</span></li>
+                                }).collect_view()}
+                            </ol>
+                        </Show>
+                    </div>
+                </Show>
+            </div>
+        </section>
+    }
+}

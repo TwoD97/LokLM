@@ -18,6 +18,7 @@ pub mod ordered_json;
 pub mod organizer;
 pub mod qa;
 pub mod quiz;
+pub mod query_router;
 #[cfg(feature = "storage")]
 pub mod quiz_store;
 pub mod retrieval;

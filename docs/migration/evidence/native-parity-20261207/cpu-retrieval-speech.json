@@ -1,0 +1,107 @@
+{
+  "sha256": "3b3215889f8563d344792b9cf81340c05e7d5a3fecbeda19fa15d8532c43897a",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "nested folder assignment, pin, tag and tag filter",
+    "folder sync imports, refreshes, retains missing sources and recognizes restored files",
+    "notes, tasks and calendar saves through real IPC",
+    "physical import and reading of an original-supported TOML source",
+    "CPU transcription and speaker alignment, invalid media, subtitle export and encrypted library save",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "saved transcript available after restart",
+    "organization and folder list persist, disconnect removes only indexed copies",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 41280,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\route-ui-r2\\original\\loklm.vault",
+      "dialog": 6686622,
+      "filename_control": 41290292,
+      "open_control": 7931698,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\route-ui-r2\\original\\loklm.vault",
+      "dialog": 6491674,
+      "filename_control": 37620192,
+      "open_control": 45681178,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\route-ui-r2\\integrated-fixture.md",
+      "dialog": 2755876,
+      "filename_control": 45746714,
+      "open_control": 5443164,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\route-ui-r2\\replacement-fixture.md",
+      "dialog": 6884072,
+      "filename_control": 4460610,
+      "open_control": 3083496,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Select a folder to sync",
+      "selected_path": "C:\\nic\\route-ui-r2\\watched",
+      "dialog": 21432000,
+      "filename_control": 8193842,
+      "open_control": 4329476,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\route-ui-r2\\synthetic-settings.toml",
+      "dialog": 6229520,
+      "filename_control": 4395012,
+      "open_control": 3018020,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\route-ui-r2\\invalid-audio.wav",
+      "dialog": 11405174,
+      "filename_control": 6099190,
+      "open_control": 36702516,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Select audio to transcribe",
+      "selected_path": "C:\\nic\\route-ui-r2\\speech-fixture.wav",
+      "dialog": 6032526,
+      "filename_control": 6885586,
+      "open_control": 24051816,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 41280,
+      "title": "Export transcript",
+      "selected_path": "C:\\nic\\route-ui-r2\\transcript.srt",
+      "dialog": 24577690,
+      "filename_control": 5247132,
+      "open_control": 5115928,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

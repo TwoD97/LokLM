@@ -471,6 +471,13 @@ fn document_scope(ids: &[i64]) -> Result<Option<String>> {
         Some(serde_json::to_string(ids)?)
     })
 }
+fn fts_terms(query: &str) -> String {
+    query.split(|c: char| !c.is_alphanumeric())
+        .filter(|s| s.chars().count() > 1)
+        .take(64)
+        .map(|s| format!("\"{s}\""))
+        .collect::<Vec<_>>().join(" OR ")
+}
 
 impl Store {
     /// Connection-bound snapshot identity for other encrypted workspace modules.
@@ -1037,6 +1044,16 @@ impl Store {
         text: &str,
         ticket: &Ticket,
     ) -> Result<i64> {
+        self.create_generated_text(title, text, true, ticket)
+    }
+
+    pub fn create_generated_text(
+        &mut self,
+        title: &str,
+        text: &str,
+        markdown: bool,
+        ticket: &Ticket,
+    ) -> Result<i64> {
         ticket.check()?;
         if title.is_empty()
             || title.contains('\0')
@@ -1052,8 +1069,9 @@ impl Store {
         bytes[6] = (bytes[6] & 15) | 64;
         bytes[8] = (bytes[8] & 63) | 128;
         let hex = hex::encode(bytes);
+        let (extension,mime) = if markdown {("md","text/markdown")} else {("txt","text/plain")};
         let source = format!(
-            "loklm-generated:{}-{}-{}-{}-{}.md",
+            "loklm-generated:{}-{}-{}-{}-{}.{extension}",
             &hex[..8],
             &hex[8..12],
             &hex[12..16],
@@ -1061,7 +1079,7 @@ impl Store {
             &hex[20..]
         );
         let tx = self.db.transaction()?;
-        tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash,generated_text) VALUES(?1,?2,'text/markdown',?3,'pending',0,?4,?5)", params![title,source,text.len() as i64,hex::encode(Sha256::digest(text.as_bytes())),text])?;
+        tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash,generated_text) VALUES(?1,?2,?3,?4,'pending',0,?5,?6)", params![title,source,mime,text.len() as i64,hex::encode(Sha256::digest(text.as_bytes())),text])?;
         let id = tx.last_insert_rowid();
         ticket.check()?;
         tx.commit()?;
@@ -1278,6 +1296,65 @@ impl Store {
     pub fn search(&self, query: &str, limit: usize, ticket: &Ticket) -> Result<Vec<SourceHit>> {
         self.search_scoped(query, limit, &[], ticket)
     }
+    pub fn corpus_documents(
+        &self, theme: &[String], documents: &[i64], ticket: &Ticket,
+    ) -> Result<Vec<crate::query_router::CorpusDocument>> {
+        ticket.check()?;
+        let scope = document_scope(documents)?;
+        let terms = fts_terms(&theme.join(" "));
+        let mut results = Vec::new();
+        let mut counts = std::collections::BTreeMap::new();
+        if !terms.is_empty() {
+            let mut statement = self.db.prepare(
+                "SELECT document_id,count(*) FROM chunks_fts JOIN chunks ON chunks.id=chunks_fts.rowid
+                 WHERE chunks_fts MATCH ?1 AND (?2 IS NULL OR document_id IN (SELECT value FROM json_each(?2)))
+                 GROUP BY document_id",
+            )?;
+            let mut rows = statement.query(params![terms,scope])?;
+            while let Some(row) = rows.next()? {
+                ticket.check()?;
+                counts.insert(row.get::<_,i64>(0)?,row.get::<_,usize>(1)?);
+            }
+        }
+        let mut statement = self.db.prepare(
+            "SELECT id,title,summary,(SELECT id FROM chunks WHERE document_id=d.id ORDER BY ordinal,id LIMIT 1)
+             FROM documents d WHERE status='ready' AND (?1 IS NULL OR id IN (SELECT value FROM json_each(?1)))",
+        )?;
+        let mut rows = statement.query([scope])?;
+        while let Some(row) = rows.next()? {
+            ticket.check()?;
+            let id: i64 = row.get(0)?;
+            let title: String = row.get(1)?;
+            let summary: Option<String> = row.get(2)?;
+            let chunk_hits = counts.get(&id).copied().unwrap_or_default();
+            if theme.is_empty() || chunk_hits > 0
+                || {
+                    let lower = title.to_lowercase();
+                    let summary = summary.as_deref().unwrap_or_default().to_lowercase();
+                    theme.iter().any(|token|lower.contains(token)||summary.contains(token))
+                }
+            {
+                results.push(crate::query_router::CorpusDocument{id,title,chunk_hits,first_chunk:row.get(3)?});
+            }
+        }
+        results.sort_by(|a,b| b.chunk_hits.cmp(&a.chunk_hits)
+            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase())).then(a.id.cmp(&b.id)));
+        ticket.check()?;
+        Ok(results)
+    }
+
+    pub fn pinned_documents(&self, scope: &[i64], ticket: &Ticket) -> Result<Vec<i64>> {
+        ticket.check()?;
+        let scope = document_scope(scope)?;
+        let mut statement = self.db.prepare(
+            "SELECT id FROM documents WHERE pinned=1 AND status='ready'
+             AND (?1 IS NULL OR id IN (SELECT value FROM json_each(?1))) ORDER BY id",
+        )?;
+        let ids = statement.query_map([scope], |row|row.get(0))?.collect::<rusqlite::Result<_>>()?;
+        ticket.check()?;
+        Ok(ids)
+    }
+
     /// Apply the conversation's document selection before BM25's result limit.
     pub fn search_scoped(
         &self,
@@ -1291,13 +1368,7 @@ impl Store {
         if query.len() > 4096 {
             return Err(Error::Invalid("Query too long".into()));
         }
-        let terms = query
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|s| s.chars().count() > 1)
-            .take(64)
-            .map(|s| format!("\"{s}\""))
-            .collect::<Vec<_>>()
-            .join(" OR ");
+        let terms = fts_terms(query);
         if terms.is_empty() {
             return Ok(vec![]);
         }

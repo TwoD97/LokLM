@@ -10,6 +10,7 @@ mod organizer_dates;
 mod quiz;
 mod reader;
 mod tasks;
+mod transcription;
 mod translation;
 mod views;
 mod writing;
