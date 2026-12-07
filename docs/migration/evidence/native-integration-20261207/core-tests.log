@@ -1,0 +1,288 @@
+   Compiling loklm-core v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-native-integration\native\crates\core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.72s
+     Running unittests src\lib.rs (C:\nic\debug\deps\loklm_core-d55d8b2422cecd6b.exe)
+
+running 9 tests
+test models::tests::instructions_and_vector_validation ... ok
+test models::tests::rerank_limits_utf16_without_splitting_unicode_or_normalizing_source ... ok
+test retrieval::tests::fusion_is_stable_and_deduplicates ... ok
+test session::tests::stale_work_and_pending_unlock_stay_revoked ... ok
+test ordered_json::tests::order_duplicates_and_transport_bounds ... ok
+test chunking::tests::headings_code_and_unicode ... ok
+test chunking::tests::long_table_repeats_header_without_losing_rows ... ok
+test migration::tests::copy_preserves_all_bytes_and_refuses_overwrite ... ok
+test conflict_summary::tests::original_injected_visibility_failure_rejects ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\actual_vectors.rs (C:\nic\debug\deps\actual_vectors-746c220f0b5ae4d4.exe)
+
+running 1 test
+test actual_qwen_vectors_retrieve_correct_original_sources_after_reopen ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests\checked_prompt_compat.rs (C:\nic\debug\deps\checked_prompt_compat-022ded80184be4b2.exe)
+
+running 1 test
+test original_checked_contexts_preserve_contracts_sources_and_arithmetic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\citation_markers_compat.rs (C:\nic\debug\deps\citation_markers_compat-0c38df830ebde0e6.exe)
+
+running 1 test
+test original_markers_literal_mask_and_label_cleanup_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests\comparison_answer_compat.rs (C:\nic\debug\deps\comparison_answer_compat-f128ce7a8a0fead8.exe)
+
+running 1 test
+test original_comparison_catalog_schema_parsing_and_rendering_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\compatibility.rs (C:\nic\debug\deps\compatibility-ab697fb66eeddc59.exe)
+
+running 4 tests
+test original_block_cipher_and_tamper_detection ... ok
+test original_chunking_fixtures_match_text_and_provenance ... ok
+test encrypted_import_reopen_cancel_and_no_results ... ok
+test original_vault_and_database_are_readable_without_conversion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.89s
+
+     Running tests\conflict_summary_compat.rs (C:\nic\debug\deps\conflict_summary_compat-14f1be1d9d97ffce.exe)
+
+running 1 test
+test original_conflict_reporting_format_and_escaping_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\context_budget_compat.rs (C:\nic\debug\deps\context_budget_compat-c14bcb01fed5a603.exe)
+
+running 2 tests
+test unrepresentable_provider_window_does_not_saturate_to_a_valid_plan ... ok
+test original_context_allocation_retains_metadata_and_final_checked_bundle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\conversations.rs (C:\nic\debug\deps\conversations-d21f7dffeea8e90a.exe)
+
+running 6 tests
+test oversized_regeneration_snapshot_keeps_history_readable_and_unchanged ... ok
+test encrypted_turns_keep_only_persisted_citations_and_rollback_partial_answers ... ok
+test regenerate_removes_only_the_unchanged_latest_pair_atomically ... ok
+test regeneration_revision_covers_hidden_history_and_revocation_without_deleting ... ok
+test conversation_and_message_pages_are_ordered_scoped_and_deletion_preserves_sources ... ok
+test original_electron_history_and_citation_rows_are_read_without_rewriting ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.15s
+
+     Running tests\document_chunk_parity.rs (C:\nic\debug\deps\document_chunk_parity-b54e62ff12c8d629.exe)
+
+running 2 tests
+test production_limits_reject_without_truncating_and_honor_revocation ... ok
+test actual_original_document_fixture_matches_lossless_and_sqlite_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests\document_library.rs (C:\nic\debug\deps\document_library-39557019aefc4b5a.exe)
+
+running 2 tests
+test ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_original_file ... ok
+test original_database_reader_preserves_original_chunk_provenance_and_cascades_citations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests\document_revisions.rs (C:\nic\debug\deps\document_revisions-f8e5d65f437f20fb.exe)
+
+running 14 tests
+test precancelled_and_revoked_revision_requests_preserve_existing_source ... ok
+test replacement_collision_preflight_is_exact_and_does_not_mutate_storage ... ok
+test same_bytes_forced_reindex_has_new_chunk_ids_and_invalidates_old_revision ... ok
+test missing_source_rejects_foreign_stale_cancelled_and_revoked_snapshots ... ok
+test explicitly_selected_legacy_document_can_be_revised_without_backfilling_other_rows ... ok
+test legacy_unrelated_rows_are_unchanged_and_unsupported_units_remain_lexical_only ... ok
+test malformed_native_cascade_schema_and_metadata_budget_refuse_before_retirement ... ok
+test replace_source_collision_is_atomic_and_success_clears_generated_text ... ok
+test unchanged_refresh_needs_no_parser_and_preserves_chunks_summary_and_vectors ... ok
+test insertion_failure_rolls_back_old_chunk_citation_fts_and_vector_retirement ... ok
+test missing_source_preserves_index_citations_and_first_timestamp_after_reopen ... ok
+test changed_refresh_retires_citations_fts_vectors_and_preserves_document_organization ... ok
+test foreign_stale_content_provenance_and_generated_snapshots_are_rejected ... ok
+test cancellation_after_observed_write_lock_rolls_back_the_whole_revision ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests\encrypted_index.rs (C:\nic\debug\deps\encrypted_index-2d9c3e33f378cb52.exe)
+
+running 1 test
+test index_is_scoped_versioned_encrypted_and_resumable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests\language.rs (C:\nic\debug\deps\language-da6bc5d245d63e69.exe)
+
+running 2 tests
+test pinned_detector_artifacts_match_original_capture_provenance ... ok
+test original_normalization_scores_reliability_and_caller_results_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\organizer.rs (C:\nic\debug\deps\organizer-12110e85cabfdaf3.exe)
+
+running 3 tests
+test original_limits_dates_corruption_and_utf16_boundaries ... ok
+test reads_actual_original_snapshot_and_matches_original_validation ... ok
+test original_schema_encrypted_roundtrip_conflicts_and_failure_preserve_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.82s
+
+     Running tests\parsed_sources.rs (C:\nic\debug\deps\parsed_sources-4557b9f539eb2063.exe)
+
+running 1 test
+test parsed_pages_preserve_citations_and_reject_partial_or_changed_revisions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\qa_compatibility.rs (C:\nic\debug\deps\qa_compatibility-a55332e2deb2092f.exe)
+
+running 3 tests
+test original_prompt_rendering_and_budgeting ... ok
+test source_identity_is_not_model_generated ... ok
+test only_visible_canonical_markers_can_satisfy_source_identity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\quiz.rs (C:\nic\debug\deps\quiz-054cbfbb7636c63c.exe)
+
+running 8 tests
+test original_session_system_prompts_match_a38ea025_bytes_and_differ_from_qa_prompts ... ok
+test scoring_preserves_submission_order_and_refuses_corrupt_deck_shape ... ok
+test original_whitespace_numeric_json_and_unicode_boundaries_are_explicit ... ok
+test completed_attempt_scoring_matches_valid_capture_and_closes_original_defects ... ok
+test captured_unit_call_preparation_dedup_and_ceiling_match_without_a_provider ... ok
+test captured_parser_retains_valid_outputs_and_rejects_fabricated_citations ... ok
+test captured_original_plans_prompts_schema_and_normalization_match ... ok
+test bounds_fail_explicitly_without_slicing_original_material ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\quiz_store.rs (C:\nic\debug\deps\quiz_store-9dc7b9bfe50cfa5d.exe)
+
+running 8 tests
+test export_synthetic_normal_quiz_fixture ... ignored, Explicit synthetic normal-app fixture preparation; requires an assigned CPU slot and LOKLM_QUIZ_FIXTURE_OUT
+test original_encrypted_capture_roundtrips_and_completed_submission_is_atomic ... ok
+test cancellation_stale_finish_delete_and_workspace_ids_do_not_authorize_mutations ... ok
+test a_fresh_ticket_cannot_revive_cancelled_generation_publication ... ok
+test direct_malformed_public_question_inputs_cannot_publish_partial_ready_decks ... ok
+test generation_identity_survives_neither_retry_nor_delete_recreate ... ok
+test automatic_and_translated_decks_use_their_persisted_language_in_both_prompts ... ok
+test publication_rolls_back_faults_and_rejects_source_or_connection_changes ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\scoped_retrieval.rs (C:\nic\debug\deps\scoped_retrieval-5997d16f466dca32.exe)
+
+running 3 tests
+test scoped_reads_reject_invalid_ids_and_cancelled_or_locked_tickets ... ok
+test unrelated_missing_vectors_do_not_block_an_indexed_document_selection ... ok
+test selection_precedes_lexical_and_dense_limits_and_missing_ids_never_widen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests\settings.rs (C:\nic\debug\deps\settings-8043ec5ef097829b.exe)
+
+running 2 tests
+test response_language_follows_forced_answer_language_then_ui_locale ... ok
+test settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+
+     Running tests\source_calculations_compat.rs (C:\nic\debug\deps\source_calculations_compat-26b5cc5647791f60.exe)
+
+running 1 test
+test original_numeric_interpretation_and_source_spans_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests\source_fragments_compat.rs (C:\nic\debug\deps\source_fragments_compat-5dddc4f2ab838fac.exe)
+
+running 1 test
+test original_exact_fragments_excerpts_and_rejection_categories_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_quantities_compat.rs (C:\nic\debug\deps\source_quantities_compat-c333e4935bfc69fd.exe)
+
+running 1 test
+test original_arithmetic_catalogs_and_utf16_spans_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\source_quote_compat.rs (C:\nic\debug\deps\source_quote_compat-739f3de9a64f13ec.exe)
+
+running 2 tests
+test byte_offsets_and_cached_results_cannot_be_forged_by_mutation ... ok
+test actual_original_quote_and_catalog_outputs_match ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\source_units_compat.rs (C:\nic\debug\deps\source_units_compat-6e3bb6a8575c5db6.exe)
+
+running 1 test
+test original_complete_units_and_exact_labelled_passages_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests\translation.rs (C:\nic\debug\deps\translation-0781b36c7a85b70e.exe)
+
+running 3 tests
+test original_admission_and_empty_output_failure_boundaries ... ok
+test original_utf16_byte_budget_boundaries_and_sentence_counts ... ok
+test original_service_languages_prompts_budgets_and_successful_reassembly ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\translation_documents.rs (C:\nic\debug\deps\translation_documents-ab69db52d8b3286e.exe)
+
+running 4 tests
+test original_translation_filename_boundaries ... ok
+test saved_translation_embedding_scope_covers_only_the_new_document ... ok
+test generated_source_is_durable_before_indexing_and_never_replaces_source ... ok
+test translation_document_join_limits_reject_without_truncating_or_mutating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests\vault_lifecycle.rs (C:\nic\debug\deps\vault_lifecycle-25cc9d169fd4e43d.exe)
+
+running 4 tests
+test legacy_corruption_and_traversal_fail_closed ... ok
+test backup_fallback_never_overwrites_damaged_primary ... ok
+test backup_write_failure_preserves_authoritative_primary ... ok
+test recovery_rotates_credentials_preserves_records_and_rekeys_backup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.64s
+
+     Running tests\versioned_imports.rs (C:\nic\debug\deps\versioned_imports-e5e249c5ea3285b5.exe)
+
+running 6 tests
+test partial_schema_initialization_rolls_back_without_touching_sources ... ok
+test raw_bytes_idempotency_atomic_failure_cancellation_and_legacy_preservation ... ok
+test vector_admission_is_snapshot_bound_fail_closed_and_cascades ... ok
+test cancellation_during_write_transaction_rolls_back_all_new_rows ... ok
+test vector_binding_schema_requires_composite_key_and_cascade_before_commit ... ok
+test original_sqlite_rows_and_lossless_input_survive_encrypted_restart ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running tests\writing.rs (C:\nic\debug\deps\writing-217e199b901e404e.exe)
+
+running 3 tests
+test detector_boundary_preserves_utf16_and_does_not_guess_language ... ok
+test twelve_original_prompts_match_byte_for_byte ... ok
+test original_service_budgets_and_cleanup_match_actual_capture ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

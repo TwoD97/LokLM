@@ -6,9 +6,10 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 
-const [binary, artifactDir, playwright] = process.argv.slice(2)
-assert(binary && artifactDir && playwright, 'Usage: node native/scripts/native-integration.mjs <exe> <new-output-directory> <@playwright/test/index.mjs>')
+const [binary, artifactDir, playwright, modelConfig] = process.argv.slice(2)
+assert(binary && artifactDir && playwright, 'Usage: node native/scripts/native-integration.mjs <exe> <new-output-directory> <@playwright/test/index.mjs> [cuda-model-config.json]')
 const { chromium, expect } = await import(pathToFileURL(resolve(playwright)))
+const models = modelConfig ? JSON.parse(await readFile(modelConfig, 'utf8')) : null
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
@@ -30,6 +31,7 @@ const label = name => page.getByLabel(name, { exact: true })
 const screenshot = name => page.screenshot({ path: join(output, name + '.png') })
 const invoke = input => page.evaluate(input => window.__TAURI__.core.invoke('dispatch', { input }), input)
 const pickerReceipts = []
+const modelReceipts = {}
 
 async function pickFile(title, file) {
   const { stdout } = await promisify(execFile)('python', [
@@ -94,6 +96,72 @@ async function checkLayout(width, height) {
   await page.setViewportSize({ width, height })
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
+}
+
+async function exerciseCuda() {
+  const registryIndex = models.registryIndex
+  assert(Number.isSafeInteger(registryIndex) && registryIndex >= 0)
+  assert.equal(Boolean(models.embedding), Boolean(models.reranker), 'Supply both retrieval models for a cited answer')
+  await click('Settings')
+  await click('System')
+  await click('Find GPUs')
+  await label('GPU').selectOption('cuda:' + registryIndex, { timeout: 15000 })
+  for (const [kind, buttonName, filename] of [
+    ['generator', 'Load Qwen3.5-4B', 'Qwen3.5-4B-Q4_K_M.gguf'],
+    ['embedding', 'Load BGE-M3', 'bge-m3-Q4_K_M.gguf'],
+    ['reranker', 'Load BGE reranker', 'bge-reranker-v2-m3-Q4_K_M.gguf'],
+  ]) {
+    if (kind !== 'generator' && !models[kind]) continue
+    const model = resolve(models[kind])
+    await click(buttonName)
+    await pickFile('Select ' + filename, model)
+    await expect(page.getByText(new RegExp('^' + kind + ': Model loaded on '))).toBeVisible({ timeout: 120000 })
+    modelReceipts[kind] = (await invoke({ action: 'status' })).gpu.loaded[kind]
+  }
+  if (models.embedding) {
+    await click('Index workspace')
+    await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('status')).toContainText('Indexed', { timeout: 120000 })
+  }
+  await page.keyboard.press('Escape')
+  if (models.embedding) {
+    await click('Chat')
+    await label('Message').fill('What color is stated in the replacement fixture?')
+    await click('Send')
+    const answer = page.locator('.chat__message-row.bubble--assistant .native-message-content').last()
+    await expect(answer).toContainText(/violet/i, { timeout: 180000 })
+    const citation = answer.locator('.citation').first()
+    assert(await citation.count() > 0, 'Generated answer should cite the indexed fixture')
+    modelReceipts.answer = await answer.innerText()
+    await screenshot('cuda-cited-answer')
+    await citation.click()
+    await expect(page.getByRole('dialog', { name: 'Indexed source reader' })).toContainText('Violet source after replacement.')
+    await click('Close source')
+    phases.push('real CUDA generation, embeddings, reranker load and cited replacement answer')
+  }
+
+  const input = 'Please meet me in Berlin at 10:30 for project ALPHA-47.'
+  await click('Writing')
+  await label(writing.en['writing.sourceLabel']).fill(input)
+  await page.getByRole('tab', { name: writing.en['writing.mode.formal'], exact: true }).click()
+  await click(writing.en['writing.rewrite'])
+  const rewrite = page.locator('.writing-view__output')
+  await expect(rewrite).toContainText('ALPHA-47', { timeout: 180000 })
+  await expect(rewrite).toContainText('Berlin')
+  await expect(rewrite).toContainText('10:30')
+  modelReceipts.writing = await rewrite.innerText()
+  await screenshot('cuda-writing')
+
+  await click('Translation')
+  await page.getByRole('textbox', { name: 'Source text', exact: true }).fill(input)
+  await page.locator('.translation-view__controls select').selectOption('de')
+  await click('Translate')
+  const translation = page.locator('.translation-view__output')
+  await expect(translation).toContainText('ALPHA-47', { timeout: 180000 })
+  await expect(translation).toContainText('Berlin')
+  await expect(translation).toContainText('10:30')
+  modelReceipts.translation = await translation.innerText()
+  await screenshot('cuda-translation')
+  phases.push('real GPU Writing and EN-to-DE Translation with fixture identifier, place and time checks')
 }
 
 let failure
@@ -198,6 +266,7 @@ try {
   const organizer = (await invoke({ action: 'organizer_list' })).organizer
   assert(organizer.events.some(event => event.title === 'Integrated fixture event'))
   phases.push('encrypted locale and organizer persistence after clean restart, ephemeral Writing draft')
+  if (models) await exerciseCuda()
   await stop()
   assert.deepEqual(errors, [])
   assert.deepEqual(external, [])
@@ -209,5 +278,5 @@ try {
   if (child?.exitCode === null) {
     await stop().catch(() => child.kill())
   }
-  await writeFile(join(output, 'result.json'), JSON.stringify({ sha256, phases, errors, external, pickerReceipts, failure }, null, 2) + '\n')
+  await writeFile(join(output, 'result.json'), JSON.stringify({ sha256, phases, errors, external, pickerReceipts, modelReceipts, failure }, null, 2) + '\n')
 }

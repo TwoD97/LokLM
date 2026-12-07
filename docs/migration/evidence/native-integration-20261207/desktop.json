@@ -1,0 +1,33 @@
+{
+  "sha256": "1f2e3b1ac884e6a94d15d4e8f71d32fbc4dedf2999f28b7009a5ca991914687e",
+  "phases": [
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement and reader",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 37716,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\ui-r4\\integrated-fixture.md",
+      "dialog": 1314410,
+      "filename_control": 34932308,
+      "open_control": 2886278,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 37716,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\ui-r4\\replacement-fixture.md",
+      "dialog": 2035958,
+      "filename_control": 3476238,
+      "open_control": 3408662,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

@@ -1,0 +1,7 @@
+2026-12-07T13:54:50.591579Z  INFO Starting trunk 0.22.2
+2026-12-07T13:54:50.592461Z  INFO starting build
+2026-12-07T13:54:50.592979Z  INFO node packages []
+   Compiling loklm-ui v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-native-integration\native\crates\ui)
+    Finished `release` profile [optimized] target(s) in 49.71s
+2026-12-07T13:55:41.275942Z  INFO applying new distribution
+2026-12-07T13:55:41.282196Z  INFO success

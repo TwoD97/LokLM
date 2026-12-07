@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "phases": [
+    "real-backend-empty-readiness-invalid-mode-and-draft-preservation",
+    "rejected-webview-clipboard-real-native-copy-and-exact-windows-readback",
+    "adapter-six-mode-success-exact-literal-output-copy-and-failure-preserve-result",
+    "adapter-pending-cancel-late-result-retired-draft-kept",
+    "copy-late-errors-navigation-lock-restart-ephemeral-text-real-locked-backend-no-model"
+  ],
+  "errors": [],
+  "external": [],
+  "language": "de",
+  "clipboard": {
+    "webviewRejected": true,
+    "nativeCopied": true,
+    "exactOsTextSha256": "8e8214e23a30ec80af769307358428d071a51788b41945e608a633af0fde5243"
+  },
+  "executable": {
+    "sha256": "1f2e3b1ac884e6a94d15d4e8f71d32fbc4dedf2999f28b7009a5ca991914687e"
+  },
+  "originalFixtureHashes": [
+    "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+    "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50"
+  ],
+  "scope": "Real normal native backend readiness/empty/lock/invalid-mode checks. Synthetic Writing completions, WebView clipboard responses and selected fallback failures. Rejected WebView clipboard exercised real copy_text and Windows clipboard readback. No model execution in this UI harness."
+}

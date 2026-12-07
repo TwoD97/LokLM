@@ -1,0 +1,10 @@
+{
+  "seeder": {
+    "sha256": "57abbd330bb369487321666188e90265f058d7a645d8eef9edeb1218cf961eb9"
+  },
+  "source_commit": "538520401b2b22c0ddbdda7f2d64531f515d14ad",
+  "executable": {
+    "sha256": "1f2e3b1ac884e6a94d15d4e8f71d32fbc4dedf2999f28b7009a5ca991914687e"
+  },
+  "state": "passed"
+}
