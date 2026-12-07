@@ -1,0 +1,6 @@
+{
+  "generator": "E:/Projects/4Ie/LokLM/models/Qwen3.5-4B-Q4_K_M.gguf",
+  "reranker": "C:/nic/models/bge-reranker-v2-m3-Q4_K_M.gguf",
+  "embedding": "C:/nic/models/bge-m3-Q4_K_M.gguf",
+  "registryIndex": 0
+}

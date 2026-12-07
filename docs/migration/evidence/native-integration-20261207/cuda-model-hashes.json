@@ -1,0 +1,17 @@
+[
+  {
+    "path": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "bytes": 2740937888
+  },
+  {
+    "path": "C:\\nic\\models\\bge-m3-Q4_K_M.gguf",
+    "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+    "bytes": 437778592
+  },
+  {
+    "path": "C:\\nic\\models\\bge-reranker-v2-m3-Q4_K_M.gguf",
+    "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+    "bytes": 438376864
+  }
+]
