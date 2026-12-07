@@ -449,6 +449,7 @@ pub enum RejectionReason {
     LazyCorrectOption,
     EmptyExplanation,
     NoAllowedCitation,
+    UnsupportedStemIdentifier,
     MalformedJson,
 }
 
@@ -569,6 +570,14 @@ fn strip_code_fences(raw: &str) -> String {
 /// the first allowed ID is never invented as a replacement citation. This does
 /// not prove factual grounding or enforce every schema string-length constraint.
 pub fn parse_and_validate(raw: &str, allowed: &[i64]) -> Result<ParseReport> {
+    parse_with_question_check(raw, allowed, |_| Ok(()))
+}
+
+fn parse_with_question_check(
+    raw: &str,
+    allowed: &[i64],
+    check: impl Fn(&Question) -> std::result::Result<(), RejectionReason>,
+) -> Result<ParseReport> {
     if raw.len() > MAX_RESPONSE_BYTES {
         return Err(QuizError::Limit("response bytes"));
     }
@@ -632,7 +641,9 @@ pub fn parse_and_validate(raw: &str, allowed: &[i64]) -> Result<ParseReport> {
                 break;
             }
         };
-        match validate_question(&value, &allowed) {
+        match validate_question(&value, &allowed)
+            .and_then(|question| check(&question).map(|()| question))
+        {
             Ok(question) => report.questions.push(question),
             Err(reason) => report.rejected.push(Rejection {
                 object_index,
@@ -675,7 +686,33 @@ pub fn parse_unit_questions(
         add_bytes(&mut bytes, stem.len())?;
     }
     let allowed: Vec<_> = unit.chunks.iter().map(|c| c.id).collect();
-    let report = parse_and_validate(raw, &allowed)?;
+    // Check source identifier families such as BETA-62. Restrict this check
+    // to the stem so numeric distractors can still be generated deliberately.
+    static IDENTIFIER: OnceLock<Regex> = OnceLock::new();
+    let identifier = IDENTIFIER
+        .get_or_init(|| Regex::new(r"\b([A-Z]{2,})-[0-9]+\b").expect("fixed identifier pattern"));
+    let mut families = HashSet::new();
+    let mut identifiers = HashSet::new();
+    for token in unit
+        .chunks
+        .iter()
+        .flat_map(|chunk| identifier.captures_iter(&chunk.text))
+    {
+        let (full, [family]) = token.extract();
+        families.insert(family);
+        identifiers.insert(full);
+    }
+    let report = parse_with_question_check(raw, &allowed, |question| {
+        if !families.is_empty()
+            && identifier.captures_iter(&question.stem).any(|token| {
+                let (full, [family]) = token.extract();
+                families.contains(family) && !identifiers.contains(full)
+            })
+        {
+            return Err(RejectionReason::UnsupportedStemIdentifier);
+        }
+        Ok(())
+    })?;
     let mut seen = HashSet::new();
     let mut normalized_bytes = 0;
     for stem in accepted_stems {
