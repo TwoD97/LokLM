@@ -1,4 +1,46 @@
 use super::*;
+use std::collections::{BTreeMap, BTreeSet};
+
+fn named_segments(data: &Value, names: &BTreeMap<String, String>) -> Vec<Value> {
+    let mut previous = None::<String>;
+    data["segments"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|original| {
+            let mut segment = original.clone();
+            let original_speaker = original["speaker"].as_str();
+            let label = original_speaker.map(|speaker| {
+                names
+                    .get(speaker)
+                    .map(String::as_str)
+                    .filter(|name| !name.is_empty())
+                    .unwrap_or(speaker)
+            });
+            if label == previous.as_deref() {
+                segment["speaker"] = Value::Null;
+            } else {
+                segment["speaker"] = json!(label);
+            }
+            previous = label.map(str::to_owned);
+            segment
+        })
+        .collect()
+}
+
+fn transcript_text(segments: &[Value]) -> String {
+    segments
+        .iter()
+        .filter_map(|segment| {
+            let text = segment["text"].as_str()?;
+            Some(match segment["speaker"].as_str() {
+                Some(speaker) => format!("{speaker}: {text}"),
+                None => text.to_owned(),
+            })
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 #[component]
 pub fn Transcription(ui: Ui) -> impl IntoView {
@@ -13,6 +55,9 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
     let result = RwSignal::new(Value::Null);
     let error = RwSignal::new(String::new());
     let saved = RwSignal::new(false);
+    let names = RwSignal::new(BTreeMap::<String, String>::new());
+    let display = move || named_segments(&result.get(), &names.get());
+    let display_snapshot = move || named_segments(&result.get_untracked(), &names.get_untracked());
     Effect::new(move |_| {
         let _ = ui.generation.get();
         pending.set(false);
@@ -20,6 +65,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         result.set(Value::Null);
         error.set(String::new());
         saved.set(false);
+        names.set(BTreeMap::new());
     });
     let start = move |_| {
         if ui.busy.get_untracked() {
@@ -32,6 +78,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         result.set(Value::Null);
         error.set(String::new());
         saved.set(false);
+        names.set(BTreeMap::new());
         let options = json!({"model":model.get_untracked(),"language":language.get_untracked(),
             "translate":translate.get_untracked(),"diarize":diarize.get_untracked(),
             "speakers":speakers.get_untracked().parse::<u8>().unwrap_or_default()});
@@ -68,7 +115,7 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
             return;
         }
         let data = result.get_untracked();
-        let text = data["text"].as_str().unwrap_or_default().to_owned();
+        let text = transcript_text(&display_snapshot());
         if text.is_empty() {
             return;
         }
@@ -149,12 +196,37 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                         </Show>
                         <Show when=move||result.get()["text"].as_str().is_some_and(|text| !text.is_empty()) fallback=move||view!{<p role="status">{if german(){"Keine Sprache erkannt."}else{"No speech detected."}}</p>}>
                             <div class="transcription__actions">
-                                <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"copy_text","text":result.get_untracked()["text"]}))>{move||if german(){"Kopieren"}else{"Copy"}}</button>
-                                {["txt","srt","vtt"].into_iter().map(|format|view!{<button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"export_transcript","format":format,"segments":result.get_untracked()["segments"]}))>{format.to_ascii_uppercase()}</button>}).collect_view()}
+                                <button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"copy_text","text":transcript_text(&display_snapshot())}))>{move||if german(){"Kopieren"}else{"Copy"}}</button>
+                                {["txt","srt","vtt"].into_iter().map(|format|view!{<button class="transcription__btn" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"export_transcript","format":format,"segments":display_snapshot()}))>{format.to_ascii_uppercase()}</button>}).collect_view()}
                                 <button class="transcription__btn" disabled=move||ui.busy.get()||saved.get()||ui.status.get()["workspace"].is_null() on:click=save>{move||match (german(),saved.get()){(true,true)=>"Gespeichert",(false,true)=>"Saved",(true,false)=>"In Bibliothek speichern",(false,false)=>"Save to library"}}</button>
                             </div>
+                            {move||{
+                                let originals = result.get()["segments"].as_array().into_iter().flatten()
+                                    .filter_map(|segment|segment["speaker"].as_str().map(str::to_owned))
+                                    .collect::<BTreeSet<_>>();
+                                (!originals.is_empty()).then(||view!{
+                                    <fieldset class="transcription__speaker-fieldset" disabled=move||ui.busy.get()>
+                                        <legend>{move||if german(){"Sprechende benennen"}else{"Speaker names"}}</legend>
+                                        <div class="transcription__speakers-edit">
+                                            {originals.into_iter().map(|speaker|{
+                                                let initial = speaker.clone();
+                                                let key = speaker.clone();
+                                                view!{
+                                                    <input class="transcription__speaker-input" aria-label=speaker.clone()
+                                                        placeholder=speaker.clone() maxlength="20"
+                                                        prop:value=move||names.with(|map|map.get(&initial).cloned().unwrap_or_else(||initial.clone()))
+                                                        on:input=move|event|{
+                                                            names.update(|map| { map.insert(key.clone(),event_target_value(&event)); });
+                                                            saved.set(false);
+                                                        }/>
+                                                }
+                                            }).collect_view()}
+                                        </div>
+                                    </fieldset>
+                                })
+                            }}
                             <ol class="transcription__segments">
-                                {move||result.get()["segments"].as_array().cloned().unwrap_or_default().into_iter().map(|segment|view!{
+                                {move||display().into_iter().map(|segment|view!{
                                     <li><time>{format!("{:.1} s",segment["start"].as_f64().unwrap_or_default())}</time>
                                         <span><strong>{segment["speaker"].as_str().map(|speaker|format!("{speaker}: ")).unwrap_or_default()}</strong>
                                         {segment["text"].as_str().unwrap_or_default().to_owned()}</span></li>

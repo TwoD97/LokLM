@@ -14,14 +14,35 @@ fn response_language_follows_forced_answer_language_then_ui_locale() {
         (json!({}), Language::De),
         (json!({"basic":{"language":"en"}}), Language::En),
         (json!({"basic":{"language":"de"}}), Language::De),
-        (json!({"basic":{"language":"en","answerLanguage":"auto"}}), Language::En),
-        (json!({"basic":{"language":"de","answerLanguage":"auto"}}), Language::De),
-        (json!({"basic":{"language":"de","answerLanguage":"en"}}), Language::En),
-        (json!({"basic":{"language":"en","answerLanguage":"de"}}), Language::De),
+        (
+            json!({"basic":{"language":"en","answerLanguage":"auto"}}),
+            Language::En,
+        ),
+        (
+            json!({"basic":{"language":"de","answerLanguage":"auto"}}),
+            Language::De,
+        ),
+        (
+            json!({"basic":{"language":"de","answerLanguage":"en"}}),
+            Language::En,
+        ),
+        (
+            json!({"basic":{"language":"en","answerLanguage":"de"}}),
+            Language::De,
+        ),
         // Unsupported or malformed values fall back exactly like the organizer locale.
-        (json!({"basic":{"language":"fr","answerLanguage":"fr"}}), Language::De),
-        (json!({"basic":{"language":"en","answerLanguage":"EN"}}), Language::En),
-        (json!({"basic":{"language":"en","answerLanguage":true}}), Language::En),
+        (
+            json!({"basic":{"language":"fr","answerLanguage":"fr"}}),
+            Language::De,
+        ),
+        (
+            json!({"basic":{"language":"en","answerLanguage":"EN"}}),
+            Language::En,
+        ),
+        (
+            json!({"basic":{"language":"en","answerLanguage":true}}),
+            Language::En,
+        ),
     ];
     for (settings, expected) in cases {
         vault.body["kv"]["user.settings"] = json!(settings.to_string());
@@ -29,7 +50,10 @@ fn response_language_follows_forced_answer_language_then_ui_locale() {
     }
     vault.body["kv"]["user.settings"] = json!("not-json");
     assert_eq!(vault.response_language(), Language::De);
-    vault.body["kv"].as_object_mut().unwrap().remove("user.settings");
+    vault.body["kv"]
+        .as_object_mut()
+        .unwrap()
+        .remove("user.settings");
     assert_eq!(vault.response_language(), Language::De);
 }
 
@@ -44,7 +68,7 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         b"synthetic recovery phrase for settings fixture",
     )
     .unwrap();
-    vault.body["kv"]["user.settings"]=json!(json!({"basic":{"theme":"dark","language":"de"},"advanced":{"unknown":"SYNTHETIC-PRIVATE-SENTINEL"},"security":{"autoLockMinutes":5,"future":true}}).to_string());
+    vault.body["kv"]["user.settings"]=json!(json!({"basic":{"theme":"dark","language":"de","modules":{"futureModule":false}},"advanced":{"unknown":"SYNTHETIC-PRIVATE-SENTINEL"},"security":{"autoLockMinutes":5,"future":true}}).to_string());
     vault.body["kv"]["unrelated"] = json!("untouched");
     vault.persist(&path).unwrap();
     let sessions = Sessions::default();
@@ -80,6 +104,8 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         language: "en".into(),
         answer_language: Some("de".into()),
         week_starts_on: Some(0),
+        start_view: Some("chat".into()),
+        modules: Some([("calendar".into(), false)].into()),
     };
     let before = vault.body.clone();
     std::fs::write(root.path().join("blocked"), b"synthetic blocker").unwrap();
@@ -94,12 +120,16 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         .unwrap();
     let reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.desktop_settings().unwrap(), settings);
-    assert_eq!(reopened.response_language_for_query("The library opens on Tuesday."), Language::De);
+    assert_eq!(
+        reopened.response_language_for_query("The library opens on Tuesday."),
+        Language::De
+    );
     assert_eq!(reopened.organizer_preferences().week_starts_on, 0);
     let saved: Value =
         serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
     assert_eq!(saved["basic"]["language"], "en");
     assert_eq!(saved["security"]["future"], true);
+    assert_eq!(saved["basic"]["modules"]["futureModule"], false);
     assert_eq!(saved["advanced"]["unknown"], "SYNTHETIC-PRIVATE-SENTINEL");
     assert_eq!(reopened.body["kv"]["unrelated"], "untouched");
     let bytes = std::fs::read(&path).unwrap();

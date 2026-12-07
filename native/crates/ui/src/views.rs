@@ -32,9 +32,20 @@ fn Icon(kind: &'static str) -> impl IntoView {
     view! {<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=path/></svg>}
 }
 
+const VIEW_NAMES: [&str; 9] = ["Library", "Chat", "Notes", "Calendar", "Todos", "Writing", "Translation", "Quiz", "Transcription"];
+
+fn module_visible(settings: &Value, name: &str) -> bool {
+    matches!(name, "Library" | "Chat") || settings["modules"][name.to_ascii_lowercase()] != false
+}
+
 #[component]
 pub fn Desktop(ui: Ui) -> impl IntoView {
-    let tab = RwSignal::new("Library");
+    let initial = ui.status.get_untracked();
+    let preferences = &initial["settings"];
+    let tab = RwSignal::new(VIEW_NAMES.into_iter().find(|name| {
+        preferences["startView"].as_str().is_some_and(|start| name.eq_ignore_ascii_case(start))
+            && module_visible(preferences, name)
+    }).unwrap_or("Library"));
     let expanded = RwSignal::new(true);
     let settings = RwSignal::new(false);
     let workspace_name = RwSignal::new(String::new());
@@ -50,6 +61,10 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
     };
     Effect::new(move |_| {
         let status = ui.status.get();
+        if !module_visible(&status["settings"], tab.get_untracked()) {
+            ui.close_document();
+            tab.set("Library");
+        }
         let theme = status["settings"]["theme"].as_str().unwrap_or("system");
         if let Some(window) = web_sys::window()
             && let Some(document) = window.document()
@@ -71,7 +86,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <aside class="app-shell__sidebar">
                 <div class="sidebar__top"><Show when=move||expanded.get()><span class="sidebar__brand">"LokLM"</span></Show><button class="sidebar__toggle" aria-label="Toggle sidebar" on:click=move|_|expanded.update(|v|*v= !*v)><Icon kind="Sidebar"/></button></div>
                 <nav class="sidebar__rail" aria-label="Main navigation">
-                    {["Library","Chat","Notes","Calendar","Todos","Writing","Translation","Quiz","Transcription"].into_iter().map(|name|view!{<button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button>}).collect_view()}
+                    {VIEW_NAMES.into_iter().map(|name|view!{<Show when=move||module_visible(&ui.status.get()["settings"], name)><button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=name title=name on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{name}</span></Show></button></Show>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
@@ -439,6 +454,8 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let answer_language = RwSignal::new("auto".to_string());
     let week_starts_on = RwSignal::new("1".to_string());
     let section = RwSignal::new("General");
+    let start_view = RwSignal::new("library".to_owned());
+    let modules = RwSignal::new(Value::Null);
     Effect::new(move |_| {
         let shown = open.get();
         if let Some(element) = dialog.get() {
@@ -447,6 +464,8 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 let s = ui.status.get_untracked();
                 theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
                 language.set(translation::language(ui).into());
+                start_view.set(s["settings"]["startView"].as_str().unwrap_or("library").into());
+                modules.set(s["settings"]["modules"].as_object().cloned().map(Value::Object).unwrap_or_else(||json!({})));
                 answer_language.set(s["settings"]["answerLanguage"].as_str().unwrap_or("auto").into());
                 week_starts_on.set(s["settings"]["weekStartsOn"].as_u64().unwrap_or(1).to_string());
                 minutes.set(
@@ -462,17 +481,36 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
         }
     });
     view! {<dialog node_ref=dialog class="settings-modal native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header class="settings-modal__header"><div><h2>"Settings"</h2><p>"Your preferences, stored privately on this device."</p></div><button class="settings-modal__close" aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
-        <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
+        <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"Modules"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
         <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select>
             <label for="ui-language">"Language"</label><select id="ui-language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="de">"Deutsch"</option><option value="en">"English"</option></select><p class="muted">"Applies to supported views, including Writing, Translation and the chat translation panel."</p>
             <label for="default-answer-language">"Default answer language"</label><select id="default-answer-language" prop:value=move||answer_language.get() on:change=move|e|answer_language.set(event_target_value(&e))><option value="auto">"Automatic"</option><option value="de">"Deutsch"</option><option value="en">"English"</option></select>
             <label for="week-start">"Start of week"</label><select id="week-start" prop:value=move||week_starts_on.get() on:change=move|e|week_starts_on.set(event_target_value(&e))><option value="1">"Monday"</option><option value="0">"Sunday"</option></select></div>
+        <div hidden=move||section.get()!="Modules">
+            <div class="preferences-heading"><h3>"Modules"</h3></div>
+            <label for="startup-view">"Start view"</label>
+            <select id="startup-view" prop:value=move||start_view.get() on:change=move|event|start_view.set(event_target_value(&event))>
+                {VIEW_NAMES.into_iter().map(|name|view!{<option value=name.to_ascii_lowercase()>{name}</option>}).collect_view()}
+            </select>
+            <fieldset>
+                <legend>"Visible tools"</legend>
+                {VIEW_NAMES.into_iter().skip(2).map(|name|{
+                    let key = name.to_ascii_lowercase();
+                    let read = key.clone();
+                    view!{<label class="settings-row">
+                        <input type="checkbox" prop:checked=move||modules.with(|m|m[&read] != false)
+                            on:change=move|event|modules.update(|m|m[&key]=json!(event_target_checked(&event))) />
+                        {name}
+                    </label>}
+                }).collect_view()}
+            </fieldset>
+        </div>
         <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select>
             <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
             <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
             <Show when=move||ui.status.get()["models"]["generator"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
             <Show when=move||ui.status.get()["models"]["generator"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
-        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked(),"answerLanguage":answer_language.get_untracked(),"weekStartsOn":week_starts_on.get_untracked().parse::<u8>().unwrap_or(1)}}))>"Save settings"</button></Show>
+        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked(),"answerLanguage":answer_language.get_untracked(),"weekStartsOn":week_starts_on.get_untracked().parse::<u8>().unwrap_or(1),"startView":start_view.get_untracked(),"modules":modules.get_untracked()}}))>"Save settings"</button></Show>
         <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
         <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
         </div></div>

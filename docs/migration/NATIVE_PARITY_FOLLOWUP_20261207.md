@@ -39,3 +39,21 @@ The generated fixture SHA-256 digests are 62efbfc45cfdf80f637a24319c6e0e5162c671
 The active, unlocked workspace checks connected folders every ten seconds while the app is idle. It compares a fingerprint of eligible files and runs the same reconciliation as Sync now when the paths, sizes or timestamps change. The normal desktop test created and edited a watched file from outside the app and opened the updated passage without pressing Sync now. The manual path still covers missing and restored files. Connection metadata persists after restart, and disconnect preserves the actual source. This implementation uses metadata polling for the current workspace. Files modified with identical size and a preserved modification time still require Sync now. Codebase-specific scan policies remain open.
 
 The final CPU rerun covered scoped conversation regeneration, autosync, image and scanned PDF OCR, two-voice transcription, export, settings, and restart. The core suite passed 102 tests with one ignored. Run the existing desktop harness with LOKLM_AUTO_SYNC=1 and the other fixture variables above to reproduce the additional phases. See the [final CPU receipt](evidence/native-parity-20261207/cpu-final-workflows.json) and [automatic folder reconciliation](evidence/native-parity-20261207/folder-sync-automatic.png).
+
+## CUDA handoff and remaining acceptance
+
+The automatic-sync candidate built from c84a0f913f35423ff5d4c174dd610f0e087d265f with Rust 1.95.0 and CUDA 13.3 for 120a-real. C:\nic\cuda-autosync\loklm-native.exe has SHA-256 904135c39cce3b9a5e5c5c9440561e4d019e411019146363e3909c0045aa0cad. The local C:\nic\cuda-autosync\result.json manifest has SHA-256 bb7e4ab3d8ed5919a9f961dcb7a1a0b0856e0a996d0213b621c5f15a8731fc60. The original C:\nic\cuda\loklm-native.exe baseline still has SHA-256 17450f37e66fa2b0f9dfb29ce23e98c058f8847c0137dad25282e705b586313a. The CUDA slot remains reserved, so these checks cover compilation, staging and the Quiz supervisor plan.
+
+After GPU release, update registryIndex in C:\nic\cuda-models.json to the assigned CUDA index and run the actual desktop harness.
+
+```powershell
+node native/scripts/native-integration.mjs C:\nic\cuda-autosync\loklm-native.exe C:\nic\cuda-autosync-ui ..\loklm-rust-release\node_modules\@playwright\test\index.mjs C:\nic\cuda-models.json
+```
+
+The CUDA phase uses the physical model selection dialogs, builds the embedding index, checks a cited answer, checks the Writing and Translation fixtures, and checks standalone summaries and their cache after restart. Run the separate Quiz supervisor from the compiled source commit using the manifest SHA above, C:\nic\quiz-seed and the owner-assigned registry index. Preserve the existing Quiz deck language policy and compare generated English and German choices against their fixture evidence.
+
+The remaining items include real-model retrieval and generation, advanced provider settings, broader locale coverage, codebase folder policies, legacy vault conversion, embedded DOCX-image OCR, speech capture and queuing, installer provisioning and platform-specific acceptance. The v6 fixture copy and Windows runtime prerequisites above cover the tested paths.
+
+## Module preferences and speaker names
+
+The Modules settings page now reads and writes the original basic.modules and basic.startView keys in the encrypted vault, preserving unknown module entries. The normal desktop fixture hid the active Calendar, verified fallback to Library, restarted into the selected Chat start view, and showed the existing Calendar event after re-enabling Calendar. The transcription fixture renamed a diarized speaker and verified the name in the on-screen transcript, exported SRT and saved text reopened after restart. Consecutive segments from the same speaker share a visible label, as in the original app. See the [normal CPU desktop receipt](evidence/native-parity-20261207/cpu-module-transcript-workflows.json), [module settings](evidence/native-parity-20261207/settings-module-visibility.png) and [speaker editor](evidence/native-parity-20261207/speech-renamed-speaker.png).

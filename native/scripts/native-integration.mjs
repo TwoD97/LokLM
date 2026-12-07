@@ -107,7 +107,8 @@ async function launch(name) {
   await label('Password').fill(credentials.password)
   await click('Unlock')
   await label('Workspace').selectOption(String(credentials.workspaceId))
-  await expect(page.locator('.library__table tbody tr').first()).toBeVisible()
+  if (name === 'navigation-restart') await expect(button('Chat')).toHaveAttribute('aria-current', 'page')
+  else await expect(page.locator('.library__table tbody tr').first()).toBeVisible()
 }
 
 async function stop() {
@@ -134,9 +135,15 @@ async function checkLayout(width, height) {
 }
 
 async function exerciseCuda() {
+  const selection = process.env.LOKLM_CUDA_WORKFLOW
+  assert(!selection || ['retrieval', 'writing', 'translation', 'summary'].includes(selection),
+    'LOKLM_CUDA_WORKFLOW must name retrieval, writing, translation or summary')
+  const runs = workflow => !selection || selection === workflow
+  const retrieval = runs('retrieval') && Boolean(models.embedding)
   const registryIndex = models.registryIndex
   assert(Number.isSafeInteger(registryIndex) && registryIndex >= 0)
   assert.equal(Boolean(models.embedding), Boolean(models.reranker), 'Supply both retrieval models for a cited answer')
+  assert(selection !== 'retrieval' || retrieval, 'Retrieval needs the embedding and reranker pins')
   await click('Settings')
   await click('System')
   await click('Find GPUs')
@@ -146,19 +153,19 @@ async function exerciseCuda() {
     ['embedding', 'Load BGE-M3', 'bge-m3-Q4_K_M.gguf'],
     ['reranker', 'Load BGE reranker', 'bge-reranker-v2-m3-Q4_K_M.gguf'],
   ]) {
-    if (kind !== 'generator' && !models[kind]) continue
+    if (kind !== 'generator' && !retrieval) continue
     const model = resolve(models[kind])
     await click(buttonName)
     await pickFile('Select ' + filename, model)
     await expect(page.getByText(new RegExp('^' + kind + ': Model loaded on '))).toBeVisible({ timeout: 120000 })
     modelReceipts[kind] = (await invoke({ action: 'status' })).gpu.loaded[kind]
   }
-  if (models.embedding) {
+  if (retrieval) {
     await click('Index workspace')
     await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('status')).toContainText('Indexed', { timeout: 120000 })
   }
   await page.keyboard.press('Escape')
-  if (models.embedding) {
+  if (retrieval) {
     await click('Chat')
     await label('Message').fill('What color is stated in the replacement fixture?')
     await click('Send')
@@ -175,29 +182,35 @@ async function exerciseCuda() {
   }
 
   const input = 'Please meet me in Berlin at 10:30 for project ALPHA-47.'
-  await click('Writing')
-  await label(writing.en['writing.sourceLabel']).fill(input)
-  await page.getByRole('tab', { name: writing.en['writing.mode.formal'], exact: true }).click()
-  await click(writing.en['writing.rewrite'])
-  const rewrite = page.locator('.writing-view__output')
-  await expect(rewrite).toContainText('ALPHA-47', { timeout: 180000 })
-  await expect(rewrite).toContainText('Berlin')
-  await expect(rewrite).toContainText('10:30')
-  modelReceipts.writing = await rewrite.innerText()
-  await screenshot('cuda-writing')
+  if (runs('writing')) {
+    await click('Writing')
+    await label(writing.en['writing.sourceLabel']).fill(input)
+    await page.getByRole('tab', { name: writing.en['writing.mode.formal'], exact: true }).click()
+    await click(writing.en['writing.rewrite'])
+    const rewrite = page.locator('.writing-view__output')
+    await expect(rewrite).toContainText('ALPHA-47', { timeout: 180000 })
+    await expect(rewrite).toContainText('Berlin')
+    await expect(rewrite).toContainText('10:30')
+    modelReceipts.writing = await rewrite.innerText()
+    await screenshot('cuda-writing')
+    phases.push('real GPU Writing with fixture identifier, place and time checks')
+  }
 
-  await click('Translation')
-  await page.getByRole('textbox', { name: 'Source text', exact: true }).fill(input)
-  await page.locator('.translation-view__controls select').selectOption('de')
-  await click('Translate')
-  const translation = page.locator('.translation-view__output')
-  await expect(translation).toContainText('ALPHA-47', { timeout: 180000 })
-  await expect(translation).toContainText('Berlin')
-  await expect(translation).toContainText('10:30')
-  modelReceipts.translation = await translation.innerText()
-  await screenshot('cuda-translation')
-  phases.push('real GPU Writing and EN-to-DE Translation with fixture identifier, place and time checks')
-  if (!baseline) {
+  if (runs('translation')) {
+    await click('Translation')
+    await page.getByRole('textbox', { name: 'Source text', exact: true }).fill(input)
+    await page.locator('.translation-view__controls select').selectOption('de')
+    await click('Translate')
+    const translation = page.locator('.translation-view__output')
+    await expect(translation).toContainText('ALPHA-47', { timeout: 180000 })
+    await expect(translation).toContainText('Berlin')
+    await expect(translation).toContainText('10:30')
+    modelReceipts.translation = await translation.innerText()
+    await screenshot('cuda-translation')
+    phases.push('real GPU EN-to-DE Translation with fixture identifier, place and time checks')
+  }
+
+  if (!baseline && runs('summary')) {
     const openSummary = async () => {
       await click('Library')
       await page.getByRole('row').filter({ has: button('replacement-fixture.md') })
@@ -451,11 +464,17 @@ try {
     await expect(transcript).toContainText('Speaker 1:')
     await expect(transcript).toContainText('Speaker 2:')
     await screenshot('speech-transcript-diarized')
+    if (process.env.LOKLM_SPEAKER_NAMES) {
+      await label('Speaker 1').fill('Station host')
+      await expect(transcript).toContainText('Station host:')
+      await expect(transcript).not.toContainText('Speaker 1:')
+      await screenshot('speech-renamed-speaker')
+    }
     const subtitles = join(output, 'transcript.srt')
     await click('SRT')
     await pickFile('Export transcript', subtitles)
     await expect.poll(async () => readFile(subtitles, 'utf8').catch(() => '')).toContain(' --> ')
-    assert.match(await readFile(subtitles, 'utf8'), /Speaker [12]:.*train/i)
+    assert.match(await readFile(subtitles, 'utf8'), process.env.LOKLM_SPEAKER_NAMES ? /Station host:.*train/i : /Speaker [12]:.*train/i)
     await click('Save to library')
     await expect(button('Saved')).toBeDisabled()
     await click('Library')
@@ -507,8 +526,10 @@ try {
   if (savedTranscript) {
     await click(savedTranscript)
     await expect(reader()).toContainText(/blue train/i)
+    if (process.env.LOKLM_SPEAKER_NAMES) await expect(reader()).toContainText('Station host:')
     await click('Close source')
     phases.push('saved transcript available after restart')
+    if (process.env.LOKLM_SPEAKER_NAMES) phases.push('speaker alias applied on screen, in SRT and in the saved transcript')
   }
   if (libraryParity) {
     await label('Show folder').selectOption({ label: 'Course / Notes' })
@@ -562,6 +583,35 @@ try {
   assert(organizer.events.some(event => event.title === 'Integrated fixture event'))
   phases.push('encrypted locale and organizer persistence after clean restart, ephemeral Writing draft')
   if (models) await exerciseCuda()
+  if (process.env.LOKLM_MODULE_PREFS) {
+    await click('Calendar')
+    await click('Settings')
+    await click('Modules')
+    const modal = page.getByRole('dialog', { name: 'Settings' })
+    await modal.getByRole('checkbox', { name: 'Calendar' }).uncheck()
+    await label('Start view').selectOption({ label: 'Chat' })
+    await click('Save settings')
+    await expect(modal.getByRole('status')).toContainText('Settings saved')
+    await screenshot('settings-module-visibility')
+    await page.keyboard.press('Escape')
+    await expect(button('Calendar')).toHaveCount(0)
+    await expect(button('Library')).toHaveAttribute('aria-current', 'page')
+    await stop()
+    await launch('navigation-restart')
+    await expect(button('Calendar')).toHaveCount(0)
+    await expect(button('Chat')).toHaveAttribute('aria-current', 'page')
+    await click('Settings')
+    await click('Modules')
+    await expect(label('Start view')).toHaveValue('chat')
+    const reopened = page.getByRole('dialog', { name: 'Settings' })
+    await reopened.getByRole('checkbox', { name: 'Calendar' }).check()
+    await click('Save settings')
+    await expect(reopened.getByRole('status')).toContainText('Settings saved')
+    await page.keyboard.press('Escape')
+    await click('Calendar')
+    await expect(page.locator('.organizer__event').filter({ hasText: 'Integrated fixture event' })).toBeVisible()
+    phases.push('module visibility and start view persist across restart, and hiding preserves calendar data')
+  }
   await stop()
   assert.deepEqual(await readFile(join(original, 'loklm.vault')), await readFile(join(fixture, 'original-v6.vault')))
   assert.deepEqual(await readFile(join(workspace, 'meta.db')), await readFile(join(fixture, 'original-meta.db')))

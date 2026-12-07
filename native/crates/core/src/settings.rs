@@ -3,7 +3,20 @@
 use crate::{Error, Result, qa::Language, session::Ticket, vault::Vault};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::path::Path;
+use std::{collections::BTreeMap, path::Path};
+
+const OPTIONAL_MODULES: [&str; 7] = [
+    "notes",
+    "calendar",
+    "todos",
+    "writing",
+    "translation",
+    "quiz",
+    "transcription",
+];
+fn can_start(view: &str) -> bool {
+    matches!(view, "library" | "chat") || OPTIONAL_MODULES.contains(&view)
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -19,6 +32,10 @@ pub struct DesktopSettings {
     pub answer_language: Option<String>,
     #[serde(default)]
     pub week_starts_on: Option<u8>,
+    #[serde(default)]
+    pub start_view: Option<String>,
+    #[serde(default)]
+    pub modules: Option<BTreeMap<String, bool>>,
 }
 fn default_language() -> String {
     "de".into()
@@ -37,6 +54,8 @@ impl Default for DesktopSettings {
             language: default_language(),
             answer_language: None,
             week_starts_on: None,
+            start_view: None,
+            modules: None,
         }
     }
 }
@@ -84,7 +103,11 @@ impl Vault {
     }
 
     fn ui_language(settings: &Value) -> Language {
-        if settings["basic"]["language"] == "en" { Language::En } else { Language::De }
+        if settings["basic"]["language"] == "en" {
+            Language::En
+        } else {
+            Language::De
+        }
     }
     fn settings_object(&self) -> Result<Value> {
         match self.body["kv"].get("user.settings") {
@@ -117,10 +140,31 @@ impl Vault {
         if value["basic"]["language"] == "en" {
             settings.language = "en".into();
         }
-        settings.answer_language = value["basic"]["answerLanguage"].as_str()
-            .filter(|value| matches!(*value, "auto" | "en" | "de")).map(str::to_owned);
-        settings.week_starts_on = value["basic"]["weekStartsOn"].as_u64()
-            .filter(|day| *day <= 1).map(|day| day as u8);
+        settings.answer_language = value["basic"]["answerLanguage"]
+            .as_str()
+            .filter(|value| matches!(*value, "auto" | "en" | "de"))
+            .map(str::to_owned);
+        settings.week_starts_on = value["basic"]["weekStartsOn"]
+            .as_u64()
+            .filter(|day| *day <= 1)
+            .map(|day| day as u8);
+        settings.start_view = value["basic"]["startView"]
+            .as_str()
+            .filter(|view| can_start(view))
+            .map(str::to_owned);
+        if let Some(modules) = value["basic"]["modules"].as_object() {
+            settings.modules = Some(
+                OPTIONAL_MODULES
+                    .into_iter()
+                    .filter_map(|module| {
+                        modules
+                            .get(module)?
+                            .as_bool()
+                            .map(|visible| (module.to_owned(), visible))
+                    })
+                    .collect(),
+            );
+        }
         Ok(settings)
     }
     pub fn save_desktop_settings(
@@ -133,8 +177,20 @@ impl Vault {
         if !matches!(settings.theme.as_str(), "system" | "light" | "dark")
             || !matches!(settings.auto_lock_minutes, 0 | 5 | 15 | 60)
             || !matches!(settings.language.as_str(), "de" | "en")
-            || settings.answer_language.as_deref().is_some_and(|value| !matches!(value, "auto" | "de" | "en"))
+            || settings
+                .answer_language
+                .as_deref()
+                .is_some_and(|value| !matches!(value, "auto" | "de" | "en"))
             || settings.week_starts_on.is_some_and(|day| day > 1)
+            || settings
+                .start_view
+                .as_deref()
+                .is_some_and(|view| !can_start(view))
+            || settings.modules.as_ref().is_some_and(|modules| {
+                modules
+                    .keys()
+                    .any(|key| !OPTIONAL_MODULES.contains(&key.as_str()))
+            })
         {
             return Err(Error::Invalid("Unsupported desktop setting".into()));
         }
@@ -154,6 +210,20 @@ impl Vault {
         }
         if let Some(day) = settings.week_starts_on {
             value["basic"]["weekStartsOn"] = json!(day);
+        }
+        if let Some(view) = &settings.start_view {
+            value["basic"]["startView"] = json!(view);
+        }
+        if let Some(modules) = settings.modules.as_ref().filter(|modules| !modules.is_empty()) {
+            if value["basic"].get("modules").is_none() {
+                value["basic"]["modules"] = json!({});
+            }
+            let stored = value["basic"]["modules"]
+                .as_object_mut()
+                .ok_or_else(|| Error::Invalid("Unsupported modules setting".into()))?;
+            for (module, visible) in modules {
+                stored.insert(module.clone(), json!(visible));
+            }
         }
         value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
         let old = self.body["kv"]
