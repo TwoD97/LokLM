@@ -273,7 +273,7 @@ async function exerciseCuda() {
         }
         if (mode === 'concise' && text.trim().length >= source.length) writingFindings.push(locale + ' concise did not shorten the source')
         if (locale === 'de' && /\b(Sie|Ihnen|Ihrerseits)\b/.test(text)) writingFindings.push(locale + ' ' + mode + ' changed informal register')
-        if (mode === 'expand' && /Fortschritte|Herausforderungen|Maßnahmen|Entscheidungen|Diskussionen|vorliegen sind/i.test(text)) {
+        if (mode === 'expand' && /Fortschritte|Herausforderungen|Maßnahmen|Entscheidungen|Diskussionen|vorliegen sind|unerlässlich|offene[nr]? Punkte|sorgfältige Vorbereitung|aktives Mitwirken/i.test(text)) {
           writingFindings.push('German expand repeated unsupported report details or the prior grammar defect')
         }
         if (mode === 'expand' && text.trim().length <= source.length) writingFindings.push('German expand did not expand the source')

@@ -1,0 +1,20 @@
+[
+  {
+    "lane": "en",
+    "count": 6,
+    "exact_question_content_match_to_verified_r11": true,
+    "sha256": "c7eaa46c82fc6abc79e3089c96d6fde947282733adcaa618ec98c64e73ce7cb7"
+  },
+  {
+    "lane": "de",
+    "count": 2,
+    "exact_question_content_match_to_verified_r11": true,
+    "sha256": "de9dcdf30d12327a4967de130610cf7ef80ca8210d8f24e6924044f462f3f0fb"
+  },
+  {
+    "lane": "en-to-de",
+    "count": 2,
+    "exact_question_content_match_to_verified_r11": true,
+    "sha256": "8cc7b37ba2ce4a896357ec9beb456eeb4f376d2cc5b94c0382d55546756f61e6"
+  }
+]

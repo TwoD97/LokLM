@@ -1,0 +1,516 @@
+{
+  "sha256": "f8940a82ef0467e8ac049691c415f87d39f8d68b8a2621c68b35e655cbcfdbe6",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "normal app confirms the assigned CUDA registry index resolves to RTX 5090",
+    "real CUDA generation, embeddings, reranker load and cited replacement answer",
+    "real GPU Writing with fixture identifier, place and time checks",
+    "Writing EN/DE quality fixtures after a live German chat turn",
+    "real GPU EN-to-DE Translation with fixture identifier, place and time checks",
+    "real GPU document summary and cached text after restart without a loaded model"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 38404,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\r11-gpu-desktop-r4\\original\\loklm.vault",
+      "dialog": 4654800,
+      "filename_control": 17239668,
+      "open_control": 4263572,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38404,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\r11-gpu-desktop-r4\\original\\loklm.vault",
+      "dialog": 11667398,
+      "filename_control": 7540224,
+      "open_control": 7538686,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38404,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\r11-gpu-desktop-r4\\integrated-fixture.md",
+      "dialog": 7342126,
+      "filename_control": 6360498,
+      "open_control": 4785872,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 38404,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\r11-gpu-desktop-r4\\replacement-fixture.md",
+      "dialog": 7931838,
+      "filename_control": 30671818,
+      "open_control": 5705168,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31936,
+      "title": "Select Qwen3.5-4B-Q4_K_M.gguf",
+      "selected_path": "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+      "dialog": 8720670,
+      "filename_control": 4459310,
+      "open_control": 5573444,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31936,
+      "title": "Select bge-m3-Q4_K_M.gguf",
+      "selected_path": "C:\\nic\\models\\bge-m3-Q4_K_M.gguf",
+      "dialog": 4983982,
+      "filename_control": 3674482,
+      "open_control": 4524846,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31936,
+      "title": "Select bge-reranker-v2-m3-Q4_K_M.gguf",
+      "selected_path": "C:\\nic\\models\\bge-reranker-v2-m3-Q4_K_M.gguf",
+      "dialog": 12519124,
+      "filename_control": 13242388,
+      "open_control": 6162432,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {
+    "device": {
+      "description": "NVIDIA GeForce RTX 5090",
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "free_bytes": 32496418816,
+      "hardware_id": "0000:01:00.0",
+      "integrated": false,
+      "memory_is_reserved": false,
+      "name": "CUDA0",
+      "total_bytes": 34162343936
+    },
+    "admission": [
+      {
+        "free": 11258,
+        "utilization": 44,
+        "darner": true,
+        "time": "2026-12-07T17:45:46.025Z"
+      },
+      {
+        "free": 11187,
+        "utilization": 43,
+        "darner": true,
+        "time": "2026-12-07T17:45:48.146Z"
+      },
+      {
+        "free": 11186,
+        "utilization": 31,
+        "darner": true,
+        "time": "2026-12-07T17:45:50.252Z"
+      },
+      {
+        "free": 11186,
+        "utilization": 35,
+        "darner": true,
+        "time": "2026-12-07T17:45:52.363Z"
+      },
+      {
+        "free": 11180,
+        "utilization": 34,
+        "darner": true,
+        "time": "2026-12-07T17:45:54.495Z"
+      },
+      {
+        "free": 11092,
+        "utilization": 19,
+        "darner": true,
+        "time": "2026-12-07T17:45:56.613Z"
+      },
+      {
+        "free": 11105,
+        "utilization": 37,
+        "darner": true,
+        "time": "2026-12-07T17:45:58.736Z"
+      },
+      {
+        "free": 10993,
+        "utilization": 31,
+        "darner": true,
+        "time": "2026-12-07T17:46:00.847Z"
+      },
+      {
+        "free": 10866,
+        "utilization": 26,
+        "darner": true,
+        "time": "2026-12-07T17:46:02.966Z"
+      },
+      {
+        "free": 10850,
+        "utilization": 36,
+        "darner": true,
+        "time": "2026-12-07T17:46:05.073Z"
+      },
+      {
+        "free": 10869,
+        "utilization": 32,
+        "darner": true,
+        "time": "2026-12-07T17:46:07.183Z"
+      },
+      {
+        "free": 10883,
+        "utilization": 37,
+        "darner": true,
+        "time": "2026-12-07T17:46:09.291Z"
+      },
+      {
+        "free": 10876,
+        "utilization": 31,
+        "darner": true,
+        "time": "2026-12-07T17:46:11.396Z"
+      },
+      {
+        "free": 10874,
+        "utilization": 44,
+        "darner": true,
+        "time": "2026-12-07T17:46:13.487Z"
+      },
+      {
+        "free": 10815,
+        "utilization": 35,
+        "darner": true,
+        "time": "2026-12-07T17:46:15.596Z"
+      },
+      {
+        "free": 10829,
+        "utilization": 51,
+        "darner": true,
+        "time": "2026-12-07T17:46:17.705Z"
+      },
+      {
+        "free": 10804,
+        "utilization": 47,
+        "darner": true,
+        "time": "2026-12-07T17:46:19.812Z"
+      },
+      {
+        "free": 10789,
+        "utilization": 42,
+        "darner": true,
+        "time": "2026-12-07T17:46:21.921Z"
+      },
+      {
+        "free": 10792,
+        "utilization": 54,
+        "darner": true,
+        "time": "2026-12-07T17:46:24.008Z"
+      },
+      {
+        "free": 10788,
+        "utilization": 37,
+        "darner": true,
+        "time": "2026-12-07T17:46:26.099Z"
+      },
+      {
+        "free": 10803,
+        "utilization": 46,
+        "darner": true,
+        "time": "2026-12-07T17:46:28.199Z"
+      },
+      {
+        "free": 10813,
+        "utilization": 31,
+        "darner": true,
+        "time": "2026-12-07T17:46:30.289Z"
+      },
+      {
+        "free": 10821,
+        "utilization": 40,
+        "darner": true,
+        "time": "2026-12-07T17:46:32.382Z"
+      },
+      {
+        "free": 10821,
+        "utilization": 43,
+        "darner": true,
+        "time": "2026-12-07T17:46:34.484Z"
+      },
+      {
+        "free": 10815,
+        "utilization": 42,
+        "darner": true,
+        "time": "2026-12-07T17:46:36.588Z"
+      },
+      {
+        "free": 10802,
+        "utilization": 59,
+        "darner": true,
+        "time": "2026-12-07T17:46:38.695Z"
+      },
+      {
+        "free": 10796,
+        "utilization": 42,
+        "darner": true,
+        "time": "2026-12-07T17:46:40.801Z"
+      },
+      {
+        "free": 10801,
+        "utilization": 35,
+        "darner": true,
+        "time": "2026-12-07T17:46:42.902Z"
+      },
+      {
+        "free": 10779,
+        "utilization": 44,
+        "darner": true,
+        "time": "2026-12-07T17:46:45.021Z"
+      },
+      {
+        "free": 10782,
+        "utilization": 46,
+        "darner": true,
+        "time": "2026-12-07T17:46:47.130Z"
+      },
+      {
+        "free": 10786,
+        "utilization": 40,
+        "darner": true,
+        "time": "2026-12-07T17:46:49.240Z"
+      },
+      {
+        "free": 10782,
+        "utilization": 51,
+        "darner": true,
+        "time": "2026-12-07T17:46:51.348Z"
+      },
+      {
+        "free": 10766,
+        "utilization": 50,
+        "darner": true,
+        "time": "2026-12-07T17:46:53.455Z"
+      },
+      {
+        "free": 10791,
+        "utilization": 32,
+        "darner": true,
+        "time": "2026-12-07T17:46:55.542Z"
+      },
+      {
+        "free": 10799,
+        "utilization": 28,
+        "darner": true,
+        "time": "2026-12-07T17:46:57.630Z"
+      },
+      {
+        "free": 10801,
+        "utilization": 30,
+        "darner": true,
+        "time": "2026-12-07T17:46:59.740Z"
+      },
+      {
+        "free": 10792,
+        "utilization": 30,
+        "darner": true,
+        "time": "2026-12-07T17:47:01.832Z"
+      },
+      {
+        "free": 10810,
+        "utilization": 43,
+        "darner": true,
+        "time": "2026-12-07T17:47:03.946Z"
+      },
+      {
+        "free": 10811,
+        "utilization": 36,
+        "darner": true,
+        "time": "2026-12-07T17:47:06.058Z"
+      },
+      {
+        "free": 10803,
+        "utilization": 35,
+        "darner": true,
+        "time": "2026-12-07T17:47:08.161Z"
+      },
+      {
+        "free": 10797,
+        "utilization": 46,
+        "darner": true,
+        "time": "2026-12-07T17:47:10.265Z"
+      },
+      {
+        "free": 10808,
+        "utilization": 47,
+        "darner": true,
+        "time": "2026-12-07T17:47:12.370Z"
+      },
+      {
+        "free": 10809,
+        "utilization": 60,
+        "darner": true,
+        "time": "2026-12-07T17:47:14.479Z"
+      },
+      {
+        "free": 10808,
+        "utilization": 55,
+        "darner": true,
+        "time": "2026-12-07T17:47:16.597Z"
+      },
+      {
+        "free": 10810,
+        "utilization": 37,
+        "darner": true,
+        "time": "2026-12-07T17:47:18.683Z"
+      },
+      {
+        "free": 10811,
+        "utilization": 42,
+        "darner": true,
+        "time": "2026-12-07T17:47:20.801Z"
+      },
+      {
+        "free": 10807,
+        "utilization": 25,
+        "darner": true,
+        "time": "2026-12-07T17:47:22.901Z"
+      },
+      {
+        "free": 10789,
+        "utilization": 49,
+        "darner": true,
+        "time": "2026-12-07T17:47:25.004Z"
+      },
+      {
+        "free": 10784,
+        "utilization": 46,
+        "darner": true,
+        "time": "2026-12-07T17:47:27.106Z"
+      },
+      {
+        "free": 10781,
+        "utilization": 23,
+        "darner": true,
+        "time": "2026-12-07T17:47:29.223Z"
+      },
+      {
+        "free": 10773,
+        "utilization": 36,
+        "darner": true,
+        "time": "2026-12-07T17:47:31.338Z"
+      },
+      {
+        "free": 10758,
+        "utilization": 46,
+        "darner": true,
+        "time": "2026-12-07T17:47:33.452Z"
+      },
+      {
+        "free": 10780,
+        "utilization": 53,
+        "darner": true,
+        "time": "2026-12-07T17:47:35.544Z"
+      },
+      {
+        "free": 10785,
+        "utilization": 38,
+        "darner": true,
+        "time": "2026-12-07T17:47:37.662Z"
+      },
+      {
+        "free": 10782,
+        "utilization": 33,
+        "darner": true,
+        "time": "2026-12-07T17:47:39.780Z"
+      },
+      {
+        "free": 29098,
+        "utilization": 2,
+        "darner": false,
+        "time": "2026-12-07T17:47:44.561Z"
+      },
+      {
+        "free": 29165,
+        "utilization": 0,
+        "darner": false,
+        "time": "2026-12-07T17:47:46.660Z"
+      },
+      {
+        "free": 29173,
+        "utilization": 0,
+        "darner": false,
+        "time": "2026-12-07T17:47:48.746Z"
+      }
+    ],
+    "generator": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "embedding": {
+      "allocated_weight_bytes": 187375616,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 25,
+      "weight_regions": 386
+    },
+    "reranker": {
+      "allocated_weight_bytes": 187973760,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 25,
+      "weight_regions": 390
+    },
+    "answer": "Die in der Ersatzvorrichtung (Replacement Fixture) genannte Farbe ist Violett. [doc:2, chunk:5]",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writingQuality": [
+      {
+        "locale": "en",
+        "mode": "concise",
+        "text": "Hi team, remember the ALPHA-47 meeting is Tuesday at 10:30. Bring the project report."
+      },
+      {
+        "locale": "de",
+        "mode": "concise",
+        "text": "Hallo zusammen, denkt daran: Das Treffen ALPHA-47 findet am Dienstag um 10:30 statt. Bringt den Projektbericht mit."
+      },
+      {
+        "locale": "de",
+        "mode": "expand",
+        "text": "Hallo zusammen, bitte denkt daran: Das Treffen ALPHA-47 findet am Dienstag um 10:30 Uhr statt. Bringt unbedingt den Projektbericht dabei mit, da dieser für die Besprechung unerlässlich ist und alle relevanten Fortschritte sowie offenen Punkte dokumentiert enthalten muss. Vielen Dank für eure sorgfältige Vorbereitung und euer aktives Mitwirken an diesem wichtigen Ereignis."
+      }
+    ],
+    "writingFindings": [
+      "German expand repeated unsupported report details or the prior grammar defect"
+    ],
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen.",
+    "summary": "The document indicates that a violet source has been replaced. The current state of the system is described as \"Violet source after replacement.\" No further details regarding the specific nature of the replacement, the reason for it, or subsequent actions are provided in the text."
+  },
+  "failure": "AssertionError [ERR_ASSERTION]: Writing regression checks\n+ actual - expected\n\n+ [\n+   'German expand repeated unsupported report details or the prior grammar defect'\n+ ]\n- []\n\n    at exerciseCuda (file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-native-integration/native/scripts/native-integration.mjs:322:10)\n    at async file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-native-integration/native/scripts/native-integration.mjs:695:15"
+}

@@ -136,7 +136,7 @@ pub fn prepare_native_rewrite(
             " Develop only the ideas already stated, using clearer and more complete sentences. Preserve the form of address. Do not invent facts, reasons, instructions or promises. Check the grammar before returning the text."
         }
         (Language::De, Mode::Expand) => {
-            " Formuliere nur die vorhandenen Gedanken ausführlicher und in vollständigen Sätzen. Behalte die Anrede (du, ihr oder Sie) samt Verbformen bei. Bei informellem Plural verwende Formen wie „denkt“ oder „bringt“ und vermeide die förmliche Sie-Anrede. Erfinde keine Fakten, Gründe, Anweisungen oder Zusagen. Prüfe die Grammatik des Ergebnisses."
+            " Gliedere die vorhandenen Angaben in klare, vollständige Sätze. Formuliere etwas ausführlicher, indem du verkürzte Aussagen ausschreibst. Jede Aussage muss durch eine konkrete Aussage in der Vorlage gedeckt sein. Ergänze keine Begründungen, Bewertungen, Inhalte erwähnter Dokumente oder zusätzlichen Aufgaben. Wenn die Vorlage keine Details liefert, genügt eine kleine Erweiterung. Behalte die Anrede (du, ihr oder Sie) samt Verbformen bei. Bei informellem Plural verwende Formen wie „denkt“ oder „bringt“ und vermeide die förmliche Sie-Anrede."
         }
         _ => return Ok((plan, language)),
     };
@@ -267,7 +267,7 @@ mod tests {
                 "Denkt bitte an das Treffen am Dienstag. Bringt den Projektbericht mit.",
                 Mode::Expand,
                 Language::De,
-                "Erfinde keine Fakten",
+                "Jede Aussage muss durch eine konkrete Aussage in der Vorlage gedeckt sein",
             ),
         ];
         for (text, mode, language, clause) in cases {
