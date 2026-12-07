@@ -157,6 +157,35 @@ fn captured_unit_call_preparation_dedup_and_ceiling_match_without_a_provider() {
 }
 
 #[test]
+fn rejects_mutated_source_identifiers_in_stems_without_restricting_distractors() {
+    let source = row(&fixture()["unitGeneration"], "valid")["input"]["unit"].clone();
+    let mut unit: quiz::Unit = serde_json::from_value(source).unwrap();
+    unit.chunks[0].text = "Das BETA-62-Projekt beginnt am Mittwoch.".into();
+    let candidate = |stem| {
+        json!({
+            "stem": stem,
+            "options": ["BETA-62", "BETA-2", "BETA-4", "BETA-99"],
+            "correct_index": 0,
+            "explanation": "Die Quelle benennt BETA-62.",
+            "source_chunk_ids": [unit.chunks[0].id],
+        })
+    };
+    let raw = json!([
+        candidate("Welche Kennung hat das BETA-2-Projekt?"),
+        candidate("Welche Kennung hat das BETA-62-Projekt?"),
+    ]);
+    let result = quiz::parse_unit_questions(&raw.to_string(), &unit, &[]).unwrap();
+    assert_eq!(result.questions.len(), 1);
+    assert_eq!(result.questions[0].question.options[1], "BETA-2");
+    assert_eq!(result.rejected.len(), 1);
+    assert_eq!(result.rejected[0].object_index, 0);
+    assert_eq!(
+        result.rejected[0].reason,
+        RejectionReason::UnsupportedStemIdentifier
+    );
+}
+
+#[test]
 fn completed_attempt_scoring_matches_valid_capture_and_closes_original_defects() {
     let original = fixture();
     assert_eq!(original["scoring"].as_array().unwrap().len(), 8);
