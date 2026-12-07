@@ -363,6 +363,20 @@ impl ResponseWindow {
     }
 }
 
+/// Chat and checked answers never publish an answer the token ceiling cut off.
+/// The original utility `generateRaw` returned its `maxTokens` stop as text, so a
+/// session utility caller may admit it; a trailing incomplete UTF-8 sequence was
+/// already dropped by the streaming decoder.
+fn admit_completion(ended: bool, return_truncated: bool) -> Result<()> {
+    if ended || return_truncated {
+        Ok(())
+    } else {
+        Err(fail(
+            "Answer reached the token limit; incomplete answer was not published",
+        ))
+    }
+}
+
 struct GenerationInput<'a> {
     system: &'a str,
     prompt: &'a str,
@@ -372,6 +386,9 @@ struct GenerationInput<'a> {
     grammar: Option<&'a str>,
     bounded_thoughts: bool,
     penalties: Penalties,
+    /// Original `generateRaw` returned the text produced so far when `maxTokens`
+    /// stopped generation; chat and checked answers refuse incomplete output.
+    return_truncated: bool,
 }
 struct Generated {
     raw: Zeroizing<String>,
@@ -766,6 +783,7 @@ impl Model {
                 grammar: None,
                 bounded_thoughts: false,
                 penalties: Penalties::None,
+                return_truncated: false,
             },
             ticket,
             emit,
@@ -821,6 +839,38 @@ impl Model {
                 grammar: None,
                 bounded_thoughts: false,
                 penalties: Penalties::Utility,
+                return_truncated: false,
+            },
+            ticket,
+            |_| Ok(()),
+        )?;
+        ticket.check()?;
+        Ok(result.raw.to_string())
+    }
+
+    /// Original `LlamaChatSession.generateRaw` utility profile used by the
+    /// Writing service: the supplied session system prompt, no-thinking framing,
+    /// greedy sampling with the response-window repeat penalty, exact tokenizer
+    /// admission and the observed GPU context. Buffered; nothing is streamed.
+    /// Like the original, output cut off at the token ceiling is returned as is.
+    pub fn generate_session_utility(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
+        let result = self.generate_inner(
+            GenerationInput {
+                system,
+                prompt,
+                max_output: max_output.clamp(1, 2048),
+                window: 8192,
+                margin: 0,
+                grammar: None,
+                bounded_thoughts: false,
+                penalties: Penalties::ChatResponse,
+                return_truncated: true,
             },
             ticket,
             |_| Ok(()),
@@ -861,6 +911,7 @@ impl Model {
                 grammar: Some(&grammar),
                 bounded_thoughts: false,
                 penalties: Penalties::ChatResponse,
+                return_truncated: false,
             },
             ticket,
             |_| Ok(()),
@@ -920,6 +971,7 @@ impl Model {
                 grammar: Some(&grammar),
                 bounded_thoughts: true,
                 penalties: Penalties::None,
+                return_truncated: false,
             },
             ticket,
             |_| Err(fail("Structured output must remain buffered")),
@@ -1067,11 +1119,7 @@ impl Model {
         }
         ticket.check()?;
         filter.finish();
-        if !ended {
-            return Err(fail(
-                "Answer reached the token limit; incomplete answer was not published",
-            ));
-        }
+        admit_completion(ended, input.return_truncated)?;
         ctx.publication(ticket)?;
         Ok(Generated {
             raw: answer,
@@ -1086,6 +1134,14 @@ impl Model {
 mod tests {
     use super::*;
     use loklm_core::session::Sessions;
+    #[test]
+    fn only_session_utility_callers_may_admit_token_limited_output() {
+        assert!(admit_completion(true, false).is_ok());
+        assert!(admit_completion(true, true).is_ok());
+        assert!(admit_completion(false, true).is_ok());
+        let refused = admit_completion(false, false).unwrap_err();
+        assert!(refused.to_string().contains("token limit"));
+    }
     #[test]
     fn original_penalty_window_slices_response_tokens_before_removing_newline() {
         let t = |ids: &[i32]| ids.iter().map(|id| LlamaToken(*id)).collect::<Vec<_>>();

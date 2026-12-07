@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "run_date": "2026-12-07",
+  "application_source_commit": "7cb825a3",
+  "cargo_target_directories": {
+    "native_and_gpu_example": "C:/w12n",
+    "frontend": "C:/w12w"
+  },
+  "cuda_toolkit": "13.3.73",
+  "cuda_architectures": "120a-real",
+  "normal_build_state": "passed",
+  "normal_executable": {
+    "path": "C:\\w1207-build-r2\\loklm-native.exe",
+    "sha256": "9379dbce66f5f7c6df66c34b864966fc21d10080e5ae16eb224b633a3bc0a5e4",
+    "bytes": 56647168
+  },
+  "gpu_runtime_state": "blocked_before_model_load",
+  "screenshots_manually_inspected": [
+    "ui/writing-light.png",
+    "ui/writing-dark.png"
+  ],
+  "gpu_rewrites_recorded": 0,
+  "normal_ui_passed": true,
+  "real_os_clipboard": {
+    "webviewRejected": true,
+    "nativeCopied": true,
+    "exactOsTextSha256": "8e8214e23a30ec80af769307358428d071a51788b41945e608a633af0fde5243"
+  },
+  "real_native_ui_positive_model_path": false,
+  "general_writing_quality_pass": false,
+  "full_parity": false,
+  "source_harness_sha256": {
+    "native/scripts/build-notes-preview.py": "50a8ba4830d127edb8c34ec59656b1c350932a173644a9401b8ede1b166738b1",
+    "native/scripts/validate-writing-gpu.py": "b62ea367b9b4903d9be4d6eaec6ca23eb595ff54f06c6077beb850619117306e",
+    "native/scripts/normal-writing.mjs": "192977254ee982b30a44d786bcd3e36c6ce9ac98ddbf59b45aeaf4d77e24680a",
+    "native/scripts/writing_cuda.py": "553396a52dd0fd132fe83fe1adb3083b8a20090b793630b4a7cab88e5dde2553"
+  },
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": "build/core-clippy.log",
+      "bytes": 62,
+      "sha256": "a58a7822e22f5f9a949095cf5e2189dcdded99435193789598a16b73f325b4b1"
+    },
+    {
+      "path": "build/core-organizer-writing.log",
+      "bytes": 1675,
+      "sha256": "cc1f624f9b85eef3d3af223ed23e81515cf44d738139f4aa83897f2b6761cc4a"
+    },
+    {
+      "path": "build/cuda-configuration.txt",
+      "bytes": 476,
+      "sha256": "8c4fd60946632ab75fee64c83c026ef2dfba022bb9d66d0b9044ef152ef34f7f"
+    },
+    {
+      "path": "build/desktop-clippy.log",
+      "bytes": 976,
+      "sha256": "fa0630d96608a3d2be8b34742996f9d4bdf8f2a24410a5283c4649b84f64a2b8"
+    },
+    {
+      "path": "build/inference-desktop-clippy.log",
+      "bytes": 857,
+      "sha256": "5755c95ecb4484359e44ecafda0f26940160010d32d03f65e4264767fdca97c5"
+    },
+    {
+      "path": "build/inference-desktop-tests.log",
+      "bytes": 5819,
+      "sha256": "0ded916db311023be7711213fbffa3f9474e47c41b62214d0ebad2962e60bb6e"
+    },
+    {
+      "path": "build/native.log",
+      "bytes": 977,
+      "sha256": "05bee7ce5924a5445f5b1f647ae5b529d357a9474688974c0e3369a3f456110e"
+    },
+    {
+      "path": "build/result.json",
+      "bytes": 15517,
+      "sha256": "3dfe40fe6dca21a9ed791c2178783ee3a51a49afa046146f933db8bcdb42f52f"
+    },
+    {
+      "path": "build/ui-clippy.log",
+      "bytes": 72,
+      "sha256": "8a2933ae25e59188be988ea6218274cb341f13d8bc4b533f57b12ececd4be8b3"
+    },
+    {
+      "path": "build/wasm.log",
+      "bytes": 320,
+      "sha256": "992ca95eddb8bb6c7120205b5a6c15b9fc056c1d43a467ba0ba57deeaa41caa5"
+    },
+    {
+      "path": "cold-build/native.log",
+      "bytes": 914,
+      "sha256": "11af0d29209f7f45c300a9c3cfd5eec94f9fb161d3a07d933b56d58024f3912c"
+    },
+    {
+      "path": "cold-build/result.json",
+      "bytes": 13562,
+      "sha256": "0ea59a220fb3e3c010c74a7b7adeb6e35e372d0cfc875ef42ef44a8e8a819aa9"
+    },
+    {
+      "path": "gpu-preflight/build.log",
+      "bytes": 988,
+      "sha256": "de014c143df0af91f3d26536fdb7a9a29f903ef98e56a2275069594274128d79"
+    },
+    {
+      "path": "gpu-preflight/clippy.log",
+      "bytes": 988,
+      "sha256": "79bcc2805c3e1bee0a9880d91c0bc5d2cc8d9e48cb120865709a21b0f3a391f3"
+    },
+    {
+      "path": "gpu-preflight/result.json",
+      "bytes": 11912,
+      "sha256": "3e1cc4ab5b5d834358a89727cefb044cb050b70d7bffc4b3ff6f4103a73e155b"
+    },
+    {
+      "path": "ui/output.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ui/result.json",
+      "bytes": 9948,
+      "sha256": "5952e008f99b38882590f320f8a202c61b27a3fc54aa17568f3887005e12c4cc"
+    },
+    {
+      "path": "ui/supervisor.json",
+      "bytes": 548,
+      "sha256": "fa20501b108204da60542baab5e8d242103b57a7d20d8f897bd0c6ee5f246076"
+    },
+    {
+      "path": "ui/writing-dark.png",
+      "bytes": 97843,
+      "sha256": "50d438b7b45d121cfd2dfec948ae555f9784ccd3675fc835f4c30baa5617882f"
+    },
+    {
+      "path": "ui/writing-light.png",
+      "bytes": 97962,
+      "sha256": "d6489986852afaef0c4904d4b1f0e0e59e19b8ece82cb5a1a7bddb1470d782e3"
+    },
+    {
+      "path": "ui-initial/failure.json",
+      "bytes": 1864,
+      "sha256": "d8b50661a02533592de8d0b12f5eedaae37ac0aee8c9b16a0f2b08ce86ed0567"
+    },
+    {
+      "path": "ui-initial/supervisor.json",
+      "bytes": 544,
+      "sha256": "1295e419fce131d3063e3dc6f68dc418259e8dfce52c7b87b4df8b9ac6baaf34"
+    }
+  ]
+}

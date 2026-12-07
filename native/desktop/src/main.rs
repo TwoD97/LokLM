@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod answers;
+mod clipboard;
 mod document_revisions;
 mod quiz;
 use loklm_core::{
@@ -116,6 +117,10 @@ struct Live {
     embedder: Option<loklm_inference::Model>,
     reranker: Option<loklm_inference::Model>,
     gpu: GpuSession,
+    /// Language and codebase prompt mode the last chat turn left on the shared
+    /// generation session, as the original `LlamaService` held them. `None`
+    /// until the first turn after unlock; lock clears it with the vault.
+    session_prompt: Option<(loklm_core::qa::Language, bool)>,
 }
 impl Live {
     fn unload_models(&mut self) {
@@ -289,6 +294,9 @@ enum Request {
         title: String,
         text: String,
         target: String,
+    },
+    CopyText {
+        text: String,
     },
     Index,
     Ask {
@@ -566,7 +574,7 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"gpu":Self::gpu_status(live)})
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -668,6 +676,7 @@ impl Runtime {
                 live.workspace = None;
                 live.conversation = None;
                 live.vault = None;
+                live.session_prompt = None;
                 Ok(self.status(&live))
             }
             Request::Cancel => Ok(json!({"cancelled":true})),
@@ -1283,6 +1292,9 @@ impl Runtime {
                         }
                         Request::WriteText { text, mode } => {
                             use loklm_core::{qa, writing};
+    },
+                        Request::WriteText { text, mode } => {
+                            use loklm_core::writing;
                             let text = Zeroizing::new(text);
                             let writing_error = |error: writing::WritingError| {
                                 Error::Invalid(format!("{}: {error}", error.code()))
@@ -1295,11 +1307,18 @@ impl Runtime {
                                 writing::prepare_detecting_language(&text, mode, 8192)
                                     .map_err(writing_error)?;
                             ticket.check()?;
-                            // Original default bundled 4B utility context inherits the English,
-                            // standard non-code system. Configurable provider settings remain a
-                            // separate migration gate; the rewrite prompt uses detected language.
-                            let raw = Zeroizing::new(model.generate_utility(
-                                qa::system_prompt(qa::Language::En, qa::Depth::Standard, false),
+                            // The original generateRaw ran inside the shared chat session and
+                            // inherited whatever system prompt the last chat turn left there;
+                            // before any turn that is the persisted answer-language baseline in
+                            // document mode. The rewrite instruction itself follows the detected
+                            // text language. Configurable providers remain a separate gate.
+                            let baseline = live
+                                .vault
+                                .as_ref()
+                                .ok_or(Error::Revoked)?
+                                .response_language();
+                            let raw = Zeroizing::new(model.generate_session_utility(
+                                writing_session_prompt(live.session_prompt, baseline),
                                 &plan.prompt,
                                 plan.max_tokens,
                                 &ticket,
@@ -1308,6 +1327,17 @@ impl Runtime {
                                 writing::finish(&raw, detected, mode).map_err(writing_error)?;
                             ticket.check()?;
                             Ok(json!({"writing":result,"epoch":ticket.epoch()}))
+                        }
+                        Request::CopyText { text } => {
+                            // Same bound as a published answer; the original renderer wrote
+                            // the exact result string through the WebView clipboard API.
+                            if text.is_empty() || text.len() > 1_048_576 {
+                                return Err(Error::Invalid(
+                                    "Clipboard text must contain 1–1048576 bytes".into(),
+                                ));
+                            }
+                            clipboard::write_text(&text)?;
+                            Ok(json!({"copied":true,"epoch":ticket.epoch()}))
                         }
                         Request::Index => {
                             let Live {
@@ -1411,6 +1441,10 @@ impl Runtime {
                             )?;
                             let mut partial = Zeroizing::new(String::new());
                             let mut offered_sources = Vec::new();
+                            // QAService.setLanguage/setCodebaseMode ran before every ask,
+                            // whether or not the model was loaded; the checked route set
+                            // document mode, which `checked` already implies here.
+                            let mut session_turn = None;
                             let outcome = (|| -> Result<Value> {
                                 if std::env::var("LOKLM_EVIDENCE_ASSESSMENT").as_deref() == Ok("1")
                                 {
@@ -1496,6 +1530,7 @@ impl Runtime {
                                         json!({"answer":qa::refusal(language),"hits":[],"mode":mode}),
                                     );
                                 }
+                                session_turn = Some((language, codebase));
                                 let model = live.generator.as_ref().ok_or(Error::Invalid(
                                     "Load the Qwen3.5-4B answer model first".into(),
                                 ))?;
@@ -1590,6 +1625,9 @@ impl Runtime {
                                     json!({"answer":answer,"citations":citations,"hits":sources,"mode":mode,"answer_route":if checked {"checked-native-bounded128"}else{"ordinary-history-or-codebase"},"epoch":ticket.epoch()}),
                                 )
                             })();
+                            if let Some(turn) = session_turn {
+                                live.session_prompt = Some(turn);
+                            }
                             match outcome {
                                 Ok(answer) => {
                                     let sources: Vec<loklm_core::store::SourceHit> =
@@ -1762,6 +1800,17 @@ impl Runtime {
 fn globally_retires_quiz(request: &Request) -> bool {
     matches!(request, Request::Close | Request::Lock | Request::Cancel)
 }
+/// The original Writing call ran on the shared chat session: its system prompt
+/// was the one the last chat turn set (`setLanguage`/`setCodebaseMode`), or the
+/// persisted answer-language baseline in document mode before any turn. Depth is
+/// the original `standard` for the 4B profile at this 8192-token window.
+fn writing_session_prompt(
+    session: Option<(loklm_core::qa::Language, bool)>,
+    baseline: loklm_core::qa::Language,
+) -> &'static str {
+    let (language, codebase) = session.unwrap_or((baseline, false));
+    loklm_core::qa::system_prompt(language, loklm_core::qa::Depth::Standard, codebase)
+}
 #[tauri::command]
 async fn dispatch(
     input: Request,
@@ -1893,6 +1942,7 @@ fn main() {
                     embedder: None,
                     reranker: None,
                     gpu: GpuSession::default(),
+                    session_prompt: None,
                 }),
                 active: Mutex::new(None),
                 cancellations: AtomicU64::new(0),
@@ -1951,6 +2001,55 @@ fn main() {
         .invoke_handler(tauri::generate_handler![dispatch])
         .run(tauri::generate_context!())
         .expect("LokLM native runtime failed");
+}
+
+#[cfg(test)]
+mod writing_session_tests {
+    use super::*;
+    use loklm_core::qa::{Depth, Language};
+
+    #[test]
+    fn writing_inherits_last_chat_turn_or_persisted_baseline_in_document_mode() {
+        for baseline in [Language::En, Language::De] {
+            assert_eq!(
+                writing_session_prompt(None, baseline),
+                loklm_core::qa::system_prompt(baseline, Depth::Standard, false)
+            );
+            for language in [Language::En, Language::De] {
+                for codebase in [false, true] {
+                    let prompt = writing_session_prompt(Some((language, codebase)), baseline);
+                    assert_eq!(
+                        prompt,
+                        loklm_core::qa::system_prompt(language, Depth::Standard, codebase)
+                    );
+                    assert_eq!(prompt.contains("CODE"), codebase);
+                }
+            }
+        }
+        // Standard depth, never the concise or thorough chat variants.
+        assert_ne!(
+            writing_session_prompt(None, Language::En),
+            loklm_core::qa::system_prompt(Language::En, Depth::Thorough, false)
+        );
+    }
+
+    #[test]
+    fn copy_text_request_requires_text_and_write_text_requires_mode() {
+        assert!(matches!(
+            serde_json::from_value::<Request>(json!({"action":"copy_text","text":"x"})).unwrap(),
+            Request::CopyText { .. }
+        ));
+        assert!(serde_json::from_value::<Request>(json!({"action":"copy_text"})).is_err());
+        assert!(
+            serde_json::from_value::<Request>(json!({"action":"write_text","text":"x"})).is_err()
+        );
+        assert!(
+            serde_json::from_value::<Request>(
+                json!({"action":"write_text","text":"x","mode":"translate"})
+            )
+            .is_err()
+        );
+    }
 }
 
 #[cfg(test)]

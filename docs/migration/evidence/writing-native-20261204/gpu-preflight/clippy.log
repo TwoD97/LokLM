@@ -1,0 +1,24 @@
+warning: use of deprecated method `cc::Tool::env`: use `get_envs` instead
+   --> crates\inference\vendor\llama-cpp-sys-2-0.1.161\build.rs:694:14
+    |
+694 |             .env()
+    |              ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `llama-cpp-sys-2` (build script) generated 1 warning
+warning: variant `Mtmd` is never constructed
+  --> crates\inference\vendor\llama-cpp-2-0.1.161\src\log.rs:75:5
+   |
+71 | pub(super) enum Module {
+   |                 ------ variant in this enum
+...
+75 |     Mtmd,
+   |     ^^^^
+   |
+   = note: `Module` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `llama-cpp-2` (lib) generated 1 warning
+    Checking loklm-inference v0.1.0 (C:\Users\2D-Base\orca\workspaces\LokLM\loklm-writing-parity-20261201\native\crates\inference)
+    Finished `release` profile [optimized] target(s) in 0.63s

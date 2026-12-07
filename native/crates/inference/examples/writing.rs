@@ -1,5 +1,7 @@
-//! Actual utility generation using the explicit pinned GPU model. Synthetic text
-//! only; run under the supervised runtime window, never as part of unit tests.
+//! Actual Writing generation using the explicit pinned GPU model and the original
+//! session utility profile. Synthetic text only; run under the supervised runtime
+//! window, never as part of unit tests. The English standard session prompt
+//! stands in for the persisted answer-language baseline the desktop reads.
 use loklm_core::{
     qa::{self, Depth, Language},
     session::Sessions,
@@ -58,7 +60,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let (plan, detected) = writing::prepare_detecting_language(source, mode, 8192)?;
             assert_eq!(detected, expected_language);
             let started = Instant::now();
-            let raw = model.generate_utility(system, &plan.prompt, plan.max_tokens, &ticket)?;
+            let raw =
+                model.generate_session_utility(system, &plan.prompt, plan.max_tokens, &ticket)?;
             let result = writing::finish(&raw, detected, mode)?;
             // These are factual/syntax smoke checks, not a writing-quality score.
             let row = json!({"source":source,"mode":mode,"detected":detected,
@@ -83,7 +86,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::thread::sleep(std::time::Duration::from_millis(150));
             cancel_ticket.cancel();
         });
-        model.generate_utility(system, &plan.prompt, plan.max_tokens, &ticket)
+        model.generate_session_utility(system, &plan.prompt, plan.max_tokens, &ticket)
     });
     assert!(matches!(result, Err(loklm_core::Error::Revoked)));
     let cancel_ms = started.elapsed().as_millis();
@@ -95,13 +98,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::thread::sleep(std::time::Duration::from_millis(150));
             locking.revoke();
         });
-        model.generate_utility(system, &plan.prompt, plan.max_tokens, &next)
+        model.generate_session_utility(system, &plan.prompt, plan.max_tokens, &next)
     });
     assert!(matches!(result, Err(loklm_core::Error::Revoked)));
     let lock_ms = started.elapsed().as_millis();
     sessions.publish(sessions.epoch())?;
     let resumed = sessions.ticket()?;
-    let text = model.generate_utility(system, &plan.prompt, plan.max_tokens, &resumed)?;
+    let text = model.generate_session_utility(system, &plan.prompt, plan.max_tokens, &resumed)?;
     assert!(
         writing::finish(&text, Language::En, Mode::Expand)?
             .text

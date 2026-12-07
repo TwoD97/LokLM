@@ -1,0 +1,35 @@
+    Finished `release` profile [optimized] target(s) in 0.38s
+     Running tests\language.rs (C:\w12n\x86_64-pc-windows-msvc\release\deps\language-192ac66a615e724e.exe)
+
+running 2 tests
+test original_normalization_scores_reliability_and_caller_results_match ... ok
+test pinned_detector_artifacts_match_original_capture_provenance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\organizer.rs (C:\w12n\x86_64-pc-windows-msvc\release\deps\organizer-98c1284662206452.exe)
+
+running 3 tests
+test original_limits_dates_corruption_and_utf16_boundaries ... ok
+test original_schema_encrypted_roundtrip_conflicts_and_failure_preserve_state ... ok
+test reads_actual_original_snapshot_and_matches_original_validation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests\settings.rs (C:\w12n\x86_64-pc-windows-msvc\release\deps\settings-82c755e53979b721.exe)
+
+running 2 tests
+test response_language_follows_forced_answer_language_then_ui_locale ... ok
+test settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests\writing.rs (C:\w12n\x86_64-pc-windows-msvc\release\deps\writing-fbb02c6619bc92d5.exe)
+
+running 3 tests
+test detector_boundary_preserves_utf16_and_does_not_guess_language ... ok
+test original_service_budgets_and_cleanup_match_actual_capture ... ok
+test twelve_original_prompts_match_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

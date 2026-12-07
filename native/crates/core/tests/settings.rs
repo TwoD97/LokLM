@@ -1,6 +1,37 @@
 #![cfg(feature = "storage")]
-use loklm_core::{session::Sessions, settings::DesktopSettings, vault::Vault};
+use loklm_core::{qa::Language, session::Sessions, settings::DesktopSettings, vault::Vault};
 use serde_json::{Value, json};
+
+#[test]
+fn response_language_follows_forced_answer_language_then_ui_locale() {
+    let mut vault = Vault::create(
+        "Synthetic",
+        b"Synthetic-Password-42!",
+        b"synthetic recovery phrase for language fixture",
+    )
+    .unwrap();
+    let cases = [
+        (json!({}), Language::De),
+        (json!({"basic":{"language":"en"}}), Language::En),
+        (json!({"basic":{"language":"de"}}), Language::De),
+        (json!({"basic":{"language":"en","answerLanguage":"auto"}}), Language::En),
+        (json!({"basic":{"language":"de","answerLanguage":"auto"}}), Language::De),
+        (json!({"basic":{"language":"de","answerLanguage":"en"}}), Language::En),
+        (json!({"basic":{"language":"en","answerLanguage":"de"}}), Language::De),
+        // Unsupported or malformed values fall back exactly like the organizer locale.
+        (json!({"basic":{"language":"fr","answerLanguage":"fr"}}), Language::De),
+        (json!({"basic":{"language":"en","answerLanguage":"EN"}}), Language::En),
+        (json!({"basic":{"language":"en","answerLanguage":true}}), Language::En),
+    ];
+    for (settings, expected) in cases {
+        vault.body["kv"]["user.settings"] = json!(settings.to_string());
+        assert_eq!(vault.response_language(), expected, "{settings}");
+    }
+    vault.body["kv"]["user.settings"] = json!("not-json");
+    assert_eq!(vault.response_language(), Language::De);
+    vault.body["kv"].as_object_mut().unwrap().remove("user.settings");
+    assert_eq!(vault.response_language(), Language::De);
+}
 
 #[test]
 fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {

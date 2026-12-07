@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "model_execution": false,
+  "command": [
+    "C:\\Program Files\\nodejs\\node.EXE",
+    "--import",
+    "file:///C:/Users/2D-Base/orca/workspaces/LokLM/loklm-rust-release/node_modules/tsx/dist/loader.mjs",
+    "C:\\Users\\2D-Base\\orca\\workspaces\\LokLM\\loklm-writing-parity-20261201\\native\\scripts\\normal-writing.mjs",
+    "C:\\w1207-build-r2",
+    "C:\\w1207-ui-r2\\ui"
+  ],
+  "exit_code": 0,
+  "owned_processes_before_cleanup": 0,
+  "owned_processes_after_cleanup": 0,
+  "elapsed_seconds": 17.281
+}

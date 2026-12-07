@@ -1,27 +1,23 @@
 use super::*;
+use loklm_ui::writing_text::{meta, text};
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
 
-const MODES: [(&str, &str); 6] = [
-    ("improve", "Improve"),
-    ("formal", "Formal"),
-    ("casual", "Casual"),
-    ("concise", "Concise"),
-    ("expand", "Expand"),
-    ("simplify", "Simplify"),
-];
+const MODES: [&str; 6] = ["improve", "formal", "casual", "concise", "expand", "simplify"];
 
-fn error_text(raw: &str) -> String {
+/// Original `writeErrorText`: match the service code anywhere in the rejection,
+/// otherwise show the generic line with the real detail in parentheses.
+fn error_text(language: &str, raw: &str) -> String {
     if raw.contains("model_not_ready") {
-        "Load the generation model in Settings, then try again. Your text is preserved.".into()
+        text(language, "writing.native.errorModelUnavailable").into()
     } else if raw.contains("too_long") {
-        "The text is too long. Shorten it and try again.".into()
+        text(language, "writing.errorTooLong").into()
     } else if raw.contains("empty") {
-        "Enter some text to rewrite.".into()
+        text(language, "writing.errorEmpty").into()
     } else {
-        format!("Could not rewrite the text. ({raw})")
+        format!("{} ({})", text(language, "writing.errorGeneric"), raw.trim())
     }
 }
 
@@ -35,6 +31,11 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let copied = RwSignal::new(false);
     let pending = RwSignal::new(false);
     let revision = RwSignal::new(0u64);
+    // Original useT: the account's UI language, German by default.
+    let language = move || {
+        loklm_ui::writing_text::language(ui.status.get()["language"].as_str().unwrap_or(""))
+    };
+    let t = move |key: &'static str| text(language(), key);
     let alive = Arc::new(AtomicBool::new(true));
     let cleanup = alive.clone();
     on_cleanup(move || cleanup.store(false, Ordering::SeqCst));
@@ -85,7 +86,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     copied.set(false);
                     revision.update(|n| *n = n.wrapping_add(1));
                 }
-                Err(reason) => error.set(error_text(&reason)),
+                Err(reason) => error.set(error_text(language(), &reason)),
             }
         });
     };
@@ -97,11 +98,21 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         let generation = ui.generation.get_untracked();
         let view = revision.get_untracked();
         let live = copy_alive.clone();
+        // Invoke the WebView clipboard during the click, like the original.
+        let write = write_clipboard(&text);
         spawn_local(async move {
-            let outcome = match write_clipboard(&text) {
+            let mut outcome = match write {
                 Ok(promise) => JsFuture::from(promise).await.map(|_| ()),
-                Err(error) => Err(error),
+                Err(_) => Err(JsValue::NULL),
             };
+            if outcome.is_err() {
+                // Explicit OS clipboard fallback with the exact same text; the
+                // desktop never reads the clipboard back.
+                outcome = request(json!({"action":"copy_text","text":text}))
+                    .await
+                    .map(|_| ())
+                    .map_err(|_| JsValue::NULL);
+            }
             if !live.load(Ordering::SeqCst)
                 || ui.generation.get_untracked() != generation
                 || revision.get_untracked() != view
@@ -110,7 +121,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                 return;
             }
             if outcome.is_err() {
-                error.set("Could not copy. Select the result to copy it manually.".into());
+                error.set(t("writing.copyFailed").into());
             } else {
                 copied.set(true);
                 gloo_timers::callback::Timeout::new(1500, move || {
@@ -126,37 +137,50 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         });
     };
     view! {
-        <section class="writing-view" aria-label="Writing">
-            <header class="writing-view__header"><h1 class="writing-view__title">"Write"</h1>
-                <p class="writing-view__sub">"Improve and rephrase text in the same language with your selected model."</p></header>
-            <div class="writing-view__toolbar"><div class="writing-view__modes" role="tablist" aria-label="Rewrite style">
-                {MODES.into_iter().map(|(value,label)|view!{
+        <section class="writing-view" aria-label=move||t("writing.title")>
+            <header class="writing-view__header"><h1 class="writing-view__title">{move||t("writing.title")}</h1>
+                <p class="writing-view__sub">{move||t("writing.subtitle")}</p></header>
+            <div class="writing-view__toolbar"><div class="writing-view__modes" role="tablist" aria-label=move||t("writing.modeLabel")>
+                {MODES.into_iter().map(|value|view!{
                     <button type="button" role="tab" aria-selected=move||(mode.get()==value).to_string()
                         disabled=move||ui.busy.get() class=move||if mode.get()==value{"writing-view__mode writing-view__mode--active"}else{"writing-view__mode"}
-                        on:click=move|_|{if mode.get_untracked()!=value{clear();mode.set(value);}}>{label}</button>
+                        on:click=move|_|{if mode.get_untracked()!=value{clear();mode.set(value);}}>{move||text(language(),mode_key(value))}</button>
                 }).collect_view()}
             </div><button class="writing-view__btn writing-view__btn--primary"
                 disabled=move||ui.busy.get()||organizer_blank(&source.get()) on:click=rewrite>
-                {move||if pending.get(){"Rewriting…"}else{"Rewrite"}}
+                {move||if pending.get(){t("writing.rewriting")}else{t("writing.rewrite")}}
             </button></div>
-            <Show when=move||pending.get()><p class="writing-view__meta" role="status">"Waiting for the model or rewriting. Your text stays here until this finishes."</p></Show>
+            <Show when=move||pending.get()><p class="writing-view__meta" role="status">{move||t("writing.waiting")}</p></Show>
             <Show when=move||!error.get().is_empty()><p class="writing-view__output-error" role="alert">{move||error.get()}</p></Show>
             <div class="writing-view__workbench"><div class="writing-view__pane">
-                <div class="writing-view__pane-head"><span class="writing-view__pane-label">"Your text"</span></div>
-                <textarea class="writing-view__textarea" aria-label="Your text" prop:value=move||source.get()
+                <div class="writing-view__pane-head"><span class="writing-view__pane-label">{move||t("writing.sourceLabel")}</span></div>
+                <textarea class="writing-view__textarea" aria-label=move||t("writing.sourceLabel") prop:value=move||source.get()
                     readonly=move||ui.busy.get() on:input=move|e|{source.set(event_target_value(&e));clear();}
-                    placeholder="Type or paste text to improve…" spellcheck="false"/>
+                    placeholder=move||t("writing.sourcePlaceholder") spellcheck="false"/>
             </div><div class="writing-view__pane">
-                <div class="writing-view__pane-head"><span class="writing-view__pane-label">"Rewrite"</span>
-                    <Show when=move||!result.get().is_null()><button type="button" class="writing-view__copy" aria-label="Copy rewrite" title="Copy rewrite" on:click=copy.clone()>
-                        {move||if copied.get(){"Copied"}else{"Copy"}}</button></Show>
+                <div class="writing-view__pane-head"><span class="writing-view__pane-label">{move||t("writing.resultLabel")}</span>
+                    <Show when=move||!result.get().is_null()><button type="button" class="writing-view__copy" aria-label=move||t("writing.copy") title=move||t("writing.copy") on:click=copy.clone()>
+                        {move||if copied.get(){t("writing.native.copied")}else{t("writing.copy")}}</button></Show>
                 </div>
-                <div class="writing-view__output">{move||if let Some(text)=result.get()["text"].as_str(){view!{<span>{text.to_owned()}</span>}.into_any()}else{view!{<span class="writing-view__output-empty">"The rewritten text appears here."</span>}.into_any()}}</div>
+                <div class="writing-view__output">{move||if let Some(text)=result.get()["text"].as_str(){view!{<span>{text.to_owned()}</span>}.into_any()}else{view!{<span class="writing-view__output-empty">{t("writing.outputEmpty")}</span>}.into_any()}}</div>
                 <Show when=move||!result.get().is_null()><div class="writing-view__meta">{move||{
-                    let value=result.get();let name=MODES.iter().find(|(key,_)|Some(*key)==value["mode"].as_str()).map(|(_,label)|*label).unwrap_or("");
-                    format!("{} · {} · {:.1} s",name,if value["detected"]=="de"{"German"}else{"English"},elapsed.get())
+                    let value=result.get();let lang=language();
+                    let mode_label=MODES.iter().find(|key|Some(**key)==value["mode"].as_str()).map(|key|text(lang,mode_key(key))).unwrap_or("");
+                    let detected=text(lang,if value["detected"]=="de"{"writing.langDe"}else{"writing.langEn"});
+                    meta(lang,mode_label,detected,elapsed.get())
                 }}</div></Show>
             </div></div>
         </section>
+    }
+}
+
+fn mode_key(mode: &str) -> &'static str {
+    match mode {
+        "improve" => "writing.mode.improve",
+        "formal" => "writing.mode.formal",
+        "casual" => "writing.mode.casual",
+        "concise" => "writing.mode.concise",
+        "expand" => "writing.mode.expand",
+        _ => "writing.mode.simplify",
     }
 }

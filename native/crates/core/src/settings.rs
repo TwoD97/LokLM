@@ -1,6 +1,6 @@
 //! Supported settings share Electron's encrypted `user.settings` JSON string.
 //! Unknown sections are preserved and never returned to the renderer.
-use crate::{Error, Result, session::Ticket, vault::Vault};
+use crate::{Error, Result, qa::Language, session::Ticket, vault::Vault};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::path::Path;
@@ -43,6 +43,25 @@ impl Vault {
                 1
             },
         }
+    }
+    /// Original session answer-language baseline (`src/main/index.ts`): a forced
+    /// `basic.answerLanguage` of `de`/`en`, otherwise the `basic.language` UI
+    /// locale, whose original default is German. The original then let each
+    /// chat turn move the loaded session's language; this accessor returns only
+    /// the persisted baseline and never a detected text language.
+    pub fn response_language(&self) -> Language {
+        let value = self.settings_object().unwrap_or(Value::Null);
+        let basic = &value["basic"];
+        let forced = match basic["answerLanguage"].as_str() {
+            Some("en") => Some(Language::En),
+            Some("de") => Some(Language::De),
+            _ => None,
+        };
+        forced.unwrap_or(if basic["language"] == "en" {
+            Language::En
+        } else {
+            Language::De
+        })
     }
     fn settings_object(&self) -> Result<Value> {
         match self.body["kv"].get("user.settings") {

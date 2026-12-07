@@ -1,0 +1,9 @@
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Tue_Jun__9_14:30:19_Pacific_Daylight_Time_2026
+Cuda compilation tools, release 13.3, V13.3.73
+Build cuda_13.3.r13.3/compiler.38244171_0
+CMAKE_CUDA_ARCHITECTURES:UNINITIALIZED=120a-real
+CMAKE_CUDA_COMPILER:UNINITIALIZED=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.3\bin\nvcc.exe
+CMAKE_CUDA_FLAGS:STRING=--threads=1
+CMAKE_GENERATOR:UNINITIALIZED=Visual Studio 17 2022
