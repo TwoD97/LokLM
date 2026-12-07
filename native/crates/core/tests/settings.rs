@@ -78,6 +78,8 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         theme: "light".into(),
         auto_lock_minutes: 60,
         language: "en".into(),
+        answer_language: Some("de".into()),
+        week_starts_on: Some(0),
     };
     let before = vault.body.clone();
     std::fs::write(root.path().join("blocked"), b"synthetic blocker").unwrap();
@@ -92,6 +94,8 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         .unwrap();
     let reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.desktop_settings().unwrap(), settings);
+    assert_eq!(reopened.response_language_for_query("The library opens on Tuesday."), Language::De);
+    assert_eq!(reopened.organizer_preferences().week_starts_on, 0);
     let saved: Value =
         serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
     assert_eq!(saved["basic"]["language"], "en");
@@ -119,7 +123,8 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
                 &DesktopSettings {
                     theme: "invalid".into(),
                     auto_lock_minutes: 15,
-                    language: "de".into()
+                    language: "de".into(),
+                    ..DesktopSettings::default()
                 },
                 &path,
                 &ticket
@@ -132,7 +137,8 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
                 &DesktopSettings {
                     theme: "light".into(),
                     auto_lock_minutes: 15,
-                    language: "fr".into()
+                    language: "fr".into(),
+                    ..DesktopSettings::default()
                 },
                 &path,
                 &ticket

@@ -168,6 +168,34 @@ impl Store {
         tx.commit()?;
         ticket.check()
     }
+    pub fn set_conversation_documents(
+        &mut self,
+        id: i64,
+        documents: &[i64],
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        if documents.len() > 4096 || documents.iter().any(|id| !(1..=JS_SAFE_ID).contains(id)) {
+            return Err(Error::Invalid("Invalid conversation document selection".into()));
+        }
+        let mut seen = HashSet::new();
+        let documents: Vec<_> = documents.iter().copied().filter(|id| seen.insert(*id)).collect();
+        let encoded = serde_json::to_string(&documents)?;
+        let tx = self.db.transaction()?;
+        let count: usize = tx.query_row(
+            "SELECT count(*) FROM documents WHERE id IN (SELECT value FROM json_each(?1))",
+            [&encoded], |row| row.get(0),
+        )?;
+        if count != documents.len() {
+            return Err(Error::Invalid("A selected document is no longer in this workspace".into()));
+        }
+        if tx.execute("UPDATE conversations SET active_document_ids=?1 WHERE id=?2", params![encoded,id])? != 1 {
+            return Err(Error::Invalid("Conversation no longer exists".into()));
+        }
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
+    }
     /// Original deleteLatestTurn contract: unchanged adjacent final user and
     /// assistant only, with both cascading deletes in one transaction. The
     /// revision carries the original UI's whole-history comparison across our

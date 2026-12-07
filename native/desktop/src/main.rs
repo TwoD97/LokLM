@@ -175,6 +175,9 @@ enum Request {
         name: String,
         password: String,
     },
+    ImportAccount {
+        password: String,
+    },
     Unlock {
         password: String,
     },
@@ -213,6 +216,11 @@ enum Request {
     RemoveConversation {
         workspace: u64,
         id: i64,
+    },
+    SetConversationDocuments {
+        workspace: u64,
+        id: i64,
+        documents: Vec<i64>,
     },
     DeleteLatestTurn {
         workspace: u64,
@@ -278,6 +286,10 @@ enum Request {
         text: String,
         mode: loklm_core::writing::Mode,
     },
+    SummarizeDocument {
+        workspace: u64,
+        document_id: i64,
+    },
     TranslationLanguages,
     TranslationDocumentText {
         workspace: u64,
@@ -307,7 +319,7 @@ enum Request {
         workspace: u64,
         conversation: Option<i64>,
         query: String,
-        language: loklm_core::qa::Language,
+        language: Option<loklm_core::qa::Language>,
         stream: tauri::ipc::JavaScriptChannelId,
     },
 }
@@ -685,6 +697,7 @@ impl Runtime {
             request,
             Request::Ask { .. }
                 | Request::WriteText { .. }
+                | Request::SummarizeDocument { .. }
                 | Request::TranslateText { .. }
                 | Request::Index
                 | Request::LoadModel { .. }
@@ -710,6 +723,36 @@ impl Runtime {
                 Ok(self.status(&live))
             }
             Request::Cancel => Ok(json!({"cancelled":true})),
+            Request::ImportAccount { password } => {
+                let password = Zeroizing::new(password);
+                if live.vault.is_some() || self.root.exists() {
+                    return Err(Error::Invalid("Account import requires a fresh native vault directory".into()));
+                }
+                let source = app.dialog().file()
+                    .set_title("Select the original LokLM vault")
+                    .add_filter("LokLM vault", &["vault"])
+                    .blocking_pick_file()
+                    .map(|path| path.into_path()).transpose()
+                    .map_err(|_| Error::Invalid("Vault file path".into()))?;
+                let Some(source) = source else { return Ok(self.status(&live)); };
+                if source.file_name().and_then(|name| name.to_str()) != Some("loklm.vault") {
+                    return Err(Error::Invalid("Choose the original loklm.vault".into()));
+                }
+                let source = source.parent().ok_or_else(|| Error::Invalid("Vault directory required".into()))?;
+                let sessions = Sessions::default();
+                sessions.publish(sessions.epoch())?;
+                let ticket = sessions.ticket()?;
+                *self.active.lock().map_err(|_|Error::Revoked)? = Some(ticket.clone());
+                let result = (|| {
+                    if self.cancellations.load(Ordering::SeqCst) != admitted || self.sessions.epoch() != auth_epoch {
+                        return Err(Error::Revoked);
+                    }
+                    loklm_core::migration::copy_account(source, &self.root, password.as_bytes(), 64 * 1024 * 1024 * 1024, &ticket)?;
+                    Ok(json!({"status":self.status(&live),"message":"Existing account copied. Unlock the native copy with your password."}))
+                })();
+                self.active.lock().map_err(|_|Error::Revoked)?.take();
+                result
+            }
             Request::Register { name, password } => {
                 let password = Zeroizing::new(password);
                 if live.vault.is_some()
@@ -932,6 +975,15 @@ impl Runtime {
                             let mut value = self.workspace_view(&live, &ticket)?;
                             value["removed_conversation"] = json!(id);
                             Ok(value)
+                        }
+                        Request::SetConversationDocuments { workspace, id, documents } => {
+                            Self::require_workspace(&live, workspace)?;
+                            if live.conversation != Some(id) {
+                                return Err(Error::Invalid("Select that conversation before editing its sources".into()));
+                            }
+                            live.store.as_mut().ok_or(Error::Revoked)?
+                                .set_conversation_documents(id, &documents, &ticket)?;
+                            self.workspace_view(&live, &ticket)
                         }
                         Request::DeleteLatestTurn {
                             workspace,
@@ -1202,6 +1254,26 @@ impl Runtime {
                             live.unload_models();
                             Ok(json!({"message":"Models unloaded","status":self.status(&live)}))
                         }
+                        Request::SummarizeDocument { workspace, document_id } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let input = live.store.as_ref().ok_or(Error::Revoked)?
+                                .summary_input(document_id, &ticket)?;
+                            if let Some(summary) = input.cached {
+                                ticket.check()?;
+                                return Ok(json!({"summary":summary,"cached":true,"epoch":ticket.epoch()}));
+                            }
+                            let model = live.generator.as_ref().ok_or_else(|| Error::Invalid(
+                                "model_not_ready: Load a language model first".into()
+                            ))?;
+                            let baseline = live.vault.as_ref().ok_or(Error::Revoked)?.response_language();
+                            let system = writing_session_prompt(live.session_prompt, baseline);
+                            let summary = loklm_core::summary::summarize(&input.title, &input.chunks, &ticket, |prompt| {
+                                model.generate_session_utility(system, prompt, loklm_core::summary::OUTPUT_TOKENS, &ticket)
+                            })?;
+                            live.store.as_mut().ok_or(Error::Revoked)?
+                                .save_summary(document_id, &input, &summary, &ticket)?;
+                            Ok(json!({"summary":summary,"cached":false,"epoch":ticket.epoch()}))
+                        }
                         Request::TranslationLanguages => Ok(
                             json!({"languages":loklm_core::translation::LANGUAGES.iter().map(|(code,name)|json!({"code":code,"name":name})).collect::<Vec<_>>()}),
                         ),
@@ -1433,6 +1505,7 @@ impl Runtime {
                                     "Question must contain 1–4096 bytes".into(),
                                 ));
                             }
+                            let language = language.unwrap_or_else(|| live.vault.as_ref().unwrap().response_language_for_query(&query));
                             let conversation = if let Some(id) = conversation {
                                 id
                             } else {
@@ -1923,7 +1996,7 @@ async fn dispatch(
     }
     let auth = if matches!(
         input,
-        Request::Register { .. } | Request::Unlock { .. } | Request::Recover { .. }
+        Request::Register { .. } | Request::Unlock { .. } | Request::Recover { .. } | Request::ImportAccount { .. }
     ) {
         state.pending_auth.fetch_add(1, Ordering::SeqCst);
         Some(AuthGuard(state.clone()))
@@ -2024,6 +2097,11 @@ fn main() {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 let runtime = window.state::<Arc<Runtime>>();
                 runtime.sessions.revoke();
+                if let Ok(active) = runtime.active.lock()
+                    && let Some(ticket) = active.as_ref()
+                {
+                    ticket.cancel();
+                }
                 quiz::retire(&runtime);
                 if let Ok(mut live) = runtime.live.lock() {
                     live.store = None;

@@ -1,0 +1,55 @@
+{
+  "sha256": "05be2072fb0d8408df6a606fc5ae69c063c7831a508a0d88e0a4c7c7a573e327",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 39024,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\parity-ui-r2\\original\\loklm.vault",
+      "dialog": 4786300,
+      "filename_control": 4197124,
+      "open_control": 2887926,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 39024,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\parity-ui-r2\\original\\loklm.vault",
+      "dialog": 32246068,
+      "filename_control": 1903846,
+      "open_control": 3215712,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 39024,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\parity-ui-r2\\integrated-fixture.md",
+      "dialog": 32311604,
+      "filename_control": 14616298,
+      "open_control": 2166886,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 39024,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\parity-ui-r2\\replacement-fixture.md",
+      "dialog": 33032476,
+      "filename_control": 3803988,
+      "open_control": 1641966,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}

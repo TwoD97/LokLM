@@ -14,6 +14,10 @@ mod translation;
 mod views;
 mod writing;
 
+fn answer_language_payload(value: &str) -> Option<&str> {
+    matches!(value, "en" | "de").then_some(value)
+}
+
 // Match the original renderer's ECMAScript trim, including BOM but not NEL.
 fn organizer_blank(value: &str) -> bool {
     js_sys::JsString::from(value).trim().length() == 0
@@ -348,7 +352,7 @@ impl Ui {
                 // the removed question nor old answer is fed back as history.
                 self.regenerating.set(false);
                 self.run(json!({"action":"ask","workspace":workspace,"conversation":conversation,
-                    "query":question,"language":language}));
+                    "query":question,"language":answer_language_payload(&language)}));
                 answering = true;
                 Ok(())
             }.await;
@@ -713,7 +717,16 @@ fn App() -> impl IntoView {
                 <label for="password">{move||if recovering.get(){"New password"}else{"Password"}}</label><input id="password" type="password" autocomplete="current-password" prop:value=move||password.get() on:input=move|e|password.set(event_target_value(&e))/>
                 <p class="muted">"At least 10 characters; include 3 of uppercase, lowercase, numbers and symbols."</p>
                 <Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show>
+                <Show when=move||!ui.message.get().is_empty()><p role="status">{move||ui.message.get()}</p></Show>
                 <button class="primary" disabled=move||ui.busy.get() on:click=authenticate>{move||if ui.busy.get(){"Opening…"}else if recovering.get(){"Reset password"}else if ui.status.get()["registered"]==true{"Unlock"}else{"Create encrypted vault"}}</button>
+                <Show when=move||ui.status.get()["registered"]==false>
+                    <p class="muted">"To copy an existing account, close the original LokLM app and enter that account’s password above."</p>
+                    <button disabled=move||ui.busy.get()||password.get().is_empty() on:click=move|_|{
+                        let secret=password.get_untracked();
+                        password.set(String::new());
+                        ui.run(json!({"action":"import_account","password":secret}));
+                    }>"Copy existing LokLM account"</button>
+                </Show>
                 <Show when=move||ui.status.get()["registered"]==true><button on:click=move|_|{recovering.update(|v|*v = !*v);password.set(String::new());phrase.set(String::new());}>{move||if recovering.get(){"Back to unlock"}else{"Recover with saved phrase"}}</button></Show>
             </main>
         }>

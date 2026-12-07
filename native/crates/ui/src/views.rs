@@ -1,4 +1,7 @@
 use super::*;
+#[path = "views_summary.rs"]
+mod summary;
+use summary::DocumentSummary;
 use wasm_bindgen::JsCast;
 
 #[component]
@@ -93,7 +96,14 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
 }
 
 #[component]
-fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> impl IntoView {
+fn DocumentActions(
+    ui: Ui,
+    document: i64,
+    generated: bool,
+    title: String,
+    summary_document: RwSignal<Option<(i64, String)>>,
+) -> impl IntoView {
+    let summary_title = title.clone();
     let open = RwSignal::new(false);
     let focused = RwSignal::new(0usize);
     let wrapper = NodeRef::<leptos::html::Div>::new();
@@ -101,14 +111,17 @@ fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> imp
     let refresh = NodeRef::<leptos::html::Button>::new();
     let replace = NodeRef::<leptos::html::Button>::new();
     let reindex = NodeRef::<leptos::html::Button>::new();
-    let count = if generated { 2 } else { 3 };
+    let summary = NodeRef::<leptos::html::Button>::new();
+    let count = if generated { 3 } else { 4 };
     let menu_id = format!("native-document-actions-{document}");
     let controls = menu_id.clone();
     let focus = move |index: usize| {
         focused.set(index);
         let button = if index == count - 1 {
-            reindex
+            summary
         } else if index == count - 2 {
+            reindex
+        } else if index == count - 3 {
             replace
         } else {
             refresh
@@ -162,8 +175,9 @@ fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> imp
         <Show when=move||open.get()><div class="library__row-menu" id=menu_id.clone() role="menu" aria-label=title.clone()
             on:keydown=move|event|{let index=focused.get_untracked();match event.key().as_str(){"Escape"=>{event.prevent_default();event.stop_propagation();close();},"Tab"=>close(),"ArrowDown"=>{event.prevent_default();focus((index+1)%count);},"ArrowUp"=>{event.prevent_default();focus((index+count-1)%count);},"Home"=>{event.prevent_default();focus(0);},"End"=>{event.prevent_default();focus(count-1);},_=>{}}}>
             <Show when=move||!generated><button type="button" role="menuitem" tabindex="-1" node_ref=refresh disabled=move||ui.busy.get() on:focus=move|_|focused.set(0) on:click=move|_|{close();ui.revise_document(document,"refresh_document");}><Icon kind="Refresh"/>"Refresh"</button></Show>
-            <button type="button" role="menuitem" tabindex="-1" node_ref=replace disabled=move||ui.busy.get() on:focus=move|_|focused.set(count-2) on:click=move|_|{close();ui.revise_document(document,"replace_document_source");}><Icon kind="Replace"/>"Replace file…"</button>
-            <button type="button" role="menuitem" tabindex="-1" node_ref=reindex disabled=move||ui.busy.get() title="Rebuild passages; use Index afterwards to update semantic search" on:focus=move|_|focused.set(count-1) on:click=move|_|{close();ui.revise_document(document,"reindex_document");}><Icon kind="Reindex"/>"Reindex"</button>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=replace disabled=move||ui.busy.get() on:focus=move|_|focused.set(count-3) on:click=move|_|{close();ui.revise_document(document,"replace_document_source");}><Icon kind="Replace"/>"Replace file…"</button>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=reindex disabled=move||ui.busy.get() title="Rebuild passages; use Index afterwards to update semantic search" on:focus=move|_|focused.set(count-2) on:click=move|_|{close();ui.revise_document(document,"reindex_document");}><Icon kind="Reindex"/>"Reindex"</button>
+            <button type="button" role="menuitem" tabindex="-1" node_ref=summary on:focus=move|_|focused.set(count-1) on:click={let title=summary_title.clone();move|_|{close();summary_document.set(Some((document,title.clone())));}}>{move||if translation::language(ui)=="de"{"Zusammenfassung"}else{"Summary"}}</button>
         </div></Show>
     </div>}
 }
@@ -171,19 +185,65 @@ fn DocumentActions(ui: Ui, document: i64, generated: bool, title: String) -> imp
 #[component]
 fn Library(ui: Ui) -> impl IntoView {
     let query = RwSignal::new(String::new());
+    let summary_document = RwSignal::new(None::<(i64, String)>);
     view! {<section class="library">
         <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
         <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
-        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title/></td></tr>}}).collect_view()}</tbody></table>
+        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title summary_document=summary_document/></td></tr>}}).collect_view()}</tbody></table>
         <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
         <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
+        <DocumentSummary ui=ui document=summary_document/>
     </section>}
+}
+
+#[component]
+fn ConversationSources(ui: Ui) -> impl IntoView {
+    let open = RwSignal::new(false);
+    let selected = move || {
+        ui.conversation_page.get()["conversation"]["active_document_ids"]
+            .as_array().cloned().unwrap_or_default()
+    };
+    let active_id = Memo::new(move |_| ui.conversation_page.get()["conversation"]["id"].clone());
+    Effect::new(move |_| {
+        let _ = active_id.get();
+        open.set(false);
+    });
+    view! {
+        <Show when=move||!ui.conversation_page.get()["conversation"]["id"].is_null()>
+            <div class="native-chat-controls">
+                <button type="button" aria-expanded=move||open.get().to_string()
+                    disabled=move||ui.busy.get() on:click=move|_|open.update(|value|*value= !*value)>
+                    {move||{let count=selected().len(); if count==0 {"Sources: all documents".into()} else {format!("Sources: {count} selected")}}}
+                </button>
+                <Show when=move||open.get()>
+                    <fieldset><legend>"Use documents in this conversation"</legend>
+                        <button type="button" disabled=move||ui.busy.get()||selected().is_empty()
+                            on:click=move|_|ui.run(json!({"action":"set_conversation_documents","workspace":ui.workspace(),"id":ui.conversation(),"documents":[]}))>"Use all documents"</button>
+                        <div class="toolbar">
+                            {move||ui.docs.get().into_iter().map(|doc|{
+                                let id=doc["id"].clone();
+                                let checked_id=id.clone();
+                                view!{<label><input type="checkbox" disabled=move||ui.busy.get()
+                                    prop:checked=move||selected().contains(&checked_id)
+                                    on:change=move|_|{
+                                        let mut documents=selected();
+                                        if documents.contains(&id) {documents.retain(|value|*value!=id);}
+                                        else {documents.push(id.clone());}
+                                        ui.run(json!({"action":"set_conversation_documents","workspace":ui.workspace(),"id":ui.conversation(),"documents":documents}));
+                                    }/>{doc["title"].as_str().unwrap_or_default().to_owned()}</label>}
+                            }).collect_view()}
+                        </div>
+                    </fieldset>
+                </Show>
+            </div>
+        </Show>
+    }
 }
 
 #[component]
 fn Chat(ui: Ui) -> impl IntoView {
     let draft = RwSignal::new(String::new());
-    let language = RwSignal::new("en".to_string());
+    let language = RwSignal::new("auto".to_string());
     let history = RwSignal::new(false);
     let rename = RwSignal::new(false);
     let title = RwSignal::new(String::new());
@@ -223,6 +283,7 @@ fn Chat(ui: Ui) -> impl IntoView {
     });
     view! {<section class="chat">
         <header class="chat__header"><h1 class="chat__header-title">{move||ui.conversation_page.get()["conversation"]["title"].as_str().unwrap_or("New conversation").to_string()}</h1><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|history.update(|v|*v= !*v)>"History"</button><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"create_conversation","workspace":ui.workspace(),"name":""}))>"New chat"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|{title.set(ui.conversation_page.get_untracked()["conversation"]["title"].as_str().unwrap_or("").into());rename.update(|v|*v= !*v);}>"Rename"</button><button disabled=move||ui.busy.get()||ui.conversation_page.get().is_null() on:click=move|_|remove.set(true)>"Delete chat"</button></header>
+        <ConversationSources ui=ui/>
         <Show when=move||rename.get()><form class="toolbar native-chat-controls" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"rename_conversation","workspace":ui.workspace(),"id":ui.conversation(),"name":title.get_untracked()}));rename.set(false);} ><input aria-label="Conversation title" prop:value=move||title.get() on:input=move|e|title.set(event_target_value(&e))/><button disabled=move||ui.busy.get()>"Save title"</button></form></Show>
         <Show when=move||remove.get()><div class="remove-confirmation" role="group" aria-label="Confirm conversation deletion"><p>"Delete this conversation and its messages? Library documents and original files remain unchanged."</p><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"remove_conversation","workspace":ui.workspace(),"id":ui.conversation()}));remove.set(false);}>"Confirm chat deletion"</button><button on:click=move|_|remove.set(false)>"Keep chat"</button></div></Show>
         <Show when=move||history.get()><section class="native-history" aria-label="Conversation history">{move||ui.conversations.get()["items"].as_array().cloned().unwrap_or_default().into_iter().map(|c|{let id=c["id"].clone();view!{<button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"select_conversation","workspace":ui.workspace(),"id":id}));history.set(false);} >{c["title"].as_str().unwrap_or("Untitled conversation").to_string()}<small>{format!(" · {} messages",c["message_count"])}</small></button>}}).collect_view()}<div class="toolbar"><button disabled=move||ui.busy.get()||ui.conversations.get()["offset"].as_u64().unwrap_or(0)==0 on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0).saturating_sub(50)}))>"Previous chats"</button><button disabled=move||{let c=ui.conversations.get();ui.busy.get()||c["offset"].as_u64().unwrap_or(0)+50>=c["total"].as_u64().unwrap_or(0)} on:click=move|_|ui.run(json!({"action":"list_conversations","workspace":ui.workspace(),"offset":ui.conversations.get_untracked()["offset"].as_u64().unwrap_or(0)+50}))>"More chats"</button></div></section></Show>
@@ -233,8 +294,8 @@ fn Chat(ui: Ui) -> impl IntoView {
             <Show when=move||ui.conversation_page.get()["messages"].as_array().is_none_or(|a|a.is_empty())&&!ui.answering.get()><div class="chat__messages-empty"><h2>"Ask your documents"</h2><p>"Start a conversation with sources from this workspace."</p></div></Show>
             <Show when=move||ui.answering.get()><article class="chat__message-row bubble bubble--user native-message--user"><div class="native-message-content">{move||ui.pending_question.get()}</div></article><article class="native-message"><span class="muted">"Provisional answer · checking citations"</span><div class="native-message-content">{move||ui.answer.get()}</div></article></Show>
         </div></div>
-        <form class="chat__input-wrap native-composer" on:submit=move|e|{e.prevent_default();if !ui.busy.get_untracked(){let query=draft.get_untracked();if !query.trim().is_empty(){ui.run(json!({"action":"ask","workspace":ui.workspace(),"conversation":ui.conversation(),"query":query,"language":language.get_untracked()}));draft.set(String::new());}}}>
-            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…" prop:value=move||draft.get() on:input=move|e|draft.set(event_target_value(&e)) rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
+        <form class="chat__input-wrap native-composer" on:submit=move|e|{e.prevent_default();if !ui.busy.get_untracked(){let query=draft.get_untracked();if !query.trim().is_empty(){ui.run(json!({"action":"ask","workspace":ui.workspace(),"conversation":ui.conversation(),"query":query,"language":answer_language_payload(&language.get_untracked())}));draft.set(String::new());}}}>
+            <textarea class="chat__input" aria-label="Message" placeholder="Ask a question about your documents…" prop:value=move||draft.get() on:input=move|e|draft.set(event_target_value(&e)) rows="2"></textarea><div class="toolbar"><select aria-label="Answer language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="auto">"Account preference"</option><option value="en">"English"</option><option value="de">"Deutsch"</option></select><button class="primary" disabled=move||ui.busy.get()||draft.get().trim().is_empty()||ui.status.get()["workspace"].is_null()>"Send"</button></div>
         </form>
     </section>}
 }
@@ -309,6 +370,8 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let theme = RwSignal::new("system".to_string());
     let minutes = RwSignal::new("15".to_string());
     let language = RwSignal::new("de".to_string());
+    let answer_language = RwSignal::new("auto".to_string());
+    let week_starts_on = RwSignal::new("1".to_string());
     let section = RwSignal::new("General");
     Effect::new(move |_| {
         let shown = open.get();
@@ -318,6 +381,8 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 let s = ui.status.get_untracked();
                 theme.set(s["settings"]["theme"].as_str().unwrap_or("system").into());
                 language.set(translation::language(ui).into());
+                answer_language.set(s["settings"]["answerLanguage"].as_str().unwrap_or("auto").into());
+                week_starts_on.set(s["settings"]["weekStartsOn"].as_u64().unwrap_or(1).to_string());
                 minutes.set(
                     s["settings"]["autoLockMinutes"]
                         .as_u64()
@@ -333,13 +398,15 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     view! {<dialog node_ref=dialog class="settings-modal native-settings" aria-label="Settings" on:cancel=move|_:web_sys::Event|open.set(false)><header class="settings-modal__header"><div><h2>"Settings"</h2><p>"Your preferences, stored privately on this device."</p></div><button class="settings-modal__close" aria-label="Close settings" on:click=move|_|open.set(false)>"×"</button></header>
         <div class="settings-modal__layout"><nav class="settings-modal__tabs" aria-label="Settings sections">{["General","Modules","System","Advanced","Profile","About"].into_iter().map(|name|{let enabled=matches!(name,"General"|"System"|"Advanced");view!{<button class=move||if section.get()==name{"settings-tab settings-tab--active"}else{"settings-tab"} disabled=!enabled title=if enabled{""}else{"Still being migrated"} on:click=move|_|section.set(name)>{name}</button>}}).collect_view()}</nav><div class="settings-modal__body">
         <div hidden=move||section.get()!="General"><div class="preferences-heading"><h3>"General"</h3><p>"Appearance and everyday preferences."</p></div><h2>"Appearance"</h2><label for="theme">"Theme"</label><select id="theme" prop:value=move||theme.get() on:change=move|e|theme.set(event_target_value(&e))><option value="system">"System"</option><option value="dark">"Dark"</option><option value="light">"Light"</option></select>
-            <label for="ui-language">"Language"</label><select id="ui-language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="de">"Deutsch"</option><option value="en">"English"</option></select><p class="muted">"Applies to supported views, including Writing, Translation and the chat translation panel."</p></div>
+            <label for="ui-language">"Language"</label><select id="ui-language" prop:value=move||language.get() on:change=move|e|language.set(event_target_value(&e))><option value="de">"Deutsch"</option><option value="en">"English"</option></select><p class="muted">"Applies to supported views, including Writing, Translation and the chat translation panel."</p>
+            <label for="default-answer-language">"Default answer language"</label><select id="default-answer-language" prop:value=move||answer_language.get() on:change=move|e|answer_language.set(event_target_value(&e))><option value="auto">"Automatic"</option><option value="de">"Deutsch"</option><option value="en">"English"</option></select>
+            <label for="week-start">"Start of week"</label><select id="week-start" prop:value=move||week_starts_on.get() on:change=move|e|week_starts_on.set(event_target_value(&e))><option value="1">"Monday"</option><option value="0">"Sunday"</option></select></div>
         <div hidden=move||section.get()!="Advanced"><div class="preferences-heading"><h3>"Advanced"</h3><p>"Behavior and security."</p></div><h2>"Security"</h2><label for="auto-lock">"Lock after inactivity"</label><select id="auto-lock" prop:value=move||minutes.get() on:change=move|e|minutes.set(event_target_value(&e))><option value="5">"5 minutes"</option><option value="15">"15 minutes"</option><option value="60">"60 minutes"</option><option value="0">"Never"</option></select>
             <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
             <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["models"]["generator"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
             <Show when=move||ui.status.get()["models"]["generator"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
             <Show when=move||ui.status.get()["models"]["generator"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
-        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked()}}))>"Save settings"</button></Show>
+        <Show when=move||section.get()!="System"><button class="native-save-settings" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"save_settings","settings":{"theme":theme.get_untracked(),"autoLockMinutes":minutes.get_untracked().parse::<u64>().unwrap_or(15),"language":language.get_untracked(),"answerLanguage":answer_language.get_untracked(),"weekStartsOn":week_starts_on.get_untracked().parse::<u8>().unwrap_or(1)}}))>"Save settings"</button></Show>
         <div hidden=move||section.get()!="System"><div class="preferences-heading"><h3>"System"</h3><p>"Local model controls."</p></div><GpuModels ui=ui/></div>
         <p class="muted">"More settings and modules are still being migrated. Existing unsupported settings are preserved."</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show>
         </div></div>

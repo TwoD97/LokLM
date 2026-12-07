@@ -15,6 +15,10 @@ pub struct DesktopSettings {
     /// native UI is not localized yet.
     #[serde(default = "default_language")]
     pub language: String,
+    #[serde(default)]
+    pub answer_language: Option<String>,
+    #[serde(default)]
+    pub week_starts_on: Option<u8>,
 }
 fn default_language() -> String {
     "de".into()
@@ -31,6 +35,8 @@ impl Default for DesktopSettings {
             theme: "system".into(),
             auto_lock_minutes: 15,
             language: default_language(),
+            answer_language: None,
+            week_starts_on: None,
         }
     }
 }
@@ -66,11 +72,19 @@ impl Vault {
             Some("de") => Some(Language::De),
             _ => None,
         };
-        forced.unwrap_or(if basic["language"] == "en" {
-            Language::En
-        } else {
-            Language::De
-        })
+        forced.unwrap_or_else(|| Self::ui_language(&value))
+    }
+    pub fn response_language_for_query(&self, query: &str) -> Language {
+        let value = self.settings_object().unwrap_or(Value::Null);
+        match value["basic"]["answerLanguage"].as_str() {
+            Some("en") => Language::En,
+            Some("de") => Language::De,
+            _ => crate::language::response_language(query, Self::ui_language(&value)),
+        }
+    }
+
+    fn ui_language(settings: &Value) -> Language {
+        if settings["basic"]["language"] == "en" { Language::En } else { Language::De }
     }
     fn settings_object(&self) -> Result<Value> {
         match self.body["kv"].get("user.settings") {
@@ -103,6 +117,10 @@ impl Vault {
         if value["basic"]["language"] == "en" {
             settings.language = "en".into();
         }
+        settings.answer_language = value["basic"]["answerLanguage"].as_str()
+            .filter(|value| matches!(*value, "auto" | "en" | "de")).map(str::to_owned);
+        settings.week_starts_on = value["basic"]["weekStartsOn"].as_u64()
+            .filter(|day| *day <= 1).map(|day| day as u8);
         Ok(settings)
     }
     pub fn save_desktop_settings(
@@ -115,6 +133,8 @@ impl Vault {
         if !matches!(settings.theme.as_str(), "system" | "light" | "dark")
             || !matches!(settings.auto_lock_minutes, 0 | 5 | 15 | 60)
             || !matches!(settings.language.as_str(), "de" | "en")
+            || settings.answer_language.as_deref().is_some_and(|value| !matches!(value, "auto" | "de" | "en"))
+            || settings.week_starts_on.is_some_and(|day| day > 1)
         {
             return Err(Error::Invalid("Unsupported desktop setting".into()));
         }
@@ -129,6 +149,12 @@ impl Vault {
         }
         value["basic"]["theme"] = json!(settings.theme);
         value["basic"]["language"] = json!(settings.language);
+        if let Some(language) = &settings.answer_language {
+            value["basic"]["answerLanguage"] = json!(language);
+        }
+        if let Some(day) = settings.week_starts_on {
+            value["basic"]["weekStartsOn"] = json!(day);
+        }
         value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
         let old = self.body["kv"]
             .as_object_mut()

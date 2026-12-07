@@ -22,9 +22,21 @@ pub struct FileReceipt {
     pub sha256: String,
 }
 
-fn files(root: &Path, relative: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+fn files(root: &Path, relative: &Path, out: &mut Vec<PathBuf>, account_only: bool) -> Result<()> {
     for entry in fs::read_dir(root.join(relative))? {
         let entry = entry?;
+        if account_only && relative.as_os_str().is_empty()
+            && !matches!(entry.file_name().to_str(), Some("loklm.vault" | "loklm.vault.bak" | "workspaces"))
+        {
+            continue;
+        }
+        if account_only
+            && relative.starts_with("workspaces")
+            && relative.components().count() == 2
+            && entry.file_name() == "work"
+        {
+            continue;
+        }
         let metadata = fs::symlink_metadata(entry.path())?;
         if metadata.file_type().is_symlink() {
             return Err(Error::Invalid("Migration refuses symbolic links".into()));
@@ -38,7 +50,7 @@ fn files(root: &Path, relative: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
         }
         let rel = relative.join(entry.file_name());
         if metadata.is_dir() {
-            files(root, &rel, out)?;
+            files(root, &rel, out, account_only)?;
         } else if metadata.is_file() {
             out.push(rel);
         } else {
@@ -71,6 +83,31 @@ pub fn copy_snapshot(
     max_bytes: u64,
     ticket: &Ticket,
 ) -> Result<CopyReceipt> {
+    copy_verified(source, destination, max_bytes, ticket, false, |_| Ok(()))
+}
+
+/// Validate the copied v6 vault before exposing it as the native account.
+pub fn copy_account(
+    source: &Path,
+    destination: &Path,
+    password: &[u8],
+    max_bytes: u64,
+    ticket: &Ticket,
+) -> Result<CopyReceipt> {
+    copy_verified(source, destination, max_bytes, ticket, true, |stage| {
+        crate::vault::Vault::open(&stage.join("loklm.vault"), password)?;
+        Ok(())
+    })
+}
+
+fn copy_verified(
+    source: &Path,
+    destination: &Path,
+    max_bytes: u64,
+    ticket: &Ticket,
+    account_only: bool,
+    verify: impl FnOnce(&Path) -> Result<()>,
+) -> Result<CopyReceipt> {
     ticket.check()?;
     let source = fs::canonicalize(source)?;
     if destination.exists() {
@@ -98,7 +135,7 @@ pub fn copy_snapshot(
     }
     // Live SQLite journal files indicate that the application may still own it.
     let mut before = vec![];
-    files(&source, Path::new(""), &mut before)?;
+    files(&source, Path::new(""), &mut before, account_only)?;
     before.sort();
     if before
         .iter()
@@ -144,11 +181,12 @@ pub fn copy_snapshot(
         });
     }
     let mut after = vec![];
-    files(&source, Path::new(""), &mut after)?;
+    files(&source, Path::new(""), &mut after, account_only)?;
     after.sort();
     if before != after {
         return Err(Error::Invalid("Source tree changed during copy".into()));
     }
+    verify(stage.path())?;
     for f in &receipt.files {
         if hash_file(&source.join(&f.relative_path), ticket)? != (f.bytes, f.sha256.clone()) {
             return Err(Error::Invalid("Source changed before publication".into()));

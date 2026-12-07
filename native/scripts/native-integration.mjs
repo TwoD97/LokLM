@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -10,16 +10,25 @@ const [binary, artifactDir, playwright, modelConfig] = process.argv.slice(2)
 assert(binary && artifactDir && playwright, 'Usage: node native/scripts/native-integration.mjs <exe> <new-output-directory> <@playwright/test/index.mjs> [cuda-model-config.json]')
 const { chromium, expect } = await import(pathToFileURL(resolve(playwright)))
 const models = modelConfig ? JSON.parse(await readFile(modelConfig, 'utf8')) : null
+const baseline = process.env.LOKLM_INTEGRATION_BASELINE === '1'
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
 const credentials = JSON.parse(await readFile(join(fixture, 'synthetic-credentials.json'), 'utf8'))
 const writing = JSON.parse(await readFile('native/crates/ui/tests/fixtures/writing-dictionary.json', 'utf8')).dictionary
 const vault = join(output, 'vault')
-const workspace = join(vault, 'workspaces', 'ws-' + credentials.workspaceId)
+const original = join(output, 'original')
+const workspace = join(original, 'workspaces', 'ws-' + credentials.workspaceId)
 await mkdir(workspace, { recursive: true })
-await copyFile(join(fixture, 'original-v6.vault'), join(vault, 'loklm.vault'))
+await copyFile(join(fixture, 'original-v6.vault'), join(original, 'loklm.vault'))
 await copyFile(join(fixture, 'original-meta.db'), join(workspace, 'meta.db'))
+await writeFile(join(original, 'unrelated-cache'), 'Synthetic browser cache')
+if (baseline) {
+  const nativeWorkspace = join(vault, 'workspaces', 'ws-' + credentials.workspaceId)
+  await mkdir(nativeWorkspace, { recursive: true })
+  await copyFile(join(original, 'loklm.vault'), join(vault, 'loklm.vault'))
+  await copyFile(join(workspace, 'meta.db'), join(nativeWorkspace, 'meta.db'))
+}
 
 const exe = resolve(binary)
 const sha256 = createHash('sha256').update(await readFile(exe)).digest('hex')
@@ -69,6 +78,20 @@ async function launch(name) {
     const url = new URL(request.url())
     if (['http:', 'https:'].includes(url.protocol) && !['tauri.localhost', 'ipc.localhost'].includes(url.hostname)) external.push(url.origin)
   })
+  if (!baseline && name === 'first') {
+    await label('Password').fill('Deliberately incorrect synthetic password')
+    await click('Copy existing LokLM account')
+    await pickFile('Select the original LokLM vault', join(original, 'loklm.vault'))
+    await expect(page.getByRole('alert')).toBeVisible()
+    await assert.rejects(access(vault), { code: 'ENOENT' })
+    await label('Password').fill(credentials.password)
+    await click('Copy existing LokLM account')
+    await pickFile('Select the original LokLM vault', join(original, 'loklm.vault'))
+    await expect(page.getByRole('status')).toContainText('Existing account copied')
+    await assert.rejects(access(join(vault, 'unrelated-cache')), { code: 'ENOENT' })
+    assert.deepEqual(await readFile(join(vault, 'loklm.vault')), await readFile(join(original, 'loklm.vault')))
+    phases.push('physical account copy, wrong-password rejection and isolation from unrelated files')
+  }
   await label('Password').fill(credentials.password)
   await click('Unlock')
   await label('Workspace').selectOption(String(credentials.workspaceId))
@@ -211,6 +234,35 @@ try {
   await expect(reader()).toContainText('Violet source after replacement.')
   await click('Close source')
   phases.push('physical Markdown import, refresh, replacement, reindex and search-to-source')
+  if (!baseline) {
+    const menu = replacementRow.getByRole('button', { name: 'Document actions' })
+    await menu.click()
+    await page.getByRole('menuitem', { name: 'Summary', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: /Summary — replacement-fixture/ }).getByRole('alert'))
+      .toContainText('Load a language model first')
+    await screenshot('summary-model-unavailable')
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeFocused()
+    phases.push('document summary model readiness and focus return')
+
+    await click('Chat')
+    await click('New chat')
+    await click('Rename')
+    await label('Conversation title').fill('Scoped fixture conversation')
+    await click('Save title')
+    await click('Sources: all documents')
+    await page.getByRole('checkbox', { name: 'replacement-fixture.md' }).check()
+    await expect(button('Sources: 1 selected')).toBeVisible()
+    await screenshot('conversation-sources')
+    phases.push('conversation source scoping and rename through encrypted storage')
+
+    await click('Settings')
+    await label('Default answer language').selectOption('de')
+    await label('Start of week').selectOption('0')
+    await click('Save settings')
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Settings saved')
+    await page.keyboard.press('Escape')
+  }
 
   await click('Notes')
   await click('New note')
@@ -259,6 +311,22 @@ try {
   await stop()
 
   await launch('restart')
+  if (!baseline) {
+    await click('Settings')
+    await expect(label('Default answer language')).toHaveValue('de')
+    await expect(label('Start of week')).toHaveValue('0')
+    await page.keyboard.press('Escape')
+    await click('Chat')
+    if (!(await page.getByRole('heading', { name: 'Scoped fixture conversation' }).isVisible())) {
+      await click('History')
+      await page.getByRole('button', { name: /Scoped fixture conversation/ }).click()
+    }
+    await expect(button('Sources: 1 selected')).toBeVisible()
+    await click('Sources: 1 selected')
+    await expect(page.getByRole('checkbox', { name: 'replacement-fixture.md' })).toBeChecked()
+    phases.push('conversation source scope and preferences restored after restart')
+    await click('Library')
+  }
   await click('replacement-fixture.md')
   await expect(reader()).toContainText('Violet source after replacement.')
   await click('Close source')
@@ -277,6 +345,8 @@ try {
   phases.push('encrypted locale and organizer persistence after clean restart, ephemeral Writing draft')
   if (models) await exerciseCuda()
   await stop()
+  assert.deepEqual(await readFile(join(original, 'loklm.vault')), await readFile(join(fixture, 'original-v6.vault')))
+  assert.deepEqual(await readFile(join(workspace, 'meta.db')), await readFile(join(fixture, 'original-meta.db')))
   assert.deepEqual(errors, [])
   assert.deepEqual(external, [])
 } catch (error) {

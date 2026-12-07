@@ -442,6 +442,14 @@ fn validate_vector_input_schema(db: &Connection) -> Result<()> {
 
 /// One connection belongs to one workspace. IDs from another connection never
 /// authorize access. SQLCipher is required; plain SQLite is a hard failure.
+pub struct SummaryInput {
+    pub title: String,
+    pub cached: Option<String>,
+    hash: Option<String>,
+    last_chunk: i64,
+    pub chunks: Vec<(String, usize)>,
+}
+
 pub struct Store {
     pub(crate) db: Connection,
     input_owner: std::sync::Arc<()>,
@@ -1060,6 +1068,57 @@ impl Store {
         ticket.check()?;
         Ok(id)
     }
+    pub fn summary_input(&self, id: i64, ticket: &Ticket) -> Result<SummaryInput> {
+        ticket.check()?;
+        let (title, status, cached, hash): (String, String, Option<String>, Option<String>) =
+            self.db.query_row(
+                "SELECT title,status,summary,content_hash FROM documents WHERE id=?1", [id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )?;
+        if status != "ready" {
+            return Err(Error::Invalid("no_content: No indexed text".into()));
+        }
+        let mut input = SummaryInput { title, cached: cached.filter(|value| !value.trim().is_empty()), hash, last_chunk: 0, chunks: Vec::new() };
+        if input.cached.is_some() {
+            return Ok(input);
+        }
+        let mut stmt = self.db.prepare("SELECT id,text,token_count,length(CAST(text AS BLOB)) FROM chunks WHERE document_id=?1 ORDER BY ordinal,id")?;
+        let mut rows = stmt.query([id])?;
+        let mut total_bytes = 0usize;
+        while let Some(row) = rows.next()? {
+            ticket.check()?;
+            total_bytes = total_bytes.saturating_add(row.get(3)?);
+            if total_bytes > 32 * 1024 * 1024 || input.chunks.len() >= 50_000 {
+                return Err(Error::Invalid("Document exceeds summary input limit".into()));
+            }
+            input.last_chunk = input.last_chunk.max(row.get(0)?);
+            input.chunks.push((row.get(1)?, row.get::<_, Option<i64>>(2)?.unwrap_or(0).max(0) as usize));
+        }
+        if !input.chunks.iter().any(|(text, _)| !text.trim().is_empty()) {
+            return Err(Error::Invalid("no_content: No indexed text".into()));
+        }
+        ticket.check()?;
+        Ok(input)
+    }
+
+    pub fn save_summary(&mut self, id: i64, input: &SummaryInput, summary: &str, ticket: &Ticket) -> Result<()> {
+        ticket.check()?;
+        let tx = self.db.transaction()?;
+        let count = tx.execute(
+            "UPDATE documents SET summary=?1,summary_embedding=NULL,summary_embedder_identity=NULL
+             WHERE id=?2 AND status='ready' AND content_hash IS ?3 AND title=?4
+             AND (SELECT count(*) FROM chunks WHERE document_id=?2)=?5
+             AND (SELECT max(id) FROM chunks WHERE document_id=?2)=?6",
+            params![summary, id, input.hash, input.title, input.chunks.len(), input.last_chunk],
+        )?;
+        if count != 1 {
+            return Err(Error::Invalid("The document changed while its summary was generated".into()));
+        }
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
+    }
+
     /// Original translation source is indexed chunk text joined by blank lines,
     /// including any original overlap. Never re-open a source path or truncate.
     pub fn translation_document_text(&self, id: i64, ticket: &Ticket) -> Result<(String, String)> {
