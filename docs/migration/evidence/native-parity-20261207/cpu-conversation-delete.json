@@ -1,0 +1,60 @@
+{
+  "sha256": "af80d3ffd727dc64e66f2989c4468026c558b865b2896a3562a863464c96b971",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "Shift+Enter inserts a newline and Enter sends the scoped message",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "conversation deletion confirms intent, persists across restart and preserves the library and other chats"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 42500,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\chat-delete-ui-r1\\original\\loklm.vault",
+      "dialog": 5177486,
+      "filename_control": 5308700,
+      "open_control": 23857354,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 42500,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\chat-delete-ui-r1\\original\\loklm.vault",
+      "dialog": 2558366,
+      "filename_control": 23922890,
+      "open_control": 855700,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 42500,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\chat-delete-ui-r1\\integrated-fixture.md",
+      "dialog": 1903408,
+      "filename_control": 28183102,
+      "open_control": 5769282,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 42500,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\chat-delete-ui-r1\\replacement-fixture.md",
+      "dialog": 5048410,
+      "filename_control": 3804178,
+      "open_control": 4851362,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
