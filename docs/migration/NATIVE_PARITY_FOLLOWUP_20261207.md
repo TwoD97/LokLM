@@ -149,3 +149,23 @@ The Profile settings can change the password protecting the existing encrypted a
 The Windows desktop test imported a disposable v6 codebase vault, selected a local folder through the native picker, and ran sync. Root ignore rules, a nested negation, build-directory and data-file exclusions produced the expected two documents, which were still visible after restart. The implementation uses preserved directory allowlists for existing codebase workspaces. Codebase creation, editing directory allowlists, and a separate code embedding model remain open. The smoke fixture uses Markdown with body text after an initial heading-only fixture was rejected by the existing import validator.
 
 Evidence is in [the desktop receipt](evidence/native-parity-20261207/cpu-codebase-folder-rules.json) and [the library screenshot](evidence/native-parity-20261207/codebase-folder-rules.png).
+
+## Remaining acceptance
+
+The Windows CPU checks in this follow-up use Rust 1.95.0 and disposable vault copies. The prior pinned GPU receipts above remain the accepted GPU evidence. A new assigned device window is needed to exercise model-backed contextual retrieval and loaded reranker retirement on the changed code.
+
+Provider selection beyond the bundled models and on-demand GPU reload still require implementation. Ollama parity needs a provider adapter with cancellation, the original loopback policy and password-confirmed opt-in for remote requests. The current native GPU inventory remains session-scoped, so on-demand reload needs durable model preferences and fresh admission against the selected device. Shared navigation, runtime results, the remaining Profile controls and About still have localization or implementation gaps.
+
+A release packaging check still needs the Tauri CLI, NSIS, reviewed distributable sidecar notices and a materialized OCR dependency tree. Installing the resulting bundle per user and opening a fresh profile are the remaining installer checks. WSL exposed an X11 session, but the distro lacks Rust and Node. Linux desktop acceptance needs those tools plus the native GTK and WebKitGTK development stack. macOS desktop and installer checks need a macOS host.
+
+Rebuild the Windows CPU desktop with the Rust 1.95.0 and Trunk procedure in [the integration acceptance guide](NATIVE_INTEGRATION_ACCEPTANCE_20261207.md). Run the Settings smoke with a new output directory and no model manifest.
+
+```powershell
+$env:LOKLM_SETTINGS_LOCALE = '1'
+$env:LOKLM_RERANKER_PREFS = '1'
+$env:LOKLM_MODULE_PREFS = '1'
+$env:LOKLM_ROUTE_PARITY = '1'
+node native/scripts/native-integration.mjs C:\nic\settings-reranker-build\loklm-native.exe C:\nic\settings-reranker-fresh ..\loklm-rust-release\node_modules\@playwright\test\index.mjs
+```
+
+The normal Windows desktop switched Settings and Profile between German and English, saved the original advanced reranker setting, reopened it disabled after restart, and verified module visibility and startup view through another restart. Turning off reranking releases the current native reranker and blocks a new load while disabled. The model-backed path still needs its assigned GPU run. [Desktop receipt](evidence/native-parity-20261207/cpu-settings-locale-reranker.json) [German Profile screenshot](evidence/native-parity-20261207/settings-profile-de.png)

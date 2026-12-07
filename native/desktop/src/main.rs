@@ -1045,6 +1045,9 @@ impl Runtime {
                                     &self.root.join("loklm.vault"),
                                     &ticket,
                                 )?;
+                            if settings.reranker_enabled == Some(false) {
+                                live.reranker = None;
+                            }
                             Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
                         }
                         Request::CreateWorkspace { name } => {
@@ -1326,6 +1329,12 @@ impl Runtime {
                                 live.gpu
                                     .load_device(gpu_revision, ticket.epoch(), workspace)?;
                             let (kind, filename, requested_layers) = model_profile(&kind)?;
+                            if matches!(kind, loklm_inference::ModelKind::BgeReranker)
+                                && live.vault.as_ref().ok_or(Error::Revoked)?
+                                    .desktop_settings()?.reranker_enabled == Some(false)
+                            {
+                                return Err(Error::Invalid("Reranking is disabled in Settings".into()));
+                            }
                             #[cfg(feature = "ui-test")]
                             let fixture = std::env::var_os("LOKLM_NATIVE_TEST_MODELS_DIR")
                                 .filter(|p| !p.is_empty())

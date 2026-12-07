@@ -45,9 +45,20 @@ const exe = resolve(binary)
 const sha256 = createHash('sha256').update(await readFile(exe)).digest('hex')
 const errors = [], external = [], phases = []
 let child, browser, page
-const button = name => page.getByRole('button', { name, exact: true })
+const settingsNames = {
+  'Save settings': /^Save settings$|^Einstellungen speichern$/,
+  Modules: /^Modules$|^Module$/,
+  Advanced: /^Advanced$|^Erweitert$/,
+  Profile: /^Profile$|^Profil$/,
+  Language: /^Language$|^Sprache$/,
+  'Default answer language': /^Default answer language$|^Standardsprache für Antworten$/,
+  'Start of week': /^Start of week$|^Wochenbeginn$/,
+  'Start view': /^Start view$|^Startansicht$/,
+}
+const settingsDialog = () => page.getByRole('dialog', { name: /^Settings$|^Einstellungen$/ })
+const button = name => page.getByRole('button', { name: settingsNames[name] || name, exact: true })
 const click = name => button(name).click()
-const label = name => page.getByLabel(name, { exact: true })
+const label = name => page.getByLabel(settingsNames[name] || name, { exact: true })
 const screenshot = name => page.screenshot({ path: join(output, name + '.png'), animations: 'disabled' })
 const invoke = input => page.evaluate(input => window.__TAURI__.core.invoke('dispatch', { input }), input)
 const pickerReceipts = []
@@ -184,7 +195,7 @@ async function setLanguage(language) {
   await click('Settings')
   await label('Language').selectOption(language)
   await click('Save settings')
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Settings saved')
+  await expect(settingsDialog()).toContainText('Settings saved')
   await page.keyboard.press('Escape')
 }
 
@@ -247,7 +258,7 @@ async function exerciseCuda() {
   }
   if (retrieval) {
     await click('Index workspace')
-    await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('status')).toContainText('Indexed', { timeout: 120000 })
+    await expect(settingsDialog().getByRole('status')).toContainText('Indexed', { timeout: 120000 })
   }
   await page.keyboard.press('Escape')
   if (retrieval) {
@@ -452,7 +463,7 @@ try {
     await label('Default answer language').selectOption('de')
     await label('Start of week').selectOption('0')
     await click('Save settings')
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Settings saved')
+    await expect(settingsDialog()).toContainText('Settings saved')
     await page.keyboard.press('Escape')
   }
   if (libraryParity) {
@@ -830,11 +841,42 @@ try {
   assert(organizer.events.some(event => event.title === 'Integrated fixture event'))
   phases.push('encrypted locale and organizer persistence after clean restart, ephemeral Writing draft')
   if (models) await exerciseCuda()
+  if (process.env.LOKLM_SETTINGS_LOCALE) {
+    await setLanguage('de')
+    await click('Settings')
+    await expect(settingsDialog().getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
+    await expect(settingsDialog().getByLabel('Sprache', { exact: true })).toHaveValue('de')
+    await click('Profile')
+    await expect(settingsDialog().getByRole('heading', { name: 'Profil' })).toBeVisible()
+    await screenshot('settings-profile-de')
+    await page.keyboard.press('Escape')
+    await setLanguage('en')
+    await click('Settings')
+    await expect(settingsDialog().getByRole('heading', { name: 'Settings' })).toBeVisible()
+    await expect(settingsDialog().getByLabel('Language', { exact: true })).toHaveValue('en')
+    await page.keyboard.press('Escape')
+    phases.push('settings and Profile presentation follow the persisted German and English interface preference')
+  }
+  if (process.env.LOKLM_RERANKER_PREFS) {
+    await click('Settings')
+    await click('Advanced')
+    await settingsDialog().getByRole('checkbox', { name: 'Rerank search results' }).uncheck()
+    await click('Save settings')
+    await expect(settingsDialog()).toContainText('Settings saved')
+    await page.keyboard.press('Escape')
+    await stop()
+    await launch('reranker-settings-restart')
+    await click('Settings')
+    await click('Advanced')
+    await expect(settingsDialog().getByRole('checkbox', { name: 'Rerank search results' })).not.toBeChecked()
+    await page.keyboard.press('Escape')
+    phases.push('disabled reranker preference persists across a clean restart')
+  }
   if (process.env.LOKLM_MODULE_PREFS) {
     await click('Calendar')
     await click('Settings')
     await click('Modules')
-    const modal = page.getByRole('dialog', { name: 'Settings' })
+    const modal = settingsDialog()
     await modal.getByRole('checkbox', { name: 'Calendar' }).uncheck()
     await label('Start view').selectOption({ label: 'Chat' })
     await click('Save settings')
@@ -850,7 +892,7 @@ try {
     await click('Settings')
     await click('Modules')
     await expect(label('Start view')).toHaveValue('chat')
-    const reopened = page.getByRole('dialog', { name: 'Settings' })
+    const reopened = settingsDialog()
     await reopened.getByRole('checkbox', { name: 'Calendar' }).check()
     await click('Save settings')
     await expect(reopened.getByRole('status')).toContainText('Settings saved')
@@ -897,7 +939,7 @@ try {
     await expect(button('Save display name')).toBeDisabled()
     await name.fill('   Synthetic profile fixture   ')
     await click('Save display name')
-    await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('status')).toContainText('Display name saved')
+    await expect(settingsDialog().getByRole('status')).toContainText('Display name saved')
     await page.keyboard.press('Escape')
     await setLanguage('de')
     await stop()
@@ -913,7 +955,7 @@ try {
     await click('Settings')
     await click('Profile')
     const replacement = 'Synthetic-new-native-58!'
-    const modal = page.getByRole('dialog', { name: 'Settings' })
+    const modal = settingsDialog()
     const submit = async (current, confirmation) => {
       await label('Current password').fill(current)
       await label('New password').fill(replacement)

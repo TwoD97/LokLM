@@ -106,6 +106,7 @@ fn settings_preserve_unknown_fields_encrypt_and_rollback_failed_writes() {
         week_starts_on: Some(0),
         start_view: Some("chat".into()),
         modules: Some([("calendar".into(), false)].into()),
+        reranker_enabled: Some(false),
     };
     let before = vault.body.clone();
     std::fs::write(root.path().join("blocked"), b"synthetic blocker").unwrap();

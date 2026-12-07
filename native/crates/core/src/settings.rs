@@ -36,6 +36,8 @@ pub struct DesktopSettings {
     pub start_view: Option<String>,
     #[serde(default)]
     pub modules: Option<BTreeMap<String, bool>>,
+    #[serde(default)]
+    pub reranker_enabled: Option<bool>,
 }
 fn default_language() -> String {
     "de".into()
@@ -56,6 +58,7 @@ impl Default for DesktopSettings {
             week_starts_on: None,
             start_view: None,
             modules: None,
+            reranker_enabled: None,
         }
     }
 }
@@ -165,6 +168,7 @@ impl Vault {
                     .collect(),
             );
         }
+        settings.reranker_enabled = value["advanced"]["reranker"]["enabled"].as_bool();
         Ok(settings)
     }
     pub fn save_desktop_settings(
@@ -224,6 +228,20 @@ impl Vault {
             for (module, visible) in modules {
                 stored.insert(module.clone(), json!(visible));
             }
+        }
+        if let Some(enabled) = settings.reranker_enabled {
+            if value.get("advanced").is_none() {
+                value["advanced"] = json!({});
+            }
+            let advanced = value["advanced"]
+                .as_object_mut()
+                .ok_or_else(|| Error::Invalid("Unsupported advanced settings".into()))?;
+            let provider = advanced
+                .entry("reranker")
+                .or_insert_with(|| json!({}))
+                .as_object_mut()
+                .ok_or_else(|| Error::Invalid("Unsupported reranker settings".into()))?;
+            provider.insert("enabled".into(), json!(enabled));
         }
         value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
         let old = self.body["kv"]

@@ -1,0 +1,61 @@
+{
+  "sha256": "0b2e24e4c60d09ab053ba020cfe08fd352baf094b7968b1dcb7cb89c605e24c9",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "scoped corpus count answered without a generation model",
+    "regenerate replaces the latest scoped turn without duplicate messages",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "scoped corpus answer and readable source citation restored after restart",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft",
+    "settings and Profile presentation follow the persisted German and English interface preference",
+    "disabled reranker preference persists across a clean restart",
+    "module visibility and start view persist across restart, and hiding preserves calendar data"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 6040,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\settings-reranker-ui-r1\\original\\loklm.vault",
+      "dialog": 14486620,
+      "filename_control": 12587122,
+      "open_control": 17567340,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6040,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\nic\\settings-reranker-ui-r1\\original\\loklm.vault",
+      "dialog": 16715180,
+      "filename_control": 12191604,
+      "open_control": 29231772,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6040,
+      "title": "Import document",
+      "selected_path": "C:\\nic\\settings-reranker-ui-r1\\integrated-fixture.md",
+      "dialog": 16977416,
+      "filename_control": 18221164,
+      "open_control": 8393042,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 6040,
+      "title": "Replace document source",
+      "selected_path": "C:\\nic\\settings-reranker-ui-r1\\replacement-fixture.md",
+      "dialog": 13305406,
+      "filename_control": 8458578,
+      "open_control": 16581544,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
