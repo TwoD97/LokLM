@@ -55,6 +55,73 @@ fn module_visible(settings: &Value, name: &str) -> bool {
 }
 
 #[component]
+fn WorkspaceRename(ui: Ui, id: u64) -> impl IntoView {
+    let name = Memo::new(move |_| {
+        ui.status.get()["workspaces"].as_array().and_then(|entries| {
+            entries.iter().find(|entry| entry["id"].as_u64() == Some(id))
+        }).and_then(|entry| entry["name"].as_str()).unwrap_or_default().to_owned()
+    });
+    let draft = RwSignal::new(None::<String>);
+    let german = move || translation::language(ui) == "de";
+    let input = NodeRef::<leptos::html::Input>::new();
+    let trigger = NodeRef::<leptos::html::Button>::new();
+    let restore_focus = RwSignal::new(false);
+    Effect::new(move |_| {
+        let current = name.get();
+        if let Some(value) = draft.get_untracked()
+            && value.trim() == current {
+            draft.set(None);
+        }
+    });
+    Effect::new(move |_| {
+        if let Some(element) = input.get() {
+            let _ = element.focus();
+            element.select();
+        }
+    });
+    Effect::new(move |_| {
+        if let Some(button) = trigger.get()
+            && restore_focus.get_untracked() {
+            restore_focus.set(false);
+            let _ = button.focus();
+        }
+    });
+    view! {
+        <div class="native-workspace-rename">
+            <Show when=move||draft.get().is_none() fallback=move||view!{
+                <form on:submit=move|event|{
+                    event.prevent_default();
+                    if let Some(value)=draft.get_untracked()
+                        && !value.trim().is_empty() && value.trim()!=name.get_untracked() {
+                        ui.run(json!({"action":"rename_workspace","id":id,"name":value}));
+                    }
+                }>
+                    <label>{move||if german(){"Arbeitsbereichsname"}else{"Workspace name"}}
+                    <input node_ref=input
+                        maxlength="128" required disabled=move||ui.busy.get()
+                        prop:value=move||draft.get().unwrap_or_default()
+                        on:input=move|event|draft.set(Some(event_target_value(&event))) />
+                    </label>
+                    <button disabled=move||ui.busy.get()||draft.get().is_none_or(|value|value.trim().is_empty()||value.trim()==name.get())>
+                        {move||if german(){"Namen speichern"}else{"Save workspace name"}}
+                    </button>
+                    <button type="button" disabled=move||ui.busy.get() on:click=move|_|draft.set(None)>
+                        {move||if german(){"Abbrechen"}else{"Cancel rename"}}
+                    </button>
+                </form>
+            }>
+                <button node_ref=trigger disabled=move||ui.busy.get() on:click=move|_|{
+                    restore_focus.set(true);
+                    draft.set(Some(name.get_untracked()));
+                }>
+                    {move||if german(){"Arbeitsbereich umbenennen"}else{"Rename workspace"}}
+                </button>
+            </Show>
+        </div>
+    }
+}
+
+#[component]
 pub fn Desktop(ui: Ui) -> impl IntoView {
     let initial = ui.status.get_untracked();
     let preferences = &initial["settings"];
@@ -107,6 +174,8 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
                     <div class="sidebar__section-label">"Workspaces"</div>
                     <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
+                    <For each=move||if tab.get()=="Library"{ui.status.get()["workspace"].as_u64()}else{None}
+                        key=|id|*id children=move|id|view!{<WorkspaceRename ui=ui id=id/>}/>
                     <details class="native-new-workspace"><summary>"New workspace"</summary><input aria-label="New workspace name" prop:value=move||workspace_name.get() on:input=move|e|workspace_name.set(event_target_value(&e))/><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace_name.get_untracked()}));workspace_name.set(String::new());}>"Create workspace"</button></details>
                 </div></Show>
             </aside>

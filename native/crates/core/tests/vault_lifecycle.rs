@@ -6,6 +6,42 @@ use loklm_core::{
 use serde_json::json;
 
 #[test]
+fn workspace_rename_changes_only_the_name_and_survives_reopen() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-fixture-47!";
+    let phrase = Vault::new_recovery_phrase();
+    let mut vault = Vault::create("Synthetic", password, phrase.as_bytes()).unwrap();
+    let id = vault.add_workspace("Before").unwrap();
+    vault.persist(&path).unwrap();
+    let mut expected = vault.body.clone();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+
+    assert!(vault.rename_workspace(id, "  ", &path, &ticket).is_err());
+    assert!(
+        vault
+            .rename_workspace(id + 1, "After", &path, &ticket)
+            .is_err()
+    );
+    let unavailable = path.join("loklm.vault");
+    assert!(
+        vault
+            .rename_workspace(id, "After", &unavailable, &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.body, expected);
+
+    vault
+        .rename_workspace(id, "  Recherche  ", &path, &ticket)
+        .unwrap();
+    expected["manifest"]["workspaces"][0]["name"] = json!("Recherche");
+    assert_eq!(vault.body, expected);
+    assert_eq!(Vault::open(&path, password).unwrap().body, expected);
+}
+
+#[test]
 fn backup_write_failure_preserves_authoritative_primary() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("loklm.vault");

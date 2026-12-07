@@ -1,0 +1,1053 @@
+{
+  "electronSourceCommit": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "electronBuildSha256": "117f4f2f5dab0f76bc7bab96ecc1dfc7fbc4d4e04301093e014f62e18ca999d8",
+  "electronExecutableSha256": "925726b259b7c7a56033790c73efec607d08514895af21b17b3764fec65c6097",
+  "nativeBeforeSha256": "b967d866e84bc1de59bcd8c8d9d58bf04aa987303f3c0186d8d9015a59b0d487",
+  "nativeAfterSha256": "a9d89ba3f3e2c418823f4413ce5f62b52f3c44f08ac4b951cf8ba4bd55a82ddc",
+  "inputVaultSha256": "60db097532dc45ea7a1fed3f32070df2dc7f69a35e642fc8aecf33a8a9dc307e",
+  "inputDatabaseSha256": "e16f104dd2171325491a1e23461abf7c29a1daabdbc1eed90e36852f8e098b50",
+  "nativeCoreVaultLifecycleTests": 6,
+  "nativeCompactKeyboardFocusVerified": true,
+  "runs": {
+    "electron": {
+      "location": "C:/loklm-acceptance-20261208/layout-electron-r4",
+      "screenshots": {
+        "electron-1440x900-1.png": "32d504b3a840022d09f8d56cc6d677007d87476488f4d756e5074ab6fb8cc05f",
+        "electron-760x520-1.5.png": "6fa12dcdb8ee14e74c58cd9f7fa40ac42b37e44548625f2406f0704f40198275",
+        "electron-900x620-1.25.png": "95ba583467b8bb453920227a77171fe55090e8f0889d82fb954952082b4bc6f5"
+      },
+      "observations": {
+        "screens": {
+          "1440x900-1": {
+            "app-shell__sidebar": {
+              "x": 0,
+              "y": 36,
+              "width": 240,
+              "height": 864,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 864,
+              "clientHeight": 864
+            },
+            "sidebar__top": {
+              "x": 0,
+              "y": 36,
+              "width": 239.33334350585938,
+              "height": 70,
+              "gap": "12px",
+              "padding": "12px",
+              "scrollHeight": 70,
+              "clientHeight": 70
+            },
+            "sidebar__rail": {
+              "x": 0,
+              "y": 106,
+              "width": 239.33334350585938,
+              "height": 408.66668701171875,
+              "gap": "4px",
+              "padding": "0px 10px 16px",
+              "scrollHeight": 408,
+              "clientHeight": 408
+            },
+            "sidebar__expanded": {
+              "x": 0,
+              "y": 514.6666870117188,
+              "width": 239.33334350585938,
+              "height": 385.3333435058594,
+              "gap": "normal",
+              "padding": "20px 12px",
+              "scrollHeight": 385,
+              "clientHeight": 385
+            },
+            "library": {
+              "x": 240,
+              "y": 80,
+              "width": 1200,
+              "height": 820,
+              "gap": "normal",
+              "padding": "28px 32px",
+              "scrollHeight": 820,
+              "clientHeight": 820
+            },
+            "library__table": {
+              "x": 272,
+              "y": 299.9583435058594,
+              "width": 1136,
+              "height": 102.83333587646484,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 103,
+              "clientHeight": 103
+            },
+            "TR": {
+              "x": 272,
+              "y": 346.29168701171875,
+              "width": 1136,
+              "height": 56.16666793823242,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 56,
+              "clientHeight": 56
+            }
+          },
+          "900x620-1.25": {
+            "app-shell__sidebar": {
+              "x": 0,
+              "y": 36,
+              "width": 216,
+              "height": 584,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 584,
+              "clientHeight": 584
+            },
+            "sidebar__top": {
+              "x": 0,
+              "y": 36,
+              "width": 215.33334350585938,
+              "height": 70,
+              "gap": "12px",
+              "padding": "12px",
+              "scrollHeight": 70,
+              "clientHeight": 70
+            },
+            "sidebar__rail": {
+              "x": 0,
+              "y": 106,
+              "width": 215.33334350585938,
+              "height": 408.66668701171875,
+              "gap": "4px",
+              "padding": "0px 10px 16px",
+              "scrollHeight": 408,
+              "clientHeight": 408
+            },
+            "sidebar__expanded": {
+              "x": 0,
+              "y": 514.6666870117188,
+              "width": 215.33334350585938,
+              "height": 105.33333587646484,
+              "gap": "normal",
+              "padding": "20px 12px",
+              "scrollHeight": 158,
+              "clientHeight": 105
+            },
+            "library": {
+              "x": 216,
+              "y": 36,
+              "width": 684,
+              "height": 584,
+              "gap": "normal",
+              "padding": "24px",
+              "scrollHeight": 584,
+              "clientHeight": 584
+            },
+            "library__table": {
+              "x": 240,
+              "y": 251.95834350585938,
+              "width": 636,
+              "height": 102.83333587646484,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 103,
+              "clientHeight": 103
+            },
+            "TR": {
+              "x": 240,
+              "y": 298.29168701171875,
+              "width": 636,
+              "height": 56.16666793823242,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 56,
+              "clientHeight": 56
+            }
+          },
+          "760x520-1.5": {
+            "app-shell__sidebar": {
+              "x": 0,
+              "y": 36,
+              "width": 216,
+              "height": 484,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 519,
+              "clientHeight": 484
+            },
+            "sidebar__top": {
+              "x": 0,
+              "y": 36,
+              "width": 205.33334350585938,
+              "height": 70,
+              "gap": "12px",
+              "padding": "12px",
+              "scrollHeight": 70,
+              "clientHeight": 70
+            },
+            "sidebar__rail": {
+              "x": 0,
+              "y": 106,
+              "width": 205.33334350585938,
+              "height": 408.66668701171875,
+              "gap": "4px",
+              "padding": "0px 10px 16px",
+              "scrollHeight": 408,
+              "clientHeight": 408
+            },
+            "sidebar__expanded": {
+              "x": 0,
+              "y": 514.6666870117188,
+              "width": 205.33334350585938,
+              "height": 40,
+              "gap": "normal",
+              "padding": "20px 12px",
+              "scrollHeight": 158,
+              "clientHeight": 40
+            },
+            "library": {
+              "x": 216,
+              "y": 36,
+              "width": 544,
+              "height": 484,
+              "gap": "normal",
+              "padding": "24px",
+              "scrollHeight": 509,
+              "clientHeight": 484
+            },
+            "library__table": {
+              "x": 240,
+              "y": 271.4583435058594,
+              "width": 486,
+              "height": 102.83333587646484,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 103,
+              "clientHeight": 103
+            },
+            "TR": {
+              "x": 240,
+              "y": 317.79168701171875,
+              "width": 486,
+              "height": 56.16666793823242,
+              "gap": "normal",
+              "padding": "0px",
+              "scrollHeight": 56,
+              "clientHeight": 56
+            }
+          }
+        },
+        "renameRestartVerified": true
+      }
+    },
+    "native-before": {
+      "location": "C:/loklm-acceptance-20261208/layout-before",
+      "screenshots": {
+        "native-before-1440x900-1.png": "8dbdf524bfdd45ee049a9ed4ee0ca207fee33f9d14b461f53f8aabb2ea3943d6",
+        "native-before-760x520-1.5.png": "1c1447f09ecda3335d5efb8582824997483bf57c7b29ac706b6cc7e0746454de",
+        "native-before-900x620-1.25.png": "1dcc56d8750791a0b8537251ef02df415df004bb3a552ee68ba82ee64ec36b82"
+      },
+      "observations": {
+        "mode": "before",
+        "screens": {
+          "1440x900-1": {
+            "dpr": 1.0000000298023224,
+            "viewport": [
+              1440,
+              900
+            ],
+            "documentWidth": 1440,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 240,
+                "height": 864,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 864,
+                "clientHeight": 864
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 106,
+                "width": 239.33334350585938,
+                "height": 408.66668701171875,
+                "gap": "4px",
+                "padding": "0px 10px 16px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 408,
+                "clientHeight": 408
+              },
+              ".sidebar__rail-btn": {
+                "x": 10,
+                "y": 106,
+                "width": 219.33334350585938,
+                "height": 40,
+                "gap": "12px",
+                "padding": "8px 11px",
+                "scrollWidth": 218,
+                "clientWidth": 218,
+                "scrollHeight": 39,
+                "clientHeight": 39
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 514.6666870117188,
+                "width": 239.33334350585938,
+                "height": 385.3333435058594,
+                "gap": "normal",
+                "padding": "20px 12px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 385,
+                "clientHeight": 385
+              },
+              ".library": {
+                "x": 240,
+                "y": 36,
+                "width": 1200,
+                "height": 864,
+                "gap": "normal",
+                "padding": "28px 32px",
+                "scrollWidth": 1200,
+                "clientWidth": 1200,
+                "scrollHeight": 864,
+                "clientHeight": 864
+              },
+              ".native-library-header": {
+                "x": 272,
+                "y": 64,
+                "width": 1136,
+                "height": 64.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 65,
+                "clientHeight": 65
+              },
+              ".native-search": {
+                "x": 272,
+                "y": 152.5,
+                "width": 1136,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 272,
+                "y": 332.8333435058594,
+                "width": 1136,
+                "height": 104.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 1145,
+                "clientWidth": 1136,
+                "scrollHeight": 104,
+                "clientHeight": 104
+              },
+              ".library__table tbody tr": {
+                "x": 272,
+                "y": 379.16668701171875,
+                "width": 1136,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 58,
+                "clientHeight": 58
+              },
+              ".library__table tbody td": {
+                "x": 272,
+                "y": 379.16668701171875,
+                "width": 872,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "14px 12px",
+                "scrollWidth": 872,
+                "clientWidth": 872,
+                "scrollHeight": 57,
+                "clientHeight": 57
+              }
+            }
+          },
+          "900x620-1.25": {
+            "dpr": 1.2499999701976776,
+            "viewport": [
+              900,
+              620
+            ],
+            "documentWidth": 900,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 216,
+                "height": 584,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 215,
+                "clientWidth": 215,
+                "scrollHeight": 584,
+                "clientHeight": 584
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 106,
+                "width": 215.33334350585938,
+                "height": 408.66668701171875,
+                "gap": "4px",
+                "padding": "0px 10px 16px",
+                "scrollWidth": 215,
+                "clientWidth": 215,
+                "scrollHeight": 408,
+                "clientHeight": 408
+              },
+              ".sidebar__rail-btn": {
+                "x": 10,
+                "y": 106,
+                "width": 195.33334350585938,
+                "height": 40,
+                "gap": "12px",
+                "padding": "8px 11px",
+                "scrollWidth": 194,
+                "clientWidth": 194,
+                "scrollHeight": 39,
+                "clientHeight": 39
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 514.6666870117188,
+                "width": 215.33334350585938,
+                "height": 105.33333587646484,
+                "gap": "normal",
+                "padding": "20px 12px",
+                "scrollWidth": 205,
+                "clientWidth": 205,
+                "scrollHeight": 148,
+                "clientHeight": 105
+              },
+              ".library": {
+                "x": 216,
+                "y": 36,
+                "width": 684,
+                "height": 584,
+                "gap": "normal",
+                "padding": "24px",
+                "scrollWidth": 684,
+                "clientWidth": 684,
+                "scrollHeight": 584,
+                "clientHeight": 584
+              },
+              ".native-library-header": {
+                "x": 240,
+                "y": 60,
+                "width": 636,
+                "height": 64.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 636,
+                "clientWidth": 636,
+                "scrollHeight": 65,
+                "clientHeight": 65
+              },
+              ".native-search": {
+                "x": 240,
+                "y": 148.5,
+                "width": 636,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 636,
+                "clientWidth": 636,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 240,
+                "y": 328.8333435058594,
+                "width": 636,
+                "height": 104.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 636,
+                "clientWidth": 636,
+                "scrollHeight": 104,
+                "clientHeight": 104
+              },
+              ".library__table tbody tr": {
+                "x": 240,
+                "y": 375.16668701171875,
+                "width": 636,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 636,
+                "clientWidth": 636,
+                "scrollHeight": 58,
+                "clientHeight": 58
+              },
+              ".library__table tbody td": {
+                "x": 240,
+                "y": 375.16668701171875,
+                "width": 362,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "14px 12px",
+                "scrollWidth": 362,
+                "clientWidth": 362,
+                "scrollHeight": 57,
+                "clientHeight": 57
+              }
+            }
+          },
+          "760x520-1.5": {
+            "dpr": 1.5,
+            "viewport": [
+              760,
+              520
+            ],
+            "documentWidth": 760,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 180,
+                "height": 484,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 169,
+                "clientWidth": 169,
+                "scrollHeight": 519,
+                "clientHeight": 484
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 106,
+                "width": 169.33334350585938,
+                "height": 408.66668701171875,
+                "gap": "4px",
+                "padding": "0px 10px 16px",
+                "scrollWidth": 169,
+                "clientWidth": 169,
+                "scrollHeight": 408,
+                "clientHeight": 408
+              },
+              ".sidebar__rail-btn": {
+                "x": 10,
+                "y": 106,
+                "width": 149.33334350585938,
+                "height": 40,
+                "gap": "12px",
+                "padding": "8px 11px",
+                "scrollWidth": 148,
+                "clientWidth": 148,
+                "scrollHeight": 39,
+                "clientHeight": 39
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 514.6666870117188,
+                "width": 169.33334350585938,
+                "height": 40,
+                "gap": "normal",
+                "padding": "20px 12px",
+                "scrollWidth": 159,
+                "clientWidth": 159,
+                "scrollHeight": 148,
+                "clientHeight": 40
+              },
+              ".library": {
+                "x": 180,
+                "y": 36,
+                "width": 580,
+                "height": 484,
+                "gap": "normal",
+                "padding": "20px 16px",
+                "scrollWidth": 580,
+                "clientWidth": 580,
+                "scrollHeight": 484,
+                "clientHeight": 484
+              },
+              ".native-library-header": {
+                "x": 196,
+                "y": 56,
+                "width": 548,
+                "height": 64.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 548,
+                "clientWidth": 548,
+                "scrollHeight": 65,
+                "clientHeight": 65
+              },
+              ".native-search": {
+                "x": 196,
+                "y": 144.5,
+                "width": 548,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 548,
+                "clientWidth": 548,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 196,
+                "y": 324.8333435058594,
+                "width": 548,
+                "height": 104.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 548,
+                "clientWidth": 548,
+                "scrollHeight": 104,
+                "clientHeight": 104
+              },
+              ".library__table tbody tr": {
+                "x": 196,
+                "y": 371.16668701171875,
+                "width": 548,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 548,
+                "clientWidth": 548,
+                "scrollHeight": 58,
+                "clientHeight": 58
+              },
+              ".library__table tbody td": {
+                "x": 196,
+                "y": 371.16668701171875,
+                "width": 274,
+                "height": 57.5,
+                "gap": "normal",
+                "padding": "14px 12px",
+                "scrollWidth": 274,
+                "clientWidth": 274,
+                "scrollHeight": 57,
+                "clientHeight": 57
+              }
+            }
+          }
+        },
+        "renameRestartVerified": false,
+        "pageErrors": []
+      }
+    },
+    "native-after": {
+      "location": "C:/loklm-acceptance-20261208/layout-after-keyboard",
+      "screenshots": {
+        "native-after-1440x900-1.png": "b1d3d4eace058ffe4f3d7adc9f7a78fdc862c49dec99a093e4f6f1dc21e0a259",
+        "native-after-760x520-1.5.png": "59e13c5137ebce40ba20e4aabf44df358edfea74fbf9a90cb2ea62440ba62ea7",
+        "native-after-900x620-1.25.png": "9577fb0c9124d4d21d67aa56dd0ba20bc6a68591f70cc401321b65c5af0beafe",
+        "native-after-renamed-workspace.png": "69bb68f3a6b815738d1011119d50bdea900c283fd453ff1e6e502b82e6200b44"
+      },
+      "observations": {
+        "mode": "after",
+        "screens": {
+          "1440x900-1": {
+            "dpr": 1.0000000298023224,
+            "viewport": [
+              1440,
+              900
+            ],
+            "documentWidth": 1440,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 240,
+                "height": 864,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 864,
+                "clientHeight": 864
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 92,
+                "width": 239.33334350585938,
+                "height": 404.66668701171875,
+                "gap": "4px",
+                "padding": "4px 8px 8px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 404,
+                "clientHeight": 404
+              },
+              ".sidebar__rail-btn": {
+                "x": 8,
+                "y": 96,
+                "width": 223.33334350585938,
+                "height": 40,
+                "gap": "8px",
+                "padding": "6px 8px",
+                "scrollWidth": 222,
+                "clientWidth": 222,
+                "scrollHeight": 39,
+                "clientHeight": 39
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 496.66668701171875,
+                "width": 239.33334350585938,
+                "height": 194.33334350585938,
+                "gap": "8px",
+                "padding": "16px",
+                "scrollWidth": 239,
+                "clientWidth": 239,
+                "scrollHeight": 194,
+                "clientHeight": 194
+              },
+              ".library": {
+                "x": 240,
+                "y": 36,
+                "width": 1200,
+                "height": 864,
+                "gap": "normal",
+                "padding": "32px",
+                "scrollWidth": 1200,
+                "clientWidth": 1200,
+                "scrollHeight": 864,
+                "clientHeight": 864
+              },
+              ".native-library-header": {
+                "x": 272,
+                "y": 68,
+                "width": 1136,
+                "height": 62.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 63,
+                "clientHeight": 63
+              },
+              ".native-search": {
+                "x": 272,
+                "y": 146.5,
+                "width": 1136,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 272,
+                "y": 316.8333435058594,
+                "width": 1136,
+                "height": 80.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 80,
+                "clientHeight": 80
+              },
+              ".library__table tbody tr": {
+                "x": 272,
+                "y": 351.16668701171875,
+                "width": 1136,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 1136,
+                "clientWidth": 1136,
+                "scrollHeight": 46,
+                "clientHeight": 46
+              },
+              ".library__table tbody td": {
+                "x": 272,
+                "y": 351.16668701171875,
+                "width": 832,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "8px",
+                "scrollWidth": 832,
+                "clientWidth": 832,
+                "scrollHeight": 45,
+                "clientHeight": 45
+              }
+            }
+          },
+          "900x620-1.25": {
+            "dpr": 1.2499999701976776,
+            "viewport": [
+              900,
+              620
+            ],
+            "documentWidth": 900,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 216,
+                "height": 584,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 215,
+                "clientWidth": 215,
+                "scrollHeight": 584,
+                "clientHeight": 584
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 92,
+                "width": 215.33334350585938,
+                "height": 333.66668701171875,
+                "gap": "4px",
+                "padding": "4px 8px 8px",
+                "scrollWidth": 205,
+                "clientWidth": 205,
+                "scrollHeight": 404,
+                "clientHeight": 333
+              },
+              ".sidebar__rail-btn": {
+                "x": 8,
+                "y": 96,
+                "width": 189.33334350585938,
+                "height": 40,
+                "gap": "8px",
+                "padding": "6px 8px",
+                "scrollWidth": 188,
+                "clientWidth": 188,
+                "scrollHeight": 39,
+                "clientHeight": 39
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 425.66668701171875,
+                "width": 215.33334350585938,
+                "height": 194.33334350585938,
+                "gap": "8px",
+                "padding": "16px",
+                "scrollWidth": 215,
+                "clientWidth": 215,
+                "scrollHeight": 194,
+                "clientHeight": 194
+              },
+              ".library": {
+                "x": 216,
+                "y": 36,
+                "width": 684,
+                "height": 584,
+                "gap": "normal",
+                "padding": "21.6px",
+                "scrollWidth": 684,
+                "clientWidth": 684,
+                "scrollHeight": 584,
+                "clientHeight": 584
+              },
+              ".native-library-header": {
+                "x": 237.59375,
+                "y": 57.59375,
+                "width": 640.8125,
+                "height": 62.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 641,
+                "clientWidth": 641,
+                "scrollHeight": 63,
+                "clientHeight": 63
+              },
+              ".native-search": {
+                "x": 237.59375,
+                "y": 136.09375,
+                "width": 640.8125,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 641,
+                "clientWidth": 641,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 237.59375,
+                "y": 306.4270935058594,
+                "width": 640.8125,
+                "height": 80.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 641,
+                "clientWidth": 641,
+                "scrollHeight": 80,
+                "clientHeight": 80
+              },
+              ".library__table tbody tr": {
+                "x": 237.59375,
+                "y": 340.76043701171875,
+                "width": 640.8125,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 641,
+                "clientWidth": 641,
+                "scrollHeight": 46,
+                "clientHeight": 46
+              },
+              ".library__table tbody td": {
+                "x": 237.59375,
+                "y": 340.76043701171875,
+                "width": 388.8125,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "8px",
+                "scrollWidth": 389,
+                "clientWidth": 389,
+                "scrollHeight": 45,
+                "clientHeight": 45
+              }
+            }
+          },
+          "760x520-1.5": {
+            "dpr": 1.5,
+            "viewport": [
+              760,
+              520
+            ],
+            "documentWidth": 760,
+            "elements": {
+              ".app-shell__sidebar": {
+                "x": 0,
+                "y": 36,
+                "width": 180,
+                "height": 484,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 179,
+                "clientWidth": 179,
+                "scrollHeight": 484,
+                "clientHeight": 484
+              },
+              ".sidebar__rail": {
+                "x": 0,
+                "y": 84,
+                "width": 179.33334350585938,
+                "height": 257.66668701171875,
+                "gap": "4px",
+                "padding": "4px 8px 8px",
+                "scrollWidth": 169,
+                "clientWidth": 169,
+                "scrollHeight": 368,
+                "clientHeight": 257
+              },
+              ".sidebar__rail-btn": {
+                "x": 8,
+                "y": 88,
+                "width": 153.33334350585938,
+                "height": 36,
+                "gap": "8px",
+                "padding": "6px 8px",
+                "scrollWidth": 152,
+                "clientWidth": 152,
+                "scrollHeight": 35,
+                "clientHeight": 35
+              },
+              ".sidebar__expanded": {
+                "x": 0,
+                "y": 341.66668701171875,
+                "width": 179.33334350585938,
+                "height": 178.33334350585938,
+                "gap": "8px",
+                "padding": "8px",
+                "scrollWidth": 179,
+                "clientWidth": 179,
+                "scrollHeight": 178,
+                "clientHeight": 178
+              },
+              ".library": {
+                "x": 180,
+                "y": 36,
+                "width": 580,
+                "height": 484,
+                "gap": "normal",
+                "padding": "18.24px",
+                "scrollWidth": 580,
+                "clientWidth": 580,
+                "scrollHeight": 484,
+                "clientHeight": 484
+              },
+              ".native-library-header": {
+                "x": 198.23959350585938,
+                "y": 54.239585876464844,
+                "width": 543.5208740234375,
+                "height": 62.5,
+                "gap": "16px",
+                "padding": "0px",
+                "scrollWidth": 544,
+                "clientWidth": 544,
+                "scrollHeight": 63,
+                "clientHeight": 63
+              },
+              ".native-search": {
+                "x": 198.23959350585938,
+                "y": 132.73959350585938,
+                "width": 543.5208740234375,
+                "height": 41.833335876464844,
+                "gap": "8px",
+                "padding": "0px",
+                "scrollWidth": 544,
+                "clientWidth": 544,
+                "scrollHeight": 42,
+                "clientHeight": 42
+              },
+              ".library__table": {
+                "x": 198.23959350585938,
+                "y": 303.07293701171875,
+                "width": 543.5208740234375,
+                "height": 80.16667175292969,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 544,
+                "clientWidth": 544,
+                "scrollHeight": 80,
+                "clientHeight": 80
+              },
+              ".library__table tbody tr": {
+                "x": 198.23959350585938,
+                "y": 337.40625,
+                "width": 543.5208740234375,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "0px",
+                "scrollWidth": 544,
+                "clientWidth": 544,
+                "scrollHeight": 46,
+                "clientHeight": 46
+              },
+              ".library__table tbody td": {
+                "x": 198.23959350585938,
+                "y": 337.40625,
+                "width": 330.72918701171875,
+                "height": 45.5,
+                "gap": "normal",
+                "padding": "8px",
+                "scrollWidth": 331,
+                "clientWidth": 331,
+                "scrollHeight": 45,
+                "clientHeight": 45
+              }
+            }
+          }
+        },
+        "renameRestartVerified": true,
+        "pageErrors": []
+      }
+    }
+  }
+}

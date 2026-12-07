@@ -161,6 +161,39 @@ impl Vault {
         }
         Ok(id)
     }
+
+    pub fn rename_workspace(
+        &mut self,
+        id: u64,
+        name: &str,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        let name = name.trim();
+        if name.is_empty() || name.encode_utf16().count() > 128 {
+            return Err(Error::Invalid(
+                "Workspace name must contain 1–128 characters after trimming".into(),
+            ));
+        }
+        ticket.check()?;
+        let entries = self.body["manifest"]["workspaces"]
+            .as_array_mut()
+            .ok_or(Error::Authentication)?;
+        let index = entries
+            .iter()
+            .position(|entry| entry["id"].as_u64() == Some(id))
+            .ok_or(Error::Revoked)?;
+        if entries[index]["name"] == name {
+            return Ok(());
+        }
+        let previous = std::mem::replace(&mut entries[index]["name"], json!(name));
+        if let Err(error) = self.persist(path) {
+            self.body["manifest"]["workspaces"][index]["name"] = previous;
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn open(path: &Path, password: &[u8]) -> Result<Self> {
         let primary = read_limited(path).and_then(|b| Self::decode(&b, password, false));
         match primary {

@@ -275,6 +275,10 @@ enum Request {
     SelectWorkspace {
         id: u64,
     },
+    RenameWorkspace {
+        id: u64,
+        name: String,
+    },
     RefreshWorkspace {
         workspace: u64,
     },
@@ -1172,6 +1176,12 @@ impl Runtime {
                         Request::SelectWorkspace { id } => {
                             self.open_workspace(&mut live, id, &ticket)?;
                             self.workspace_view(&live, &ticket)
+                        }
+                        Request::RenameWorkspace { id, name } => {
+                            Self::require_workspace(&live, id)?;
+                            live.vault.as_mut().ok_or(Error::Revoked)?
+                                .rename_workspace(id, &name, &self.root.join("loklm.vault"), &ticket)?;
+                            Ok(json!({"status":self.status(&live),"message":"Workspace name saved."}))
                         }
                         Request::RefreshWorkspace { workspace } => {
                             Self::require_workspace(&live, workspace)?;
