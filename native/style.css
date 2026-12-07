@@ -18,3 +18,41 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
 .native-markdown a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.native-markdown .native-image-label{color:var(--fg-2);font-style:italic}
 .native-markdown input[type=checkbox]{pointer-events:none;accent-color:var(--accent)}.native-markdown hr{border:0;border-top:1px solid var(--border);margin:1em 0}
 .native-markdown-plain{white-space:pre-wrap}
+
+.native-library-organization {
+  margin-bottom: 12px;
+}
+.native-organize-panel {
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+.native-organize-panel fieldset,
+.native-chat-controls fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 8px 0;
+  padding: 10px 12px;
+}
+.native-organize-panel fieldset .toolbar + .toolbar {
+  margin-top: 8px;
+}
+.native-organize-panel textarea {
+  display: block;
+  margin: 6px 0;
+  width: min(100%, 28rem);
+}
+.native-organize-documents {
+  display: grid;
+  gap: 6px;
+  max-height: 10rem;
+  overflow: auto;
+  margin-bottom: 8px;
+}
+.native-organize-documents input,
+.native-chat-controls fieldset input {
+  margin-right: 6px;
+}

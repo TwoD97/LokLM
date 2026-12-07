@@ -2,6 +2,9 @@ use super::*;
 #[path = "views_summary.rs"]
 mod summary;
 use summary::DocumentSummary;
+#[path = "views_library_organization.rs"]
+mod library_organization;
+use library_organization::{LibraryOrganization, metadata};
 use wasm_bindgen::JsCast;
 
 #[component]
@@ -186,14 +189,77 @@ fn DocumentActions(
 fn Library(ui: Ui) -> impl IntoView {
     let query = RwSignal::new(String::new());
     let summary_document = RwSignal::new(None::<(i64, String)>);
+    let organization = RwSignal::new(Value::Null);
+    let folder_filter = RwSignal::new("all".to_owned());
+    let visible_documents = move || {
+        let state = organization.get();
+        let filter = folder_filter.get();
+        let mut documents: Vec<_> = ui.docs.get().into_iter()
+            .map(|doc| {let options = metadata(&state,&doc["id"]); (doc, options)})
+            .filter(|(_, options)| match filter.as_str() {
+                "all" => true,
+                "unfiled" => options["folder"].is_null(),
+                "pinned" => options["pinned"] == true,
+                tag if tag.starts_with("tag:") => options["tags"].as_array().is_some_and(|tags|tags.contains(&json!(&tag[4..]))),
+                folder => folder.parse::<i64>().ok().is_some_and(|id|options["folder"]==json!(id)),
+            }).collect();
+        documents.sort_by_key(|(_, options)| options["pinned"] != true);
+        documents
+    };
     view! {<section class="library">
         <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
         <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
-        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||ui.docs.get().into_iter().map(|d|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title summary_document=summary_document/></td></tr>}}).collect_view()}</tbody></table>
+        <LibraryOrganization ui=ui organization=organization filter=folder_filter/>
+        <FolderSync ui=ui/>
+        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||visible_documents().into_iter().map(|(d, options)|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button><Show when=move||options["pinned"]==true><span class="muted">" · Pinned"</span></Show></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title summary_document=summary_document/></td></tr>}}).collect_view()}</tbody></table>
         <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
+        <Show when=move||!ui.docs.get().is_empty() && visible_documents().is_empty()><div class="empty">"No documents match this filter."</div></Show>
         <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
         <DocumentSummary ui=ui document=summary_document/>
     </section>}
+}
+
+#[component]
+fn FolderSync(ui: Ui) -> impl IntoView {
+    let removing = RwSignal::new(None::<String>);
+    let workspace = Memo::new(move |_| ui.status.get()["workspace"].clone());
+    Effect::new(move |_| {
+        let _ = workspace.get();
+        removing.set(None);
+    });
+    view! {
+        <Show when=move||!workspace.get().is_null()>
+            <details class="native-organize-panel">
+                <summary>"Synced folders"</summary>
+                <div class="toolbar">
+                    <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"connect_sync_folder","workspace":ui.workspace()}))>"Connect folder"</button>
+                    <button disabled=move||ui.busy.get()||ui.sync_folders.get().is_empty()
+                        on:click=move|_|{ui.sync_receipt.set(Value::Null);ui.run(json!({"action":"sync_folders","workspace":ui.workspace()}));}>"Sync now"</button>
+                </div>
+                <ul>{move||ui.sync_folders.get().into_iter().map(|path|{
+                    let name=path.clone();
+                    view!{<li><span class="filename">{path}</span> <button disabled=move||ui.busy.get()
+                        on:click=move|_|removing.set(Some(name.clone()))>"Disconnect"</button></li>}
+                }).collect_view()}</ul>
+                <Show when=move||removing.get().is_some()>
+                    <p>"Remove indexed copies from this folder? Source files and copies covered by another connected folder are kept."</p>
+                    <button disabled=move||ui.busy.get() on:click=move|_|{
+                        if let Some(path)=removing.get_untracked(){ui.run(json!({"action":"disconnect_sync_folder","workspace":ui.workspace(),"path":path}));}
+                        removing.set(None);
+                        ui.sync_receipt.set(Value::Null);
+                    }>"Confirm disconnect"</button>
+                    <button on:click=move|_|removing.set(None)>"Keep folder"</button>
+                </Show>
+                {move||{
+                    let receipt=ui.sync_receipt.get();
+                    if receipt.is_null(){return ().into_any();}
+                    let errors=receipt["errors"].as_array().cloned().unwrap_or_default();
+                    view!{<p role="status">{format!("{} imported, {} refreshed, {} unchanged, {} newly missing.",receipt["imported"],receipt["refreshed"],receipt["unchanged"],receipt["missing"])}</p>
+                        <ul>{errors.into_iter().filter_map(|error|error.as_str().map(str::to_owned)).map(|error|view!{<li class="error">{error}</li>}).collect_view()}</ul>}.into_any()
+                }}
+            </details>
+        </Show>
+    }
 }
 
 #[component]

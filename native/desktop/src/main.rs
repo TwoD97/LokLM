@@ -2,6 +2,7 @@
 mod answers;
 mod clipboard;
 mod document_revisions;
+mod folder_sync;
 mod quiz;
 use loklm_core::{
     Error, Result,
@@ -230,6 +231,20 @@ enum Request {
         revision: String,
     },
     Import,
+    LibraryOrganization {
+        workspace: u64,
+        request: loklm_core::library_organization::Command,
+    },
+    ConnectSyncFolder {
+        workspace: u64,
+    },
+    SyncFolders {
+        workspace: u64,
+    },
+    DisconnectSyncFolder {
+        workspace: u64,
+        path: String,
+    },
     Search {
         query: String,
     },
@@ -600,7 +615,7 @@ impl Runtime {
     fn workspace_view(&self, live: &Live, ticket: &Ticket) -> Result<Value> {
         let store = live.store.as_ref().ok_or(Error::Revoked)?;
         Ok(
-            json!({"status":self.status(live),"documents":store.list(ticket)?,"conversations":store.conversations(0,ticket)?,"conversation_page":live.conversation.map(|id|store.conversation_page(id,None,ticket)).transpose()?,"epoch":ticket.epoch()}),
+            json!({"status":self.status(live),"documents":store.list(ticket)?,"sync_folders":store.sync_roots(ticket)?,"conversations":store.conversations(0,ticket)?,"conversation_page":live.conversation.map(|id|store.conversation_page(id,None,ticket)).transpose()?,"epoch":ticket.epoch()}),
         )
     }
     fn status(&self, live: &Live) -> Value {
@@ -1006,6 +1021,49 @@ impl Runtime {
                                     &revision,
                                     &ticket,
                                 )?;
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::LibraryOrganization { workspace, request } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let organization = live.store.as_mut().ok_or(Error::Revoked)?
+                                .library_organization(request, &ticket)?;
+                            Ok(json!({"organization":organization,"epoch":ticket.epoch()}))
+                        }
+                        Request::ConnectSyncFolder { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let folder = app.dialog().file().set_title("Select a folder to sync")
+                                .blocking_pick_folder().map(|path| path.into_path()).transpose()
+                                .map_err(|_| Error::Invalid("Sync folder path".into()))?;
+                            ticket.check()?;
+                            if let Some(folder) = folder {
+                                let folder = folder_sync::root_directory(&folder)?;
+                                let path = folder.to_str().ok_or_else(|| Error::Invalid("Sync folder path must be Unicode".into()))?;
+                                live.store.as_mut().ok_or(Error::Revoked)?.connect_sync_root(path, &ticket)?;
+                            }
+                            self.workspace_view(&live, &ticket)
+                        }
+                        Request::SyncFolders { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                            let roots = store.sync_roots(&ticket)?;
+                            let receipt = folder_sync::sync(store, &roots, &ticket)?;
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["sync_receipt"] = json!(receipt);
+                            Ok(value)
+                        }
+                        Request::DisconnectSyncFolder { workspace, path } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                            let roots = store.sync_roots(&ticket)?;
+                            if !roots.contains(&path) {
+                                return Err(Error::Invalid("This folder is no longer connected".into()));
+                            }
+                            let documents: Vec<_> = store.list(&ticket)?.into_iter().filter(|doc| {
+                                let source = std::path::Path::new(&doc.source_path);
+                                folder_sync::under(source, std::path::Path::new(&path))
+                                    && !roots.iter().filter(|root| **root != path).any(|root| folder_sync::under(source, std::path::Path::new(root)))
+                            }).map(|doc| doc.id).collect();
+                            store.disconnect_sync_root(&path, &documents, &ticket)?;
                             self.workspace_view(&live, &ticket)
                         }
                         Request::Import => {

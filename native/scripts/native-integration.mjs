@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -11,6 +11,7 @@ assert(binary && artifactDir && playwright, 'Usage: node native/scripts/native-i
 const { chromium, expect } = await import(pathToFileURL(resolve(playwright)))
 const models = modelConfig ? JSON.parse(await readFile(modelConfig, 'utf8')) : null
 const baseline = process.env.LOKLM_INTEGRATION_BASELINE === '1'
+const libraryParity = process.env.LOKLM_LIBRARY_PARITY === '1'
 const output = resolve(artifactDir)
 await mkdir(output)
 const fixture = resolve('native/crates/core/tests/fixtures')
@@ -223,9 +224,9 @@ try {
   await documentActions().click()
   await page.getByRole('menuitem', { name: 'Replace file…' }).click()
   await pickFile('Replace document source', replacement)
-  const replacementRow = page.getByRole('row').filter({ has: button('replacement-fixture.md') })
-  await expect(replacementRow).toBeVisible()
-  await replacementRow.getByRole('button', { name: 'Document actions' }).click()
+  const replacementRow = () => page.getByRole('row').filter({ has: button('replacement-fixture.md') })
+  await expect(replacementRow()).toBeVisible()
+  await replacementRow().getByRole('button', { name: 'Document actions' }).click()
   await page.getByRole('menuitem', { name: 'Reindex' }).click()
   await expect(page.locator('.native-feedback')).toContainText('Passages rebuilt')
   await label('Search documents').fill('Violet')
@@ -235,7 +236,7 @@ try {
   await click('Close source')
   phases.push('physical Markdown import, refresh, replacement, reindex and search-to-source')
   if (!baseline) {
-    const menu = replacementRow.getByRole('button', { name: 'Document actions' })
+    const menu = replacementRow().getByRole('button', { name: 'Document actions' })
     await menu.click()
     await page.getByRole('menuitem', { name: 'Summary', exact: true }).click()
     await expect(page.getByRole('dialog', { name: /Summary — replacement-fixture/ }).getByRole('alert'))
@@ -262,6 +263,60 @@ try {
     await click('Save settings')
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Settings saved')
     await page.keyboard.press('Escape')
+  }
+  if (libraryParity) {
+    await click('Library')
+    await click('Organize library')
+    const organizer = page.getByRole('region', { name: 'Organize library' })
+    await label('Folder name').fill('Course')
+    await click('Create folder')
+    await expect(organizer.getByRole('status')).toHaveText('Folder created')
+    await label('Parent folder').selectOption({ label: 'Course' })
+    await label('Folder name').fill('Notes')
+    await click('Create folder')
+    await label('Destination folder').selectOption({ label: 'Course / Notes' })
+    await organizer.getByRole('checkbox', { name: 'replacement-fixture.md' }).check()
+    await click('Move selected documents')
+    await expect(organizer.getByRole('status')).toHaveText('Documents filed')
+    await label('Document to organize').selectOption({ label: 'replacement-fixture.md' })
+    await click('Pin document')
+    await label('Tags, one per line').fill('fixture\nreview')
+    await click('Save tags')
+    await expect(organizer.getByRole('status')).toHaveText('Tags saved')
+    await screenshot('library-organization')
+    await click('Organize library')
+    await label('Show folder').selectOption({ label: 'Tag: review' })
+    await expect(page.locator('.library__table tbody tr')).toHaveCount(1)
+    await label('Show folder').selectOption('all')
+    phases.push('nested folder assignment, pin, tag and tag filter')
+
+    const sync = join(output, 'watched')
+    const watched = join(sync, 'watched.md')
+    await mkdir(join(sync, 'node_modules'), { recursive: true })
+    await writeFile(join(sync, 'node_modules', 'ignored.md'), '# Ignored')
+    await writeFile(watched, '# Watched fixture\n\nAmber watch content.')
+    await page.getByText('Synced folders', { exact: true }).click()
+    await click('Connect folder')
+    await pickFile('Select a folder to sync', sync)
+    await click('Sync now')
+    await expect(page.getByRole('status').filter({ hasText: '1 imported' })).toBeVisible()
+    await expect(button('watched.md')).toBeVisible()
+    await expect(button('ignored.md')).toHaveCount(0)
+    await writeFile(watched, '# Watched fixture\n\nCobalt watch content.')
+    await click('Sync now')
+    await expect(page.getByRole('status').filter({ hasText: '1 refreshed' })).toBeVisible()
+    await rename(watched, join(output, 'moved.md'))
+    await click('Sync now')
+    await expect(page.getByRole('status').filter({ hasText: '1 newly missing' })).toBeVisible()
+    await click('watched.md')
+    await expect(reader()).toContainText('Cobalt watch content.')
+    await expect(reader()).toContainText('Source file missing')
+    await screenshot('folder-sync-missing-source')
+    await click('Close source')
+    await rename(join(output, 'moved.md'), watched)
+    await click('Sync now')
+    await expect(page.getByRole('status').filter({ hasText: '1 unchanged' })).toBeVisible()
+    phases.push('folder sync imports, refreshes, retains missing sources and recognizes restored files')
   }
 
   await click('Notes')
@@ -311,6 +366,18 @@ try {
   await stop()
 
   await launch('restart')
+  if (libraryParity) {
+    await label('Show folder').selectOption({ label: 'Course / Notes' })
+    await expect(page.locator('.library__table tbody tr')).toHaveCount(1)
+    await expect(replacementRow()).toContainText('Pinned')
+    await label('Show folder').selectOption('all')
+    await page.getByText('Synced folders', { exact: true }).click()
+    await click('Disconnect')
+    await click('Confirm disconnect')
+    await expect(button('watched.md')).toHaveCount(0)
+    await access(join(output, 'watched', 'watched.md'))
+    phases.push('organization and folder list persist, disconnect removes only indexed copies')
+  }
   if (!baseline) {
     await click('Settings')
     await expect(label('Default answer language')).toHaveValue('de')

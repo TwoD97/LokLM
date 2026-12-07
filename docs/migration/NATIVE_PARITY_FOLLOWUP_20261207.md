@@ -9,3 +9,9 @@ The Library action menu opens a standalone document summary dialog. The CPU run 
 The normal app run created and renamed a conversation, assigned one document as its source scope, restored that scope after restart, and verified saved answer-language and calendar week-start preferences. The account preference supplies forced language or auto-detection for new questions, with a manual override available in the composer.
 
 See the [desktop receipt](evidence/native-parity-20261207/account-summary-scope.json), [summary error](evidence/native-parity-20261207/summary-model-unavailable.png), and [conversation sources](evidence/native-parity-20261207/conversation-sources.png). The staged CUDA baseline remains at `C:\nic\cuda\loklm-native.exe`; set `LOKLM_INTEGRATION_BASELINE=1` when running the current desktop harness against that historical binary.
+
+## Library organization and folder reconciliation
+
+The normal desktop run created nested virtual folders, moved a document, pinned it, stored tags, filtered by tag and restored the folder and pin after restart. The folder sync panel connected a real directory through the Windows picker. Manual reconciliation imported a new source, ignored a dependency directory, refreshed changed source text, preserved stored passages when the file disappeared, and cleared the missing marker when the file returned. Disconnect removed indexed copies for the disconnected root and preserved the actual fixture source file.
+
+See the [desktop receipt](evidence/native-parity-20261207/library-organization-sync.json), [organization controls](evidence/native-parity-20261207/library-organization.png), and [missing-source reader](evidence/native-parity-20261207/folder-sync-missing-source.png). Background watching and codebase-specific ignore and directory-selection rules remain open.

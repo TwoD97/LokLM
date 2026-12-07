@@ -74,6 +74,8 @@ struct Ui {
     error: RwSignal<String>,
     busy: RwSignal<bool>,
     docs: RwSignal<Vec<Value>>,
+    sync_folders: RwSignal<Vec<String>>,
+    sync_receipt: RwSignal<Value>,
     hits: RwSignal<Vec<Value>>,
     source: RwSignal<Value>,
     document_page: RwSignal<Value>,
@@ -225,6 +227,8 @@ impl Ui {
         self.conversations.set(Value::Null);
         self.conversation_page.set(Value::Null);
         self.docs.set(vec![]);
+        self.sync_folders.set(vec![]);
+        self.sync_receipt.set(Value::Null);
         self.hits.set(vec![]);
         self.source.set(Value::Null);
         self.document_page.set(Value::Null);
@@ -521,6 +525,12 @@ impl Ui {
                     if let Some(d) = value["documents"].as_array() {
                         self.docs.set(d.clone());
                     }
+                    if let Some(folders) = value["sync_folders"].as_array() {
+                        self.sync_folders.set(folders.iter().filter_map(Value::as_str).map(str::to_owned).collect());
+                    }
+                    if let Some(receipt) = value.get("sync_receipt") {
+                        self.sync_receipt.set(receipt.clone());
+                    }
                     if let Some(h) = value["hits"].as_array() {
                         self.hits.set(h.clone());
                         self.source.set(Value::Null);
@@ -647,6 +657,8 @@ fn App() -> impl IntoView {
         error: RwSignal::new(String::new()),
         busy: RwSignal::new(false),
         docs: RwSignal::new(vec![]),
+        sync_folders: RwSignal::new(vec![]),
+        sync_receipt: RwSignal::new(Value::Null),
         hits: RwSignal::new(vec![]),
         source: RwSignal::new(Value::Null),
         document_page: RwSignal::new(Value::Null),
