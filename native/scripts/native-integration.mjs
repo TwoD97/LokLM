@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { access, copyFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, open, readFile, rename, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -68,15 +68,25 @@ async function pickFile(title, file) {
 
 async function launch(name) {
   const webview = join(output, 'webview-' + name)
-  child = spawn(exe, [], {
-    stdio: 'ignore', windowsHide: true,
-    env: {
-      ...process.env,
-      LOKLM_NATIVE_DATA_DIR: vault,
-      WEBVIEW2_USER_DATA_FOLDER: webview,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
-    },
-  })
+  const logs = []
+  try {
+    if (models) {
+      logs.push(await open(join(output, name + '-desktop.stdout.log'), 'wx'))
+      logs.push(await open(join(output, name + '-desktop.stderr.log'), 'wx'))
+    }
+    child = spawn(exe, [], {
+      stdio: logs.length ? ['ignore', logs[0].fd, logs[1].fd] : 'ignore',
+      windowsHide: true,
+      env: {
+        ...process.env,
+        LOKLM_NATIVE_DATA_DIR: vault,
+        WEBVIEW2_USER_DATA_FOLDER: webview,
+        WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--disable-gpu --remote-debugging-port=0 --remote-debugging-address=127.0.0.1',
+      },
+    })
+  } finally {
+    await Promise.all(logs.map(handle => handle.close()))
+  }
   let port
   const deadline = Date.now() + 45000
   while (!port && Date.now() < deadline) {
@@ -165,6 +175,15 @@ async function exerciseCuda() {
   await click('System')
   await click('Find GPUs')
   await label('GPU').selectOption('cuda:' + registryIndex, { timeout: 15000 })
+  const selected = { backend: 'cuda', registry_index: registryIndex }
+  await expect.poll(async () => (await invoke({ action: 'status' })).gpu.selected).toEqual(selected)
+  const inventory = (await invoke({ action: 'status' })).gpu
+  const device = inventory.devices.find(candidate =>
+    candidate.backend === selected.backend && candidate.registry_index === selected.registry_index)
+  assert(device && /RTX\s+5090/i.test(device.name + ' ' + device.description),
+    'The assigned CUDA registry index must resolve to the RTX 5090 before model load')
+  modelReceipts.device = device
+  phases.push('normal app confirms the assigned CUDA registry index resolves to RTX 5090')
   for (const [kind, buttonName, filename] of [
     ['generator', 'Load Qwen3.5-4B', 'Qwen3.5-4B-Q4_K_M.gguf'],
     ['embedding', 'Load BGE-M3', 'bge-m3-Q4_K_M.gguf'],
