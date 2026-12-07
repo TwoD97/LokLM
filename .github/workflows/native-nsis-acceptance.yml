@@ -53,6 +53,14 @@ jobs:
           Expand-Archive $tauri -DestinationPath C:/nci/tauri
           'C:/nci/trunk' >> $env:GITHUB_PATH
           'C:/nci/tauri' >> $env:GITHUB_PATH
+      - uses: actions/cache/restore@v4
+        id: desktop-cache
+        with:
+          path: |
+            C:/nci/desktop
+            C:/nci/wasm
+            ~/.cargo/registry
+          key: native-nsis-windows-2022-rust195-${{ hashFiles('native/Cargo.lock', 'native/desktop/Cargo.toml') }}
       - name: Build admitted CPU desktop
         run: |
           $env:CARGO_TARGET_DIR = 'C:/nci/wasm'
@@ -74,13 +82,23 @@ jobs:
             sha256 = (Get-FileHash -LiteralPath $exe.FullName).Hash.ToLowerInvariant()
             sourceCommit = $env:GITHUB_SHA; trackedInputs = $inputs
           } | ConvertTo-Json -Depth 6 | Set-Content C:/nci/build.json
+      - uses: actions/cache/save@v4
+        if: steps.desktop-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            C:/nci/desktop
+            C:/nci/wasm
+            ~/.cargo/registry
+          key: ${{ steps.desktop-cache.outputs.cache-primary-key }}
       - name: Stage OCR and collect distribution notices
         run: |
           ./native/scripts/stage-windows-ocr.ps1 -Root C:/nci/sidecars
+          $PSNativeCommandUseErrorActionPreference = $false
           python native/scripts/collect-licenses.py
           if ($LASTEXITCODE -notin @(0, 2)) { exit $LASTEXITCODE }
           # The installed artifact is for CI only. Preserve the collector's notice gaps.
           Copy-Item native/artifacts/license-inventory/manifest.json C:/nci/license-report.json
+          exit 0
       - name: Build NSIS and install in the runner profile
         run: |
           ./native/scripts/package-windows.ps1 -BuildManifest C:/nci/build.json -SidecarManifest C:/nci/sidecars/manifest.json -Bundle |
