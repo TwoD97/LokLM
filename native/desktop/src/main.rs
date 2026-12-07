@@ -1464,7 +1464,7 @@ impl Runtime {
                                 "model_not_ready: Load the selected generation model in Settings first.".into()
                             ))?;
                             let (plan, detected) =
-                                writing::prepare_detecting_language(&text, mode, 8192)
+                                writing::prepare_native_rewrite(&text, mode, 8192)
                                     .map_err(writing_error)?;
                             ticket.check()?;
                             // The original generateRaw ran inside the shared chat session and

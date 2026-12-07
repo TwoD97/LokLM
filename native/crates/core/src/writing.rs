@@ -119,7 +119,36 @@ pub fn prepare(
     })
 }
 
+pub fn prepare_native_rewrite(
+    text: &str,
+    mode: Mode,
+    context_tokens: usize,
+) -> Result<(Plan, Language), WritingError> {
+    let (mut plan, language) = prepare_detecting_language(text, mode, context_tokens)?;
+    let guidance = match (language, mode) {
+        (Language::En, Mode::Concise) => {
+            " Make the rewrite visibly shorter when possible. Drop filler or redundant courtesies, retain specific facts and instructions, and preserve the original form of address."
+        }
+        (Language::De, Mode::Concise) => {
+            " Kürze den Text spürbar, soweit es ohne Informationsverlust möglich ist. Streiche Füllwörter und entbehrliche Floskeln. Behalte die Anrede und Höflichkeitsform bei (du, ihr oder Sie)."
+        }
+        (Language::En, Mode::Expand) => {
+            " Develop only the ideas already stated, using clearer and more complete sentences. Preserve the form of address. Do not invent facts, reasons, instructions or promises. Check the grammar before returning the text."
+        }
+        (Language::De, Mode::Expand) => {
+            " Formuliere nur die vorhandenen Gedanken ausführlicher und in vollständigen Sätzen. Behalte die Anrede bei. Erfinde keine Fakten, Gründe, Anweisungen oder Zusagen. Prüfe die Grammatik des Ergebnisses."
+        }
+        _ => return Ok((plan, language)),
+    };
+    plan.prompt = prompt(language, mode, source(text)?, guidance);
+    Ok((plan, language))
+}
+
 pub fn build_prompt(language: Language, mode: Mode, text: &str) -> String {
+    prompt(language, mode, text, "")
+}
+
+fn prompt(language: Language, mode: Mode, text: &str, guidance: &str) -> String {
     let instruction = match (language, mode) {
         (Language::En, Mode::Improve) => {
             "Improve the writing below: fix grammar, spelling, and punctuation, and make it clearer and more natural to read."
@@ -158,10 +187,10 @@ pub fn build_prompt(language: Language, mode: Mode, text: &str) -> String {
     };
     match language {
         Language::En => format!(
-            "{instruction} Keep the original meaning and write in the same language as the input (English). Output only the rewritten text — no preamble, no explanation, no quotation marks.\n\nText:\n{text}\n\nRewritten text:"
+            "{instruction}{guidance} Keep the original meaning and write in the same language as the input (English). Output only the rewritten text — no preamble, no explanation, no quotation marks.\n\nText:\n{text}\n\nRewritten text:"
         ),
         Language::De => format!(
-            "{instruction} Bewahre die ursprüngliche Bedeutung und schreibe in derselben Sprache wie die Eingabe (Deutsch). Gib nur den umgeschriebenen Text aus — keine Einleitung, keine Erklärung, keine Anführungszeichen.\n\nText:\n{text}\n\nUmgeschriebener Text:"
+            "{instruction}{guidance} Bewahre die ursprüngliche Bedeutung und schreibe in derselben Sprache wie die Eingabe (Deutsch). Gib nur den umgeschriebenen Text aus — keine Einleitung, keine Erklärung, keine Anführungszeichen.\n\nText:\n{text}\n\nUmgeschriebener Text:"
         ),
     }
 }
@@ -213,4 +242,43 @@ pub fn finish(raw: &str, language: Language, mode: Mode) -> Result<WriteResult, 
         detected: language,
         mode,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_guidance_keeps_detected_language_and_targets_concise_and_expand() {
+        let cases = [
+            (
+                "Please remember the meeting on Tuesday. Bring the project report.",
+                Mode::Concise,
+                Language::En,
+                "visibly shorter",
+            ),
+            (
+                "Denkt bitte an das Treffen am Dienstag. Bringt den Projektbericht mit.",
+                Mode::Concise,
+                Language::De,
+                "du, ihr oder Sie",
+            ),
+            (
+                "Denkt bitte an das Treffen am Dienstag. Bringt den Projektbericht mit.",
+                Mode::Expand,
+                Language::De,
+                "Erfinde keine Fakten",
+            ),
+        ];
+        for (text, mode, language, clause) in cases {
+            let (original, _) = prepare_detecting_language(text, mode, 8192).unwrap();
+            let (native, detected) = prepare_native_rewrite(text, mode, 8192).unwrap();
+            assert_eq!(detected, language);
+            assert_eq!(native.max_tokens, original.max_tokens);
+            assert!(native.no_think);
+            assert!(native.prompt.contains(clause));
+            assert!(native.prompt.contains(text));
+            assert!(!original.prompt.contains(clause));
+        }
+    }
 }

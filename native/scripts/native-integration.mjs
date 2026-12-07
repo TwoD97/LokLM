@@ -140,6 +140,7 @@ async function exerciseCuda() {
     'LOKLM_CUDA_WORKFLOW must name retrieval, writing, translation or summary')
   const runs = workflow => !selection || selection === workflow
   const retrieval = runs('retrieval') && Boolean(models.embedding)
+  const writingFindings = []
   const registryIndex = models.registryIndex
   assert(Number.isSafeInteger(registryIndex) && registryIndex >= 0)
   assert.equal(Boolean(models.embedding), Boolean(models.reranker), 'Supply both retrieval models for a cited answer')
@@ -167,6 +168,12 @@ async function exerciseCuda() {
   await page.keyboard.press('Escape')
   if (retrieval) {
     await click('Chat')
+    if (!baseline) {
+      await click('New chat')
+      await expect(button('New chat')).toBeEnabled()
+      await expect(page.locator('.chat__message-row')).toHaveCount(0)
+      await label('Answer language').selectOption('de')
+    }
     await label('Message').fill('What color is stated in the replacement fixture?')
     await click('Send')
     const answer = page.locator('.chat__message-row.bubble--assistant .native-message-content').last()
@@ -194,6 +201,35 @@ async function exerciseCuda() {
     modelReceipts.writing = await rewrite.innerText()
     await screenshot('cuda-writing')
     phases.push('real GPU Writing with fixture identifier, place and time checks')
+    if (!baseline) {
+      const en = 'Hi team, please remember the ALPHA-47 meeting is on Tuesday at 10:30. Bring the project report. Thank you.'
+      const de = 'Hallo zusammen, bitte denkt daran: Das Treffen ALPHA-47 findet am Dienstag um 10:30 statt. Bringt den Projektbericht mit. Vielen Dank.'
+      modelReceipts.writingQuality = []
+      for (const [locale, mode, source] of [
+        ['en', 'concise', en], ['de', 'concise', de], ['de', 'expand', de],
+      ]) {
+        await page.getByRole('tab', { name: writing.en['writing.mode.' + mode], exact: true }).click()
+        await label(writing.en['writing.sourceLabel']).fill(source)
+        await click(writing.en['writing.rewrite'])
+        await expect(rewrite).not.toContainText(writing.en['writing.outputEmpty'], { timeout: 180000 })
+        const text = await rewrite.innerText()
+        modelReceipts.writingQuality.push({ locale, mode, text })
+        await screenshot('cuda-writing-' + locale + '-' + mode)
+        const required = locale === 'en' ? ['ALPHA-47', 'Tuesday', '10:30', 'project report'] :
+          ['ALPHA-47', 'Dienstag', '10:30', 'Projektbericht']
+        for (const fact of required) {
+          if (!text.toLowerCase().includes(fact.toLowerCase())) writingFindings.push(locale + ' ' + mode + ' omitted ' + fact)
+        }
+        if (mode === 'concise' && text.trim().length >= source.length) writingFindings.push(locale + ' concise did not shorten the source')
+        if (locale === 'de' && /\b(Sie|Ihnen|Ihrerseits)\b/.test(text)) writingFindings.push(locale + ' ' + mode + ' changed informal register')
+        if (mode === 'expand' && /Fortschritte|Herausforderungen|Maßnahmen|Entscheidungen|Diskussionen|vorliegen sind/i.test(text)) {
+          writingFindings.push('German expand repeated unsupported report details or the prior grammar defect')
+        }
+        if (mode === 'expand' && text.trim().length <= source.length) writingFindings.push('German expand did not expand the source')
+      }
+      modelReceipts.writingFindings = writingFindings
+      phases.push(retrieval ? 'Writing EN/DE quality fixtures after a live German chat turn' : 'Writing EN/DE quality fixtures on the loaded session')
+    }
   }
 
   if (runs('translation')) {
@@ -205,6 +241,7 @@ async function exerciseCuda() {
     await expect(translation).toContainText('ALPHA-47', { timeout: 180000 })
     await expect(translation).toContainText('Berlin')
     await expect(translation).toContainText('10:30')
+    await expect(translation).toContainText(/(?:Projekt|treffen|bitte|Uhr)/i)
     modelReceipts.translation = await translation.innerText()
     await screenshot('cuda-translation')
     phases.push('real GPU EN-to-DE Translation with fixture identifier, place and time checks')
@@ -231,6 +268,7 @@ async function exerciseCuda() {
     await page.keyboard.press('Escape')
     phases.push('real GPU document summary and cached text after restart without a loaded model')
   }
+  assert.deepEqual(writingFindings, [], 'Writing regression checks')
 }
 
 let failure
