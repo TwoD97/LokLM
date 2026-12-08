@@ -2,6 +2,7 @@
 mod answers;
 mod clipboard;
 mod document_revisions;
+mod embedding_provider;
 mod folder_sync;
 mod ocr;
 mod provider_diagnostics;
@@ -10,6 +11,7 @@ mod speech;
 mod quiz;
 use loklm_core::{
     Error, Result,
+    provider_settings::OllamaEmbeddingSelection,
     session::{Sessions, Ticket},
     store::{DocumentRevision, LibrarySort, RevisionInput, RevisionMode, RevisionOutcome, Store},
     vault::Vault,
@@ -259,6 +261,9 @@ enum Request {
         password: Option<String>,
     },
     ProbeSavedOllamaEndpoint,
+    SaveOllamaEmbedder {
+        model: Option<String>,
+    },
     Register {
         name: String,
         password: String,
@@ -738,11 +743,11 @@ impl Runtime {
     /// empty) with the loaded embedder. Completed chunks are restart checkpoints.
     fn embed_documents(
         store: &mut Store,
-        model: &loklm_inference::Model,
+        model: &embedding_provider::Embedder<'_>,
         documents: &[i64],
         ticket: &Ticket,
     ) -> Result<usize> {
-        let fingerprint = model.embedding_fingerprint(false)?;
+        let fingerprint = model.fingerprint()?;
         store.initialize_native_index(ticket)?;
         let mut count = 0;
         loop {
@@ -752,8 +757,8 @@ impl Runtime {
             }
             for chunk in pending {
                 let input = store.embedding_input(chunk.chunk_id, ticket)?;
-                let vector = model.embed(&input.model_text()?, false, false, ticket)?;
-                store.put_vector_for_input(&input, &fingerprint, &vector, ticket)?;
+                let vector = model.embed(&input.model_text()?, false, ticket)?;
+                store.put_provider_vector_for_input(&input, &fingerprint, &vector, model.dimensions(), ticket)?;
                 count += 1;
             }
         }
@@ -790,7 +795,25 @@ impl Runtime {
             provider_endpoint::parse(&settings.base_url).ok()?;
             Some(json!({"url":settings.base_url,"allowRemote":settings.allow_remote_ollama}))
         });
-        json!({"ollamaEndpoint":ollama_endpoint,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+        let ollama_embedder = live.vault.as_ref().and_then(|vault| {
+            let settings = vault.provider_settings().ok()?;
+            let selection = vault.ollama_embedding_selection().ok()?;
+            let (source, dimensions) = match selection {
+                OllamaEmbeddingSelection::Bundled => ("bundled", None),
+                OllamaEmbeddingSelection::Unverified => ("ollama", None),
+                OllamaEmbeddingSelection::Verified(dimensions) => ("ollama", Some(dimensions)),
+            };
+            let endpoint_available = provider_endpoint::parse(&settings.base_url).ok()
+                .is_some_and(|url| url.scheme()=="http" &&
+                    (provider_endpoint::is_local(&url) || settings.allow_remote_ollama));
+            let ready = source=="ollama" && dimensions.is_some() && endpoint_available;
+            Some(json!({"source":source,"model":settings.embedder_model,"dimensions":dimensions,"ready":ready}))
+        });
+        let embedding_ready = match &ollama_embedder {
+            Some(settings) if settings["source"] == "ollama" => settings["ready"] == true,
+            _ => live.embedder.is_some(),
+        };
+        json!({"ollamaEndpoint":ollama_endpoint,"ollamaEmbedder":ollama_embedder,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":embedding_ready,"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
     }
     fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
         let id = live.vault.as_ref().and_then(Vault::startup_workspace);
@@ -1304,6 +1327,24 @@ impl Runtime {
                                 Err(error) => Err(error),
                             }
                         }
+                        Request::SaveOllamaEmbedder { model } => {
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            let selection = if let Some(model) = model.as_deref() {
+                                let model = model.trim();
+                                let settings = vault.provider_settings()?;
+                                let provider = embedding_provider::OllamaEmbedder::new(&settings, model)?;
+                                let dimensions = provider.calibrate(&ticket)?;
+                                Some((model, dimensions))
+                            } else {
+                                None
+                            };
+                            vault.save_ollama_embedding_selection(selection, &self.root.join("loklm.vault"), &ticket)?;
+                            let message = selection.map_or_else(
+                                || "Bundled embedding selected. Load its model and index the workspace if needed.".into(),
+                                |(_, dimensions)| format!("Ollama embedding selected ({dimensions} dimensions). Index the workspace before semantic search."),
+                            );
+                            Ok(json!({"status":self.status(&live),"message":message}))
+                        }
                         Request::CreateWorkspace { name } => {
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
                             let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
@@ -1796,9 +1837,7 @@ impl Runtime {
                             }
                             let title = loklm_core::translation::saved_title(&title, &target)
                                 .map_err(|e| Error::Invalid(e.to_string()))?;
-                            let Live {
-                                store, embedder, ..
-                            } = &mut *live;
+                            let Live { store, embedder, vault, .. } = &mut *live;
                             let store = store.as_mut().ok_or(Error::Revoked)?;
                             // Source commit deliberately precedes indexing. Cancel/lock after
                             // this point can suppress the reply but cannot lose the only copy.
@@ -1823,11 +1862,11 @@ impl Runtime {
                             // The original import pipeline embeds every saved document. The
                             // native app embeds only the new document, and only while an
                             // embedding model is already loaded; it never loads one here.
-                            let embedding = match (&indexing, embedder.as_ref()) {
-                                (Ok(()), Some(model)) => {
-                                    Self::embed_documents(store, model, &[id], &ticket).map(Some)
-                                }
-                                _ => Ok(None),
+                            let embedding = if indexing.is_ok() {
+                                embedding_provider::Embedder::selected(vault.as_ref().ok_or(Error::Revoked)?, embedder.as_ref())
+                                    .and_then(|model| model.as_ref().map(|model| Self::embed_documents(store, model, &[id], &ticket)).transpose())
+                            } else {
+                                Ok(None)
                             };
                             if matches!(embedding, Err(Error::Revoked)) {
                                 return Err(Error::Revoked);
@@ -1992,19 +2031,16 @@ impl Runtime {
                             Ok(json!({"saved_document":id,"documents":store.list(&ticket)?,"message":message}))
                         }
                         Request::Index => {
-                            let Live {
-                                store, embedder, ..
-                            } = &mut *live;
-                            let model = embedder
-                                .as_ref()
+                            let Live { store, embedder, vault, .. } = &mut *live;
+                            let model = embedding_provider::Embedder::selected(vault.as_ref().ok_or(Error::Revoked)?, embedder.as_ref())?
                                 .ok_or(Error::Invalid("Load an embedding model first".into()))?;
-                            let fingerprint = model.embedding_fingerprint(false)?;
+                            let fingerprint = model.fingerprint()?;
                             let store = store
                                 .as_mut()
                                 .ok_or(Error::Invalid("Select a workspace".into()))?;
                             store.initialize_native_index(&ticket)?;
                             store.preflight_pending_inputs(&fingerprint, &ticket)?;
-                            let count = Self::embed_documents(store, model, &[], &ticket)?;
+                            let count = Self::embed_documents(store, &model, &[], &ticket)?;
                             Ok(
                                 json!({"message":format!("Indexed {count} passages. Completed chunks are restart checkpoints.")}),
                             )
@@ -2131,8 +2167,10 @@ impl Runtime {
                                 let lexical = store.search_scoped(&retrieval_query, 16, search_scope, &ticket)?;
                                 let mut hits = lexical.clone();
                                 let mut mode = "lexical";
-                                if let Some(model) = &live.embedder {
-                                    let fingerprint = model.embedding_fingerprint(false)?;
+                                if let Some(model) = embedding_provider::Embedder::selected(
+                                    live.vault.as_ref().ok_or(Error::Revoked)?, live.embedder.as_ref()
+                                )? {
+                                    let fingerprint = model.fingerprint()?;
                                     store.initialize_native_index(&ticket)?;
                                     if !store
                                         .pending_vectors_scoped(&fingerprint, 1, search_scope, &ticket)?
@@ -2144,12 +2182,13 @@ impl Runtime {
                                                 .into(),
                                         ));
                                     }
-                                    let vector = model.embed(&retrieval_query, true, false, &ticket)?;
-                                    let dense = store.dense_scoped(
+                                    let vector = model.embed(&retrieval_query, true, &ticket)?;
+                                    let dense = store.dense_provider_scoped(
                                         &vector,
                                         &fingerprint,
                                         16,
                                         search_scope,
+                                        model.dimensions(),
                                         &ticket,
                                     )?;
                                     // A dense-only score is not a calibrated relevance gate.

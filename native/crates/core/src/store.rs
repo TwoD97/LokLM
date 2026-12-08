@@ -881,6 +881,17 @@ impl Store {
         vector: &[f32],
         ticket: &Ticket,
     ) -> Result<()> {
+        self.put_provider_vector_for_input(input, fingerprint, vector, crate::models::EMBEDDING_DIM, ticket)
+    }
+
+    pub fn put_provider_vector_for_input(
+        &mut self,
+        input: &EmbeddingInput,
+        fingerprint: &str,
+        vector: &[f32],
+        dimensions: usize,
+        ticket: &Ticket,
+    ) -> Result<()> {
         ticket.check()?;
         let tx = self.db.unchecked_transaction()?;
         if !std::sync::Arc::ptr_eq(&self.input_owner, &input.owner) {
@@ -903,7 +914,7 @@ impl Store {
             return Err(Error::Invalid("Invalid embedding fingerprint".into()));
         }
         let mut normalized = vector.to_vec();
-        crate::models::normalize(&mut normalized, crate::models::EMBEDDING_DIM)?;
+        crate::models::normalize(&mut normalized, dimensions)?;
         let bytes: Vec<u8> = normalized.iter().flat_map(|v| v.to_le_bytes()).collect();
         let text: String =
             tx.query_row("SELECT text FROM chunks WHERE id=?1", [chunk], |r| r.get(0))?;
@@ -934,10 +945,22 @@ impl Store {
         document_ids: &[i64],
         ticket: &Ticket,
     ) -> Result<Vec<crate::retrieval::RankedHit>> {
+        self.dense_provider_scoped(query, fingerprint, limit, document_ids, crate::models::EMBEDDING_DIM, ticket)
+    }
+
+    pub fn dense_provider_scoped(
+        &self,
+        query: &[f32],
+        fingerprint: &str,
+        limit: usize,
+        document_ids: &[i64],
+        dimensions: usize,
+        ticket: &Ticket,
+    ) -> Result<Vec<crate::retrieval::RankedHit>> {
         ticket.check()?;
         let scope = document_scope(document_ids)?;
         let mut query = query.to_vec();
-        crate::models::normalize(&mut query, crate::models::EMBEDDING_DIM)?;
+        crate::models::normalize(&mut query, dimensions)?;
         let count: i64 = self.db.query_row(
             "SELECT count(*) FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))",
             params![fingerprint, scope],

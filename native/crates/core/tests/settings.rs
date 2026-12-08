@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 #[test]
 fn ollama_settings_persist_without_transferring_remote_consent() {
-    use loklm_core::provider_settings::ProviderSettings;
+    use loklm_core::provider_settings::{OllamaEmbeddingSelection, ProviderSettings};
 
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("loklm.vault");
@@ -40,6 +40,16 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
         .unwrap();
     let mut reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.provider_settings().unwrap(), settings);
+    reopened
+        .save_ollama_embedding_selection(Some(("embedding", 3)), &path, &ticket)
+        .unwrap();
+    assert!(matches!(
+        Vault::open(&path, password)
+            .unwrap()
+            .ollama_embedding_selection()
+            .unwrap(),
+        OllamaEmbeddingSelection::Verified(3)
+    ));
     settings.base_url.push_str("/changed");
     reopened
         .save_provider_settings(settings.clone(), None, &path, &ticket)
@@ -47,6 +57,10 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     settings.allow_remote_ollama = false;
     let reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.provider_settings().unwrap(), settings);
+    assert!(matches!(
+        reopened.ollama_embedding_selection().unwrap(),
+        OllamaEmbeddingSelection::Unverified
+    ));
     let raw: Value =
         serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
     assert_eq!(raw["advanced"]["ollama"]["bearerToken"], "synthetic-token");

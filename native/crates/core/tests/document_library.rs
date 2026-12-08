@@ -123,6 +123,13 @@ fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_origin
     drop(store);
     let mut store = Store::open(&path, &[92; 32], false).unwrap();
     assert_eq!(store.stored_native_vectors(&t).unwrap(), 1);
+    let remote_fingerprint = "d".repeat(64);
+    let input = store.embedding_input(retained_chunk, &t).unwrap();
+    assert!(store.put_provider_vector_for_input(&input, &remote_fingerprint, &[1., 0.], 3, &t).is_err());
+    store.put_provider_vector_for_input(&input, &remote_fingerprint, &[1., 0., 0.], 3, &t).unwrap();
+    let hits = store.dense_provider_scoped(&[1., 0., 0.], &remote_fingerprint, 25, &[other], 3, &t).unwrap();
+    assert_eq!(hits[0].chunk_id, retained_chunk);
+    assert_eq!(store.stored_native_vectors(&t).unwrap(), 2);
     assert_eq!(store.list(&t).unwrap().len(), 1);
     assert_eq!(
         store.document_page(other, 0, None, &t).unwrap().chunks[0].text,

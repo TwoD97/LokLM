@@ -3,6 +3,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::path::Path;
 
+pub const MAX_OLLAMA_EMBEDDING_DIMENSIONS: usize = 8192;
+
+pub enum OllamaEmbeddingSelection {
+    Bundled,
+    Unverified,
+    Verified(usize),
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ProviderSettings {
@@ -87,6 +95,72 @@ impl Vault {
             .ok_or_else(|| Error::Invalid("Unsupported Ollama settings".into()))?;
         let patch = serde_json::to_value(&settings)?;
         provider.extend(patch.as_object().ok_or(Error::Authentication)?.clone());
+        if (settings.base_url != previous.base_url
+            || settings.embedder_model != previous.embedder_model)
+            && let Some(embedder) = advanced
+                .get_mut("embedder")
+                .and_then(serde_json::Value::as_object_mut)
+        {
+            embedder.remove("nativeVerifiedDimensions");
+        }
+        self.persist_settings_object(value, path, ticket)
+    }
+
+    pub fn ollama_embedding_selection(&self) -> Result<OllamaEmbeddingSelection> {
+        let value = self.settings_object()?;
+        let embedder = &value["advanced"]["embedder"];
+        if embedder["source"] != "ollama" {
+            return Ok(OllamaEmbeddingSelection::Bundled);
+        }
+        let dimensions = embedder["nativeVerifiedDimensions"]
+            .as_u64()
+            .and_then(|dim| usize::try_from(dim).ok())
+            .filter(|dim| (1..=MAX_OLLAMA_EMBEDDING_DIMENSIONS).contains(dim));
+        Ok(dimensions.map_or(
+            OllamaEmbeddingSelection::Unverified,
+            OllamaEmbeddingSelection::Verified,
+        ))
+    }
+
+    pub fn save_ollama_embedding_selection(
+        &mut self,
+        selection: Option<(&str, usize)>,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let mut value = self.settings_object()?;
+        if value.get("advanced").is_none() {
+            value["advanced"] = json!({});
+        }
+        let advanced = value["advanced"]
+            .as_object_mut()
+            .ok_or_else(|| Error::Invalid("Unsupported advanced settings".into()))?;
+        let embedder = advanced
+            .entry("embedder")
+            .or_insert_with(|| json!({}))
+            .as_object_mut()
+            .ok_or_else(|| Error::Invalid("Unsupported embedder settings".into()))?;
+        if let Some((model, dimensions)) = selection {
+            if model.trim().is_empty()
+                || model.len() > 256
+                || !(1..=MAX_OLLAMA_EMBEDDING_DIMENSIONS).contains(&dimensions)
+            {
+                return Err(Error::Invalid(
+                    "Unsupported Ollama embedding model or dimensions".into(),
+                ));
+            }
+            embedder.insert("source".into(), json!("ollama"));
+            embedder.insert("nativeVerifiedDimensions".into(), json!(dimensions));
+            let ollama = advanced
+                .entry("ollama")
+                .or_insert_with(|| json!({}))
+                .as_object_mut()
+                .ok_or_else(|| Error::Invalid("Unsupported Ollama settings".into()))?;
+            ollama.insert("embedderModel".into(), json!(model));
+        } else {
+            embedder.insert("source".into(), json!("bundled"));
+        }
         self.persist_settings_object(value, path, ticket)
     }
 }

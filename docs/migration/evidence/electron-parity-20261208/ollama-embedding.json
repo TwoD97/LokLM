@@ -1,0 +1,80 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "synthetic": {
+    "binaryHash": "915d17d7dff42e70a25a36445ba2ab3cf442cbe830a7a653231c4033301ed6fd",
+    "firstCount": 1,
+    "totalAfterReindex": 2,
+    "requests": [
+      {
+        "path": "/api/embed",
+        "model": "fixture-embed",
+        "calibration": true,
+        "inputs": 1,
+        "query": false
+      },
+      {
+        "path": "/api/embed",
+        "model": "fixture-embed",
+        "calibration": false,
+        "inputs": 1,
+        "query": false
+      },
+      {
+        "path": "/api/embed",
+        "model": "fixture-embed",
+        "calibration": false,
+        "inputs": 1,
+        "query": true
+      },
+      {
+        "path": "/api/embed",
+        "model": "fixture-other",
+        "calibration": true,
+        "inputs": 1,
+        "query": false
+      },
+      {
+        "path": "/api/embed",
+        "model": "fixture-other",
+        "calibration": false,
+        "inputs": 1,
+        "query": false
+      },
+      {
+        "path": "/api/embed",
+        "model": "fixture-other",
+        "calibration": false,
+        "inputs": 1,
+        "query": false
+      },
+      {
+        "path": "/api/embed",
+        "model": "cancel-probe",
+        "calibration": true,
+        "inputs": 1,
+        "query": false
+      }
+    ],
+    "routedIndexAndQuery": true,
+    "restartKeptSelectionAndIndex": true,
+    "wrongShapeCreatedNoVectors": true,
+    "switchedModelCreatedSeparateVectors": true,
+    "cancelKeptOldSelection": true,
+    "changedEndpointNeedsVerification": true
+  },
+  "realModel": {
+    "syntheticInput": true,
+    "isolatedOllamaServer": true,
+    "endpoint": "loopback",
+    "dimensions": 1024,
+    "modelSha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+    "nativeDesktop": true
+  },
+  "realPair": {
+    "binaryHash": "915d17d7dff42e70a25a36445ba2ab3cf442cbe830a7a653231c4033301ed6fd",
+    "model": "loklm-visual-bge",
+    "expectedDimensions": 1024,
+    "nativeCount": 1,
+    "originalCount": 1
+  }
+}

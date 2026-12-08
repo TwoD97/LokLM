@@ -1058,6 +1058,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <Show when=move||ui.status.get()["generation"]["ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
             <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show>
             <LocalProviderCheck ui=ui open=open/>
+            <OllamaEmbeddingSettings ui=ui open=open/>
         </div>
         <div hidden=move||section.get()!="Profile">
             <div class="preferences-heading"><h3>{move||if german(){"Profil"}else{"Profile"}}</h3></div>
@@ -1237,5 +1238,55 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 None=>().into_any(),
             }}
         </section>
+    }
+}
+
+#[component]
+fn OllamaEmbeddingSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
+    let name = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        if open.get() {
+            name.set(ui.status.get()["ollamaEmbedder"]["model"].as_str().unwrap_or_default().into());
+        }
+    });
+    view! {
+        <form class="native-ollama-endpoint" on:submit=move|event|{
+            event.prevent_default();
+            let model = name.get_untracked();
+            if !ui.busy.get_untracked() && !model.trim().is_empty() {
+                ui.run(json!({"action":"save_ollama_embedder","model":model}));
+            }
+        }>
+            <h3>{move||if german(){"Quelle für Einbettungen"}else{"Embedding provider"}}</h3>
+            <p class="muted">{move||if german(){
+                "Ollama verwendet den gespeicherten Endpunkt. Nach einem Modellwechsel muss der Arbeitsbereich für die semantische Suche neu indexiert werden."
+            }else{
+                "Ollama uses the saved endpoint. After switching models, index the workspace again for semantic search."
+            }}</p>
+            <label for="ollama-embedding-model">{move||if german(){"Ollama-Einbettungsmodell"}else{"Ollama embedding model"}}</label>
+            <input id="ollama-embedding-model" required maxlength="256" prop:value=move||name.get()
+                disabled=move||ui.busy.get() on:input=move|event|name.set(event_target_value(&event))/>
+            <p role="status">{move||{
+                let status=ui.status.get();
+                let embedding=&status["ollamaEmbedder"];
+                if embedding["source"]!="ollama" {
+                    if german(){"Gebündeltes Einbettungsmodell ausgewählt"}else{"Bundled embedding selected"}.to_owned()
+                }else if embedding["ready"]==true {
+                    let model=embedding["model"].as_str().unwrap_or_default();
+                    let dimensions=embedding["dimensions"].as_u64().unwrap_or_default();
+                    if german(){format!("{model}, {dimensions} Dimensionen bestätigt")}else{format!("{model}, {dimensions} dimensions verified")}
+                }else{
+                    if german(){"Ollama-Einbettungsmodell prüfen und Endpunkt bestätigen"}else{"Verify the Ollama embedding model and confirm the endpoint"}.to_owned()
+                }
+            }}</p>
+            <div class="toolbar">
+                <button disabled=move||ui.busy.get()||name.get().trim().is_empty()>{move||if german(){"Ollama prüfen und verwenden"}else{"Verify and use Ollama"}}</button>
+                <button type="button" disabled=move||ui.busy.get()||ui.status.get()["ollamaEmbedder"]["source"]!="ollama"
+                    on:click=move|_|ui.run(json!({"action":"save_ollama_embedder","model":null}))>{move||if german(){"Gebündeltes Modell verwenden"}else{"Use bundled embedding"}}</button>
+                <button type="button" disabled=move||ui.busy.get()||ui.workspace().is_null()||ui.status.get()["ollamaEmbedder"]["ready"]!=true
+                    on:click=move|_|ui.run(json!({"action":"index"}))>{move||if german(){"Arbeitsbereich indexieren"}else{"Index workspace"}}</button>
+            </div>
+        </form>
     }
 }
