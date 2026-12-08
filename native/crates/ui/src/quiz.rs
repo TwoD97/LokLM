@@ -634,12 +634,19 @@ fn DeckCard(e: Editor, deck: Value) -> impl IntoView {
     let failed = status == "failed";
     let generating = status == "generating";
     let total = number(&deck, "questionCount").max(0) as usize;
+    let question_count = e
+        .t(if total == 1 {
+            "quiz.list.question"
+        } else {
+            "quiz.list.questions"
+        })
+        .replace("{count}", &total.to_string());
     let score = deck["lastScore"].as_i64();
     let tone = score
         .map(|s| quiz_order::score_tone(percent(s, total)))
         .unwrap_or("");
     view! {<li class=format!("quiz-card quiz-card--{status} quiz-card--tone-{tone}")><div class="quiz-card__head"><h3 class="quiz-card__name">{text(&deck,"name")}</h3><span class=format!("quiz-badge quiz-badge--{status}")>{e.t(if ready{"quiz.list.statusReady"}else if failed{"quiz.list.statusFailed"}else{"quiz.list.statusGenerating"})}</span></div>
-        <div class="quiz-card__meta">{(total>0).then(||view!{<span class="quiz-card__meta-chip">{e.t("quiz.list.questions").replace("{count}",&total.to_string())}</span>})}<span class="quiz-card__meta-chip">{e.t(if rows(&deck["documentIds"]).len()==1{"quiz.list.fileCount"}else{"quiz.list.fileCountPlural"}).replace("{count}",&rows(&deck["documentIds"]).len().to_string())}</span><span class="quiz-card__meta-chip">{text(&deck,"language").to_uppercase()}</span></div>
+        <div class="quiz-card__meta">{(total>0).then(||view!{<span class="quiz-card__meta-chip">{question_count}</span>})}<span class="quiz-card__meta-chip">{e.t(if rows(&deck["documentIds"]).len()==1{"quiz.list.fileCount"}else{"quiz.list.fileCountPlural"}).replace("{count}",&rows(&deck["documentIds"]).len().to_string())}</span><span class="quiz-card__meta-chip">{text(&deck,"language").to_uppercase()}</span></div>
         {score.map(|s|view!{<div class="quiz-card__score-strip"><div class="quiz-card__score-bar"><div class="quiz-card__score-bar-fill" style:width=format!("{}%",percent(s,total).clamp(0,100))></div></div><span>{format!("{s}/{total}")}</span><span>{format!("{}%",percent(s,total))}</span></div>})}
         {failed.then(||view!{<p class="quiz-card__error">{text(&deck,"error")}</p>})}
         {generating.then(||view!{<p class="quiz-card__step" role="status">{move||{let p=e.progress.get();if p["deck"]!=json!(id){return e.t("quiz.list.stepStarting");}format!("{} · {} · {}/{} · {}",e.t("quiz.list.stepGenerating"),text(&p,"unitTitle"),number(&p,"unitIndex"),number(&p,"unitTotal"),number(&p,"ordinal"))}}</p>})}
