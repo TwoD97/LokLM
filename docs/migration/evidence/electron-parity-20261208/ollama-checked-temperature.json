@@ -1,0 +1,22 @@
+{
+  "binaryHash": "abc65b9ad633016cfc85aeedbe6a722873bfa983e9ec594ba7acdae332543b52",
+  "writingRouted": true,
+  "translationRouted": true,
+  "checkedChatValidated": true,
+  "ordinaryChatStreamed": true,
+  "abortedWithoutCompletedText": true,
+  "quizReady": true,
+  "restartKeptSelection": true,
+  "checkedRequests": [
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": true,
+      "calibration": false,
+      "translation": false,
+      "maxTokens": 2176,
+      "temperature": 0
+    }
+  ]
+}

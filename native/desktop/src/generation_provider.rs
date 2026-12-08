@@ -296,6 +296,7 @@ impl answers::Provider for Generator {
                         system: Some(bundle.system_prompt()),
                         schema: Some(plan.json_schema().to_value()),
                         max_tokens: context.max_tokens(),
+                        temperature: Some(0.0),
                         require_complete: true,
                         disable_penalties: true,
                         ..Default::default()
