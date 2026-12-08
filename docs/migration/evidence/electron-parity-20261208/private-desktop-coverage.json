@@ -1,0 +1,29 @@
+{
+  "distinctGalleryStates": 153,
+  "captureCount": 424,
+  "privateDesktop": true,
+  "nativeAppSha256": "940cc61d1aca0ac19a8f3504370ea39cc12c5ef97865dc3755b7f269078cb541",
+  "proxyTeardown": {
+    "downstreamAbortClosedUpstream": true,
+    "upstreamResetHandled": true,
+    "nextRequestHealthy": true
+  },
+  "nativeMedia": {
+    "documentPickerSelected": true,
+    "documentPickerCancelled": true,
+    "audioQueuePickerCancelled": true,
+    "fakeMicrophonePermissionDenied": true,
+    "fakeMicrophoneCapturedBeforeMissingRuntimeError": true,
+    "invalidAudioDecoderRejected": true,
+    "realSyntheticSpeechTwoSpeakers": true,
+    "speakerRename": true,
+    "savedTranscriptToLibrary": true,
+    "srtExportSha256": "8537be5c3f0dccc771491df50050c013c366225579fe10a10f786746c0d40f39"
+  },
+  "remaining": [
+    "Original paired speech generation",
+    "Physical microphone permission",
+    "OS picker bitmap on private desktop",
+    "Native plaintext vector store and original populated Lance estimates"
+  ]
+}
