@@ -13,6 +13,23 @@ enum Action {
     Close,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Validation {
+    Date,
+    Time,
+}
+
+impl Validation {
+    fn message(self, locale: &str) -> &'static str {
+        match (self, locale) {
+            (Self::Date, "de-DE") => "Wähle ein gültiges Datum für diesen Termin.",
+            (Self::Time, "de-DE") => "Wähle eine Endzeit nach dem Beginn an diesem Datum.",
+            (Self::Date, _) => "Choose a valid date for this event.",
+            (Self::Time, _) => "Choose an end time after the start time on this date.",
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Editor {
     ui: Ui,
@@ -25,6 +42,7 @@ struct Editor {
     pending: RwSignal<Option<Action>>,
     deleting: RwSignal<Value>,
     error: RwSignal<String>,
+    validation: RwSignal<Option<Validation>>,
     message: RwSignal<String>,
     loaded: RwSignal<bool>,
     locale: RwSignal<&'static str>,
@@ -55,6 +73,7 @@ impl Editor {
     }
     fn apply(&self, action: Action) {
         self.error.set(String::new());
+        self.validation.set(None);
         self.message.set(String::new());
         match action {
             Action::Day(day, focus) => {
@@ -111,6 +130,7 @@ impl Editor {
             }
         });
         self.error.set(String::new());
+        self.validation.set(None);
     }
     fn run(&self, action: &'static str, kind: &'static str, input: Value, outcome: &'static str) {
         if self.ui.busy.get_untracked() {
@@ -154,7 +174,7 @@ impl Editor {
             return;
         }
         if !dates::valid(draft["date"].as_str().unwrap_or("")) {
-            self.error.set("Enter a valid calendar date.".into());
+            self.validation.set(Some(Validation::Date));
             return;
         }
         let start = draft["startTime"].as_str();
@@ -162,8 +182,7 @@ impl Editor {
         if start.is_some_and(|s| !time_valid(s))
             || end.is_some_and(|e| !time_valid(e) || start.is_none_or(|s| e <= s))
         {
-            self.error
-                .set("Enter valid times; the end must be later on the same day.".into());
+            self.validation.set(Some(Validation::Time));
             return;
         }
         self.run("organizer_save", "events", draft, "Event saved");
@@ -184,6 +203,7 @@ pub fn Calendar(ui: Ui, active: Signal<bool>) -> impl IntoView {
         pending: RwSignal::new(None),
         deleting: RwSignal::new(Value::Null),
         error: RwSignal::new(String::new()),
+        validation: RwSignal::new(None),
         message: RwSignal::new(String::new()),
         loaded: RwSignal::new(false),
         locale: RwSignal::new("de-DE"),
@@ -200,6 +220,7 @@ pub fn Calendar(ui: Ui, active: Signal<bool>) -> impl IntoView {
         pending,
         deleting,
         error,
+        validation,
         message,
         loaded,
         locale,
@@ -338,12 +359,13 @@ pub fn Calendar(ui: Ui, active: Signal<bool>) -> impl IntoView {
                         <form class="organizer__event-editor" on:submit=move|event|{event.prevent_default();ed.with_value(Editor::save);} on:keydown=move|event:web_sys::KeyboardEvent|{if(event.ctrl_key()||event.meta_key())&&event.key().eq_ignore_ascii_case("s"){event.prevent_default();ed.with_value(Editor::save);}}>
                             <h3>{move||if draft.get()["id"].is_null(){"New event"}else{"Edit event"}}</h3>
                             <label class="organizer__field">"Event title"<input name="event-title" autofocus required maxlength="200" autocomplete="off" prop:value=move||draft.get()["title"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() on:input=move|e|ed.with_value(|ed|ed.patch("title",json!(event_target_value(&e))))/></label>
-                            <label class="organizer__field">"Event date"<input name="event-date" type="date" required min="0001-01-01" max="9999-12-31" prop:value=move||draft.get()["date"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() on:input=move|e|ed.with_value(|ed|ed.patch("date",json!(event_target_value(&e))))/></label>
+                            <label class="organizer__field">"Event date"<input name="event-date" type="date" required min="0001-01-01" max="9999-12-31" prop:value=move||draft.get()["date"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() aria-invalid=move||if validation.get()==Some(Validation::Date){"true"}else{"false"} aria-describedby=move||(validation.get()==Some(Validation::Date)).then_some("calendar-event-validation") on:input=move|e|ed.with_value(|ed|ed.patch("date",json!(event_target_value(&e))))/></label>
                             <label class="organizer__check"><input type="checkbox" prop:checked=move||draft.get()["startTime"].is_null() disabled=move||ui.busy.get() on:change=move|event|{if let Some(input)=event.target().and_then(|v|v.dyn_into::<web_sys::HtmlInputElement>().ok()){let all_day=input.checked();ed.with_value(|ed|{ed.patch("startTime",if all_day{Value::Null}else{json!("09:00")});ed.patch("endTime",if all_day{Value::Null}else{json!("10:00")});});}}/>"All day"</label>
                             <Show when=move||!draft.get()["startTime"].is_null()><div class="organizer__time-fields">
-                                <label class="organizer__field">"Start time"<input name="event-start" type="time" required prop:value=move||draft.get()["startTime"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() on:input=move|e|ed.with_value(|ed|ed.patch("startTime",json!(event_target_value(&e))))/></label>
-                                <label class="organizer__field">"End time"<input name="event-end" type="time" prop:value=move||draft.get()["endTime"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() on:input=move|e|{let value=event_target_value(&e);ed.with_value(|ed|ed.patch("endTime",if value.is_empty(){Value::Null}else{json!(value)}));}/></label>
+                                <label class="organizer__field">"Start time"<input name="event-start" type="time" required prop:value=move||draft.get()["startTime"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() aria-invalid=move||if validation.get()==Some(Validation::Time){"true"}else{"false"} aria-describedby=move||(validation.get()==Some(Validation::Time)).then_some("calendar-event-validation") on:input=move|e|ed.with_value(|ed|ed.patch("startTime",json!(event_target_value(&e))))/></label>
+                                <label class="organizer__field">"End time"<input name="event-end" type="time" prop:value=move||draft.get()["endTime"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() aria-invalid=move||if validation.get()==Some(Validation::Time){"true"}else{"false"} aria-describedby=move||(validation.get()==Some(Validation::Time)).then_some("calendar-event-validation") on:input=move|e|{let value=event_target_value(&e);ed.with_value(|ed|ed.patch("endTime",if value.is_empty(){Value::Null}else{json!(value)}));}/></label>
                             </div></Show>
+                            <Show when=move||validation.get().is_some()><p class="error" id="calendar-event-validation" role="alert">{move||validation.get().map(|error|error.message(locale.get()))}</p></Show>
                             <label class="organizer__field">"Event details"<textarea name="event-details" rows="3" maxlength="10000" prop:value=move||draft.get()["details"].as_str().unwrap_or("").to_string() disabled=move||ui.busy.get() on:input=move|e|ed.with_value(|ed|ed.patch("details",json!(event_target_value(&e))))/></label>
                             <div class="organizer__editor-actions"><button class="organizer__primary" disabled=move||ui.busy.get()||!loaded.get()||!ed.with_value(Editor::dirty)||organizer_blank(draft.get()["title"].as_str().unwrap_or(""))>"Save event"</button><button type="button" disabled=move||ui.busy.get() on:click=move|_|ed.with_value(|e|e.guard(Action::Close))>"Cancel event"</button></div>
                         </form>
