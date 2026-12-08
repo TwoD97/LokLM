@@ -424,6 +424,9 @@ impl Ui {
     }
     fn run(self, input: Value) {
         let library_search = input["action"] == "search";
+        if matches!(input["action"].as_str(), Some("import" | "import_dropped" | "retry_failed_imports")) {
+            self.message.set(String::new());
+        }
         let document_request = matches!(input["action"].as_str(), Some("document" | "source"));
         if document_request {
             self.document_view.update(|n| *n = n.wrapping_add(1));

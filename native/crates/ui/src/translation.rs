@@ -243,6 +243,7 @@ impl Editor {
         self.clear_result();
         self.waiting.set("translate");
         self.ui.busy.set(true);
+        self.ui.message.set(String::new());
         let generation = self.ui.generation.get_untracked();
         let input = json!({"action":"translate_text","text":self.source.get_untracked(),"target":self.target.get_untracked(),"locale":locale});
         let editor = self.clone();

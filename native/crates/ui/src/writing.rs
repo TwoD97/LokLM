@@ -70,6 +70,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         }
         pending.set(true);
         ui.busy.set(true);
+        ui.message.set(String::new());
         error.set(None);
         let generation = ui.generation.get_untracked();
         let start = js_sys::Date::now();

@@ -539,7 +539,7 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>, active: Signal<bool>) -> i
             (false,true)=>"Codebase workspace",
             (true,false)=>"Deine Dokumente bleiben privat auf diesem Gerät.",
             (false,false)=>"Your documents, stored privately on this device.",
-        }}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokument importieren"}else{"Import document"}}</button></header>
+        }}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokumente importieren"}else{"Import documents"}}</button></header>
         <Show when=move||failed.get()!=0>
             <div class="native-library-failed" role="status">
                 <span>{move||match (german(),failed.get()) {
@@ -549,7 +549,7 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>, active: Signal<bool>) -> i
                     (false,count)=>format!("{count} documents could not be indexed"),
                 }}</span>
                 <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"retry_failed_imports","workspace":ui.workspace()}))>
-                    {move||if german(){"Alle wiederholen"}else{"Retry all"}}
+                    {move||format!("{} ({})",if german(){"Alle wiederholen"}else{"Retry all"},failed.get())}
                 </button>
             </div>
         </Show>
