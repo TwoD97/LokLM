@@ -573,8 +573,15 @@ impl Ui {
                         self.answer_citations
                             .set(value["citations"].as_array().cloned().unwrap_or_default());
                         self.answer.set(answer.into());
-                        self.message
-                            .set("Answer — verify any claims against the linked sources.".into());
+                        self.message.set(if value["mode"] == "reranker-fallback" {
+                            if translation::language(self) == "de" {
+                                "Neubewertung über Ollama nicht verfügbar. Die Suchreihenfolge wurde beibehalten."
+                            } else {
+                                "Ollama reranking was unavailable. The search order was preserved."
+                            }
+                        } else {
+                            "Answer — verify any claims against the linked sources."
+                        }.into());
                     }
                     if let Some(message) = value["message"].as_str() {
                         self.message.set(message.into());

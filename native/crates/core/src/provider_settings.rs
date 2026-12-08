@@ -163,4 +163,53 @@ impl Vault {
         }
         self.persist_settings_object(value, path, ticket)
     }
+
+    pub fn ollama_reranker_model(&self) -> Result<Option<String>> {
+        let value = self.settings_object()?;
+        if value["advanced"]["reranker"]["source"] != "ollama" {
+            return Ok(None);
+        }
+        let model = value["advanced"]["ollama"]["rerankerModel"]
+            .as_str()
+            .filter(|model| !model.trim().is_empty() && model.len() <= 256)
+            .ok_or_else(|| Error::Invalid("Choose an Ollama reranking model".into()))?;
+        Ok(Some(model.to_owned()))
+    }
+
+    pub fn save_ollama_reranker_selection(
+        &mut self,
+        model: Option<&str>,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let mut value = self.settings_object()?;
+        if value.get("advanced").is_none() {
+            value["advanced"] = json!({});
+        }
+        let advanced = value["advanced"]
+            .as_object_mut()
+            .ok_or_else(|| Error::Invalid("Unsupported advanced settings".into()))?;
+        let reranker = advanced
+            .entry("reranker")
+            .or_insert_with(|| json!({}))
+            .as_object_mut()
+            .ok_or_else(|| Error::Invalid("Unsupported reranker settings".into()))?;
+        reranker.insert(
+            "source".into(),
+            json!(if model.is_some() { "ollama" } else { "bundled" }),
+        );
+        if let Some(model) = model {
+            if model.trim().is_empty() || model.len() > 256 {
+                return Err(Error::Invalid("Choose an Ollama reranking model".into()));
+            }
+            let ollama = advanced
+                .entry("ollama")
+                .or_insert_with(|| json!({}))
+                .as_object_mut()
+                .ok_or_else(|| Error::Invalid("Unsupported Ollama settings".into()))?;
+            ollama.insert("rerankerModel".into(), json!(model));
+        }
+        self.persist_settings_object(value, path, ticket)
+    }
 }

@@ -43,6 +43,10 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     reopened
         .save_ollama_embedding_selection(Some(("embedding", 3)), &path, &ticket)
         .unwrap();
+    assert_eq!(reopened.ollama_reranker_model().unwrap(), None);
+    reopened
+        .save_ollama_reranker_selection(Some("ranking"), &path, &ticket)
+        .unwrap();
     assert!(matches!(
         Vault::open(&path, password)
             .unwrap()
@@ -57,6 +61,10 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     settings.allow_remote_ollama = false;
     let reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.provider_settings().unwrap(), settings);
+    assert_eq!(
+        reopened.ollama_reranker_model().unwrap().as_deref(),
+        Some("ranking")
+    );
     assert!(matches!(
         reopened.ollama_embedding_selection().unwrap(),
         OllamaEmbeddingSelection::Unverified

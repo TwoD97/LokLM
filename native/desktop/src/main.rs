@@ -5,8 +5,10 @@ mod document_revisions;
 mod embedding_provider;
 mod folder_sync;
 mod ocr;
+mod ollama_http;
 mod provider_diagnostics;
 mod provider_endpoint;
+mod reranking_provider;
 mod speech;
 mod quiz;
 use loklm_core::{
@@ -262,6 +264,9 @@ enum Request {
     },
     ProbeSavedOllamaEndpoint,
     SaveOllamaEmbedder {
+        model: Option<String>,
+    },
+    SaveOllamaReranker {
         model: Option<String>,
     },
     Register {
@@ -813,7 +818,22 @@ impl Runtime {
             Some(settings) if settings["source"] == "ollama" => settings["ready"] == true,
             _ => live.embedder.is_some(),
         };
-        json!({"ollamaEndpoint":ollama_endpoint,"ollamaEmbedder":ollama_embedder,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":embedding_ready,"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+        let ollama_reranker = live.vault.as_ref().and_then(|vault| {
+            let settings = vault.provider_settings().ok()?;
+            let selected = vault.ollama_reranker_model();
+            let source = if matches!(selected, Ok(None)) { "bundled" } else { "ollama" };
+            let ready = selected.ok().flatten().is_some()
+                && vault.desktop_settings().ok()?.reranker_enabled != Some(false)
+                && provider_endpoint::parse(&settings.base_url).ok().is_some_and(|url| {
+                    url.scheme()=="http" && (provider_endpoint::is_local(&url) || settings.allow_remote_ollama)
+                });
+            Some(json!({"source":source,"model":settings.reranker_model,"ready":ready}))
+        });
+        let reranker_ready = match &ollama_reranker {
+            Some(settings) if settings["source"] == "ollama" => settings["ready"] == true,
+            _ => live.reranker.is_some(),
+        };
+        json!({"ollamaEndpoint":ollama_endpoint,"ollamaEmbedder":ollama_embedder,"ollamaReranker":ollama_reranker,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":embedding_ready,"reranker":reranker_ready},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
     }
     fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
         let id = live.vault.as_ref().and_then(Vault::startup_workspace);
@@ -1343,6 +1363,21 @@ impl Runtime {
                                 || "Bundled embedding selected. Load its model and index the workspace if needed.".into(),
                                 |(_, dimensions)| format!("Ollama embedding selected ({dimensions} dimensions). Index the workspace before semantic search."),
                             );
+                            Ok(json!({"status":self.status(&live),"message":message}))
+                        }
+                        Request::SaveOllamaReranker { model } => {
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            let model = model.as_deref().map(str::trim);
+                            if let Some(model) = model {
+                                let provider = reranking_provider::OllamaReranker::new(&vault.provider_settings()?, model)?;
+                                provider.verify(&ticket)?;
+                            }
+                            vault.save_ollama_reranker_selection(model, &self.root.join("loklm.vault"), &ticket)?;
+                            let message = if model.is_some() {
+                                "Ollama reranking selected."
+                            } else {
+                                "Bundled reranking selected."
+                            };
                             Ok(json!({"status":self.status(&live),"message":message}))
                         }
                         Request::CreateWorkspace { name } => {
@@ -2167,8 +2202,10 @@ impl Runtime {
                                 let lexical = store.search_scoped(&retrieval_query, 16, search_scope, &ticket)?;
                                 let mut hits = lexical.clone();
                                 let mut mode = "lexical";
+                                let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
+                                let reranker = reranking_provider::Reranker::selected(vault, live.reranker.as_ref());
                                 if let Some(model) = embedding_provider::Embedder::selected(
-                                    live.vault.as_ref().ok_or(Error::Revoked)?, live.embedder.as_ref()
+                                    vault, live.embedder.as_ref()
                                 )? {
                                     let fingerprint = model.fingerprint()?;
                                     store.initialize_native_index(&ticket)?;
@@ -2194,7 +2231,7 @@ impl Runtime {
                                     // A dense-only score is not a calibrated relevance gate.
                                     // Without a reranker require lexical overlap. Dense-only
                                     // candidates can enter the real reranker when loaded.
-                                    if !lexical.is_empty() || live.reranker.is_some() {
+                                    if !lexical.is_empty() || reranker.as_ref().is_ok_and(Option::is_some) {
                                         let lex = lexical
                                             .iter()
                                             .map(|h| RankedHit {
@@ -2212,29 +2249,44 @@ impl Runtime {
                                 // Existing conversation document scope must not silently
                                 // widen when resuming an Electron conversation.
                                 hits.retain(|h| search_scope.is_empty() || search_scope.contains(&h.document_id));
-                                if let Some(reranker) = &live.reranker
-                                    && !hits.is_empty()
-                                {
-                                    let documents =
-                                        hits.iter().map(|h| h.text.clone()).collect::<Vec<_>>();
-                                    let scores = reranker.rerank(&retrieval_query, &documents, &ticket)?;
-                                    for (hit, score) in hits.iter_mut().zip(scores) {
-                                        hit.score = score;
+                                if !hits.is_empty() {
+                                    let scores = match reranker {
+                                        Ok(Some(ref selected)) => {
+                                            let documents = hits.iter().map(|hit| hit.text.clone()).collect::<Vec<_>>();
+                                            let scores = selected.rank(&retrieval_query, &documents, &ticket);
+                                            if matches!(selected, reranking_provider::Reranker::Bundled(_)) {
+                                                Ok(Some(scores?))
+                                            } else {
+                                                scores.map(Some)
+                                            }
+                                        }
+                                        Ok(None) => Ok(None),
+                                        Err(error) => Err(error),
+                                    };
+                                    match scores {
+                                        Ok(Some(scores)) => {
+                                            for (hit, score) in hits.iter_mut().zip(scores) {
+                                                hit.score = score;
+                                            }
+                                            hits.sort_by(|a, b| {
+                                                b.score.total_cmp(&a.score).then(a.chunk_id.cmp(&b.chunk_id))
+                                            });
+                                            if hits.first().is_some_and(|h| h.score < 0.2) {
+                                                hits.truncate(1);
+                                            } else {
+                                                hits.retain(|h| h.score >= 0.2);
+                                            }
+                                            mode = "reranked-preview";
+                                        }
+                                        Ok(None) => (),
+                                        Err(Error::Revoked) => return Err(Error::Revoked),
+                                        Err(_) => {
+                                            if lexical.is_empty() {
+                                                hits.clear();
+                                            }
+                                            mode = "reranker-fallback";
+                                        }
                                     }
-                                    hits.sort_by(|a, b| {
-                                        b.score
-                                            .total_cmp(&a.score)
-                                            .then(a.chunk_id.cmp(&b.chunk_id))
-                                    });
-                                    // Original RetrievalService keeps the best hit when
-                                    // the entire reranked slate is weak. Scores alone do
-                                    // not certify answerability or semantic support.
-                                    if hits.first().is_some_and(|h| h.score < 0.2) {
-                                        hits.truncate(1);
-                                    } else {
-                                        hits.retain(|h| h.score >= 0.2);
-                                    }
-                                    mode = "reranked-preview";
                                 }
                                 let top_k = if summary.is_some() {4}else{router::top_k(&query,codebase)};
                                 hits.truncate(top_k);

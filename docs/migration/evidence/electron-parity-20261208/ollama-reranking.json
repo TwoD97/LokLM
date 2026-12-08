@@ -1,0 +1,38 @@
+{
+  "binaryHash": "c1c26f1eeea59a31827fa81a8bbbd23bf9657032e28d672462cc97f0b0ca5905",
+  "requests": [
+    {
+      "path": "/api/chat",
+      "model": "fixture-reranker",
+      "calibration": true,
+      "scoringPrompt": true,
+      "greedy": true
+    },
+    {
+      "path": "/api/chat",
+      "model": "invalid-reranker",
+      "calibration": true,
+      "scoringPrompt": true,
+      "greedy": true
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-reranker",
+      "calibration": false,
+      "scoringPrompt": true,
+      "greedy": true
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-reranker",
+      "calibration": false,
+      "scoringPrompt": true,
+      "greedy": true
+    }
+  ],
+  "invalidCalibrationKeptSelection": true,
+  "queryRoutedToSelectedModel": true,
+  "malformedScoreAllowedContinuationToGenerator": true,
+  "restartKeptSelection": true,
+  "masterSwitchPreventedProviderRequests": true
+}
