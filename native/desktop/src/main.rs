@@ -191,6 +191,26 @@ impl Live {
         self.bundled_generation(ticket)
     }
 
+    fn generate_utility<T>(
+        &mut self,
+        model: &generation_provider::Generator,
+        ticket: &Ticket,
+        generate: impl Fn(&generation_provider::Generator) -> Result<T>,
+    ) -> Result<T> {
+        match generate(model) {
+            Err(error @ Error::ProviderUnavailable(_))
+                if matches!(model, generation_provider::Generator::Ollama(_)) =>
+            {
+                ticket.check()?;
+                match self.bundled_generation(ticket)? {
+                    Some(bundled) => generate(&bundled),
+                    None => Err(error),
+                }
+            }
+            result => result,
+        }
+    }
+
     fn bundled_generation(&mut self, ticket: &Ticket) -> Result<Option<generation_provider::Generator>> {
         if let Some(model) = &self.generator {
             return Ok(Some(generation_provider::Generator::Bundled(model.clone())));
@@ -2047,14 +2067,16 @@ impl Runtime {
                             let mut bytes = 0usize;
                             for chunk in &plan.requests {
                                 ticket.check()?;
-                                let raw = Zeroizing::new(
-                                    model.as_ref().ok_or(Error::Revoked)?.generate_translation(
+                                let raw = Zeroizing::new(live.generate_utility(
+                                    model.as_ref().ok_or(Error::Revoked)?,
+                                    &ticket,
+                                    |generator| generator.generate_translation(
                                         translation::SYSTEM_PROMPT,
                                         &chunk.prompt,
                                         chunk.max_tokens,
                                         &ticket,
-                                    )?,
-                                );
+                                    ),
+                                )?);
                                 bytes = bytes.saturating_add(raw.len());
                                 if bytes > 16 * 1024 * 1024 {
                                     return Err(Error::Invalid(
@@ -2157,11 +2179,16 @@ impl Runtime {
                                 .as_ref()
                                 .ok_or(Error::Revoked)?
                                 .response_language();
-                            let raw = Zeroizing::new(model.generate_session_utility(
-                                writing_session_prompt(live.session_prompt, baseline),
-                                &plan.prompt,
-                                plan.max_tokens,
+                            let system = writing_session_prompt(live.session_prompt, baseline);
+                            let raw = Zeroizing::new(live.generate_utility(
+                                &model,
                                 &ticket,
+                                |generator| generator.generate_session_utility(
+                                    system,
+                                    &plan.prompt,
+                                    plan.max_tokens,
+                                    &ticket,
+                                ),
                             )?);
                             let result =
                                 writing::finish(&raw, detected, mode).map_err(writing_error)?;
