@@ -1253,6 +1253,8 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let url = RwSignal::new(String::new());
     let remote = RwSignal::new(false);
     let password = RwSignal::new(String::new());
+    let bearer_token = RwSignal::new(String::new());
+    let clear_bearer_token = RwSignal::new(false);
     Effect::new(move |_| {
         if open.get() {
             let endpoint = &ui.status.get()["ollamaEndpoint"];
@@ -1260,6 +1262,8 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             remote.set(endpoint["allowRemote"] == true);
         } else {
             password.set(String::new());
+            bearer_token.set(String::new());
+            clear_bearer_token.set(false);
             result.set(None);
         }
     });
@@ -1300,10 +1304,16 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 event.prevent_default();
                 if ui.busy.get_untracked() || probing.get_untracked() { return; }
                 let current = password.get_untracked();
+                let token = bearer_token.get_untracked();
+                let clear_token = clear_bearer_token.get_untracked();
                 password.set(String::new());
+                bearer_token.set(String::new());
+                clear_bearer_token.set(false);
                 result.set(None);
                 ui.run(json!({"action":"save_ollama_endpoint","url":url.get_untracked(),
-                    "allow_remote":remote.get_untracked(),"password":current}));
+                    "allow_remote":remote.get_untracked(),"password":current,
+                    "bearer_token":(!token.is_empty()).then_some(token),
+                    "clear_bearer_token":clear_token}));
             }>
                 <h3>{move||if german(){"Gespeicherter Ollama-Endpunkt"}else{"Saved Ollama endpoint"}}</h3>
                 <label for="ollama-endpoint">{move||if german(){"Endpunkt-URL"}else{"Endpoint URL"}}</label>
@@ -1320,6 +1330,17 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                     <label for="ollama-confirm-password">{move||if german(){"Aktuelles Passwort zur Bestätigung"}else{"Current password to confirm"}}</label>
                     <input id="ollama-confirm-password" type="password" autocomplete="current-password" required
                         prop:value=move||password.get() on:input=move|event|password.set(event_target_value(&event))/>
+                </Show>
+                <label for="ollama-bearer-token">{move||if german(){"Bearer-Token (optional)"}else{"Bearer token (optional)"}}</label>
+                <input id="ollama-bearer-token" type="password" autocomplete="off" maxlength="4096"
+                    prop:value=move||bearer_token.get() disabled=move||clear_bearer_token.get()
+                    on:input=move|event|bearer_token.set(event_target_value(&event))/>
+                <Show when=move||ui.status.get()["ollamaEndpoint"]["hasBearerToken"]==true>
+                    <label class="native-ollama-consent">
+                        <input type="checkbox" prop:checked=move||clear_bearer_token.get()
+                            on:change=move|event|clear_bearer_token.set(event_target_checked(&event))/>
+                        {move||if german(){"Gespeicherten Token entfernen"}else{"Remove saved token"}}
+                    </label>
                 </Show>
                 <div class="toolbar">
                     <button disabled=move||ui.busy.get()||probing.get()>{move||if german(){"Endpunkt speichern"}else{"Save endpoint"}}</button>

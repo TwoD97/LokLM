@@ -272,6 +272,9 @@ enum Request {
         url: String,
         allow_remote: bool,
         password: Option<String>,
+        bearer_token: Option<String>,
+        #[serde(default)]
+        clear_bearer_token: bool,
     },
     ProbeSavedOllamaEndpoint,
     SaveOllamaEmbedder {
@@ -821,7 +824,8 @@ impl Runtime {
         let ollama_endpoint = live.vault.as_ref().and_then(|vault| {
             let settings = vault.provider_settings().ok()?;
             provider_endpoint::parse(&settings.base_url).ok()?;
-            Some(json!({"url":settings.base_url,"allowRemote":settings.allow_remote_ollama}))
+            Some(json!({"url":settings.base_url,"allowRemote":settings.allow_remote_ollama,
+                "hasBearerToken":settings.bearer_token.is_some()}))
         });
         let ollama_embedder = live.vault.as_ref().and_then(|vault| {
             let settings = vault.provider_settings().ok()?;
@@ -832,8 +836,7 @@ impl Runtime {
                 OllamaEmbeddingSelection::Verified(dimensions) => ("ollama", Some(dimensions)),
             };
             let endpoint_available = provider_endpoint::parse(&settings.base_url).ok()
-                .is_some_and(|url| url.scheme()=="http" &&
-                    (provider_endpoint::is_local(&url) || settings.allow_remote_ollama));
+                .is_some_and(|url| provider_endpoint::is_local(&url) || settings.allow_remote_ollama);
             let ready = source=="ollama" && dimensions.is_some() && endpoint_available;
             Some(json!({"source":source,"model":settings.embedder_model,"dimensions":dimensions,"ready":ready}))
         });
@@ -848,7 +851,7 @@ impl Runtime {
             let ready = selected.ok().flatten().is_some()
                 && vault.desktop_settings().ok()?.reranker_enabled != Some(false)
                 && provider_endpoint::parse(&settings.base_url).ok().is_some_and(|url| {
-                    url.scheme()=="http" && (provider_endpoint::is_local(&url) || settings.allow_remote_ollama)
+                    provider_endpoint::is_local(&url) || settings.allow_remote_ollama
                 });
             Some(json!({"source":source,"model":settings.reranker_model,"ready":ready}))
         });
@@ -862,7 +865,7 @@ impl Runtime {
             let source = if matches!(selected, Ok(None)) { "bundled" } else { "ollama" };
             let ready = selected.ok().flatten().is_some()
                 && provider_endpoint::parse(&settings.base_url).ok().is_some_and(|url| {
-                    url.scheme()=="http" && (provider_endpoint::is_local(&url) || settings.allow_remote_ollama)
+                    provider_endpoint::is_local(&url) || settings.allow_remote_ollama
                 });
             Some(json!({"source":source,"model":settings.llm_model,"ready":ready}))
         });
@@ -1375,17 +1378,15 @@ impl Runtime {
                             }
                             Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
                         }
-                        Request::SaveOllamaEndpoint { url, allow_remote, password } => {
+                        Request::SaveOllamaEndpoint { url, allow_remote, password, bearer_token, clear_bearer_token } => {
                             let password = password.map(Zeroizing::new);
                             let endpoint = provider_endpoint::parse(&url)?;
-                            if endpoint.scheme() != "http" {
-                                return Err(Error::Invalid("This build supports HTTP Ollama endpoints only".into()));
-                            }
                             let mut settings = live.vault.as_ref().ok_or(Error::Revoked)?.provider_settings()?;
                             let remote = allow_remote && !provider_endpoint::is_local(&endpoint);
                             let endpoint = endpoint.to_string();
-                            let connection_changed = settings.allow_remote_ollama != remote || settings.base_url != endpoint;
-                            let needs_password = remote && (!settings.allow_remote_ollama || settings.base_url != endpoint);
+                            let endpoint_changed = !provider_endpoint::parse(&settings.base_url)
+                                .is_ok_and(|previous| previous.as_str() == endpoint);
+                            let needs_password = remote && (!settings.allow_remote_ollama || endpoint_changed);
                             if needs_password {
                                 live.failures.retain(|attempt| attempt.elapsed() < Duration::from_secs(300));
                                 if live.failures.len() >= 5 {
@@ -1395,7 +1396,19 @@ impl Runtime {
                                     return Err(Error::Invalid("Enter your current password to confirm this remote endpoint".into()));
                                 }
                             }
+                            let token = if clear_bearer_token {
+                                None
+                            } else if let Some(token) = bearer_token {
+                                Some(token)
+                            } else if endpoint_changed {
+                                None
+                            } else {
+                                settings.bearer_token.clone()
+                            };
+                            let connection_changed = endpoint_changed || settings.allow_remote_ollama != remote
+                                || settings.bearer_token != token;
                             settings.base_url = endpoint;
+                            settings.bearer_token = token;
                             settings.allow_remote_ollama = remote;
                             let result = live.vault.as_mut().ok_or(Error::Revoked)?.save_provider_settings(
                                 settings,
@@ -2778,8 +2791,7 @@ async fn dispatch(
             live.vault.as_ref().ok_or_else(|| Error::Revoked.to_string())?
                 .provider_settings().map_err(|error| error.to_string())?
         };
-        let endpoint = provider_endpoint::parse(&settings.base_url).map_err(|error| error.to_string())?;
-        return provider_diagnostics::probe_endpoint(&endpoint, settings.allow_remote_ollama, &ticket)
+        return provider_diagnostics::probe_endpoint(&settings, &ticket)
             .await.map_err(|error| error.to_string());
     }
     if globally_retires_quiz(&input) {

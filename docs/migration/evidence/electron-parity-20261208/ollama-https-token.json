@@ -1,0 +1,37 @@
+{
+  "binaryHash": "934978490d9b6e1afbf87f43511537ccbdb47d192b318e1033fcaf6da259578e",
+  "untrustedRejectedBeforeSendingCredentials": true,
+  "trustedTlsAndTokenAfterRestart": true,
+  "roles": [
+    "ollamaLlm",
+    "ollamaEmbedder",
+    "ollamaReranker"
+  ],
+  "tokenRemovedAndNoTransferToNewEndpoint": true,
+  "requests": [
+    {
+      "path": "/api/version",
+      "authorized": true
+    },
+    {
+      "path": "/api/tags",
+      "authorized": true
+    },
+    {
+      "path": "/api/generate",
+      "authorized": true
+    },
+    {
+      "path": "/api/embed",
+      "authorized": true
+    },
+    {
+      "path": "/api/chat",
+      "authorized": true
+    },
+    {
+      "path": "/api/version",
+      "authorized": false
+    }
+  ]
+}

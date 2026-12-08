@@ -15,19 +15,34 @@ pub struct OllamaHttp {
 
 impl OllamaHttp {
     pub fn new(settings: &ProviderSettings) -> Result<Self> {
+        let timeout = Duration::from_millis(settings.request_timeout_ms.clamp(1_000, 300_000));
+        Self::with_timeout(settings, timeout)
+    }
+
+    pub fn with_timeout(settings: &ProviderSettings, timeout: Duration) -> Result<Self> {
         let base = provider_endpoint::parse(&settings.base_url)?;
-        if base.scheme() != "http" {
-            return Err(Error::Invalid(
-                "This build supports HTTP Ollama endpoints only".into(),
-            ));
+        let mut headers = reqwest::header::HeaderMap::new();
+        if let Some(token) = settings.bearer_token.as_deref() {
+            let value = Zeroizing::new(format!("Bearer {token}"));
+            let mut value = reqwest::header::HeaderValue::from_str(&value)
+                .map_err(|_| Error::Invalid("Invalid Ollama bearer token".into()))?;
+            value.set_sensitive(true);
+            headers.insert(reqwest::header::AUTHORIZATION, value);
         }
-        let client = reqwest::Client::builder()
+        let builder = reqwest::Client::builder()
+            .default_headers(headers)
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
-            .timeout(Duration::from_millis(
-                settings.request_timeout_ms.clamp(1_000, 300_000),
-            ))
-            .build()
+            .timeout(timeout);
+        #[cfg(feature = "ui-test")]
+        let builder = if let Some(path) = std::env::var_os("LOKLM_NATIVE_TEST_OLLAMA_CA") {
+            let certificate = reqwest::Certificate::from_pem(&std::fs::read(path)?)
+                .map_err(|_| Error::Invalid("Invalid test Ollama certificate".into()))?;
+            builder.add_root_certificate(certificate)
+        } else {
+            builder
+        };
+        let client = builder.build()
             .map_err(|_| Error::Invalid("Could not initialize the Ollama provider".into()))?;
         Ok(Self {
             client,
@@ -38,6 +53,10 @@ impl OllamaHttp {
 
     pub fn endpoint(&self, action: &str) -> Result<reqwest::Url> {
         provider_endpoint::request_url(&self.base, self.allow_remote, action)
+    }
+
+    pub fn get(&self, action: &str) -> Result<reqwest::RequestBuilder> {
+        Ok(self.client.get(self.endpoint(action)?))
     }
 
     pub fn request(&self, action: &str, body: &Value) -> Result<reqwest::RequestBuilder> {

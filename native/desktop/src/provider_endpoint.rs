@@ -42,7 +42,7 @@ pub fn request_url(url: &Url, allowed_remote: bool, action: &str) -> Result<Url>
         ));
     }
     let mut url = url.clone();
-    if url.host_str() == Some("localhost") {
+    if url.scheme() == "http" && url.host_str() == Some("localhost") {
         url.set_host(Some("127.0.0.1"))
             .map_err(|_| Error::Authentication)?;
     }

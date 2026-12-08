@@ -23,6 +23,7 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     let ticket = sessions.ticket().unwrap();
     let mut settings = ProviderSettings {
         base_url: "http://ollama.example.invalid:11434".into(),
+        bearer_token: Some("synthetic-token".into()),
         llm_model: Some("generation".into()),
         embedder_model: Some("embedding".into()),
         reranker_model: Some("ranking".into()),
@@ -40,6 +41,8 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
         .unwrap();
     let mut reopened = Vault::open(&path, password).unwrap();
     assert_eq!(reopened.provider_settings().unwrap(), settings);
+    assert!(!format!("{settings:?}").contains("synthetic-token"));
+    assert!(!String::from_utf8_lossy(&std::fs::read(&path).unwrap()).contains("synthetic-token"));
     reopened
         .save_ollama_embedding_selection(Some(("embedding", 3)), &path, &ticket)
         .unwrap();
@@ -59,6 +62,7 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
         OllamaEmbeddingSelection::Verified(3)
     ));
     settings.base_url.push_str("/changed");
+    settings.bearer_token = None;
     reopened
         .save_provider_settings(settings.clone(), None, &path, &ticket)
         .unwrap();
@@ -79,7 +83,7 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     ));
     let raw: Value =
         serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
-    assert_eq!(raw["advanced"]["ollama"]["bearerToken"], "synthetic-token");
+    assert!(raw["advanced"]["ollama"]["bearerToken"].is_null());
     assert_eq!(raw["advanced"]["ollama"]["future"], 42);
 }
 

@@ -11,10 +11,11 @@ pub enum OllamaEmbeddingSelection {
     Verified(usize),
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ProviderSettings {
     pub base_url: String,
+    pub bearer_token: Option<String>,
     pub llm_model: Option<String>,
     pub embedder_model: Option<String>,
     pub reranker_model: Option<String>,
@@ -22,10 +23,25 @@ pub struct ProviderSettings {
     pub allow_remote_ollama: bool,
 }
 
+impl std::fmt::Debug for ProviderSettings {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("ProviderSettings")
+            .field("base_url", &self.base_url)
+            .field("has_bearer_token", &self.bearer_token.is_some())
+            .field("llm_model", &self.llm_model)
+            .field("embedder_model", &self.embedder_model)
+            .field("reranker_model", &self.reranker_model)
+            .field("request_timeout_ms", &self.request_timeout_ms)
+            .field("allow_remote_ollama", &self.allow_remote_ollama)
+            .finish()
+    }
+}
+
 impl Default for ProviderSettings {
     fn default() -> Self {
         Self {
             base_url: "http://localhost:11434".into(),
+            bearer_token: None,
             llm_model: None,
             embedder_model: None,
             reranker_model: None,
@@ -57,6 +73,9 @@ impl Vault {
         ticket.check()?;
         if settings.base_url.is_empty()
             || settings.base_url.len() > 2048
+            || settings.bearer_token.as_ref().is_some_and(|token| {
+                token.is_empty() || token.len() > 4096 || !token.bytes().all(|byte| byte.is_ascii_graphic())
+            })
             || !matches!(
                 settings.request_timeout_ms,
                 15_000 | 30_000 | 60_000 | 120_000 | 300_000
@@ -96,6 +115,7 @@ impl Vault {
         let patch = serde_json::to_value(&settings)?;
         provider.extend(patch.as_object().ok_or(Error::Authentication)?.clone());
         if (settings.base_url != previous.base_url
+            || settings.bearer_token != previous.bearer_token
             || settings.embedder_model != previous.embedder_model)
             && let Some(embedder) = advanced
                 .get_mut("embedder")

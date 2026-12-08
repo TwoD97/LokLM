@@ -1,5 +1,5 @@
-use loklm_core::{Error, Result, session::Ticket};
-use reqwest::Url;
+use crate::ollama_http::OllamaHttp;
+use loklm_core::{Error, Result, provider_settings::ProviderSettings, session::Ticket};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::time::Duration;
@@ -27,21 +27,17 @@ pub async fn probe_ollama(port: u16, ticket: &Ticket) -> Result<Value> {
             "Choose a local Ollama port from 1 to 65535".into(),
         ));
     }
-    let base = super::provider_endpoint::parse(&format!("http://127.0.0.1:{port}"))?;
-    probe_endpoint(&base, false, ticket).await
+    let settings = ProviderSettings {
+        base_url: format!("http://127.0.0.1:{port}"),
+        ..Default::default()
+    };
+    probe_endpoint(&settings, ticket).await
 }
 
-pub async fn probe_endpoint(base: &Url, allowed_remote: bool, ticket: &Ticket) -> Result<Value> {
-    let version_url = super::provider_endpoint::request_url(base, allowed_remote, "version")?;
-    let tags_url = super::provider_endpoint::request_url(base, allowed_remote, "tags")?;
-    let client = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(3))
-        .build()
-        .map_err(|_| Error::Invalid("Could not initialize the local provider check".into()))?;
-    let version: Version = get_json(&client, version_url, ticket).await?;
-    let tags: Tags = get_json(&client, tags_url, ticket).await?;
+pub async fn probe_endpoint(settings: &ProviderSettings, ticket: &Ticket) -> Result<Value> {
+    let provider = OllamaHttp::with_timeout(settings, Duration::from_secs(3))?;
+    let version: Version = get_json(provider.get("version")?, ticket).await?;
+    let tags: Tags = get_json(provider.get("tags")?, ticket).await?;
     ticket.check()?;
     if version.version.is_empty() || version.version.len() > 128 {
         return Err(Error::Invalid("Invalid Ollama version response".into()));
@@ -59,13 +55,11 @@ pub async fn probe_endpoint(base: &Url, allowed_remote: bool, ticket: &Ticket) -
 }
 
 async fn get_json<T: serde::de::DeserializeOwned>(
-    client: &reqwest::Client,
-    endpoint: Url,
+    request: reqwest::RequestBuilder,
     ticket: &Ticket,
 ) -> Result<T> {
     ticket.check()?;
-    let mut reply = client
-        .get(endpoint)
+    let mut reply = request
         .send()
         .await
         .map_err(|_| Error::Invalid("Could not reach the Ollama endpoint".into()))?;
