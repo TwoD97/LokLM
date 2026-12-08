@@ -1,0 +1,100 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "synthetic": {
+    "binaryHash": "f285b377b6a682b09afcb87718cc31ce8233a5b6f3e6e9525754f485cba3ee02",
+    "requests": [
+      {
+        "path": "/api/generate",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": false,
+        "calibration": true,
+        "translation": false,
+        "maxTokens": 32
+      },
+      {
+        "path": "/api/generate",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": false,
+        "calibration": false,
+        "translation": false,
+        "maxTokens": 148
+      },
+      {
+        "path": "/api/generate",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": false,
+        "calibration": false,
+        "translation": true,
+        "maxTokens": 256
+      },
+      {
+        "path": "/api/generate",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": true,
+        "calibration": false,
+        "translation": false,
+        "maxTokens": 2176
+      },
+      {
+        "path": "/api/chat",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": false,
+        "calibration": false,
+        "maxTokens": 2048
+      },
+      {
+        "path": "/api/chat",
+        "model": "fixture-generator",
+        "quiz": false,
+        "checked": false,
+        "calibration": false,
+        "maxTokens": 2048
+      },
+      {
+        "path": "/api/generate",
+        "model": "fixture-generator",
+        "quiz": true,
+        "checked": false,
+        "calibration": false,
+        "translation": false,
+        "maxTokens": 2624
+      }
+    ],
+    "writingRouted": true,
+    "translationRouted": true,
+    "checkedChatValidated": true,
+    "ordinaryChatStreamed": true,
+    "abortedWithoutCompletedText": true,
+    "quizReady": true,
+    "restartKeptSelection": true
+  },
+  "realModel": {
+    "syntheticInput": true,
+    "isolatedOllamaServer": true,
+    "endpoint": "loopback",
+    "completed": true,
+    "modelSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "nativeDesktop": true
+  },
+  "realPair": {
+    "binaryHash": "f285b377b6a682b09afcb87718cc31ce8233a5b6f3e6e9525754f485cba3ee02",
+    "model": "loklm-visual-qwen",
+    "text": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "native": {
+      "writing": "Please meet me in Berlin at 10:30 for Project ALPHA-47.",
+      "translation": "Lassen Sie uns um 10:30 Uhr in Berlin für das Projekt ALPHA-47 treffen."
+    },
+    "original": {
+      "writing": "Please meet me in Berlin at 10:30 for Project ALPHA-47.",
+      "translation": "Lassen Sie uns um 10:30 Uhr in Berlin für das Projekt ALPHA-47 treffen."
+    },
+    "writingExactlyMatches": true,
+    "translationExactlyMatches": true
+  },
+  "separateRolesRechecked": true
+}

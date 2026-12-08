@@ -4,8 +4,10 @@ mod clipboard;
 mod document_revisions;
 mod embedding_provider;
 mod folder_sync;
+mod generation_provider;
 mod ocr;
 mod ollama_http;
+mod ollama_stream;
 mod provider_diagnostics;
 mod provider_endpoint;
 mod reranking_provider;
@@ -180,9 +182,14 @@ impl Live {
             .filter(|path| path.is_absolute())
     }
 
-    fn generation_model(&mut self, ticket: &Ticket) -> Result<Option<Arc<loklm_inference::Model>>> {
+    fn generation_model(&mut self, ticket: &Ticket) -> Result<Option<generation_provider::Generator>> {
+        let vault = self.vault.as_ref().ok_or(Error::Revoked)?;
+        if let Some(model) = vault.ollama_llm_model()? {
+            let generator = generation_provider::OllamaGenerator::new(&vault.provider_settings()?, &model)?;
+            return Ok(Some(generation_provider::Generator::Ollama(Arc::new(generator))));
+        }
         if let Some(model) = &self.generator {
-            return Ok(Some(model.clone()));
+            return Ok(Some(generation_provider::Generator::Bundled(model.clone())));
         }
         let Some(path) = self.prepared_generator() else {
             return Ok(None);
@@ -203,7 +210,7 @@ impl Live {
         let model = Arc::new(model);
         self.generator = Some(model.clone());
         self.generator_source = Some(path);
-        Ok(Some(model))
+        Ok(Some(generation_provider::Generator::Bundled(model)))
     }
 
     fn retire_gpu(&mut self) -> Result<()> {
@@ -267,6 +274,9 @@ enum Request {
         model: Option<String>,
     },
     SaveOllamaReranker {
+        model: Option<String>,
+    },
+    SaveOllamaLlm {
         model: Option<String>,
     },
     Register {
@@ -833,7 +843,23 @@ impl Runtime {
             Some(settings) if settings["source"] == "ollama" => settings["ready"] == true,
             _ => live.reranker.is_some(),
         };
-        json!({"ollamaEndpoint":ollama_endpoint,"ollamaEmbedder":ollama_embedder,"ollamaReranker":ollama_reranker,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":embedding_ready,"reranker":reranker_ready},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+        let ollama_llm = live.vault.as_ref().and_then(|vault| {
+            let settings = vault.provider_settings().ok()?;
+            let selected = vault.ollama_llm_model();
+            let source = if matches!(selected, Ok(None)) { "bundled" } else { "ollama" };
+            let ready = selected.ok().flatten().is_some()
+                && provider_endpoint::parse(&settings.base_url).ok().is_some_and(|url| {
+                    url.scheme()=="http" && (provider_endpoint::is_local(&url) || settings.allow_remote_ollama)
+                });
+            Some(json!({"source":source,"model":settings.llm_model,"ready":ready}))
+        });
+        let bundled_on_demand = live.prepared_generator().is_some()
+            && ollama_llm.as_ref().is_none_or(|settings|settings["source"]!="ollama");
+        let generation_ready = match &ollama_llm {
+            Some(settings) if settings["source"] == "ollama" => settings["ready"] == true,
+            _ => live.generator.is_some() || (live.gpu.selected.is_some() && bundled_on_demand),
+        };
+        json!({"ollamaEndpoint":ollama_endpoint,"ollamaEmbedder":ollama_embedder,"ollamaReranker":ollama_reranker,"ollamaLlm":ollama_llm,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":embedding_ready,"reranker":reranker_ready},"generation":{"on_demand":bundled_on_demand,"ready":generation_ready},"gpu":Self::gpu_status(live)})
     }
     fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
         let id = live.vault.as_ref().and_then(Vault::startup_workspace);
@@ -1315,6 +1341,7 @@ impl Runtime {
                             let mut settings = live.vault.as_ref().ok_or(Error::Revoked)?.provider_settings()?;
                             let remote = allow_remote && !provider_endpoint::is_local(&endpoint);
                             let endpoint = endpoint.to_string();
+                            let connection_changed = settings.allow_remote_ollama != remote || settings.base_url != endpoint;
                             let needs_password = remote && (!settings.allow_remote_ollama || settings.base_url != endpoint);
                             if needs_password {
                                 live.failures.retain(|attempt| attempt.elapsed() < Duration::from_secs(300));
@@ -1335,6 +1362,9 @@ impl Runtime {
                             );
                             match result {
                                 Ok(()) => {
+                                    if connection_changed {
+                                        quiz::retire(self);
+                                    }
                                     if needs_password {
                                         live.failures.clear();
                                     }
@@ -1377,6 +1407,25 @@ impl Runtime {
                                 "Ollama reranking selected."
                             } else {
                                 "Bundled reranking selected."
+                            };
+                            Ok(json!({"status":self.status(&live),"message":message}))
+                        }
+                        Request::SaveOllamaLlm { model } => {
+                            let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
+                            let model = model.as_deref().map(str::trim);
+                            let previous = vault.ollama_llm_model();
+                            if let Some(model) = model {
+                                let provider = generation_provider::OllamaGenerator::new(&vault.provider_settings()?, model)?;
+                                provider.verify(&ticket)?;
+                            }
+                            vault.save_ollama_llm_selection(model, &self.root.join("loklm.vault"), &ticket)?;
+                            if previous.as_ref().map(|value|value.as_deref()).ok() != Some(model) {
+                                quiz::retire(self);
+                            }
+                            let message = if model.is_some() {
+                                "Ollama generation selected."
+                            } else {
+                                "Bundled generation selected."
                             };
                             Ok(json!({"status":self.status(&live),"message":message}))
                         }
@@ -2368,7 +2417,7 @@ impl Runtime {
                                     .cloned()
                                     .collect();
                                 let answer = answers::generate(
-                                    model.as_ref(),
+                                    &model,
                                     &plan,
                                     &query,
                                     language,

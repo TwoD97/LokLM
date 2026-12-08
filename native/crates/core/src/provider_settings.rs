@@ -165,19 +165,47 @@ impl Vault {
     }
 
     pub fn ollama_reranker_model(&self) -> Result<Option<String>> {
+        self.ollama_text_model("reranker", "rerankerModel")
+    }
+
+    pub fn ollama_llm_model(&self) -> Result<Option<String>> {
+        self.ollama_text_model("llm", "llmModel")
+    }
+
+    fn ollama_text_model(&self, role: &str, model_key: &str) -> Result<Option<String>> {
         let value = self.settings_object()?;
-        if value["advanced"]["reranker"]["source"] != "ollama" {
+        if value["advanced"][role]["source"] != "ollama" {
             return Ok(None);
         }
-        let model = value["advanced"]["ollama"]["rerankerModel"]
+        let model = value["advanced"]["ollama"][model_key]
             .as_str()
             .filter(|model| !model.trim().is_empty() && model.len() <= 256)
-            .ok_or_else(|| Error::Invalid("Choose an Ollama reranking model".into()))?;
+            .ok_or_else(|| Error::Invalid("Choose an Ollama model in Settings".into()))?;
         Ok(Some(model.to_owned()))
     }
 
     pub fn save_ollama_reranker_selection(
         &mut self,
+        model: Option<&str>,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        self.save_ollama_text_selection("reranker", "rerankerModel", model, path, ticket)
+    }
+
+    pub fn save_ollama_llm_selection(
+        &mut self,
+        model: Option<&str>,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        self.save_ollama_text_selection("llm", "llmModel", model, path, ticket)
+    }
+
+    fn save_ollama_text_selection(
+        &mut self,
+        role: &str,
+        model_key: &str,
         model: Option<&str>,
         path: &Path,
         ticket: &Ticket,
@@ -190,25 +218,25 @@ impl Vault {
         let advanced = value["advanced"]
             .as_object_mut()
             .ok_or_else(|| Error::Invalid("Unsupported advanced settings".into()))?;
-        let reranker = advanced
-            .entry("reranker")
+        let provider = advanced
+            .entry(role)
             .or_insert_with(|| json!({}))
             .as_object_mut()
-            .ok_or_else(|| Error::Invalid("Unsupported reranker settings".into()))?;
-        reranker.insert(
+            .ok_or_else(|| Error::Invalid("Unsupported provider settings".into()))?;
+        provider.insert(
             "source".into(),
             json!(if model.is_some() { "ollama" } else { "bundled" }),
         );
         if let Some(model) = model {
             if model.trim().is_empty() || model.len() > 256 {
-                return Err(Error::Invalid("Choose an Ollama reranking model".into()));
+                return Err(Error::Invalid("Choose an Ollama model in Settings".into()));
             }
             let ollama = advanced
                 .entry("ollama")
                 .or_insert_with(|| json!({}))
                 .as_object_mut()
                 .ok_or_else(|| Error::Invalid("Unsupported Ollama settings".into()))?;
-            ollama.insert("rerankerModel".into(), json!(model));
+            ollama.insert(model_key.into(), json!(model));
         }
         self.persist_settings_object(value, path, ticket)
     }

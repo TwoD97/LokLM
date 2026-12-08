@@ -1058,6 +1058,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <Show when=move||ui.status.get()["generation"]["ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
             <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show>
             <LocalProviderCheck ui=ui open=open/>
+            <OllamaGenerationSettings ui=ui open=open/>
             <OllamaEmbeddingSettings ui=ui open=open/>
             <OllamaRerankingSettings ui=ui open=open/>
         </div>
@@ -1239,6 +1240,48 @@ fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
                 None=>().into_any(),
             }}
         </section>
+    }
+}
+
+#[component]
+fn OllamaGenerationSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
+    let name = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        if open.get() {
+            name.set(ui.status.get()["ollamaLlm"]["model"].as_str().unwrap_or_default().into());
+        }
+    });
+    view! {
+        <form class="native-ollama-endpoint" on:submit=move|event|{
+            event.prevent_default();
+            let model = name.get_untracked();
+            if !ui.busy.get_untracked() && !model.trim().is_empty() {
+                ui.run(json!({"action":"save_ollama_llm","model":model}));
+            }
+        }>
+            <h3>{move||if german(){"Quelle für Textgenerierung"}else{"Generation provider"}}</h3>
+            <label for="ollama-generation-model">{move||if german(){"Ollama-Sprachmodell"}else{"Ollama generation model"}}</label>
+            <input id="ollama-generation-model" required maxlength="256" prop:value=move||name.get()
+                disabled=move||ui.busy.get() on:input=move|event|name.set(event_target_value(&event))/>
+            <p role="status">{move||{
+                let status=ui.status.get();
+                let llm=&status["ollamaLlm"];
+                if llm["source"]!="ollama" {
+                    if german(){"Gebündeltes Sprachmodell ausgewählt"}else{"Bundled generation selected"}.to_owned()
+                }else if llm["ready"]==true {
+                    let model=llm["model"].as_str().unwrap_or_default();
+                    if german(){format!("{model} für die Textgenerierung ausgewählt")}else{format!("{model} selected for generation")}
+                }else{
+                    if german(){"Sprachmodell und gespeicherten Ollama-Endpunkt prüfen"}else{"Check the generation model and saved Ollama endpoint"}.to_owned()
+                }
+            }}</p>
+            <div class="toolbar">
+                <button disabled=move||ui.busy.get()||name.get().trim().is_empty()>{move||if german(){"Für Textgenerierung prüfen und verwenden"}else{"Verify and use for generation"}}</button>
+                <button type="button" disabled=move||ui.busy.get()||ui.status.get()["ollamaLlm"]["source"]!="ollama"
+                    on:click=move|_|ui.run(json!({"action":"save_ollama_llm","model":null}))>{move||if german(){"Gebündeltes Sprachmodell verwenden"}else{"Use bundled generation"}}</button>
+            </div>
+        </form>
     }
 }
 

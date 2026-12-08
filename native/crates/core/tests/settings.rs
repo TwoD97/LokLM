@@ -47,6 +47,10 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     reopened
         .save_ollama_reranker_selection(Some("ranking"), &path, &ticket)
         .unwrap();
+    assert_eq!(reopened.ollama_llm_model().unwrap(), None);
+    reopened
+        .save_ollama_llm_selection(Some("generation"), &path, &ticket)
+        .unwrap();
     assert!(matches!(
         Vault::open(&path, password)
             .unwrap()
@@ -64,6 +68,10 @@ fn ollama_settings_persist_without_transferring_remote_consent() {
     assert_eq!(
         reopened.ollama_reranker_model().unwrap().as_deref(),
         Some("ranking")
+    );
+    assert_eq!(
+        reopened.ollama_llm_model().unwrap().as_deref(),
+        Some("generation")
     );
     assert!(matches!(
         reopened.ollama_embedding_selection().unwrap(),

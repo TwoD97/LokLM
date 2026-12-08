@@ -62,7 +62,7 @@ pub(super) struct Job {
 struct Owner {
     runtime: Arc<Runtime>,
     operation: u64,
-    model: Option<Arc<loklm_inference::Model>>,
+    model: Option<generation_provider::Generator>,
 }
 impl Drop for Owner {
     fn drop(&mut self) {
@@ -248,16 +248,13 @@ fn current(
     live: &Live,
     slot: &Option<Job>,
     job: &Job,
-    model: &Arc<loklm_inference::Model>,
+    model: &generation_provider::Generator,
 ) -> Result<()> {
     owns(slot, job)?;
     job.ticket.check()?;
     Runtime::require_workspace(live, job.workspace)?;
     if live.gpu.revision != job.gpu_revision
-        || !live
-            .generator
-            .as_ref()
-            .is_some_and(|m| Arc::ptr_eq(m, model))
+        || !model.is_current(live.vault.as_ref().ok_or(Error::Revoked)?, live.generator.as_ref())?
     {
         return Err(Error::Revoked);
     }
@@ -307,7 +304,7 @@ pub(super) fn generate(
             })
             .map_err(|_| Error::Invalid("Quiz operation IDs exhausted; restart".into()))?
             + 1;
-        let prepared = (|| -> Result<(Generation, Arc<loklm_inference::Model>)> {
+        let prepared = (|| -> Result<(Generation, generation_provider::Generator)> {
             let model = live.generation_model(&ticket)?.ok_or_else(|| {
                 Error::Invalid(
                     "model_not_ready: Load the selected generation model in Settings first.".into(),

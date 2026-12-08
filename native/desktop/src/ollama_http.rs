@@ -40,6 +40,14 @@ impl OllamaHttp {
         provider_endpoint::request_url(&self.base, self.allow_remote, action)
     }
 
+    pub fn request(&self, action: &str, body: &Value) -> Result<reqwest::RequestBuilder> {
+        Ok(self
+            .client
+            .post(self.endpoint(action)?)
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(serde_json::to_vec(body)?))
+    }
+
     pub fn post<T: DeserializeOwned + Send + 'static>(
         &self,
         action: &str,
@@ -47,11 +55,7 @@ impl OllamaHttp {
         ticket: &Ticket,
     ) -> Result<T> {
         ticket.check()?;
-        let request = self
-            .client
-            .post(self.endpoint(action)?)
-            .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(serde_json::to_vec(body)?);
+        let request = self.request(action, body)?;
         let (sender, receiver) = mpsc::sync_channel(1);
         let task = tauri::async_runtime::spawn(async move {
             let _ = sender.send(read_json(request).await);
