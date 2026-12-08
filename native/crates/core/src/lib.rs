@@ -53,6 +53,8 @@ pub enum Error {
     Unsupported(String),
     #[error("Invalid input: {0}")]
     Invalid(String),
+    #[error("{0}")]
+    ProviderUnavailable(String),
     #[error("Storage operation failed")]
     Io(#[from] std::io::Error),
     #[error("Invalid data format")]

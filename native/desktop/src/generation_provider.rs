@@ -32,7 +32,6 @@ struct RawOptions<'a> {
     max_tokens: usize,
     temperature: Option<f64>,
     require_complete: bool,
-    disable_penalties: bool,
 }
 
 #[derive(Deserialize)]
@@ -115,11 +114,6 @@ impl OllamaGenerator {
         if let Some(temperature) = options.temperature {
             body["options"]["temperature"] = json!(temperature);
         }
-        if options.disable_penalties {
-            body["options"]["repeat_penalty"] = json!(1);
-            body["options"]["frequency_penalty"] = json!(0);
-            body["options"]["presence_penalty"] = json!(0);
-        }
         self.generate("generate", &body, options.require_complete, ticket, |_| {
             Ok(())
         })
@@ -140,7 +134,7 @@ impl OllamaGenerator {
             ticket,
             |record: Record| {
                 if record.error.is_some() {
-                    return Err(Error::Invalid("Ollama returned a generation error".into()));
+                    return Err(Error::ProviderUnavailable("Ollama returned a generation error".into()));
                 }
                 if let Some(text) = record
                     .response
@@ -166,7 +160,7 @@ impl OllamaGenerator {
             },
         )?;
         if !complete || output.text.trim().is_empty() {
-            return Err(Error::Invalid(
+            return Err(Error::ProviderUnavailable(
                 "Ollama returned no complete generation".into(),
             ));
         }
@@ -283,38 +277,9 @@ impl answers::Provider for Generator {
     ) -> Result<ParsedAnswer> {
         match self {
             Self::Bundled(model) => Ok(model.generate_checked(context, language, ticket)?.parsed),
-            Self::Ollama(model) => {
-                let bundle = context
-                    .checked_bundle()
-                    .ok_or_else(|| Error::Invalid("Checked context bundle is required".into()))?;
-                let plan = bundle.comparison_plan().ok_or_else(|| {
-                    Error::Invalid("Checked source catalog is unavailable".into())
-                })?;
-                let output = model.raw(
-                    bundle.prompt(),
-                    RawOptions {
-                        system: Some(bundle.system_prompt()),
-                        schema: Some(plan.json_schema().to_value()),
-                        max_tokens: context.max_tokens(),
-                        temperature: Some(0.0),
-                        require_complete: true,
-                        disable_penalties: true,
-                        ..Default::default()
-                    },
-                    ticket,
-                )?;
-                let answer = plan
-                    .parse(
-                        &output.text,
-                        language,
-                        loklm_core::checked_answer::answer_char_limit(context.max_tokens() as f64),
-                    )
-                    .map_err(|_| {
-                        Error::Invalid("Ollama answer failed checked source validation".into())
-                    })?;
-                ticket.check()?;
-                Ok(answer)
-            }
+            Self::Ollama(_) => Err(Error::Unsupported(
+                "Checked document answers require the bundled generator".into(),
+            )),
         }
     }
 

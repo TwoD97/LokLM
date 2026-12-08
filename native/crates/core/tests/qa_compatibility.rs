@@ -1,5 +1,27 @@
 use loklm_core::qa::*;
 use serde_json::Value;
+
+#[test]
+fn unavailable_generator_renders_cited_source_excerpts() {
+    let hit = Passage {
+        document_id: 7,
+        chunk_id: 11,
+        document_title: "Berlin / Grüße".into(),
+        text: "Berlin ist die Hauptstadt.\n\nEnglish content. ALPHA-47.".into(),
+        heading_path: Some(vec!["Reisen".into()]),
+        page_from: Some(2),
+        page_to: Some(2),
+        language: Some("de".into()),
+        origin: None,
+    };
+    let text = render_fallback("Berlin?", std::slice::from_ref(&hit), Language::De);
+    assert_eq!(
+        text,
+        "Frage: \"Berlin?\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n• Berlin ist die Hauptstadt. English content. ALPHA-47. [doc:7, chunk:11] (Berlin / Grüße, § Reisen, S. 2)"
+    );
+    assert_eq!(validate_citations(&text, &[hit]).unwrap().len(), 1);
+}
+
 fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/original-prompts.json")).unwrap()
 }

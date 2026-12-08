@@ -1,0 +1,92 @@
+{
+  "binaryHash": "c0d8549659596b622accd56ae2ea1fd7ca8256c3875da6322e13c7ed0ccbeae7",
+  "requests": [
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": true,
+      "translation": false,
+      "maxTokens": 32,
+      "temperature": 0
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "translation": false,
+      "maxTokens": 148
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "translation": true,
+      "maxTokens": 256,
+      "temperature": 0
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": true,
+      "checked": false,
+      "calibration": false,
+      "translation": false,
+      "maxTokens": 2624
+    }
+  ],
+  "writingRouted": true,
+  "translationRouted": true,
+  "standaloneChatUsedOrdinaryRoute": true,
+  "sourceFallbackAfterEmptyReply": true,
+  "retryAfterFallback": true,
+  "ordinaryChatStreamed": true,
+  "abortedWithoutCompletedText": true,
+  "quizReady": true,
+  "restartKeptSelection": true
+}

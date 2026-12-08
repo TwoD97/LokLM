@@ -188,6 +188,10 @@ impl Live {
             let generator = generation_provider::OllamaGenerator::new(&vault.provider_settings()?, &model)?;
             return Ok(Some(generation_provider::Generator::Ollama(Arc::new(generator))));
         }
+        self.bundled_generation(ticket)
+    }
+
+    fn bundled_generation(&mut self, ticket: &Ticket) -> Result<Option<generation_provider::Generator>> {
         if let Some(model) = &self.generator {
             return Ok(Some(generation_provider::Generator::Bundled(model.clone())));
         }
@@ -2466,7 +2470,9 @@ impl Runtime {
                                     loklm_core::context_budget::ContextHit::try_from(serde_json::to_value(passage)?)
                                 };
                                 let summary_route = summary.is_some();
-                                let checked = checked && !summary_route;
+                                let checked = checked
+                                    && !summary_route
+                                    && matches!(&model, generation_provider::Generator::Bundled(_));
                                 // Reuse the original, fixture-tested complete-context
                                 // allocator rather than invent a separate history cap.
                                 let input = loklm_core::context_budget::ContextInput {
@@ -2527,7 +2533,28 @@ impl Runtime {
                                         partial.push_str(text);
                                         stream.send(text.to_owned()).map_err(|_| Error::Revoked)
                                     },
-                                )?;
+                                );
+                                let answer = match answer {
+                                    Err(Error::ProviderUnavailable(_))
+                                        if partial.is_empty()
+                                            && matches!(&model, generation_provider::Generator::Ollama(_)) =>
+                                    {
+                                        if let Some(bundled) = live.bundled_generation(&ticket)? {
+                                            answers::generate(&bundled, &plan, &query, language, codebase, &ticket, |text| {
+                                                ticket.check()?;
+                                                partial.push_str(text);
+                                                stream.send(text.to_owned()).map_err(|_| Error::Revoked)
+                                            })?
+                                        } else {
+                                            let answer = qa::render_fallback(&query, &supplied, language);
+                                            qa::validate_citations(&answer, &supplied)?;
+                                            ticket.check()?;
+                                            stream.send(answer.clone()).map_err(|_| Error::Revoked)?;
+                                            answer
+                                        }
+                                    }
+                                    result => result?,
+                                };
                                 let cited = qa::validate_citations(&answer, &supplied)?;
                                 let citations =
                                     loklm_core::citation_markers::find_citation_matches(&answer);

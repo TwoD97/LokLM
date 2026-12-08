@@ -1,0 +1,30 @@
+{
+  "binaryHash": "abc65b9ad633016cfc85aeedbe6a722873bfa983e9ec594ba7acdae332543b52",
+  "model": "loklm-visual-qwen",
+  "embedModel": "loklm-visual-bge",
+  "query": "Welche Stadt wird in der Quelle genannt? Es geht um Berlin.",
+  "native": [
+    {
+      "query": "Welche Stadt wird in der Quelle genannt? Es geht um Berlin.",
+      "passageHash": "ae1aa6798e2b59663d65fc275950d8873fb3ada6ab4ba51f07639716d1e8120b",
+      "done": true,
+      "reason": "stop",
+      "score": "1",
+      "status": 200
+    }
+  ],
+  "nativeAnswer": "[Die Antwort konnte nicht abgeschlossen werden.]",
+  "original": [
+    {
+      "query": "Welche Stadt wird in der Quelle genannt? Es geht um Berlin.",
+      "passageHash": "ae1aa6798e2b59663d65fc275950d8873fb3ada6ab4ba51f07639716d1e8120b",
+      "done": true,
+      "reason": "stop",
+      "score": "1",
+      "status": 200
+    }
+  ],
+  "originalAnswer": "Frage: \"Welche Stadt wird in der Quelle genannt? Es geht um Berlin.\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n• Berlin ist die Hauptstadt. English content. ALPHA-47. 1 (Berlin / Grüße, § Reisen, S. 2)",
+  "originalVisibleError": null,
+  "exactVisibleAnswer": false
+}

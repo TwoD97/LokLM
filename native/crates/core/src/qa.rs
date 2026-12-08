@@ -160,7 +160,7 @@ pub fn pack_history_to_budget(history: &[HistoryMessage], budget: usize) -> Vec<
 pub fn marker(hit: &Passage) -> String {
     format!("[doc:{}, chunk:{}]", hit.document_id, hit.chunk_id)
 }
-pub fn render_passage(hit: &Passage, language: Language) -> String {
+fn hit_location(hit: &Passage, language: Language) -> String {
     let mut loc = String::new();
     if let Some(h) = &hit.heading_path
         && !h.is_empty()
@@ -181,6 +181,11 @@ pub fn render_passage(hit: &Passage, language: Language) -> String {
             }
         ));
     }
+    loc
+}
+
+pub fn render_passage(hit: &Passage, language: Language) -> String {
+    let mut loc = hit_location(hit, language);
     let lang = if language == Language::De { "de" } else { "en" };
     if let Some(l) = &hit.language
         && !l.is_empty()
@@ -196,6 +201,34 @@ pub fn render_passage(hit: &Passage, language: Language) -> String {
         loc,
         hit.text
     )
+}
+pub fn render_fallback(question: &str, hits: &[Passage], language: Language) -> String {
+    if hits.is_empty() {
+        return refusal(language).into();
+    }
+    let intro = match language {
+        Language::En => format!("Question: \"{question}\"\n\nMatches found (model is still loading or unavailable):\n\n"),
+        Language::De => format!("Frage: \"{question}\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n"),
+    };
+    let rows = hits.iter().map(|hit| {
+        let text = hit.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let text = if utf16_len(&text) > 240 {
+            let mut end = 0;
+            let mut units = 0;
+            for character in text.chars() {
+                units += character.len_utf16();
+                if units > 239 {
+                    break;
+                }
+                end += character.len_utf8();
+            }
+            format!("{}…", &text[..end])
+        } else {
+            text
+        };
+        format!("• {text} {} ({}{})", marker(hit), hit.document_title, hit_location(hit, language))
+    }).collect::<Vec<_>>();
+    intro + &rows.join("\n")
 }
 pub fn hit_token_cost(hit: &Passage, language: Language) -> usize {
     estimate_tokens(&(render_passage(hit, language) + "\n\n---\n\n"))

@@ -42,8 +42,13 @@ async fn send_records<T: DeserializeOwned>(
     let mut response = request
         .send()
         .await
-        .map_err(|_| Error::Invalid("Could not reach the Ollama endpoint".into()))?;
+        .map_err(|_| Error::ProviderUnavailable("Could not reach the Ollama endpoint".into()))?;
     if !response.status().is_success() {
+        if response.status().is_server_error() {
+            return Err(Error::ProviderUnavailable(format!(
+                "Ollama returned HTTP {}", response.status().as_u16()
+            )));
+        }
         return Err(Error::Invalid(format!(
             "Ollama returned HTTP {}",
             response.status().as_u16()
@@ -62,7 +67,7 @@ async fn send_records<T: DeserializeOwned>(
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|_| Error::Invalid("Could not read the Ollama generation stream".into()))?
+        .map_err(|_| Error::ProviderUnavailable("Could not read the Ollama generation stream".into()))?
     {
         total_bytes += chunk.len();
         if total_bytes > MAX_REPLY_BYTES {
