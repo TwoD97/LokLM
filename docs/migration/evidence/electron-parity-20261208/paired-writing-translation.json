@@ -1,0 +1,86 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "modelFile": "Qwen3.5-4B-Q4_K_M.gguf",
+  "modelSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "nativeExecutableSha256": "23038d26dc685f420ed7b0b9889d8f15a6a41b67ee5a36ee03d26ac417edab59",
+  "nativeBuild": "historical local CUDA build",
+  "profile": "Separate copies of the original v6 synthetic vault and workspace database",
+  "originalTranslationPath": "Electron preload IPC",
+  "modelPathSetup": "Seeded persisted native.generatorPath only in the disposable native vault",
+  "writingExactlyMatches": true,
+  "translationExactlyMatches": true,
+  "original": {
+    "samples": [
+      {
+        "free": 29602,
+        "util": 7,
+        "darner": false,
+        "availableRam": 48865398784
+      },
+      {
+        "free": 29559,
+        "util": 5,
+        "darner": false,
+        "availableRam": 48504868864
+      },
+      {
+        "free": 29582,
+        "util": 4,
+        "darner": false,
+        "availableRam": 48686755840
+      }
+    ],
+    "initial": {
+      "language": "de",
+      "answerLanguage": "auto"
+    },
+    "source": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen."
+  },
+  "native": {
+    "samples": [
+      {
+        "free": 29487,
+        "util": 11,
+        "darner": false,
+        "availableRam": 48577089536
+      },
+      {
+        "free": 29504,
+        "util": 12,
+        "darner": false,
+        "availableRam": 48584368128
+      },
+      {
+        "free": 29591,
+        "util": 4,
+        "darner": false,
+        "availableRam": 48650059776
+      }
+    ],
+    "profileLanguage": "en",
+    "answerLanguage": "de",
+    "source": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen.",
+    "modelLoad": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "selected": {
+      "backend": "cuda",
+      "registry_index": 0
+    }
+  },
+  "initialEnglishAnswerLocaleNativeWriting": "Please meet me in Berlin at 10:30 for Project ALPHA-47."
+}
