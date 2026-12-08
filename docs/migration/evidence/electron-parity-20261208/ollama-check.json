@@ -1,0 +1,47 @@
+{
+  "nativeExecutableSha256": "6322e5c6ce77e9e218d44b37435d6cb87a59dae5d9063e6ece82c7452467ce6b",
+  "electronSourceCommit": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "native": {
+    "version": "0.12.3-synthetic",
+    "models": [
+      "fixture-qwen:latest",
+      "fixture-bge:latest"
+    ],
+    "paths": [
+      "/api/version",
+      "/api/tags",
+      "/api/version",
+      "/api/version"
+    ],
+    "syntheticEndpoint": true,
+    "httpErrorVisible": true,
+    "boundedResponse": true,
+    "lockedProbeRejected": true
+  },
+  "electron": {
+    "version": "0.12.3-synthetic",
+    "paths": [
+      "/api/version",
+      "/api/tags"
+    ],
+    "syntheticEndpoint": true
+  },
+  "nativeScreenshotSha256": "6dcbe468b38fdf802e79b1287ccae135fa1d5c872bf421026b3552e98d89c10d",
+  "electronScreenshotSha256": "c440233e3ab2107a3c0143cfc72f34223d685aad7998b6ff9efd3c3a79f9fff2",
+  "nativeRegression": {
+    "phases": [
+      "physical account copy, wrong-password rejection and isolation from unrelated files",
+      "original encrypted library and document actions keyboard focus",
+      "physical Markdown import, refresh, replacement, reindex and search-to-source",
+      "document summary model readiness and focus return",
+      "conversation source scoping and rename through encrypted storage",
+      "notes, tasks and calendar saves through real IPC",
+      "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+      "conversation source scope and preferences restored after restart",
+      "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+    ],
+    "externalRequests": [],
+    "pageErrors": [],
+    "location": "C:/loklm-acceptance-20261208/native-integrated-provider/result.json"
+  }
+}

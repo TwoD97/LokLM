@@ -4,6 +4,7 @@ mod clipboard;
 mod document_revisions;
 mod folder_sync;
 mod ocr;
+mod provider_diagnostics;
 mod speech;
 mod quiz;
 use loklm_core::{
@@ -349,6 +350,9 @@ enum Request {
     },
     WorkspaceStorage {
         workspace: u64,
+    },
+    ProbeLocalProvider {
+        port: u16,
     },
     Source {
         chunk_id: i64,
@@ -2441,6 +2445,10 @@ async fn dispatch(
 ) -> std::result::Result<Value, String> {
     if window.label() != "main" {
         return Err("Unauthorized window".into());
+    }
+    if let Request::ProbeLocalProvider { port } = &input {
+        let ticket = state.sessions.ticket().map_err(|error| error.to_string())?;
+        return provider_diagnostics::probe_ollama(*port, &ticket).await.map_err(|error| error.to_string());
     }
     if globally_retires_quiz(&input) {
         quiz::retire(&state);

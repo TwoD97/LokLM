@@ -2851,6 +2851,7 @@ dependencies = [
  "loklm-core",
  "loklm-documents",
  "loklm-inference",
+ "reqwest",
  "serde",
  "serde_json",
  "sha2 0.10.9",

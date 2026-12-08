@@ -981,7 +981,9 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <h2>{move||translation::text(ui).settings_title}</h2><p class="muted">{move||translation::text(ui).settings_sub}</p>
             <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["generation"]["ready"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
             <Show when=move||ui.status.get()["generation"]["ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
-            <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show></div>
+            <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show>
+            <LocalProviderCheck ui=ui/>
+        </div>
         <div hidden=move||section.get()!="Profile">
             <div class="preferences-heading"><h3>{move||if german(){"Profil"}else{"Profile"}}</h3></div>
             <form on:submit=move|event|{
@@ -1055,4 +1057,62 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
         <p class="muted">{move||if german(){"Weitere Einstellungen und Module werden noch migriert. Vorhandene Einstellungen bleiben erhalten."}else{"More settings and modules are still being migrated. Existing unsupported settings are preserved."}}</p><Show when=move||!ui.error.get().is_empty()><div role="alert" class="error">{move||ui.error.get()}</div></Show><p role="status">{move||if ui.busy.get(){if german(){"Wird verarbeitet…"}else{"Working…"}.into()}else{ui.message.get()}}</p><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>{move||if german(){"Abbrechen"}else{"Cancel"}}</button></Show>
         </div></div>
     </dialog>}
+}
+
+#[component]
+fn LocalProviderCheck(ui: Ui) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
+    let port = RwSignal::new("11434".to_owned());
+    let probing = RwSignal::new(false);
+    let result = RwSignal::new(None::<Result<Value, String>>);
+    view! {
+        <section>
+            <h2>{move||if german(){"Lokales Ollama prüfen"}else{"Check local Ollama"}}</h2>
+            <p class="muted">{move||if german(){
+                "Diese Prüfung liest Version und Modellliste von 127.0.0.1. Die native Inferenz bleibt beim ausgewählten GPU-Modell."
+            }else{
+                "This checks the version and model list at 127.0.0.1. Native inference stays with the selected GPU model."
+            }}</p>
+            <form class="toolbar" on:submit=move|event|{
+                event.prevent_default();
+                if probing.get_untracked(){return;}
+                let Some(port)=port.get_untracked().parse::<u16>().ok().filter(|port|*port!=0) else {return;};
+                probing.set(true);
+                result.set(None);
+                let generation=ui.generation.get_untracked();
+                spawn_local(async move {
+                    let reply=request(json!({"action":"probe_local_provider","port":port})).await;
+                    if probing.try_set(false).is_none() && ui.generation.try_get_untracked()==Some(generation) {
+                        result.set(Some(reply));
+                    }
+                });
+            }>
+                <label>{move||if german(){"Lokaler Port"}else{"Local port"}}
+                    <input type="number" min="1" max="65535" required
+                        disabled=move||probing.get()
+                        prop:value=move||port.get()
+                        on:input=move|event|{port.set(event_target_value(&event));result.set(None);}/>
+                </label>
+                <button disabled=move||probing.get()>{move||if german(){"Verbindung prüfen"}else{"Check connection"}}</button>
+            </form>
+            <Show when=move||probing.get()><p role="status">{move||if german(){"Verbindung wird geprüft…"}else{"Checking connection…"}}</p></Show>
+            {move||match result.get() {
+                Some(Ok(details))=>{
+                    let version=details["version"].as_str().unwrap_or_default().to_owned();
+                    let models=details["models"].as_array().into_iter().flatten().filter_map(Value::as_str)
+                        .map(str::to_owned).collect::<Vec<_>>();
+                    view! {
+                        <p role="status">{format!("Ollama {version}")}</p>
+                        {if models.is_empty() {
+                            view!{<p>{if german(){"Keine lokalen Modelle gefunden."}else{"No local models found."}}</p>}.into_any()
+                        } else {
+                            view!{<ul>{models.into_iter().map(|name|view!{<li>{name}</li>}).collect_view()}</ul>}.into_any()
+                        }}
+                    }.into_any()
+                }
+                Some(Err(error))=>view!{<p class="error" role="alert">{error}</p>}.into_any(),
+                None=>().into_any(),
+            }}
+        </section>
+    }
 }
