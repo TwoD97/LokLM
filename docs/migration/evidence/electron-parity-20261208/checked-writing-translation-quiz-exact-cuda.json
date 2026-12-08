@@ -1,0 +1,393 @@
+{
+  "build": {
+    "sourceRevision": "6ee7179c6f5b08badf1ce76848ef986fe599bb79",
+    "target": "x86_64-pc-windows-msvc",
+    "features": [
+      "engine-llama",
+      "gpu-cuda"
+    ],
+    "executableSha256": "64b3e7ae0d50f99e4e641cf96ff81f9f1abac07bfeef9febfdf959763dc326f6",
+    "frontendAssets": {
+      ".trunk-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+      "index.html": "0b5b5bcdbf8905eada5d713db95bf54136dad9ebe553aa78715792047bf51ef7",
+      "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+      "loklm-ui-22e779bb6fed3d.js": "cd63941967b7bdac09f39e685f414fa78daf0bd3c7ffa497c6d26ab1feff34b5",
+      "loklm-ui-6aaa4cbbf20a9f9f_bg.wasm": "9cc1f48f191abc892eeaf755c7be4480cd3438cca80c80e07216a9762e0ff258",
+      "organizer-63c9a352a757aeb3.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+      "quiz-reference-5bd8b098561d6756.css": "354e6ba2083d9aec20d081c147f2fec9cc0ebd577f40e9128d062abc4ee659c9",
+      "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+      "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+      "style-290126e89bed9fe4.css": "2c067d27f011c4170661a1880e5911c106b1175f98fc72fb0b4f439985ce2105",
+      "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6",
+      "transcription-1f08302599bad9f2.css": "fc33645a4c31188a6641fa2cc3b3c881cfc6610014d385ddf400985d28e0e06d",
+      "translation-21c896f095a5309f.css": "7f7d1cc44b4ea9a7eed817b4d1bbbaa8fc450facf6d3532206dac38a49a9e1e4",
+      "writing-3cf2774bc0fce5a1.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5"
+    },
+    "dlls": {
+      "cublas64_13.dll": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+      "cublasLt64_13.dll": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+      "msvcp140.dll": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "vcruntime140.dll": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "vcruntime140_1.dll": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  },
+  "ggufSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "electronRevision": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "native": {
+    "fixture": 1,
+    "checked": [
+      {
+        "language": "de",
+        "query": "Welche Stadt ist laut der Quelle die Hauptstadt? Nenne die Stadt Berlin mit ihrer Quelle.",
+        "text": "Berlin ist laut der Quelle die Hauptstadt. [doc:1, chunk:1]",
+        "citations": [
+          {
+            "chunkId": 1,
+            "documentId": 1,
+            "end": 59,
+            "start": 43
+          }
+        ]
+      },
+      {
+        "language": "en",
+        "query": "What city is identified as the capital in the source? Name Berlin and cite the source.",
+        "text": "Berlin is identified as the capital in the source. [doc:1, chunk:1]",
+        "citations": [
+          {
+            "chunkId": 1,
+            "documentId": 1,
+            "end": 67,
+            "start": 51
+          }
+        ]
+      }
+    ],
+    "cancelled": true,
+    "recovered": "Berlin is identified as the capital in the source. [doc:1, chunk:1]",
+    "writing": "Please meet me in Berlin at 10:30 for Project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr fÃ¼r das Projekt ALPHA-47 zusammenkommen.",
+    "created": {
+      "createdAt": 1796737246,
+      "documentIds": [
+        1
+      ],
+      "error": null,
+      "id": 1,
+      "language": "de",
+      "name": "Berlin fixture Quiz",
+      "questionCount": 0,
+      "status": "generating",
+      "workspaceId": 1
+    },
+    "persisted": {
+      "deck": {
+        "createdAt": 1796737246,
+        "documentIds": [
+          1
+        ],
+        "error": null,
+        "id": 1,
+        "language": "de",
+        "name": "Berlin fixture Quiz",
+        "questionCount": 1,
+        "status": "ready",
+        "workspaceId": 1
+      },
+      "questions": [
+        {
+          "correctIndex": 0,
+          "deckId": 1,
+          "explanation": "Der Text besagt explizit, dass Berlin die Hauptstadt ist.",
+          "id": 1,
+          "options": [
+            "Berlin",
+            "MÃ¼nchen",
+            "Hamburg",
+            "Frankfurt"
+          ],
+          "ordinal": 0,
+          "sourceChunkIds": [
+            1
+          ],
+          "stem": "Welche Stadt ist laut dem Dokument die Hauptstadt?",
+          "themeTitle": "Reisen"
+        }
+      ],
+      "revision": "2bff8c661e7a14f46824689c8775a3bc0b760f82c8b97289052d64fc61634f91"
+    },
+    "englishQuiz": {
+      "result": {
+        "epoch": 0,
+        "operation": 2,
+        "quiz": {
+          "deck": {
+            "createdAt": 1796737251,
+            "documentIds": [
+              1
+            ],
+            "error": null,
+            "id": 2,
+            "language": "en",
+            "name": "Berlin source English Quiz",
+            "questionCount": 1,
+            "status": "ready",
+            "workspaceId": 1
+          },
+          "questions": [
+            {
+              "correctIndex": 0,
+              "deckId": 2,
+              "explanation": "Berlin is explicitly identified as the capital in the source material.",
+              "id": 2,
+              "options": [
+                "The capital of Germany.",
+                "A major tourist destination in Asia.",
+                "The largest city in Europe by population.",
+                "The official residence of the German President."
+              ],
+              "ordinal": 0,
+              "sourceChunkIds": [
+                1
+              ],
+              "stem": "What is Berlin?",
+              "themeTitle": "Reisen"
+            }
+          ],
+          "revision": "e2765b008bcf76b450492a6df7d24545959960dcffc83db486261c3b0c586eee"
+        },
+        "workspace": 1
+      },
+      "events": [
+        {
+          "deck": 2,
+          "epoch": 0,
+          "operation": 2,
+          "type": "starting",
+          "workspace": 1
+        },
+        {
+          "deck": 2,
+          "epoch": 0,
+          "operation": 2,
+          "type": "plan",
+          "unitCount": 1,
+          "workspace": 1
+        },
+        {
+          "deck": 2,
+          "epoch": 0,
+          "operation": 2,
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTitle": "Reisen",
+          "unitTotal": 1,
+          "workspace": 1
+        },
+        {
+          "deck": 2,
+          "epoch": 0,
+          "operation": 2,
+          "ordinal": 1,
+          "type": "question",
+          "unitIndex": 1,
+          "unitTitle": "Reisen",
+          "unitTotal": 1,
+          "workspace": 1
+        },
+        {
+          "deck": 2,
+          "deckId": 2,
+          "epoch": 0,
+          "operation": 2,
+          "type": "done",
+          "workspace": 1
+        }
+      ]
+    },
+    "device": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "citationOpened": true
+  },
+  "electron": {
+    "fixture": 1,
+    "checked": [
+      {
+        "language": "de",
+        "query": "Welche Stadt ist laut der Quelle die Hauptstadt? Nenne die Stadt Berlin mit ihrer Quelle.",
+        "text": "Berlin ist laut der Quelle die Hauptstadt. 1"
+      },
+      {
+        "language": "en",
+        "query": "What city is identified as the capital in the source? Name Berlin and cite the source.",
+        "text": "Berlin is identified as the capital in the source. 1"
+      }
+    ],
+    "cancelled": true,
+    "recovered": "Berlin is identified as the capital in the source. 1",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr fÃ¼r das Projekt ALPHA-47 zusammenkommen.",
+    "created": {
+      "id": 1,
+      "workspaceId": 1,
+      "name": "Berlin fixture Quiz",
+      "documentIds": [
+        1
+      ],
+      "questionCount": 0,
+      "status": "generating",
+      "error": null,
+      "language": "de",
+      "createdAt": 1796736796
+    },
+    "persisted": {
+      "deck": {
+        "id": 1,
+        "workspaceId": 1,
+        "name": "Berlin fixture Quiz",
+        "documentIds": [
+          1
+        ],
+        "questionCount": 1,
+        "status": "ready",
+        "error": null,
+        "language": "de",
+        "createdAt": 1796736796
+      },
+      "questions": [
+        {
+          "id": 1,
+          "deckId": 1,
+          "ordinal": 0,
+          "stem": "Welche Funktion erfÃ¼llt Berlin im Kontext des bereitgestellten Materials?",
+          "options": [
+            "Sie ist eine der grÃ¶ÃŸten StÃ¤dte Deutschlands.",
+            "Sie ist die Hauptstadt.",
+            "Sie liegt am Ufer des Rheins.",
+            "Sie wurde erst vor wenigen Jahren gegrÃ¼ndet."
+          ],
+          "correctIndex": 1,
+          "explanation": "Das Material bestÃ¤tigt explizit, dass Berlin die Hauptstadt ist. Die anderen Optionen werden nicht durch das Dokument gestÃ¼tzt oder sind falsch.",
+          "sourceChunkIds": [
+            1
+          ],
+          "themeTitle": "Reisen"
+        }
+      ]
+    },
+    "englishQuiz": {
+      "deck": {
+        "deck": {
+          "id": 2,
+          "workspaceId": 1,
+          "name": "Berlin source English Quiz",
+          "documentIds": [
+            1
+          ],
+          "questionCount": 1,
+          "status": "ready",
+          "error": null,
+          "language": "en",
+          "createdAt": 1796736800
+        },
+        "questions": [
+          {
+            "id": 2,
+            "deckId": 2,
+            "ordinal": 0,
+            "stem": "Welche Stadt ist laut dem bereitgestellten Material die Hauptstadt?",
+            "options": [
+              "Berlin",
+              "MÃ¼nchen",
+              "Hamburg",
+              "Frankfurt"
+            ],
+            "correctIndex": 0,
+            "explanation": "Der Text bestÃ¤tigt explizit, dass Berlin die Hauptstadt ist.",
+            "sourceChunkIds": [
+              1
+            ],
+            "themeTitle": "Reisen"
+          }
+        ]
+      },
+      "events": [
+        {
+          "type": "plan",
+          "unitCount": 1
+        },
+        {
+          "type": "unit",
+          "unitIndex": 1,
+          "unitTotal": 1,
+          "unitTitle": "Reisen"
+        },
+        {
+          "type": "question",
+          "ordinal": 1,
+          "unitTitle": "Reisen",
+          "unitIndex": 1,
+          "unitTotal": 1
+        },
+        {
+          "type": "done",
+          "deckId": 2
+        }
+      ]
+    }
+  },
+  "electronRestart": {
+    "kind": "electron",
+    "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+    "receipts": [
+      {
+        "screen": "Reader",
+        "state": "Original saved checked answer opens its source",
+        "action": "Restart from the matched real model fixture and open the saved citation.",
+        "expected": "The original opens the precise source passage containing ALPHA-47.",
+        "file": "checked-citation-reader.png",
+        "layout": {
+          "viewport": [
+            760,
+            520
+          ],
+          "scale": 1,
+          "horizontalOverflow": []
+        }
+      },
+      {
+        "screen": "Quiz",
+        "state": "Original English and German decks persist",
+        "action": "Restart and open saved decks generated through the pinned original.",
+        "expected": "The German and English decks are both visible after reopening.",
+        "file": "quiz-generated-decks-after-restart.png",
+        "layout": {
+          "viewport": [
+            760,
+            520
+          ],
+          "scale": 1,
+          "horizontalOverflow": []
+        }
+      }
+    ],
+    "gaps": [],
+    "citationReopenedAfterRestart": true
+  },
+  "limitations": [
+    "Successful original restart verified both saved decks and the saved citation. Its first renderer did not refresh after imperative Quiz creation.",
+    "Native deck generation used public IPC and inspected the refreshed renderer. The original fixture uses source language for English-marked deck content; native uses the selected deck language."
+  ]
+}
