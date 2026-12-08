@@ -47,7 +47,9 @@ pub(super) fn LibraryOrganization(
     ui: Ui,
     organization: RwSignal<Value>,
     filter: RwSignal<String>,
+    order: RwSignal<String>,
 ) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
     let open = RwSignal::new(false);
     let status = RwSignal::new(None::<Result<String, String>>);
     let selected_folder = RwSignal::new(String::new());
@@ -136,6 +138,13 @@ pub(super) fn LibraryOrganization(
                         .filter_map(Value::as_str).map(str::to_owned).collect::<std::collections::BTreeSet<_>>()
                         .into_iter().map(|tag|view!{<option value=format!("tag:{tag}")>{format!("Tag: {tag}")}</option>}).collect_view()}
                 </select></label>
+                <label>
+                    {move||if german(){"Dokumente sortieren"}else{"Sort documents"}}
+                    <select prop:value=move||order.get() on:change=move|event|order.set(event_target_value(&event))>
+                        <option value="added">{move||if german(){"Importdatum"}else{"Date added"}}</option>
+                        <option value="filename">{move||if german(){"Dateiname"}else{"Filename"}}</option>
+                    </select>
+                </label>
                 <button type="button" aria-expanded=move||open.get().to_string() on:click=move|_|{
                     open.update(|value|*value= !*value);
                     if open.get_untracked() {apply(json!({"command":"list"}),"");}

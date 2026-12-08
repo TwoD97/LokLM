@@ -1,0 +1,63 @@
+{
+  "nativeExecutableSha256": "8f38444acb864065a264a3ca964c54dd8937b2a54fa9c98962dd6149fffa1d31",
+  "electronSourceCommit": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "fixtureDatabaseSha256": "a926a28d1c54f3492f5966c9269aca7c11d27c69158003d47a8ffaf6427b32b3",
+  "electronLocation": "C:/loklm-acceptance-20261208/sort-electron-r2",
+  "nativeLocation": "C:/loklm-acceptance-20261208/sort-native",
+  "electronOrder": {
+    "defaults": [
+      "Äpfel",
+      "Zebra",
+      "Berlin / Grüße"
+    ],
+    "filename": [
+      "Äpfel",
+      "Berlin / Grüße",
+      "Zebra"
+    ],
+    "added": [
+      "Äpfel",
+      "Zebra",
+      "Berlin / Grüße"
+    ]
+  },
+  "nativeOrder": {
+    "defaults": [
+      "Äpfel",
+      "Zebra",
+      "Berlin / Grüße"
+    ],
+    "filename": [
+      "Äpfel",
+      "Berlin / Grüße",
+      "Zebra"
+    ],
+    "added": [
+      "Äpfel",
+      "Zebra",
+      "Berlin / Grüße"
+    ]
+  },
+  "electronScreenshotSha256": "1cc664cd8e363f559c1275e90c0bc453ac74b2e374b6e6ab6918396be8a307c0",
+  "nativeScreenshotSha256": "6980659410e7b79798bb7029b1f1d8d03d2896757f3241a863b588ec356e20f6",
+  "coreTests": {
+    "ignored": 1,
+    "passed": 109
+  },
+  "nativeRegression": {
+    "externalRequests": [],
+    "location": "C:/loklm-acceptance-20261208/native-integrated-sort/result.json",
+    "phases": [
+      "physical account copy, wrong-password rejection and isolation from unrelated files",
+      "original encrypted library and document actions keyboard focus",
+      "physical Markdown import, refresh, replacement, reindex and search-to-source",
+      "document summary model readiness and focus return",
+      "conversation source scoping and rename through encrypted storage",
+      "notes, tasks and calendar saves through real IPC",
+      "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+      "conversation source scope and preferences restored after restart",
+      "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+    ],
+    "pageErrors": []
+  }
+}
