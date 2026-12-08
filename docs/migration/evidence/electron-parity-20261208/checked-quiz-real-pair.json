@@ -1,0 +1,47 @@
+{
+  "electronBaseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "nativeArtifact": "Previously verified CUDA comparison build",
+  "nativeBinarySha256": "2f8e95bc805b0fe62745fa51fbab3ddf9d4438c323996cbfa9f814ebb3886daa",
+  "modelSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "nativeCheckedAnswer": "Berlin ist laut der Quelle die Hauptstadt. [doc:1, chunk:1]",
+  "electronCheckedAnswer": "Berlin ist laut der Quelle die Hauptstadt. 1",
+  "checkedAnswerMatchesAfterCitationLabelNormalization": true,
+  "quizLanguage": "de",
+  "quizReadyCountPerApp": 1,
+  "nativeQuestion": {
+    "correctIndex": 0,
+    "deckId": 1,
+    "explanation": "Der Text besagt explizit, dass Berlin die Hauptstadt ist.",
+    "id": 1,
+    "options": [
+      "Berlin",
+      "München",
+      "Hamburg",
+      "Frankfurt"
+    ],
+    "ordinal": 0,
+    "sourceChunkIds": [
+      1
+    ],
+    "stem": "Welche Stadt ist laut dem Dokument die Hauptstadt?",
+    "themeTitle": "Reisen"
+  },
+  "electronQuestion": {
+    "id": 1,
+    "deckId": 1,
+    "ordinal": 0,
+    "stem": "Welche Funktion erfüllt Berlin im Kontext des bereitgestellten Materials?",
+    "options": [
+      "Sie ist eine der größten Städte Deutschlands.",
+      "Sie ist die Hauptstadt.",
+      "Sie liegt am Ufer des Rheins.",
+      "Sie wurde erst vor wenigen Jahren gegründet."
+    ],
+    "correctIndex": 1,
+    "explanation": "Das Material bestätigt explizit, dass Berlin die Hauptstadt ist. Die anderen Optionen werden nicht durch das Dokument gestützt oder sind falsch.",
+    "sourceChunkIds": [
+      1
+    ],
+    "themeTitle": "Reisen"
+  }
+}

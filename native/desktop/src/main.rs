@@ -963,8 +963,12 @@ impl Runtime {
         Ok(response)
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
-        ticket.check()?;
         let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
+        self.open_workspace_store(vault, id, ticket)
+    }
+
+    fn open_workspace_store(&self, vault: &Vault, id: u64, ticket: &Ticket) -> Result<Store> {
+        ticket.check()?;
         let (dir, key) = vault.workspace_key(id)?;
         let root = self.root.join("workspaces");
         std::fs::create_dir_all(&root)?;
@@ -987,6 +991,37 @@ impl Runtime {
         store.quiz_reconcile_interrupted(ticket)?;
         ticket.check()?;
         Ok(store)
+    }
+
+    fn backfill_workspaces(&self, live: &mut Live, ticket: &Ticket) -> Result<Vec<Value>> {
+        let Live { vault, embedder, store, workspace, .. } = live;
+        let vault = vault.as_ref().ok_or(Error::Revoked)?;
+        let Some(model) = embedding_provider::Embedder::selected(vault, embedder.as_ref())? else {
+            return Ok(Vec::new());
+        };
+        let ids = vault.body["manifest"]["workspaces"].as_array().ok_or(Error::Authentication)?;
+        let fingerprint = model.fingerprint()?;
+        let index = |store: &mut Store| {
+            store.initialize_native_index(ticket)?;
+            store.preflight_pending_inputs(&fingerprint, ticket)?;
+            Self::embed_documents(store, &model, &[], ticket)
+        };
+        let mut results = Vec::with_capacity(ids.len());
+        for id in ids.iter().filter_map(|entry| entry["id"].as_u64()) {
+            ticket.check()?;
+            let result = if Some(id) == *workspace {
+                store.as_mut().ok_or(Error::Revoked).and_then(index)
+            } else {
+                self.open_workspace_store(vault, id, ticket)
+                    .and_then(|mut store| index(&mut store))
+            };
+            ticket.check()?;
+            results.push(match result {
+                Ok(passages) => json!({"workspace":id,"passages":passages}),
+                Err(error) => json!({"workspace":id,"error":error.to_string()}),
+            });
+        }
+        Ok(results)
     }
     fn publish_workspace(
         &self,
@@ -1111,6 +1146,7 @@ impl Runtime {
                 | Request::SummarizeDocument { .. }
                 | Request::TranslateText { .. }
                 | Request::Index
+                | Request::SaveOllamaEmbedder { .. }
                 | Request::LoadModel { .. }
                 | Request::SetGeneratorOnDemand { .. }
                 | Request::UnloadModels
@@ -1445,11 +1481,17 @@ impl Runtime {
                                 None
                             };
                             vault.save_ollama_embedding_selection(selection, &self.root.join("loklm.vault"), &ticket)?;
-                            let message = selection.map_or_else(
-                                || "Bundled embedding selected. Load its model and index the workspace if needed.".into(),
-                                |(_, dimensions)| format!("Ollama embedding selected ({dimensions} dimensions). Index the workspace before semantic search."),
-                            );
-                            Ok(json!({"status":self.status(&live),"message":message}))
+                            let backfill = self.backfill_workspaces(&mut live, &ticket)?;
+                            let failed = backfill.iter().filter(|row| row["error"].is_string()).count();
+                            let passages = backfill.iter().filter_map(|row| row["passages"].as_u64()).sum::<u64>();
+                            let message = if selection.is_none() && backfill.is_empty() {
+                                "Bundled embedding selected. Load its model to index workspaces.".into()
+                            } else if failed > 0 {
+                                format!("Indexed {passages} passages. {failed} workspaces need a retry.")
+                            } else {
+                                format!("Indexed {passages} passages across {} workspaces.", backfill.len())
+                            };
+                            Ok(json!({"status":self.status(&live),"message":message,"embedding_backfill":backfill}))
                         }
                         Request::SaveOllamaReranker { model } => {
                             let vault = live.vault.as_mut().ok_or(Error::Revoked)?;
@@ -1793,9 +1835,10 @@ impl Runtime {
                             Self::require_workspace(&live, workspace)?;
                             let store = live.store.as_ref().ok_or(Error::Revoked)?;
                             let (documents, source_bytes, metadata_bytes) = store.storage_details(&ticket)?;
-                            let stored_vectors = store.stored_native_vectors(&ticket)?;
+                            let (stored_vectors, vector_bytes) = store.native_vector_storage(&ticket)?;
                             Ok(json!({"documents":documents,"sourceBytes":source_bytes,
-                                "databaseBytes":metadata_bytes,"storedNativeVectors":stored_vectors}))
+                                "databaseBytes":metadata_bytes,"storedNativeVectors":stored_vectors,
+                                "vectorPayloadBytes":vector_bytes}))
                         }
                         Request::DiscoverGpu { workspace } => {
                             if live.workspace != workspace {

@@ -724,6 +724,7 @@ fn WorkspaceStorage(ui: Ui) -> impl IntoView {
                             <dt>{if german(){"Quelldateien"}else{"Source files"}}</dt><dd>{format!("{} B",value["sourceBytes"])}</dd>
                             <dt>{if german(){"Verschlüsselte Datenbank"}else{"Encrypted database"}}</dt><dd>{format!("{} B",value["databaseBytes"])}</dd>
                             <dt>{if german(){"Gespeicherte native Vektoren"}else{"Stored native vectors"}}</dt><dd>{value["storedNativeVectors"].to_string()}</dd>
+                            <dt>{if german(){"Vektordaten in der verschlüsselten Datenbank"}else{"Vector data inside the encrypted database"}}</dt><dd>{format!("{} B",value["vectorPayloadBytes"])}</dd>
                         </dl>
                     }.into_any(),
                     Some(Err(error))=>view!{<p class="error" role="alert">{error}</p>}.into_any(),
@@ -1417,6 +1418,12 @@ fn OllamaGenerationSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
 fn OllamaEmbeddingSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let german = move || translation::language(ui) == "de";
     let name = RwSignal::new(String::new());
+    let changing_provider = RwSignal::new(false);
+    Effect::new(move |_| {
+        if !ui.busy.get() {
+            changing_provider.set(false);
+        }
+    });
     Effect::new(move |_| {
         if open.get() {
             name.set(ui.status.get()["ollamaEmbedder"]["model"].as_str().unwrap_or_default().into());
@@ -1427,14 +1434,15 @@ fn OllamaEmbeddingSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             event.prevent_default();
             let model = name.get_untracked();
             if !ui.busy.get_untracked() && !model.trim().is_empty() {
+                changing_provider.set(true);
                 ui.run(json!({"action":"save_ollama_embedder","model":model}));
             }
         }>
             <h3>{move||if german(){"Quelle für Einbettungen"}else{"Embedding provider"}}</h3>
             <p class="muted">{move||if german(){
-                "Ollama verwendet den gespeicherten Endpunkt. Nach einem Modellwechsel muss der Arbeitsbereich für die semantische Suche neu indexiert werden."
+                "Ollama verwendet den gespeicherten Endpunkt und indexiert nach der Prüfung alle Arbeitsbereiche für die semantische Suche."
             }else{
-                "Ollama uses the saved endpoint. After switching models, index the workspace again for semantic search."
+                "Ollama uses the saved endpoint. Verification is followed by indexing across all workspaces for semantic search."
             }}</p>
             <label for="ollama-embedding-model">{move||if german(){"Ollama-Einbettungsmodell"}else{"Ollama embedding model"}}</label>
             <input id="ollama-embedding-model" required maxlength="256" prop:value=move||name.get()
@@ -1455,10 +1463,20 @@ fn OllamaEmbeddingSettings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <div class="toolbar">
                 <button disabled=move||ui.busy.get()||name.get().trim().is_empty()>{move||if german(){"Ollama prüfen und verwenden"}else{"Verify and use Ollama"}}</button>
                 <button type="button" disabled=move||ui.busy.get()||ui.status.get()["ollamaEmbedder"]["source"]!="ollama"
-                    on:click=move|_|ui.run(json!({"action":"save_ollama_embedder","model":null}))>{move||if german(){"Gebündeltes Modell verwenden"}else{"Use bundled embedding"}}</button>
+                    on:click=move|_|{
+                        changing_provider.set(true);
+                        ui.run(json!({"action":"save_ollama_embedder","model":null}));
+                    }>{move||if german(){"Gebündeltes Modell verwenden"}else{"Use bundled embedding"}}</button>
                 <button type="button" disabled=move||ui.busy.get()||ui.workspace().is_null()||ui.status.get()["ollamaEmbedder"]["ready"]!=true
                     on:click=move|_|ui.run(json!({"action":"index"}))>{move||if german(){"Arbeitsbereich indexieren"}else{"Index workspace"}}</button>
             </div>
+            <Show when=move||changing_provider.get() && ui.busy.get()>
+                <p role="status">{move||if german(){"Arbeitsbereiche werden indexiert…"}else{"Indexing workspaces…"}}</p>
+                <button type="button" on:click=move|_|{
+                    changing_provider.set(false);
+                    ui.cancel();
+                }>{move||if german(){"Indexierung abbrechen"}else{"Cancel indexing"}}</button>
+            </Show>
         </form>
     }
 }

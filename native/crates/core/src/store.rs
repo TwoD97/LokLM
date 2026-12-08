@@ -1368,19 +1368,27 @@ impl Store {
     }
 
     pub fn stored_native_vectors(&self, ticket: &Ticket) -> Result<i64> {
+        self.native_vector_storage(ticket).map(|(count, _)| count)
+    }
+
+    pub fn native_vector_storage(&self, ticket: &Ticket) -> Result<(i64, i64)> {
         ticket.check()?;
         let exists: bool = self.db.query_row(
             "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_vectors_v1')",
             [],
             |row| row.get(0),
         )?;
-        let count = if exists {
-            self.db.query_row("SELECT count(*) FROM native_vectors_v1", [], |row| row.get(0))?
+        let storage = if exists {
+            self.db.query_row(
+                "SELECT count(*), coalesce(sum(length(vector)), 0) FROM native_vectors_v1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?
         } else {
-            0
+            (0, 0)
         };
         ticket.check()?;
-        Ok(count)
+        Ok(storage)
     }
 
     pub fn search_library(

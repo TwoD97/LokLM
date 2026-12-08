@@ -1,0 +1,48 @@
+{
+  "binaryHash": "a98be099d5336387fb8675f0f91552a7d60db0eeabcc3d421b544e7cc88c1978",
+  "cancelPreservedCheckpointAndRestartResumed": true,
+  "perWorkspaceFailureAndRetry": true,
+  "vectorPayloadIncludesOldAndCurrentDimensions": true,
+  "requests": [
+    {
+      "target": "calibration",
+      "model": "scope-fixture-a"
+    },
+    {
+      "target": "first",
+      "model": "scope-fixture-a"
+    },
+    {
+      "target": "second",
+      "model": "scope-fixture-a"
+    },
+    {
+      "target": "calibration",
+      "model": "scope-fixture-a"
+    },
+    {
+      "target": "second",
+      "model": "scope-fixture-a"
+    },
+    {
+      "target": "calibration",
+      "model": "scope-fixture-b"
+    },
+    {
+      "target": "first",
+      "model": "scope-fixture-b"
+    },
+    {
+      "target": "second",
+      "model": "scope-fixture-b"
+    },
+    {
+      "target": "calibration",
+      "model": "scope-fixture-b"
+    },
+    {
+      "target": "second",
+      "model": "scope-fixture-b"
+    }
+  ]
+}

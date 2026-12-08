@@ -87,6 +87,7 @@ fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_origin
     assert_eq!(store.document_page(id, 0, None, &t).unwrap().total, 45);
 
     assert_eq!(store.stored_native_vectors(&t).unwrap(), 0);
+    assert_eq!(store.native_vector_storage(&t).unwrap(), (0, 0));
     store.initialize_native_index(&t).unwrap();
     let fingerprint = "b".repeat(64);
     let mut vector = vec![0.; EMBEDDING_DIM];
@@ -109,6 +110,7 @@ fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_origin
         )
         .unwrap();
     assert_eq!(store.stored_native_vectors(&t).unwrap(), 2);
+    assert_eq!(store.native_vector_storage(&t).unwrap(), (2, (2 * EMBEDDING_DIM * 4) as i64));
     store.remove_document(id, &t).unwrap();
     store.remove_document(id, &t).unwrap();
     assert!(store.source(anchor, &t).is_err());
