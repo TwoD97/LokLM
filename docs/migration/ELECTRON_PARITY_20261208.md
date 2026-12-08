@@ -53,6 +53,8 @@ The original v0.7.4 source build and an earlier local native CUDA binary ran seq
 
 The native harness selected CUDA0 in System settings and seeded only the on-demand generator path in its copy of the vault. Native telemetry recorded CUDA weight placement and the test observed complete user-facing outputs. Picker coverage and full GPU offload remain separate. The captures use the apps’ actual window sizes. [Electron Writing](evidence/electron-parity-20261208/electron-writing-real-model.png) [Native Writing](evidence/electron-parity-20261208/native-writing-real-model.png) [Native Translation](evidence/electron-parity-20261208/native-translation-real-model.png)
 
+A second sequential run used a CUDA build containing the endpoint and connected-root work, with 900×620 renderer captures. The same Writing and Translation results matched again. The native run passed its GPU admission check and used a private Windows desktop. Electron used the same pinned renderer and model in a hidden window. [Second receipt](evidence/electron-parity-20261208/paired-writing-translation-offscreen.json) [Matched Electron Writing](evidence/electron-parity-20261208/electron-writing-real-model-900.png) [Matched native Writing](evidence/electron-parity-20261208/native-writing-real-model-900.png)
+
 The original blank workspace form offers optional encryption for the vector store. Its metadata and document content remain encrypted either way. The Codebase type arises from connected-folder classification, with directory selection controls in Sync Folders. Native's optional vector-storage mode and automatic workspace type classification remain open.
 
 ## Library grouping and visual states

@@ -1,0 +1,188 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "modelSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "nativeExecutableSha256": "2f8e95bc805b0fe62745fa51fbab3ddf9d4438c323996cbfa9f814ebb3886daa",
+  "originalScratchEntrySha256": "0012593989ee03a15fab1336e4d545346e53f7e2c0d80b25d9c6a3b9d568a287",
+  "original": {
+    "samples": [
+      {
+        "free": 29007,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47176495104
+      },
+      {
+        "free": 29025,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47413915648
+      },
+      {
+        "free": 29044,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47439704064
+      }
+    ],
+    "initial": {
+      "language": "de",
+      "answerLanguage": "auto"
+    },
+    "source": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen."
+  },
+  "native": {
+    "samples": [
+      {
+        "free": 29503,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47408758784
+      },
+      {
+        "free": 29503,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47467667456
+      },
+      {
+        "free": 29503,
+        "util": 5,
+        "darner": false,
+        "availableRam": 47506825216
+      }
+    ],
+    "profileLanguage": "en",
+    "answerLanguage": "de",
+    "source": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "writing": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translation": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen.",
+    "modelLoad": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "selected": {
+      "backend": "cuda",
+      "registry_index": 0
+    },
+    "privateDesktop": [
+      {
+        "visible": false,
+        "class": "Touch Tooltip Window",
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "visible": true,
+        "class": "UAC_InputIndicatorOverlayWnd",
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "visible": true,
+        "class": "UAC Input Indicator",
+        "bounds": [
+          3792,
+          2112,
+          3792,
+          2112
+        ]
+      },
+      {
+        "visible": true,
+        "class": "Tauri Window",
+        "bounds": [
+          76,
+          76,
+          1898,
+          1332
+        ]
+      },
+      {
+        "visible": true,
+        "class": "Tao Thread Event Target",
+        "bounds": [
+          0,
+          0,
+          22,
+          22
+        ]
+      },
+      {
+        "visible": false,
+        "class": "CicLoaderWndClass",
+        "bounds": [
+          0,
+          0,
+          198,
+          56
+        ]
+      },
+      {
+        "visible": false,
+        "class": "CiceroUIWndFrame",
+        "bounds": [
+          200,
+          200,
+          400,
+          400
+        ]
+      },
+      {
+        "visible": false,
+        "class": "CiceroUIWndFrame",
+        "bounds": [
+          0,
+          0,
+          0,
+          30
+        ]
+      },
+      {
+        "visible": false,
+        "class": "MSCTFIME UI",
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "visible": false,
+        "class": "IME",
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "matchingWriting": true,
+  "matchingTranslation": true,
+  "viewport": [
+    900,
+    620
+  ],
+  "setup": "Saved on-demand generator path in the disposable native vault. Original translation used pinned preload IPC. Both renderer windows stayed off the interactive desktop."
+}
