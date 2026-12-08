@@ -148,6 +148,26 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   border-color: var(--accent);
 }
 
+.native-workspace-target {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.native-workspace-delete h2 {
+  margin-top: 0;
+}
+
+.native-workspace-delete p {
+  overflow-wrap: anywhere;
+}
+
+.native-workspace-delete .native-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
 .native-workspace-rename form {
   display: grid;
   gap: var(--desktop-gap);

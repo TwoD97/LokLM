@@ -1,0 +1,19 @@
+{
+  "nativeExecutableSha256": "0fadb73db96a3422a7dd7ea1326e599ecb711d85eb315e7f788582f37e18f928",
+  "electronSourceCommit": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "native": {
+    "cancelPreservedFiles": true,
+    "inactiveDefaultSaved": true,
+    "fallbackAfterActiveDelete": true,
+    "deletedDirectoryRemoved": true,
+    "restartPreservedSurvivingDocument": true
+  },
+  "electron": {
+    "cancelPreservedFiles": true,
+    "inactiveDefaultSaved": true,
+    "fallbackAfterActiveDelete": true,
+    "deletedDirectoryRemoved": true,
+    "restartPreservedSurvivingDocument": true
+  },
+  "vaultTestsPassed": 8
+}

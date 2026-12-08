@@ -141,9 +141,8 @@ impl Vault {
             .join(" ")
     }
     pub fn add_workspace(&mut self, name: &str) -> Result<u64> {
-        if name.trim().is_empty() || name.len() > 200 {
-            return Err(Error::Invalid("Workspace name".into()));
-        }
+        let name = Self::validated_workspace_name(name)?;
+        let deleted_id = self.body["manifest"]["nativeDeletedWorkspaceId"].as_u64().unwrap_or(0);
         let entries = self.body["manifest"]["workspaces"]
             .as_array_mut()
             .ok_or(Error::Authentication)?;
@@ -152,14 +151,25 @@ impl Vault {
             .filter_map(|e| e["id"].as_u64())
             .max()
             .unwrap_or(0)
+            .max(deleted_id)
             .checked_add(1)
             .ok_or(Error::Authentication)?;
         let key = Zeroizing::new(crypto::random::<32>());
-        entries.push(json!({"id":id,"name":name.trim(),"createdAt":now_ms()/1000,"encryptionLevel":"full","type":"library","dir":format!("ws-{id}"),"wrappedKey":crypto::wrap(&self.dek,key.as_ref())?,"vectorCount":0,"indexConfig":{"metric":"cosine","dims":1024,"numPartitions":1,"numSubVectors":0}}));
+        entries.push(json!({"id":id,"name":name,"createdAt":now_ms()/1000,"encryptionLevel":"full","type":"library","dir":format!("ws-{id}"),"wrappedKey":crypto::wrap(&self.dek,key.as_ref())?,"vectorCount":0,"indexConfig":{"metric":"cosine","dims":1024,"numPartitions":1,"numSubVectors":0}}));
         if self.body["manifest"]["defaultWorkspaceId"].is_null() {
             self.body["manifest"]["defaultWorkspaceId"] = json!(id);
         }
         Ok(id)
+    }
+
+    fn validated_workspace_name(name: &str) -> Result<&str> {
+        let name = name.trim();
+        if name.is_empty() || name.encode_utf16().count() > 128 {
+            return Err(Error::Invalid(
+                "Workspace name must contain 1–128 characters after trimming".into(),
+            ));
+        }
+        Ok(name)
     }
 
     pub fn rename_workspace(
@@ -169,12 +179,7 @@ impl Vault {
         path: &Path,
         ticket: &Ticket,
     ) -> Result<()> {
-        let name = name.trim();
-        if name.is_empty() || name.encode_utf16().count() > 128 {
-            return Err(Error::Invalid(
-                "Workspace name must contain 1–128 characters after trimming".into(),
-            ));
-        }
+        let name = Self::validated_workspace_name(name)?;
         ticket.check()?;
         let entries = self.body["manifest"]["workspaces"]
             .as_array_mut()
@@ -202,13 +207,43 @@ impl Vault {
         let entries = self.body["manifest"]["workspaces"].as_array()?;
         self.default_workspace()
             .filter(|id| entries.iter().any(|entry| entry["id"].as_u64() == Some(*id)))
-            .or_else(|| {
-                entries
-                    .iter()
-                    .min_by_key(|entry| std::cmp::Reverse(entry["createdAt"].as_u64().unwrap_or(0)))?
-                    .get("id")?
-                    .as_u64()
-            })
+            .or_else(|| self.newest_workspace())
+    }
+
+    pub fn newest_workspace(&self) -> Option<u64> {
+        self.body["manifest"]["workspaces"]
+            .as_array()?
+            .iter()
+            .min_by_key(|entry| std::cmp::Reverse(entry["createdAt"].as_u64().unwrap_or(0)))?
+            .get("id")?
+            .as_u64()
+    }
+
+    pub fn remove_workspace(
+        &mut self,
+        id: u64,
+        expected_name: &str,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let mut next = self.body["manifest"].clone();
+        let entries = next["workspaces"].as_array_mut().ok_or(Error::Authentication)?;
+        let index = entries.iter()
+            .position(|entry| entry["id"].as_u64() == Some(id) && entry["name"] == expected_name)
+            .ok_or_else(|| Error::Invalid("Workspace changed. Review it before deleting.".into()))?;
+        entries.remove(index);
+        if next["defaultWorkspaceId"].as_u64() == Some(id) {
+            next["defaultWorkspaceId"] = Value::Null;
+        }
+        let retired = next["nativeDeletedWorkspaceId"].as_u64().unwrap_or(0);
+        next["nativeDeletedWorkspaceId"] = json!(retired.max(id));
+        let previous = std::mem::replace(&mut self.body["manifest"], next);
+        if let Err(error) = self.persist(path) {
+            self.body["manifest"] = previous;
+            return Err(error);
+        }
+        Ok(())
     }
 
     pub fn set_default_workspace(

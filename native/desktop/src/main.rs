@@ -282,6 +282,10 @@ enum Request {
     SetDefaultWorkspace {
         id: Option<u64>,
     },
+    DeleteWorkspace {
+        id: u64,
+        expected_name: String,
+    },
     RefreshWorkspace {
         workspace: u64,
     },
@@ -767,7 +771,12 @@ impl Runtime {
         json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
     }
     fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
-        let Some(id) = live.vault.as_ref().and_then(Vault::startup_workspace) else {
+        let id = live.vault.as_ref().and_then(Vault::startup_workspace);
+        self.open_workspace_or_status(live, id)
+    }
+
+    fn open_workspace_or_status(&self, live: &mut Live, id: Option<u64>) -> Result<Value> {
+        let Some(id) = id else {
             return Ok(json!({"status":self.status(live)}));
         };
         let ticket = self.sessions.ticket()?;
@@ -781,6 +790,70 @@ impl Runtime {
                 Ok(json!({"status":self.status(live),"workspaceError":error.to_string()}))
             }
         }
+    }
+
+    fn removable_workspace_path(&self, dir: &str) -> Result<Option<std::path::PathBuf>> {
+        let account = self.root.canonicalize()?;
+        let container = account.join("workspaces");
+        let workspace = container.join(dir);
+        for path in [&container, &workspace] {
+            let metadata = match std::fs::symlink_metadata(path) {
+                Ok(metadata) => metadata,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                Err(error) => return Err(error.into()),
+            };
+            if !metadata.is_dir() || metadata.file_type().is_symlink() || path.canonicalize()? != *path {
+                return Err(Error::Invalid("Workspace storage is redirected".into()));
+            }
+        }
+        Ok(Some(workspace))
+    }
+
+    fn delete_workspace(&self, live: &mut Live, id: u64, name: &str, ticket: &Ticket) -> Result<Value> {
+        let vault = live.vault.as_ref().ok_or(Error::Revoked)?;
+        let (dir, _) = vault.workspace_key(id)?;
+        let entries = vault.body["manifest"]["workspaces"].as_array().ok_or(Error::Authentication)?;
+        if !entries.iter().any(|entry| entry["id"].as_u64() == Some(id) && entry["name"] == name) {
+            return Err(Error::Invalid("Workspace changed. Review it before deleting.".into()));
+        }
+        if entries.iter().any(|entry| entry["id"].as_u64() != Some(id)
+            && entry["dir"].as_str().is_some_and(|other| other.eq_ignore_ascii_case(&dir))) {
+            return Err(Error::Invalid("Workspace storage is shared".into()));
+        }
+        self.removable_workspace_path(&dir)?;
+        let active = live.workspace == Some(id);
+        if active {
+            live.retire_gpu()?;
+        }
+        live.vault.as_mut().ok_or(Error::Revoked)?
+            .remove_workspace(id, name, &self.root.join("loklm.vault"), ticket)?;
+        if active {
+            quiz::retire(self);
+            live.store = None;
+            live.workspace = None;
+            live.sync_fingerprint = None;
+            live.conversation = None;
+        }
+        // The manifest change is durable before removing files. A cleanup error
+        // must never leave a referenced workspace with partially removed data.
+        let cleanup = self.removable_workspace_path(&dir).and_then(|path| {
+            if let Some(path) = path {
+                std::fs::remove_dir_all(path)?;
+            }
+            Ok(())
+        });
+        let mut response = if active {
+            let fallback = live.vault.as_ref().and_then(Vault::newest_workspace);
+            self.open_workspace_or_status(live, fallback)?
+        } else {
+            json!({"status":self.status(live)})
+        };
+        response["message"] = json!(if cleanup.is_ok() {
+            "Workspace deleted."
+        } else {
+            "Workspace removed from the vault. Its storage directory could not be fully removed."
+        });
+        Ok(response)
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -1200,7 +1273,6 @@ impl Runtime {
                             self.workspace_view(&live, &ticket)
                         }
                         Request::RenameWorkspace { id, name } => {
-                            Self::require_workspace(&live, id)?;
                             live.vault.as_mut().ok_or(Error::Revoked)?
                                 .rename_workspace(id, &name, &self.root.join("loklm.vault"), &ticket)?;
                             Ok(json!({"status":self.status(&live),"message":"Workspace name saved."}))
@@ -1209,6 +1281,9 @@ impl Runtime {
                             live.vault.as_mut().ok_or(Error::Revoked)?
                                 .set_default_workspace(id, &self.root.join("loklm.vault"), &ticket)?;
                             Ok(json!({"status":self.status(&live),"message":"Default workspace updated."}))
+                        }
+                        Request::DeleteWorkspace { id, expected_name } => {
+                            self.delete_workspace(&mut live, id, &expected_name, &ticket)
                         }
                         Request::RefreshWorkspace { workspace } => {
                             Self::require_workspace(&live, workspace)?;

@@ -6,6 +6,33 @@ use loklm_core::{
 use serde_json::json;
 
 #[test]
+fn workspace_removal_clears_its_default_and_never_reuses_its_id() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-fixture-47!";
+    let phrase = Vault::new_recovery_phrase();
+    let mut vault = Vault::create("Synthetic", password, phrase.as_bytes()).unwrap();
+    let retained = vault.add_workspace("Keep").unwrap();
+    let removed = vault.add_workspace("Remove").unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    vault.set_default_workspace(Some(removed), &path, &ticket).unwrap();
+    let before = vault.body.clone();
+
+    assert!(vault.remove_workspace(removed, "Old name", &path, &ticket).is_err());
+    assert!(vault.remove_workspace(removed, "Remove", &path.join("bad"), &ticket).is_err());
+    assert_eq!(vault.body, before);
+    vault.remove_workspace(removed, "Remove", &path, &ticket).unwrap();
+    let mut reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.default_workspace(), None);
+    assert_eq!(reopened.startup_workspace(), Some(retained));
+    assert!(reopened.workspace_key(removed).is_err());
+    assert_eq!(reopened.body["manifest"]["workspaces"][0], before["manifest"]["workspaces"][0]);
+    assert!(reopened.add_workspace("Next").unwrap() > removed);
+}
+
+#[test]
 fn default_workspace_persists_and_falls_back_to_newest_when_cleared() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("loklm.vault");
