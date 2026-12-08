@@ -88,3 +88,9 @@ Native now uses ordinary streaming for Ollama Chat, including standalone Library
 Both apps used the same encrypted Berlin fixture and local Qwen GGUF on the private Windows desktop. The checked answer matched after normalizing the citation label. Both generated a ready single-question German Quiz deck with the same source chunk. The question and distractor wording differed while both decks tested the city named as the capital. The native run used the previously verified CUDA comparison binary. The compact playback runs reopened those generated decks and both scored one correct answer. [Real model and deck receipt](evidence/electron-parity-20261208/checked-quiz-real-pair.json)
 
 The optional plaintext Lance choice remains specific to the original storage architecture. Native displays measured logical vector payload inside SQLCipher. Original Lance encryption copies and estimated decrypt-on-open time therefore still require separate parity work.
+
+## Isolated visual and provider failure states
+
+At 760 × 520, both apps showed the saved German deck, blocked incomplete Test submission, accepted the selected option and scored the attempt. Native hides pagination when the deck list or history fits on one page. A separate native run captured a held generation, cancellation, a malformed provider response and a successful retry. The cancelled HTTP request closed without publishing a partial question. Replacing an Ollama bearer token on the same endpoint now scopes the vector index to the newly verified credentials even when the model name and dimensions match. [Recovery and credential-scope receipt](evidence/electron-parity-20261208/credential-scope-and-quiz-recovery.json)
+
+The original creation form allows plaintext vectors for new workspaces and reports zero decrypt-on-open time for the disposable workspace created with that choice. That workspace contained no stored vectors, so this run does not establish a measured plaintext vector-store size.

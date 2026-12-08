@@ -16,6 +16,7 @@ const CALIBRATION_TEXT: &str = "LokLM embedding dimension check";
 pub struct OllamaEmbedder {
     http: OllamaHttp,
     model: String,
+    auth_scope: Option<[u8; 32]>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +34,8 @@ impl OllamaEmbedder {
         Ok(Self {
             http,
             model: model.to_owned(),
+            auth_scope: settings.bearer_token.as_deref()
+                .map(|token| Sha256::digest(token.as_bytes()).into()),
         })
     }
     pub fn calibrate(&self, ticket: &Ticket) -> Result<usize> {
@@ -110,12 +113,18 @@ impl<'a> Embedder<'a> {
             Self::Ollama {
                 provider,
                 dimensions,
-            } => Ok(hex::encode(Sha256::digest(serde_json::to_vec(&json!([
-                "ollama-embed-v1",
-                provider.http.endpoint("embed")?.as_str(),
-                provider.model,
-                dimensions
-            ]))?))),
+            } => {
+                let mut identity = vec![
+                    json!("ollama-embed-v1"),
+                    json!(provider.http.endpoint("embed")?.as_str()),
+                    json!(provider.model),
+                    json!(dimensions),
+                ];
+                if let Some(auth_scope) = provider.auth_scope {
+                    identity.push(json!(hex::encode(auth_scope)));
+                }
+                Ok(hex::encode(Sha256::digest(serde_json::to_vec(&identity)?)))
+            }
         }
     }
 

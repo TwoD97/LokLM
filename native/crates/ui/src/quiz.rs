@@ -618,8 +618,12 @@ fn List(e: Editor) -> impl IntoView {
     view! {<section class="quiz-list"><header class="quiz-list__header"><h2>{move||e.t("quiz.list.heading")}</h2><button class="quiz-btn quiz-btn--primary" disabled=move||e.waiting.get()||e.generating.get()||!e.job.get().is_null()||e.workspace()==0 on:click=move|_|{e.change("create");e.estimate();}>{move||e.t("quiz.list.newQuiz")}</button></header>
         <Show when=move||rows(&e.decks.get()["items"]).is_empty()&&!e.loading.get()><p class="quiz-list__empty">{move||e.t("quiz.list.empty")}</p></Show>
         <ul class="quiz-list__items">{move||rows(&e.decks.get()["items"]).into_iter().map(|deck|view!{<DeckCard e=e deck=deck/>}).collect_view()}</ul>
-        <button class="quiz-btn" disabled=move||e.loading.get()||number(&e.decks.get(),"offset")==0 on:click=move|_|e.load((number(&e.decks.get_untracked(),"offset") as usize).saturating_sub(50))>{move||e.t("common.back")}</button>
-        <button class="quiz-btn" disabled={move||e.loading.get()||number(&e.decks.get(),"offset")+50>=number(&e.decks.get(),"total")} on:click=move|_|e.load(number(&e.decks.get_untracked(),"offset") as usize+50)>{move||e.t("common.next")}</button>
+        <Show when={move||number(&e.decks.get(),"offset")>0||number(&e.decks.get(),"total")>50}>
+            <div class="toolbar">
+                <button class="quiz-btn" disabled=move||e.loading.get()||number(&e.decks.get(),"offset")==0 on:click=move|_|e.load((number(&e.decks.get_untracked(),"offset") as usize).saturating_sub(50))>{move||e.t("common.back")}</button>
+                <button class="quiz-btn" disabled={move||e.loading.get()||number(&e.decks.get(),"offset")+50>=number(&e.decks.get(),"total")} on:click=move|_|e.load(number(&e.decks.get_untracked(),"offset") as usize+50)>{move||e.t("common.next")}</button>
+            </div>
+        </Show>
     </section>}
 }
 #[component]
@@ -681,7 +685,12 @@ fn Explanation(e: Editor, question: Value) -> impl IntoView {
 fn History(e: Editor, total: usize) -> impl IntoView {
     view! {<div class="quiz-card__history-wrap"><Show when=move||e.history.get().is_null()><p class="quiz-history__empty">{move||e.t("quiz.history.loading")}</p></Show><Show when=move||!e.history.get().is_null()&&rows(&e.history.get()["items"]).is_empty()><p class="quiz-history__empty">{move||e.t("quiz.history.empty")}</p></Show>
         <ol class="quiz-history">{move||rows(&e.history.get()["items"]).into_iter().map(|a|{let score=number(&a,"score");view!{<li class=format!("quiz-history__row quiz-history__row--{}",quiz_order::score_tone(percent(score,total)))><span class="quiz-history__date">{date(number(&a,"finishedAt"))}</span><span class="quiz-history__score">{format!("{score}/{total}")}</span><span class="quiz-history__pct">{format!("{}%",percent(score,total))}</span><span class="quiz-history__duration">{quiz_order::duration(number(&a,"startedAt"),a["finishedAt"].as_i64())}</span></li>}}).collect_view()}</ol>
-        <button class="quiz-btn" disabled=move||number(&e.history.get(),"offset")==0 on:click=move|_|e.history(e.history_deck.get_untracked(),(number(&e.history.get_untracked(),"offset") as usize).saturating_sub(50))>{move||e.t("common.back")}</button><button class="quiz-btn" disabled={move||number(&e.history.get(),"offset")+50>=number(&e.history.get(),"total")} on:click=move|_|e.history(e.history_deck.get_untracked(),number(&e.history.get_untracked(),"offset") as usize+50)>{move||e.t("common.next")}</button>
+        <Show when={move||number(&e.history.get(),"offset")>0||number(&e.history.get(),"total")>50}>
+            <div class="toolbar">
+                <button class="quiz-btn" disabled=move||number(&e.history.get(),"offset")==0 on:click=move|_|e.history(e.history_deck.get_untracked(),(number(&e.history.get_untracked(),"offset") as usize).saturating_sub(50))>{move||e.t("common.back")}</button>
+                <button class="quiz-btn" disabled={move||number(&e.history.get(),"offset")+50>=number(&e.history.get(),"total")} on:click=move|_|e.history(e.history_deck.get_untracked(),number(&e.history.get_untracked(),"offset") as usize+50)>{move||e.t("common.next")}</button>
+            </div>
+        </Show>
     </div>}
 }
 fn date(seconds: i64) -> String {
