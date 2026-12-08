@@ -194,6 +194,44 @@ impl Vault {
         Ok(())
     }
 
+    pub fn default_workspace(&self) -> Option<u64> {
+        self.body["manifest"]["defaultWorkspaceId"].as_u64()
+    }
+
+    pub fn startup_workspace(&self) -> Option<u64> {
+        let entries = self.body["manifest"]["workspaces"].as_array()?;
+        self.default_workspace()
+            .filter(|id| entries.iter().any(|entry| entry["id"].as_u64() == Some(*id)))
+            .or_else(|| {
+                entries
+                    .iter()
+                    .min_by_key(|entry| std::cmp::Reverse(entry["createdAt"].as_u64().unwrap_or(0)))?
+                    .get("id")?
+                    .as_u64()
+            })
+    }
+
+    pub fn set_default_workspace(
+        &mut self,
+        id: Option<u64>,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        if let Some(id) = id {
+            self.workspace_key(id)?;
+        }
+        if id == self.default_workspace() {
+            return Ok(());
+        }
+        let previous = std::mem::replace(&mut self.body["manifest"]["defaultWorkspaceId"], json!(id));
+        if let Err(error) = self.persist(path) {
+            self.body["manifest"]["defaultWorkspaceId"] = previous;
+            return Err(error);
+        }
+        Ok(())
+    }
+
     pub fn open(path: &Path, password: &[u8]) -> Result<Self> {
         let primary = read_limited(path).and_then(|b| Self::decode(&b, password, false));
         match primary {

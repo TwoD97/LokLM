@@ -122,6 +122,7 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   flex: 0 0 auto;
   max-height: 44%;
   display: grid;
+  grid-auto-rows: max-content;
   align-content: start;
   gap: var(--desktop-gap);
   padding: var(--desktop-group-gap);
@@ -134,10 +135,17 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
 }
 
 .native-workspace-rename button,
+.native-default-workspace,
 .native-new-workspace button {
   width: 100%;
   min-height: var(--desktop-control-height);
   overflow-wrap: anywhere;
+}
+
+.native-default-workspace[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .native-workspace-rename form {

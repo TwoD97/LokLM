@@ -1,0 +1,32 @@
+{
+  "nativeExecutableSha256": "c7ef92d1dbbdca6708b7ad5650b00579f2770bde3fc697ed826aa3af221630ac",
+  "nativeVaultLifecycleTests": 7,
+  "electron": {
+    "source": "ebc657e46a8730043397977290cb38bdb69bf46c",
+    "screenshots": "electron-default-workspace.png",
+    "screenshotSha256": "14ef798b41e548132bdcbe18f5bb0e8cd68cb5821c44eb89cc40bd354ea3342f",
+    "results": {
+      "defaultWorkspaceRestartVerified": true,
+      "clearDefaultFallbackVerified": true
+    },
+    "location": "C:/loklm-acceptance-20261208/default-electron-r7"
+  },
+  "native": {
+    "screenshots": "native-default-workspace.png",
+    "screenshotSha256": "8a0a87a12c1c8e2c722f5a3c2049f726751a8da347d2d699353c2f95202cee9f",
+    "results": {
+      "defaultWorkspaceRestartVerified": true,
+      "defaultWorkspaceFailureAllowsManualSelection": true,
+      "clearDefaultFallbackVerified": true,
+      "pageErrors": []
+    },
+    "location": "C:/loklm-acceptance-20261208/default-native-reflow"
+  },
+  "todoPersistedFieldsMatch": true,
+  "compactLayout": {
+    "screenshot": "native-default-compact.png",
+    "screenshotSha256": "ee8cc0bfb227144830f514a981af64da6f5bc960b85a9e952a428c54bdf4bedd",
+    "labelFitsButton": true,
+    "report": "C:/loklm-acceptance-20261208/layout-native-reflow/receipt.json"
+  }
+}

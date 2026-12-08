@@ -575,6 +575,9 @@ impl Ui {
                     if let Some(message) = value["message"].as_str() {
                         self.message.set(message.into());
                     }
+                    if let Some(error) = value["workspaceError"].as_str() {
+                        self.error.set(format!("Could not open the startup workspace: {error}"));
+                    }
                 }
             }
         });

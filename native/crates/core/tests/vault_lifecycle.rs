@@ -6,6 +6,44 @@ use loklm_core::{
 use serde_json::json;
 
 #[test]
+fn default_workspace_persists_and_falls_back_to_newest_when_cleared() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-fixture-47!";
+    let phrase = Vault::new_recovery_phrase();
+    let mut vault = Vault::create("Synthetic", password, phrase.as_bytes()).unwrap();
+    assert_eq!(vault.startup_workspace(), None);
+    let first = vault.add_workspace("First").unwrap();
+    let second = vault.add_workspace("Second").unwrap();
+    vault.body["manifest"]["workspaces"][0]["createdAt"] = json!(1);
+    vault.persist(&path).unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+
+    assert_eq!(vault.startup_workspace(), Some(first));
+    assert!(
+        vault
+            .set_default_workspace(Some(second + 1), &path, &ticket)
+            .is_err()
+    );
+    assert!(
+        vault
+            .set_default_workspace(Some(second), &path.join("bad"), &ticket)
+            .is_err()
+    );
+    assert_eq!(vault.default_workspace(), Some(first));
+
+    vault.set_default_workspace(Some(second), &path, &ticket).unwrap();
+    let mut reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.startup_workspace(), Some(second));
+    reopened.set_default_workspace(None, &path, &ticket).unwrap();
+    let reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.default_workspace(), None);
+    assert_eq!(reopened.startup_workspace(), Some(second));
+}
+
+#[test]
 fn workspace_rename_changes_only_the_name_and_survives_reopen() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("loklm.vault");

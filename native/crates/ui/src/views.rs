@@ -122,6 +122,21 @@ fn WorkspaceRename(ui: Ui, id: u64) -> impl IntoView {
 }
 
 #[component]
+fn DefaultWorkspace(ui: Ui, id: u64) -> impl IntoView {
+    let active = move || ui.status.get()["defaultWorkspaceId"].as_u64() == Some(id);
+    view! {
+        <button class="native-default-workspace" disabled=move||ui.busy.get()
+            aria-pressed=move||active().to_string()
+            on:click=move|_|{
+                let next=(ui.status.get_untracked()["defaultWorkspaceId"].as_u64()!=Some(id)).then_some(id);
+                ui.run(json!({"action":"set_default_workspace","id":next}));
+            }>
+            {move||if translation::language(ui)=="de"{"Beim Entsperren öffnen"}else{"Open on unlock"}}
+        </button>
+    }
+}
+
+#[component]
 pub fn Desktop(ui: Ui) -> impl IntoView {
     let initial = ui.status.get_untracked();
     let preferences = &initial["settings"];
@@ -175,7 +190,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                     <div class="sidebar__section-label">"Workspaces"</div>
                     <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
                     <For each=move||if tab.get()=="Library"{ui.status.get()["workspace"].as_u64()}else{None}
-                        key=|id|*id children=move|id|view!{<WorkspaceRename ui=ui id=id/>}/>
+                        key=|id|*id children=move|id|view!{<WorkspaceRename ui=ui id=id/><DefaultWorkspace ui=ui id=id/>}/>
                     <details class="native-new-workspace"><summary>"New workspace"</summary><input aria-label="New workspace name" prop:value=move||workspace_name.get() on:input=move|e|workspace_name.set(event_target_value(&e))/><button disabled=move||ui.busy.get() on:click=move|_|{ui.run(json!({"action":"create_workspace","name":workspace_name.get_untracked()}));workspace_name.set(String::new());}>"Create workspace"</button></details>
                 </div></Show>
             </aside>

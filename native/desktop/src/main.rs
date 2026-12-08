@@ -279,6 +279,9 @@ enum Request {
         id: u64,
         name: String,
     },
+    SetDefaultWorkspace {
+        id: Option<u64>,
+    },
     RefreshWorkspace {
         workspace: u64,
     },
@@ -760,7 +763,24 @@ impl Runtime {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+        let default_workspace = live.vault.as_ref().and_then(Vault::default_workspace);
+        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+    }
+    fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
+        let Some(id) = live.vault.as_ref().and_then(Vault::startup_workspace) else {
+            return Ok(json!({"status":self.status(live)}));
+        };
+        let ticket = self.sessions.ticket()?;
+        match self
+            .open_workspace(live, id, &ticket)
+            .and_then(|()| self.workspace_view(live, &ticket))
+        {
+            Ok(view) => Ok(view),
+            Err(error) => {
+                ticket.check()?;
+                Ok(json!({"status":self.status(live),"workspaceError":error.to_string()}))
+            }
+        }
     }
     fn prepare_workspace(&self, live: &Live, id: u64, ticket: &Ticket) -> Result<Store> {
         ticket.check()?;
@@ -1008,7 +1028,7 @@ impl Runtime {
                 live.vault = Some(vault);
                 live.failures.clear();
                 live.last_activity = Instant::now();
-                Ok(json!({"status":self.status(&live)}))
+                self.open_startup_workspace(&mut live)
             }
             Request::Recover { phrase, password } => {
                 let phrase = Zeroizing::new(phrase);
@@ -1044,7 +1064,9 @@ impl Runtime {
                 live.vault = Some(vault);
                 live.failures.clear();
                 live.last_activity = Instant::now();
-                Ok(json!({"status":self.status(&live),"recovery":recovery.as_str()}))
+                let mut value = self.open_startup_workspace(&mut live)?;
+                value["recovery"] = json!(recovery.as_str());
+                Ok(value)
             }
             request => {
                 let ticket = self.sessions.ticket()?;
@@ -1182,6 +1204,11 @@ impl Runtime {
                             live.vault.as_mut().ok_or(Error::Revoked)?
                                 .rename_workspace(id, &name, &self.root.join("loklm.vault"), &ticket)?;
                             Ok(json!({"status":self.status(&live),"message":"Workspace name saved."}))
+                        }
+                        Request::SetDefaultWorkspace { id } => {
+                            live.vault.as_mut().ok_or(Error::Revoked)?
+                                .set_default_workspace(id, &self.root.join("loklm.vault"), &ticket)?;
+                            Ok(json!({"status":self.status(&live),"message":"Default workspace updated."}))
                         }
                         Request::RefreshWorkspace { workspace } => {
                             Self::require_workspace(&live, workspace)?;

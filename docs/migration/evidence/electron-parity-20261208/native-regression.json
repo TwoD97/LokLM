@@ -1,0 +1,55 @@
+{
+  "sha256": "c7ef92d1dbbdca6708b7ad5650b00579f2770bde3fc697ed826aa3af221630ac",
+  "phases": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "errors": [],
+  "external": [],
+  "pickerReceipts": [
+    {
+      "pid": 31560,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\loklm-acceptance-20261208\\native-integrated-reflow\\original\\loklm.vault",
+      "dialog": 986460,
+      "filename_control": 2297280,
+      "open_control": 4720014,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31560,
+      "title": "Select the original LokLM vault",
+      "selected_path": "C:\\loklm-acceptance-20261208\\native-integrated-reflow\\original\\loklm.vault",
+      "dialog": 658768,
+      "filename_control": 14222966,
+      "open_control": 1509304,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31560,
+      "title": "Import document",
+      "selected_path": "C:\\loklm-acceptance-20261208\\native-integrated-reflow\\integrated-fixture.md",
+      "dialog": 1051336,
+      "filename_control": 20581038,
+      "open_control": 920870,
+      "method": "Win32 owned controls"
+    },
+    {
+      "pid": 31560,
+      "title": "Replace document source",
+      "selected_path": "C:\\loklm-acceptance-20261208\\native-integrated-reflow\\replacement-fixture.md",
+      "dialog": 1508914,
+      "filename_control": 4392524,
+      "open_control": 1772048,
+      "method": "Win32 owned controls"
+    }
+  ],
+  "modelReceipts": {}
+}
