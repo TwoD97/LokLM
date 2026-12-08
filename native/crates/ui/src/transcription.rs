@@ -137,6 +137,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
             capture.set_value(None);
         }
         recording.set(false);
+        ui.speech_active.set(false);
+        ui.speech_cancelled.set(false);
         pending.set(false);
         progress.set(Value::Null);
         result.set(Value::Null);
@@ -152,6 +154,8 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
         }
         let epoch = ui.generation.get_untracked();
         ui.busy.set(true);
+        ui.speech_active.set(true);
+        ui.speech_cancelled.set(false);
         pending.set(true);
         progress.set(Value::Null);
         result.set(Value::Null);
@@ -172,8 +176,12 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                 json!({"action":"transcribe_audio","options":options,"multiple":multiple,"recording":recording}),
                 move |value| {
                     if current()
-                        && let Ok(value) = serde_wasm_bindgen::from_value(value)
+                        && !ui.speech_cancelled.get_untracked()
+                        && let Ok(value) = serde_wasm_bindgen::from_value::<Value>(value)
                     {
+                        if value["transcript"].is_object() {
+                            result.set(value["transcript"].clone());
+                        }
                         progress.set(value);
                     }
                 },
@@ -183,7 +191,11 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                 return;
             }
             ui.busy.set(false);
+            ui.speech_active.set(false);
             pending.set(false);
+            if ui.speech_cancelled.get_untracked() {
+                return;
+            }
             match response {
                 Ok(value) if value["queue"].is_array() => {
                     let entries = value["queue"].as_array().cloned().unwrap_or_default();
@@ -319,6 +331,14 @@ pub fn Transcription(ui: Ui) -> impl IntoView {
                             (true,_)=>"Audiodatei auswählen…".into(),
                             (false,_)=>"Choose an audio file…".into(),
                         }
+                    }}</p>
+                </Show>
+                <Show when=move||!pending.get()&&ui.speech_cancelled.get()>
+                    <p role="status">{move||match (german(),result.get().is_null()){
+                        (true,false)=>"Transkription abgebrochen. Bereits erkannte Abschnitte bleiben erhalten.",
+                        (false,false)=>"Transcription cancelled. Previously recognized segments are retained.",
+                        (true,true)=>"Transkription abgebrochen.",
+                        (false,true)=>"Transcription cancelled.",
                     }}</p>
                 </Show>
                 <Show when=move||queue.with(|items|!items.is_empty())>

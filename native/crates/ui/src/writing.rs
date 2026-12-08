@@ -180,7 +180,9 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
                     let value=result.get();let lang=language();
                     let mode_label=MODES.iter().find(|key|Some(**key)==value["mode"].as_str()).map(|key|text(lang,mode_key(key))).unwrap_or("");
                     let detected=text(lang,if value["detected"]=="de"{"writing.langDe"}else{"writing.langEn"});
-                    meta(lang,mode_label,detected,elapsed.get())
+                    let mut details=meta(lang,mode_label,detected,elapsed.get());
+                    if let Some(provider)=utility_provider(&value["provider"],lang=="de"){details.push_str(" · ");details.push_str(provider);}
+                    details
                 }}</div></Show>
             </div></div>
         </section>

@@ -1418,15 +1418,15 @@ impl Store {
                 "Invalid parsed source or chunk budget".into(),
             ));
         }
-        let existing: Option<(i64, Option<String>)> = self
+        let existing: Option<(i64, Option<String>, bool)> = self
             .db
             .query_row(
-                "SELECT id,content_hash FROM documents WHERE source_path=?1",
+                "SELECT id,content_hash,status='failed' AND NOT EXISTS (SELECT 1 FROM chunks WHERE document_id=documents.id) FROM documents WHERE source_path=?1",
                 [path],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
             )
             .optional()?;
-        if let Some((id, old_hash)) = existing {
+        if let Some((id, ref old_hash, false)) = existing {
             if old_hash.as_deref() == Some(hash) {
                 return Ok(id);
             }
@@ -1435,8 +1435,13 @@ impl Store {
         let tx = self.db.transaction()?;
         tx.execute_batch(PROVENANCE_SCHEMA)?;
         validate_provenance_schema(&tx)?;
-        tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash) VALUES(?1,?2,?3,?4,'ready',?5,?6)", params![title,path,mime_type,byte_size as i64,chunks.len() as i64,hash])?;
-        let id = tx.last_insert_rowid();
+        let id = if let Some((id, _, true)) = existing {
+            tx.execute("UPDATE documents SET mime_type=?1,byte_size=?2,status='ready',chunk_count=?3,content_hash=?4 WHERE id=?5", params![mime_type,byte_size as i64,chunks.len() as i64,hash,id])?;
+            id
+        } else {
+            tx.execute("INSERT INTO documents(title,source_path,mime_type,byte_size,status,chunk_count,content_hash) VALUES(?1,?2,?3,?4,'ready',?5,?6)", params![title,path,mime_type,byte_size as i64,chunks.len() as i64,hash])?;
+            tx.last_insert_rowid()
+        };
         for c in chunks {
             ticket.check()?;
             tx.execute("INSERT INTO chunks(document_id,ordinal,text,token_count,page_from,page_to,heading_path,embedder_identity) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)", params![id,c.ordinal,c.text,(c.pre_storage_utf16.len() as f64 / 3.5).ceil() as i64,c.page_from,c.page_to,c.heading_path.as_ref().map(serde_json::to_string).transpose()?,FRESH_IDENTITY])?;
@@ -1452,6 +1457,21 @@ impl Store {
         tx.commit()?;
         ticket.check()?;
         Ok(id)
+    }
+    pub fn record_failed_import(
+        &mut self,
+        path: &str,
+        title: &str,
+        mime_type: Option<&str>,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        self.db.execute(
+            "INSERT INTO documents(title,source_path,mime_type,status,chunk_count)
+             SELECT ?1,?2,?3,'failed',0 WHERE NOT EXISTS (SELECT 1 FROM documents WHERE source_path=?2)",
+            params![title,path,mime_type],
+        )?;
+        ticket.check()
     }
     pub fn search(&self, query: &str, limit: usize, ticket: &Ticket) -> Result<Vec<SourceHit>> {
         self.search_scoped(query, limit, &[], ticket)

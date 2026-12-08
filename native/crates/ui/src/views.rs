@@ -319,7 +319,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <main class="app-shell__main">
                 <Show when=move||!ui.recovery.get().is_empty()><section class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></section></Show>
                 <div class="native-feedback" hidden=move||ui.error.get().is_empty()&&ui.message.get().is_empty()&&!ui.busy.get()><Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show><span role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</span><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show></div>
-                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui show_workspace_form=show_workspace_form/></div>
+                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui show_workspace_form=show_workspace_form active=Signal::derive(move||tab.get()=="Library")/></div>
                 <div class="native-view" hidden=move||tab.get()!="Chat"><Chat ui=ui/></div>
                 <div class="native-view" hidden=move||tab.get()!="Notes"><notes::Notes ui=ui active=Signal::derive(move||tab.get()=="Notes")/></div>
                 <div class="native-view" hidden=move||tab.get()!="Todos"><tasks::Tasks ui=ui active=Signal::derive(move||tab.get()=="Todos")/></div>
@@ -423,7 +423,7 @@ fn DocumentActions(
 }
 
 #[component]
-fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
+fn Library(ui: Ui, show_workspace_form: Callback<()>, active: Signal<bool>) -> impl IntoView {
     let query = RwSignal::new(String::new());
     let submitted = RwSignal::new(String::new());
     let summary_document = RwSignal::new(None::<(i64, String)>);
@@ -436,6 +436,42 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
     let tree_expansion = RwSignal::new(std::collections::BTreeMap::<String, bool>::new());
     let german = move || translation::language(ui) == "de";
     let workspace = Memo::new(move |_| ui.status.get()["workspace"].as_u64());
+    let dragging = RwSignal::new(false);
+    let accepts_drop = move || active.get_untracked()
+        && !ui.busy.get_untracked()
+        && workspace.get_untracked().is_some();
+    Effect::new(move |_| {
+        let _ = (active.get(), workspace.get());
+        dragging.set(false);
+    });
+    if let Some(window) = web_sys::window() {
+        let events = ["loklm-library-drag-enter", "loklm-library-drag-leave", "loklm-library-drag-drop"];
+        let listener = Closure::<dyn FnMut(web_sys::Event)>::new(move |event: web_sys::Event| {
+            match event.type_().as_str() {
+                "loklm-library-drag-enter" => dragging.set(accepts_drop()),
+                "loklm-library-drag-drop" => {
+                    let was_dragging = dragging.get_untracked();
+                    dragging.set(false);
+                    if was_dragging && accepts_drop() {
+                        ui.run(json!({"action":"import_dropped","workspace":ui.workspace()}));
+                    }
+                }
+                _ => dragging.set(false),
+            }
+        });
+        for event in events {
+            let _ = window.add_event_listener_with_callback(event, listener.as_ref().unchecked_ref());
+        }
+        let listener = StoredValue::new_local((window, listener));
+        on_cleanup(move || listener.with_value(|(window, listener)| {
+            for event in events {
+                let _ = window.remove_event_listener_with_callback(event, listener.as_ref().unchecked_ref());
+            }
+        }));
+    }
+    let failed = Memo::new(move |_| ui.docs.with(|docs|
+        docs.iter().filter(|doc| doc["status"]=="failed" && doc["chunk_count"]==0).count()
+    ));
     let codebase = move || {
         let status = ui.status.get();
         status["workspaces"].as_array().into_iter().flatten()
@@ -495,12 +531,28 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
         documents
     };
     view! {<section class="library">
+        <Show when=move||dragging.get()><div class="native-library-drop" aria-hidden="true">
+            {move||if german(){"Dokumente zum Importieren ablegen"}else{"Drop documents to import"}}
+        </div></Show>
         <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or(if german(){"Bibliothek"}else{"Library"}).to_string()}}</h1><p class="muted">{move||match (german(),codebase()){
             (true,true)=>"Codebasis-Arbeitsbereich",
             (false,true)=>"Codebase workspace",
             (true,false)=>"Deine Dokumente bleiben privat auf diesem Gerät.",
             (false,false)=>"Your documents, stored privately on this device.",
         }}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokument importieren"}else{"Import document"}}</button></header>
+        <Show when=move||failed.get()!=0>
+            <div class="native-library-failed" role="status">
+                <span>{move||match (german(),failed.get()) {
+                    (true,1)=>"1 Dokument konnte nicht indexiert werden".into(),
+                    (false,1)=>"1 document could not be indexed".into(),
+                    (true,count)=>format!("{count} Dokumente konnten nicht indexiert werden"),
+                    (false,count)=>format!("{count} documents could not be indexed"),
+                }}</span>
+                <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"retry_failed_imports","workspace":ui.workspace()}))>
+                    {move||if german(){"Alle wiederholen"}else{"Retry all"}}
+                </button>
+            </div>
+        </Show>
         <form class="native-search" on:submit=move|e|{
             e.prevent_default();
             let text=query.get_untracked().trim().to_owned();

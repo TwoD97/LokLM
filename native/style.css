@@ -201,6 +201,37 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
 .native-view > .library {
   padding: var(--desktop-inset);
   scroll-padding: var(--desktop-group-gap);
+  position: relative;
+  min-height: 100%;
+}
+
+.native-library-drop {
+  position: absolute;
+  inset: var(--desktop-inset);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: var(--desktop-inset);
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--bg-1);
+  color: var(--accent);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.native-library-failed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--desktop-group-gap);
+  padding: var(--desktop-group-gap);
+  margin-bottom: var(--desktop-group-gap);
+  border: 1px solid var(--error);
+  border-radius: 8px;
+  color: var(--error);
 }
 
 .native-library-header {

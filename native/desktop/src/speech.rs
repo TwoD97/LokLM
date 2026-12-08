@@ -250,7 +250,7 @@ pub fn transcribe(
     input: &Path,
     options: Options,
     ticket: &Ticket,
-    mut notify: impl FnMut(&str, u8) -> Result<()>,
+    mut notify: impl FnMut(&str, u8, Option<Value>) -> Result<()>,
 ) -> Result<Value> {
     options.validate()?;
     let root = std::env::var_os("LOKLM_NATIVE_SPEECH_RUNTIME_DIR")
@@ -296,7 +296,7 @@ pub fn transcribe(
             "f32le",
         ])
         .arg(&pcm);
-    notify("decoding", 0)?;
+    notify("decoding", 0, None)?;
     run(
         &mut command,
         "Audio decoder",
@@ -310,7 +310,7 @@ pub fn transcribe(
     }
     let threads = std::thread::available_parallelism().map_or(1, |value| value.get().min(4));
     let mut progress = 0;
-    notify("transcribing", 0)?;
+    notify("transcribing", 0, None)?;
     let mut segments: Vec<Segment> = worker(
         &root,
         scratch.path(),
@@ -324,14 +324,16 @@ pub fn transcribe(
                 && value > progress
             {
                 progress = value.min(100);
-                notify("transcribing", progress)?;
+                notify("transcribing", progress, None)?;
             }
             Ok(())
         },
     )?;
     let mut warning = None;
     if options.diarize && !segments.is_empty() {
-        notify("diarizing", 0)?;
+        notify("diarizing", 0, Some(json!({
+            "segments": segments, "text": render(&segments, Format::Txt)?,
+        })))?;
         let result = (|| {
             let segmentation = model(
                 &root,

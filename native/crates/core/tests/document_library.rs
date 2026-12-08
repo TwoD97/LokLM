@@ -2,6 +2,37 @@
 use loklm_core::{chunking::chunk_pages, models::EMBEDDING_DIM, session::Sessions, store::{LibrarySort, Store}};
 
 #[test]
+fn retry_promotes_only_the_failed_placeholder_without_changing_its_identity() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let key = [94; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &key, true).unwrap();
+    let ready = store.import_text("ready.txt", "Ready", "Existing passages.", &ticket).unwrap();
+    for source in ["broken.txt", "broken.txt", "ready.txt"] {
+        store.record_failed_import(source, source, Some("text/plain"), &ticket).unwrap();
+    }
+    let documents = store.list(&ticket).unwrap();
+    assert_eq!(documents.len(), 2);
+    assert_eq!(documents[0].id, ready);
+    assert_eq!(documents[0].status, "ready");
+    assert_eq!(documents[1].status, "failed");
+    assert_eq!(documents[1].chunk_count, 0);
+    let failed = documents[1].id;
+    drop(store);
+
+    let mut store = Store::open(&path, &key, false).unwrap();
+    let fixed = store.import_text("broken.txt", "Fixed", "Corrected passages.", &ticket).unwrap();
+    assert_eq!(failed, fixed);
+    let documents = store.list(&ticket).unwrap();
+    assert_eq!(documents.len(), 2);
+    assert_eq!(documents[1].status, "ready");
+    assert_eq!(store.document_page(fixed, 0, None, &ticket).unwrap().chunks.len(), 1);
+}
+
+#[test]
 fn opt_in_vectors_are_plain_but_retrieval_and_cascades_are_bound_to_encrypted_metadata() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("meta.db");

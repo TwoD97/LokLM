@@ -196,18 +196,24 @@ impl Live {
         model: &generation_provider::Generator,
         ticket: &Ticket,
         generate: impl Fn(&generation_provider::Generator) -> Result<T>,
-    ) -> Result<T> {
+    ) -> Result<(T, &'static str)> {
         match generate(model) {
             Err(error @ Error::ProviderUnavailable(_))
                 if matches!(model, generation_provider::Generator::Ollama(_)) =>
             {
                 ticket.check()?;
                 match self.bundled_generation(ticket)? {
-                    Some(bundled) => generate(&bundled),
+                    Some(bundled) => generate(&bundled).map(|result| (result, "bundled-fallback")),
                     None => Err(error),
                 }
             }
-            result => result,
+            result => result.map(|value| {
+                let provider = match model {
+                    generation_provider::Generator::Bundled(_) => "bundled",
+                    generation_provider::Generator::Ollama(_) => "ollama",
+                };
+                (value, provider)
+            }),
         }
     }
 
@@ -251,7 +257,56 @@ struct Runtime {
     pending_auth: AtomicUsize,
     quiz_job: Mutex<Option<quiz::Job>>,
     quiz_serial: AtomicU64,
+    dropped_documents: Mutex<Option<DroppedDocuments>>,
 }
+struct DroppedDocuments {
+    epoch: u64,
+    workspace: u64,
+    paths: Vec<PathBuf>,
+}
+
+fn import_documents(live: &mut Live, paths: Vec<PathBuf>, ticket: &Ticket) -> Result<Value> {
+    if paths.len() > 128 {
+        return Err(Error::Invalid("Select up to 128 document files".into()));
+    }
+    let store = live.store.as_mut().ok_or(Error::Revoked)?;
+    let mut failures = Vec::new();
+    let mut limitation = None;
+    for path in paths {
+        ticket.check()?;
+        let title = path.file_name().unwrap_or_default().to_string_lossy();
+        let mime = document_revisions::source_mime(&path);
+        let parse = || -> Result<_> {
+            let mime = mime.as_ref().map_err(|_| Error::Unsupported("Unsupported document file type".into()))?;
+            let source = document_revisions::read_source(&path, ticket)?
+                .ok_or_else(|| Error::Invalid("The source file is missing".into()))?;
+            let chunks = document_revisions::parse(&source.bytes, mime, ticket)?;
+            Ok((mime, source, chunks))
+        };
+        match parse() {
+            Ok((mime, source, chunks)) => {
+                match store.import_chunks(&path.to_string_lossy(), &title, mime, source.bytes.len(), &source.hash(), &chunks, ticket) {
+                    Ok(id) => {
+                        limitation = store.document_embedding_limitation(id, ticket)?.or(limitation);
+                    }
+                    Err(error @ Error::Invalid(_)) => failures.push(format!("{title}: {error}")),
+                    Err(error) => return Err(error),
+                }
+            }
+            Err(error @ (Error::Unsupported(_) | Error::Invalid(_) | Error::Io(_))) => {
+                store.record_failed_import(&path.to_string_lossy(), &title, mime.ok(), ticket)?;
+                failures.push(format!("{title}: {error}"));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(json!({
+        "documents": store.list(ticket)?,
+        "message": limitation,
+        "import_failures": failures,
+    }))
+}
+
 struct AuthGuard(Arc<Runtime>);
 impl Drop for AuthGuard {
     fn drop(&mut self) {
@@ -381,6 +436,8 @@ enum Request {
         revision: String,
     },
     Import,
+    ImportDropped { workspace: u64 },
+    RetryFailedImports { workspace: u64 },
     LibraryOrganization {
         workspace: u64,
         request: loklm_core::library_organization::Command,
@@ -1810,7 +1867,7 @@ impl Runtime {
                                 {
                                     return Err(Error::Revoked);
                                 }
-                                Some(path)
+                                vec![path]
                             } else {
                                 app.dialog()
                                     .file()
@@ -1819,33 +1876,28 @@ impl Runtime {
                                         "Text, Markdown, HTML source, PDF and DOCX",
                                         &document_revisions::supported_extensions(),
                                     )
-                                    .blocking_pick_file()
+                                    .blocking_pick_files()
+                                    .unwrap_or_default()
+                                    .into_iter()
                                     .map(|p| p.into_path())
-                                    .transpose()
+                                    .collect::<std::result::Result<Vec<_>, _>>()
                                     .map_err(|_| Error::Invalid("File path".into()))?
                             };
-                            ticket.check()?;
-                            if let Some(picked) = picked {
-                                let mime = document_revisions::source_mime(&picked)?;
-                                let source = document_revisions::read_source(&picked, &ticket)?
-                                    .ok_or_else(|| Error::Invalid("The source file is missing".into()))?;
-                                let chunks = document_revisions::parse(&source.bytes, mime, &ticket)?;
-                                let title = picked.file_name().unwrap_or_default().to_string_lossy();
-                                let document_id = live.store.as_mut().ok_or(Error::Revoked)?.import_chunks(
-                                    &picked.to_string_lossy(), &title, mime, source.bytes.len(), &source.hash(), &chunks, &ticket
-                                )?;
-                                if let Some(message) = live
-                                    .store
-                                    .as_ref()
-                                    .unwrap()
-                                    .document_embedding_limitation(document_id, &ticket)?
-                                {
-                                    return Ok(
-                                        json!({"documents":live.store.as_ref().unwrap().list(&ticket)?,"message":message}),
-                                    );
-                                }
-                            }
-                            Ok(json!({"documents":live.store.as_ref().unwrap().list(&ticket)?}))
+                            import_documents(&mut live, picked, &ticket)
+                        }
+                        Request::ImportDropped { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let batch = self.dropped_documents.lock().map_err(|_| Error::Revoked)?.take();
+                            let paths = batch.filter(|batch| batch.epoch == ticket.epoch() && batch.workspace == workspace)
+                                .map_or_else(Vec::new, |batch| batch.paths);
+                            import_documents(&mut live, paths, &ticket)
+                        }
+                        Request::RetryFailedImports { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let paths = live.store.as_ref().ok_or(Error::Revoked)?
+                                .list(&ticket)?.into_iter().filter(|document| document.status == "failed" && document.chunk_count == 0)
+                                .take(128).map(|document| PathBuf::from(document.source_path)).collect();
+                            import_documents(&mut live, paths, &ticket)
                         }
                         Request::Search { query, sort, added_after } => {
                             let hits = live
@@ -2065,9 +2117,10 @@ impl Runtime {
                             progress(0)?;
                             let mut output = Zeroizing::new(Vec::<String>::new());
                             let mut bytes = 0usize;
+                            let mut provider = None;
                             for chunk in &plan.requests {
                                 ticket.check()?;
-                                let raw = Zeroizing::new(live.generate_utility(
+                                let (raw, used) = live.generate_utility(
                                     model.as_ref().ok_or(Error::Revoked)?,
                                     &ticket,
                                     |generator| generator.generate_translation(
@@ -2076,7 +2129,12 @@ impl Runtime {
                                         chunk.max_tokens,
                                         &ticket,
                                     ),
-                                )?);
+                                )?;
+                                let raw = Zeroizing::new(raw);
+                                provider = Some(match provider {
+                                    Some(previous) if previous != used => "mixed-fallback",
+                                    _ => used,
+                                });
                                 bytes = bytes.saturating_add(raw.len());
                                 if bytes > 16 * 1024 * 1024 {
                                     return Err(Error::Invalid(
@@ -2092,7 +2150,7 @@ impl Runtime {
                             );
                             ticket.check()?;
                             Ok(
-                                json!({"translation":{"text":result.as_str(),"detected":plan.detected,"sentences":plan.sentences,"ms":if blank {0}else{started.elapsed().as_millis()}},"epoch":ticket.epoch()}),
+                                json!({"translation":{"text":result.as_str(),"detected":plan.detected,"sentences":plan.sentences,"ms":if blank {0}else{started.elapsed().as_millis()},"provider":provider},"epoch":ticket.epoch()}),
                             )
                         }
                         Request::SaveTranslation {
@@ -2180,7 +2238,7 @@ impl Runtime {
                                 .ok_or(Error::Revoked)?
                                 .response_language();
                             let system = writing_session_prompt(live.session_prompt, baseline);
-                            let raw = Zeroizing::new(live.generate_utility(
+                            let (raw, provider) = live.generate_utility(
                                 &model,
                                 &ticket,
                                 |generator| generator.generate_session_utility(
@@ -2189,10 +2247,13 @@ impl Runtime {
                                     plan.max_tokens,
                                     &ticket,
                                 ),
-                            )?);
+                            )?;
+                            let raw = Zeroizing::new(raw);
                             let result =
                                 writing::finish(&raw, detected, mode).map_err(writing_error)?;
                             ticket.check()?;
+                            let mut result = serde_json::to_value(result)?;
+                            result["provider"] = json!(provider);
                             Ok(json!({"writing":result,"epoch":ticket.epoch()}))
                         }
                         Request::CopyText { text } => {
@@ -2249,9 +2310,11 @@ impl Runtime {
                             for (index, file) in files.into_iter().enumerate() {
                                 ticket.check()?;
                                 let name = file.file_name().unwrap_or_default().to_string_lossy();
-                                let transcript = speech::transcribe(&file, options.clone(), &ticket, |phase,progress| {
+                                let transcript = speech::transcribe(&file, options.clone(), &ticket, |phase,progress,partial| {
                                     ticket.check()?;
-                                    stream.send(json!({"phase":phase,"progress":progress,"index":index+1,"total":total})).map_err(|_|Error::Revoked)
+                                    stream.send(json!({"phase":phase,"progress":progress,"index":index+1,"total":total,
+                                        "transcript": if multiple { None } else { partial },
+                                    })).map_err(|_|Error::Revoked)
                                 });
                                 ticket.check()?;
                                 if !multiple {
@@ -3002,6 +3065,7 @@ fn main() {
                 pending_auth: AtomicUsize::new(0),
                 quiz_job: Mutex::new(None),
                 quiz_serial: AtomicU64::new(0),
+                dropped_documents: Mutex::new(None),
             });
             app.manage(runtime.clone());
             let handle = app.handle().clone();
@@ -3038,6 +3102,34 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            if let tauri::WindowEvent::DragDrop(event) = event
+                && window.label() == "main"
+                && let Some(webview) = window.app_handle().get_webview_window("main")
+            {
+                use tauri::DragDropEvent;
+                let runtime = window.state::<Arc<Runtime>>();
+                let event_name = match event {
+                    DragDropEvent::Enter { .. } => {
+                        if let Ok(mut batch) = runtime.dropped_documents.lock() { *batch = None; }
+                        "loklm-library-drag-enter"
+                    }
+                    DragDropEvent::Leave => "loklm-library-drag-leave",
+                    DragDropEvent::Drop { paths, .. } => {
+                        if let Ok(live) = runtime.live.try_lock()
+                            && let Some(workspace) = live.workspace
+                            && let Ok(mut batch) = runtime.dropped_documents.lock()
+                        {
+                            *batch = Some(DroppedDocuments {
+                                epoch: runtime.sessions.epoch(), workspace,
+                                paths: paths.iter().take(129).cloned().collect(),
+                            });
+                        }
+                        "loklm-library-drag-drop"
+                    }
+                    _ => return,
+                };
+                let _ = webview.eval(format!("window.dispatchEvent(new Event('{event_name}'))"));
+            }
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 let runtime = window.state::<Arc<Runtime>>();
                 runtime.sessions.revoke();

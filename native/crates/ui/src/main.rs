@@ -16,6 +16,19 @@ mod translation;
 mod views;
 mod writing;
 
+fn utility_provider(value: &Value, german: bool) -> Option<&'static str> {
+    match (value.as_str()?, german) {
+        ("ollama", _) => Some("Ollama"),
+        ("bundled", true) => Some("Lokales Modell"),
+        ("bundled", false) => Some("Bundled model"),
+        ("bundled-fallback", true) => Some("Lokales Ersatzmodell"),
+        ("bundled-fallback", false) => Some("Bundled fallback"),
+        ("mixed-fallback", true) => Some("Ollama und lokales Ersatzmodell"),
+        ("mixed-fallback", false) => Some("Ollama and bundled fallback"),
+        _ => None,
+    }
+}
+
 fn answer_language_payload(value: &str) -> Option<&str> {
     matches!(value, "en" | "de").then_some(value)
 }
@@ -97,6 +110,8 @@ struct Ui {
     regenerating: RwSignal<bool>,
     regeneration_cancelled: RwSignal<bool>,
     clipboard_view: RwSignal<u64>,
+    speech_active: RwSignal<bool>,
+    speech_cancelled: RwSignal<bool>,
 }
 impl Ui {
     fn close_document(self) {
@@ -530,6 +545,9 @@ impl Ui {
                     if let Some(d) = value["documents"].as_array() {
                         self.docs.set(d.clone());
                     }
+                    if let Some(failures) = value["import_failures"].as_array() {
+                        self.error.set(failures.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("\n"));
+                    }
                     if let Some(folders) = value["sync_folders"].as_array() {
                         self.sync_folders.set(folders.iter().filter_map(Value::as_str).map(str::to_owned).collect());
                     }
@@ -610,6 +628,22 @@ impl Ui {
         self.run(json!({"action":"lock"}));
     }
     fn cancel(self) {
+        if self.speech_active.get_untracked() {
+            if !self.speech_cancelled.get_untracked() {
+                self.speech_cancelled.set(true);
+                let generation = self.generation.get_untracked();
+                spawn_local(async move {
+                    if let Err(reason) = request(json!({"action":"cancel"})).await
+                        && self.generation.get_untracked() == generation
+                        && self.speech_active.get_untracked()
+                    {
+                        self.speech_cancelled.set(false);
+                        self.error.set(reason);
+                    }
+                });
+            }
+            return;
+        }
         if self.regenerating.get_untracked() {
             // Keep the original history visible while read/delete settles. The
             // original Stop action marks preflight cancelled without sending a
@@ -698,6 +732,8 @@ fn App() -> impl IntoView {
         regenerating: RwSignal::new(false),
         regeneration_cancelled: RwSignal::new(false),
         clipboard_view: RwSignal::new(0),
+        speech_active: RwSignal::new(false),
+        speech_cancelled: RwSignal::new(false),
     };
     let name = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());
