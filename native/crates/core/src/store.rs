@@ -1344,6 +1344,22 @@ impl Store {
         Ok((documents, source_bytes, database_bytes))
     }
 
+    pub fn stored_native_vectors(&self, ticket: &Ticket) -> Result<i64> {
+        ticket.check()?;
+        let exists: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_vectors_v1')",
+            [],
+            |row| row.get(0),
+        )?;
+        let count = if exists {
+            self.db.query_row("SELECT count(*) FROM native_vectors_v1", [], |row| row.get(0))?
+        } else {
+            0
+        };
+        ticket.check()?;
+        Ok(count)
+    }
+
     pub fn search_library(
         &self,
         query: &str,

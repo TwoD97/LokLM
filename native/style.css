@@ -78,7 +78,8 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
 }
 
 /* Desktop spacing shared by the shell, Library, and form toolbars. */
-.app-shell {
+.app-shell,
+.native-settings {
   --desktop-gap: 8px;
   --desktop-group-gap: 16px;
   --desktop-inset: clamp(16px, 2.4vw, 32px);
@@ -146,6 +147,24 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+.native-ollama-endpoint {
+  display: grid;
+  gap: var(--desktop-gap);
+  margin-block: var(--desktop-group-gap);
+}
+
+.native-ollama-endpoint h3,
+.native-ollama-endpoint label {
+  margin: 0;
+}
+
+.native-ollama-endpoint label.native-ollama-consent {
+  display: flex;
+  gap: var(--desktop-gap);
+  align-items: baseline;
+  overflow-wrap: anywhere;
 }
 
 .native-workspace-target {
@@ -256,6 +275,23 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   padding: var(--desktop-gap);
   background: var(--bg-0);
   border-radius: 6px;
+}
+
+.native-library-group__children {
+  padding-inline-start: var(--desktop-gap);
+}
+
+.native-library-no-workspace h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.native-library-no-workspace p {
+  margin: var(--desktop-gap) auto var(--desktop-group-gap);
+}
+
+.native-library-group summary > span {
+  margin-inline-start: var(--desktop-gap);
 }
 
 .native-document-status {

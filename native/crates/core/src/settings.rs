@@ -112,7 +112,7 @@ impl Vault {
             Language::De
         }
     }
-    fn settings_object(&self) -> Result<Value> {
+    pub(crate) fn settings_object(&self) -> Result<Value> {
         match self.body["kv"].get("user.settings") {
             None => Ok(json!({})),
             Some(Value::String(raw)) if raw.len() <= 1024 * 1024 => {
@@ -244,6 +244,16 @@ impl Vault {
             provider.insert("enabled".into(), json!(enabled));
         }
         value["security"]["autoLockMinutes"] = json!(settings.auto_lock_minutes);
+        self.persist_settings_object(value, path, ticket)
+    }
+
+    pub(crate) fn persist_settings_object(
+        &mut self,
+        value: Value,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
         let old = self.body["kv"]
             .as_object_mut()
             .ok_or(Error::Authentication)?

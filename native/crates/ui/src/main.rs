@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 mod calendar;
+mod library_tree;
 mod notes;
 mod organizer_dates;
 mod quiz;
@@ -405,6 +406,7 @@ impl Ui {
         });
     }
     fn run(self, input: Value) {
+        let library_search = input["action"] == "search";
         let document_request = matches!(input["action"].as_str(), Some("document" | "source"));
         if document_request {
             self.document_view.update(|n| *n = n.wrapping_add(1));
@@ -536,14 +538,16 @@ impl Ui {
                         self.hits.set(h.clone());
                         self.source.set(Value::Null);
                         self.document_page.set(Value::Null);
-                        self.message.set(
-                            if h.is_empty() {
-                                "No matching sources. Try another word."
-                            } else {
-                                "Matching source passages — open a citation to verify."
-                            }
-                            .into(),
-                        );
+                        if !library_search {
+                            self.message.set(
+                                if h.is_empty() {
+                                    "No matching sources. Try another word."
+                                } else {
+                                    "Matching source passages — open a citation to verify."
+                                }
+                                .into(),
+                            );
+                        }
                     }
                     if let Some(s) = value.get("source") {
                         self.source.set(s.clone());
@@ -686,6 +690,19 @@ fn App() -> impl IntoView {
     let password = RwSignal::new(String::new());
     let recovering = RwSignal::new(false);
     let phrase = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        let language = if ui.status.get()["unlocked"] == true {
+            translation::language(ui)
+        } else {
+            "en"
+        };
+        if let Some(root) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.document_element())
+        {
+            let _ = root.set_attribute("lang", language);
+        }
+    });
     ui.run(json!({"action":"status"}));
     // Poll only lock state. Responses cannot re-open the view after an explicit
     // lock; epochs/generation retire all outstanding UI work.

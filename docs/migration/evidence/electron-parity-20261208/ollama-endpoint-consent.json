@@ -1,0 +1,67 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "syntheticEndpointOnly": true,
+  "original": {
+    "syntheticOnly": true,
+    "requests": [
+      "/synthetic/api/version",
+      "/synthetic/api/tags",
+      "/synthetic/api/version",
+      "/synthetic/api/tags"
+    ],
+    "cancelledGate": true,
+    "wrongPasswordRejected": true,
+    "noRequestBeforeConsent": true,
+    "persistedAfterRestart": true,
+    "changedEndpointClearedConsent": true
+  },
+  "native": {
+    "syntheticOnly": true,
+    "requests": [
+      "/synthetic/api/version",
+      "/synthetic/api/tags",
+      "/synthetic/api/version",
+      "/synthetic/api/tags"
+    ],
+    "layout": {
+      "gap": "8px",
+      "horizontalScroll": false,
+      "labels": [
+        "Endpunkt-URL",
+        "Verbindung zu diesem entfernten Endpunkt erlauben"
+      ]
+    },
+    "wrongPasswordRejected": true,
+    "noRequestBeforeConsent": true,
+    "persistedAfterRestart": true,
+    "changedEndpointClearedConsent": true
+  },
+  "nativeRestartExecutableSha256": "e5db5438eb523cf669304c5bd81db8c3a6df9c30e550e680238b450ef61e6947",
+  "nativeOffscreenCancelExecutableSha256": "7ba626ae7412d3fb71cff185febafc720b5d656bbba08528bd4f9fe490dba6c8",
+  "nativeOffscreenCancelStates": [
+    {
+      "id": "01-endpoint-blocked",
+      "state": "Saved remote endpoint blocked",
+      "action": "Save a synthetic local service addressed through the non-loopback adapter",
+      "expected": "A password consent error appears and the service sees no requests."
+    },
+    {
+      "id": "02-endpoint-wrong-password",
+      "state": "Wrong password",
+      "action": "Submit an incorrect disposable password for the remote endpoint",
+      "expected": "The connection remains blocked and the entered endpoint is retained."
+    },
+    {
+      "id": "03-endpoint-cancel",
+      "state": "Consent draft cancelled",
+      "action": "Close and reopen the preferences while remote consent is still unsaved",
+      "expected": "The saved endpoint remains and unchecked consent is restored."
+    },
+    {
+      "id": "04-endpoint-connected",
+      "state": "Endpoint connected after consent",
+      "action": "Confirm with the disposable password and probe the saved endpoint",
+      "expected": "The service receives version and model-list requests and the UI shows the result."
+    }
+  ]
+}

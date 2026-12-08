@@ -3,6 +3,57 @@ use loklm_core::{qa::Language, session::Sessions, settings::DesktopSettings, vau
 use serde_json::{Value, json};
 
 #[test]
+fn ollama_settings_persist_without_transferring_remote_consent() {
+    use loklm_core::provider_settings::ProviderSettings;
+
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-Password-42!";
+    let mut vault = Vault::create(
+        "Synthetic",
+        password,
+        b"synthetic recovery phrase for provider fixture",
+    )
+    .unwrap();
+    vault.body["kv"]["user.settings"] = json!(
+        json!({"advanced":{"ollama":{"bearerToken":"synthetic-token","future":42}}}).to_string()
+    );
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut settings = ProviderSettings {
+        base_url: "http://ollama.example.invalid:11434".into(),
+        llm_model: Some("generation".into()),
+        embedder_model: Some("embedding".into()),
+        reranker_model: Some("ranking".into()),
+        allow_remote_ollama: true,
+        ..ProviderSettings::default()
+    };
+    assert!(
+        vault
+            .save_provider_settings(settings.clone(), Some(b"wrong"), &path, &ticket)
+            .is_err()
+    );
+    assert!(!path.exists());
+    vault
+        .save_provider_settings(settings.clone(), Some(password), &path, &ticket)
+        .unwrap();
+    let mut reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.provider_settings().unwrap(), settings);
+    settings.base_url.push_str("/changed");
+    reopened
+        .save_provider_settings(settings.clone(), None, &path, &ticket)
+        .unwrap();
+    settings.allow_remote_ollama = false;
+    let reopened = Vault::open(&path, password).unwrap();
+    assert_eq!(reopened.provider_settings().unwrap(), settings);
+    let raw: Value =
+        serde_json::from_str(reopened.body["kv"]["user.settings"].as_str().unwrap()).unwrap();
+    assert_eq!(raw["advanced"]["ollama"]["bearerToken"], "synthetic-token");
+    assert_eq!(raw["advanced"]["ollama"]["future"], 42);
+}
+
+#[test]
 fn response_language_follows_forced_answer_language_then_ui_locale() {
     let mut vault = Vault::create(
         "Synthetic",

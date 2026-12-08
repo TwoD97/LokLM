@@ -1,0 +1,323 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "originalExecutableSha256": "925726b259b7c7a56033790c73efec607d08514895af21b17b3764fec65c6097",
+  "originalScratchEntrySha256": "0012593989ee03a15fab1336e4d545346e53f7e2c0d80b25d9c6a3b9d568a287",
+  "nativeOffscreenExecutableSha256": "35e0d594fabc526a4430de3fefc7d326c4638551ddf73f38b4e99a750a167d0a",
+  "originalFreshStates": [
+    "01-registration-fresh",
+    "02-registration-invalid",
+    "03-recovery-masked",
+    "04-model-gate",
+    "06-library",
+    "07-library-no-matches",
+    "08-chat",
+    "09-notes",
+    "10-todos",
+    "11-calendar",
+    "12-writing",
+    "13-translation",
+    "14-quiz",
+    "15-transcription",
+    "25-note-invalid",
+    "26-note-saved",
+    "28-todo-invalid",
+    "29-todo-open",
+    "30-todo-completed",
+    "31-calendar-invalid",
+    "32-calendar-saved"
+  ],
+  "nativeFreshStates": [
+    "01-registration-fresh",
+    "02-registration-invalid",
+    "03-recovery-masked",
+    "04-library-no-workspace",
+    "05-workspace-invalid",
+    "06-library",
+    "07-library-no-matches",
+    "08-chat",
+    "09-notes",
+    "10-todos",
+    "11-calendar",
+    "12-writing",
+    "13-translation",
+    "14-quiz",
+    "15-transcription",
+    "25-note-invalid",
+    "26-note-saved",
+    "27-note-delete-cancel",
+    "28-todo-invalid",
+    "29-todo-open",
+    "30-todo-completed",
+    "31-calendar-invalid",
+    "32-calendar-saved",
+    "33-workspace-delete-confirmation",
+    "16-writing-no-model",
+    "16b-writing-error",
+    "16c-writing-retry",
+    "17-settings",
+    "18-settings",
+    "19-settings",
+    "20-settings",
+    "21-settings",
+    "21b-settings-wide-dark",
+    "21c-library-wide-dark",
+    "22-locked",
+    "23-unlock-error",
+    "24-unlock-retry"
+  ],
+  "nativePopulatedStates": [
+    "06-library",
+    "07-library-no-matches",
+    "07b-folders",
+    "07c-location",
+    "07d-storage",
+    "08-chat",
+    "09-notes",
+    "10-todos",
+    "11-calendar",
+    "12-writing",
+    "13-translation",
+    "14-quiz",
+    "15-transcription",
+    "16-writing-no-model",
+    "16b-writing-error",
+    "16c-writing-retry",
+    "17-settings",
+    "18-settings",
+    "19-settings",
+    "20-settings",
+    "21-settings",
+    "21b-settings-wide-dark",
+    "21c-library-wide-dark",
+    "22-locked",
+    "23-unlock-error",
+    "24-unlock-retry"
+  ],
+  "nativeDamagedWorkspace": [
+    {
+      "id": "01-workspace-open-error",
+      "expected": "The damaged workspace reports an error instead of appearing as an empty Library."
+    }
+  ],
+  "measuredLayouts": [
+    {
+      "id": "04-library-no-workspace",
+      "layout": {
+        "viewport": [
+          900,
+          620
+        ],
+        "scale": 1.0000000298023224,
+        "language": "de",
+        "theme": "light",
+        "horizontalOverflow": [],
+        "focus": {
+          "element": "BODY",
+          "outlineStyle": "none"
+        }
+      },
+      "audit": {
+        "ownedWindows": [
+          {
+            "visible": false,
+            "class": "Tauri Window",
+            "bounds": [
+              494,
+              494,
+              2316,
+              1750
+            ]
+          },
+          {
+            "visible": true,
+            "class": "Tao Thread Event Target",
+            "bounds": [
+              0,
+              0,
+              22,
+              22
+            ]
+          },
+          {
+            "visible": false,
+            "class": "IME",
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "privateDesktop": true,
+        "foregroundUnchanged": true
+      }
+    },
+    {
+      "id": "07-library-no-matches",
+      "layout": {
+        "viewport": [
+          900,
+          620
+        ],
+        "scale": 1.0000000298023224,
+        "language": "de",
+        "theme": "light",
+        "horizontalOverflow": [],
+        "focus": {
+          "element": "BODY",
+          "outlineStyle": "none"
+        }
+      },
+      "audit": {
+        "ownedWindows": [
+          {
+            "visible": false,
+            "class": "Tauri Window",
+            "bounds": [
+              494,
+              494,
+              2316,
+              1750
+            ]
+          },
+          {
+            "visible": true,
+            "class": "Tao Thread Event Target",
+            "bounds": [
+              0,
+              0,
+              22,
+              22
+            ]
+          },
+          {
+            "visible": false,
+            "class": "IME",
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "privateDesktop": true,
+        "foregroundUnchanged": true
+      }
+    },
+    {
+      "id": "33-workspace-delete-confirmation",
+      "layout": {
+        "viewport": [
+          900,
+          620
+        ],
+        "scale": 1.0000000298023224,
+        "language": "de",
+        "theme": "light",
+        "horizontalOverflow": [],
+        "focus": {
+          "element": "BUTTON",
+          "outlineStyle": "solid"
+        }
+      },
+      "audit": {
+        "ownedWindows": [
+          {
+            "visible": false,
+            "class": "Tauri Window",
+            "bounds": [
+              494,
+              494,
+              2316,
+              1750
+            ]
+          },
+          {
+            "visible": true,
+            "class": "Tao Thread Event Target",
+            "bounds": [
+              0,
+              0,
+              22,
+              22
+            ]
+          },
+          {
+            "visible": false,
+            "class": "IME",
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "privateDesktop": true,
+        "foregroundUnchanged": true
+      }
+    },
+    {
+      "id": "21b-settings-wide-dark",
+      "layout": {
+        "viewport": [
+          1440,
+          900
+        ],
+        "scale": 1.2499999701976776,
+        "language": "en",
+        "theme": "dark",
+        "horizontalOverflow": [],
+        "focus": {
+          "element": "BODY",
+          "outlineStyle": "none"
+        }
+      },
+      "audit": {
+        "ownedWindows": [
+          {
+            "visible": false,
+            "class": "Tauri Window",
+            "bounds": [
+              494,
+              494,
+              2316,
+              1750
+            ]
+          },
+          {
+            "visible": true,
+            "class": "Tao Thread Event Target",
+            "bounds": [
+              0,
+              0,
+              22,
+              22
+            ]
+          },
+          {
+            "visible": false,
+            "class": "IME",
+            "bounds": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "privateDesktop": true,
+        "foregroundUnchanged": true
+      }
+    }
+  ],
+  "nativeLayoutsWithHorizontalOverflow": [],
+  "gaps": [
+    "Physical operating system dialogs",
+    "Current-build paired model loading and streaming",
+    "Full cross-theme and locale matrix",
+    "Original damaged-workspace rendering requires follow-up"
+  ]
+}

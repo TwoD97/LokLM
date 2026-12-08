@@ -1,0 +1,37 @@
+{
+  "baseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "nativeExecutableSha256": "e5db5438eb523cf669304c5bd81db8c3a6df9c30e550e680238b450ef61e6947",
+  "sourceFixture": "Independent copies of the encrypted metadata, with synthetic files under nested connected roots",
+  "sharedGroupOrder": "Lange Dokumentationssammlung | Section 2 | Section 10 | Nested | Sonstige Dateien",
+  "original": {
+    "names": [
+      "Lange Dokumentationssammlung",
+      "Section 2",
+      "Section 10",
+      "Nested",
+      "Sonstige Dateien"
+    ],
+    "initialChildCollapsed": true,
+    "openedChildTitle": "Two",
+    "viewport": {
+      "width": 900,
+      "height": 620
+    }
+  },
+  "native": {
+    "names": [
+      "Lange Dokumentationssammlung",
+      "Section 2",
+      "Section 10",
+      "Nested",
+      "Sonstige Dateien"
+    ],
+    "initialChildCollapsed": true,
+    "openedChildTitle": "Two",
+    "keyboardExpansion": true,
+    "viewport": {
+      "width": 900,
+      "height": 620
+    }
+  }
+}

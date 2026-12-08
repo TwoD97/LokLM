@@ -4,7 +4,7 @@ mod summary;
 use summary::DocumentSummary;
 #[path = "views_library_organization.rs"]
 mod library_organization;
-use library_organization::{LibraryOrganization, folder_label, metadata};
+use library_organization::{LibraryOrganization, metadata};
 use wasm_bindgen::JsCast;
 
 fn view_name(ui: Ui, name: &'static str) -> &'static str {
@@ -215,6 +215,30 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
     let expanded = RwSignal::new(true);
     let settings = RwSignal::new(false);
     let workspace_name = RwSignal::new(String::new());
+    let workspace_form_open = RwSignal::new(false);
+    let workspace_name_field = NodeRef::<leptos::html::Input>::new();
+    let focus_workspace_name = RwSignal::new(false);
+    let pending_workspace = RwSignal::new(None::<Value>);
+    let show_workspace_form = Callback::new(move |()| {
+        expanded.set(true);
+        workspace_form_open.set(true);
+        focus_workspace_name.set(true);
+    });
+    Effect::new(move |_| {
+        if focus_workspace_name.get() && let Some(field) = workspace_name_field.get() {
+            leptos::leptos_dom::helpers::request_animation_frame(move || { let _ = field.focus(); });
+            focus_workspace_name.set(false);
+        }
+    });
+    Effect::new(move |_| {
+        if !ui.busy.get() && let Some(previous) = pending_workspace.get_untracked() {
+            pending_workspace.set(None);
+            if ui.error.get_untracked().is_empty() && ui.status.get_untracked()["workspace"] != previous {
+                workspace_name.set(String::new());
+                workspace_form_open.set(false);
+            }
+        }
+    });
     let german = move || translation::language(ui) == "de";
     let last_activity = RwSignal::new(0.0);
     let activity = move || {
@@ -256,18 +280,23 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                     {VIEW_NAMES.into_iter().map(|name|view!{<Show when=move||module_visible(&ui.status.get()["settings"], name)><button class=move||if tab.get()==name{"sidebar__rail-btn sidebar__rail-btn--active"}else{"sidebar__rail-btn"} disabled=move||ui.busy.get() aria-current=move||if tab.get()==name {Some("page")} else {None} aria-label=move||view_name(ui,name) title=move||view_name(ui,name) on:click=move|_|{ui.close_document();tab.set(name);} ><Icon kind=name/><Show when=move||expanded.get()><span>{move||view_name(ui,name)}</span></Show></button></Show>}).collect_view()}
                 </nav>
                 <Show when=move||expanded.get()><div class="sidebar__expanded">
-                    <div class="sidebar__section-label">"Workspaces"</div>
-                    <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
+                    <div class="sidebar__section-label">{move||if german(){"Arbeitsbereiche"}else{"Workspaces"}}</div>
+                    <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">{move||if german(){"Bereich auswählen"}else{"Select workspace"}}</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
                     <Show when=move||tab.get()=="Library"><WorkspaceManagement ui=ui/></Show>
-                    <details class="native-new-workspace"><summary>{move||if german(){"Neuer Workspace"}else{"New workspace"}}</summary>
+                    <details class="native-new-workspace" open=move||workspace_form_open.get() on:toggle=move|event|{
+                        if let Some(details)=event.target().and_then(|target|target.dyn_into::<web_sys::HtmlElement>().ok()){
+                            workspace_form_open.set(details.has_attribute("open"));
+                        }
+                    }><summary>{move||if german(){"Neuer Workspace"}else{"New workspace"}}</summary>
                         <form on:submit=move|event|{
                             event.prevent_default();
                             let name=workspace_name.get_untracked();
                             if !name.trim().is_empty() && !ui.busy.get_untracked() {
+                                pending_workspace.set(Some(ui.status.get_untracked()["workspace"].clone()));
                                 ui.run(json!({"action":"create_workspace","name":name}));
                             }
                         }>
-                            <label>{move||if german(){"Name des neuen Workspace"}else{"New workspace name"}}<input required maxlength="128" prop:value=move||workspace_name.get()
+                            <label>{move||if german(){"Name des neuen Workspace"}else{"New workspace name"}}<input node_ref=workspace_name_field required maxlength="128" prop:value=move||workspace_name.get()
                                 on:input=move|event|workspace_name.set(event_target_value(&event))/></label>
                             <button disabled=move||ui.busy.get()||workspace_name.get().trim().is_empty()>{move||if german(){"Workspace erstellen"}else{"Create workspace"}}</button>
                         </form>
@@ -277,7 +306,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             <main class="app-shell__main">
                 <Show when=move||!ui.recovery.get().is_empty()><section class="recovery"><strong>"Save your recovery phrase privately"</strong><pre>{move||ui.recovery.get()}</pre><button on:click=move|_|ui.recovery.set(String::new())>"I saved the phrase"</button></section></Show>
                 <div class="native-feedback" hidden=move||ui.error.get().is_empty()&&ui.message.get().is_empty()&&!ui.busy.get()><Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show><span role="status">{move||if ui.busy.get(){"Working…".into()}else{ui.message.get()}}</span><Show when=move||ui.busy.get()><button on:click=move|_|ui.cancel()>"Cancel"</button></Show></div>
-                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui/></div>
+                <div class="native-view" hidden=move||tab.get()!="Library"><Library ui=ui show_workspace_form=show_workspace_form/></div>
                 <div class="native-view" hidden=move||tab.get()!="Chat"><Chat ui=ui/></div>
                 <div class="native-view" hidden=move||tab.get()!="Notes"><notes::Notes ui=ui active=Signal::derive(move||tab.get()=="Notes")/></div>
                 <div class="native-view" hidden=move||tab.get()!="Todos"><tasks::Tasks ui=ui active=Signal::derive(move||tab.get()=="Todos")/></div>
@@ -381,7 +410,7 @@ fn DocumentActions(
 }
 
 #[component]
-fn Library(ui: Ui) -> impl IntoView {
+fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
     let query = RwSignal::new(String::new());
     let submitted = RwSignal::new(String::new());
     let summary_document = RwSignal::new(None::<(i64, String)>);
@@ -391,12 +420,14 @@ fn Library(ui: Ui) -> impl IntoView {
     let status_filter = RwSignal::new("");
     let date_days = RwSignal::new(0_u16);
     let presentation = RwSignal::new("list");
+    let tree_expansion = RwSignal::new(std::collections::BTreeMap::<String, bool>::new());
     let german = move || translation::language(ui) == "de";
     let workspace = Memo::new(move |_| ui.status.get()["workspace"].as_u64());
     Effect::new(move |_| {
         let _ = workspace.get();
         query.set(String::new());
         submitted.set(String::new());
+        tree_expansion.set(Default::default());
     });
     let date_limit = move || {
         let days = date_days.get();
@@ -511,47 +542,84 @@ fn Library(ui: Ui) -> impl IntoView {
                 </div>
             </Show>
         </Show>
-        <Show when=move||submitted.get().is_empty()>
+        <Show when=move||workspace.get().is_none()>
+            <section class="empty native-library-no-workspace">
+                <h2>{move||if german(){"Kein Arbeitsbereich geöffnet"}else{"No workspace open"}}</h2>
+                <p>{move||if german(){"Wähle einen Arbeitsbereich oder erstelle einen, um Dokumente zu importieren."}else{"Select or create a workspace to import documents."}}</p>
+                <button type="button" class="primary" on:click=move|_|show_workspace_form.run(())>
+                    {move||if german(){"Arbeitsbereich erstellen"}else{"Create workspace"}}
+                </button>
+            </section>
+        </Show>
+        <Show when=move||workspace.get().is_some() && submitted.get().is_empty()>
             {move||{
                 let docs=visible_documents();
                 let mode=presentation.get();
                 if mode=="list" {
                     return view!{<LibraryTable ui=ui docs=docs summary_document=summary_document/>}.into_any();
                 }
-                let org=organization.get();
-                let mut groups=std::collections::BTreeMap::<String,Vec<(Value,Value)>>::new();
-                for (doc, options) in docs {
-                    let group=if mode=="folder" {
-                        options["folder"].as_i64().map(|id|folder_label(&org,id))
-                            .unwrap_or_else(|| if german(){"Ohne Ordner"}else{"Unfiled"}.to_owned())
-                    } else {
-                        let source=doc["source_path"].as_str().unwrap_or_default().replace('\\',"/");
-                        if source.starts_with("loklm-generated:") {
-                            if german(){"Erstellte Dokumente"}else{"Generated documents"}.to_owned()
-                        } else {
-                            source.rsplit_once('/').map(|(folder,_)|folder.to_owned())
-                                .unwrap_or_else(||if german(){"Unbekannter Speicherort"}else{"Unknown location"}.to_owned())
-                        }
-                    };
-                    groups.entry(group).or_default().push((doc,options));
-                }
-                groups.into_iter().map(|(name,docs)|view!{
-                    <details class="native-library-group" open><summary>{name}</summary>
-                        <LibraryTable ui=ui docs=docs summary_document=summary_document/>
-                    </details>
-                }).collect_view().into_any()
+                let locales = js_sys::Array::new();
+                let options = js_sys::Object::new();
+                let _ = js_sys::Reflect::set(&options, &"sensitivity".into(), &"base".into());
+                let _ = js_sys::Reflect::set(&options, &"numeric".into(), &true.into());
+                let compare = |left: &str, right: &str|
+                    js_sys::JsString::from(left).locale_compare(right, &locales, &options).cmp(&0);
+                let (groups, loose) = if mode=="location" {
+                    crate::library_tree::locations(
+                        docs,
+                        &ui.sync_folders.get(),
+                        if german() { "Sonstige Dateien" } else { "Other files" },
+                        compare,
+                    )
+                } else {
+                    crate::library_tree::virtual_folders(docs, &organization.get(), compare)
+                };
+                let groups = groups.into_iter().map(|group|library_group(ui, group, summary_document, tree_expansion, true))
+                    .collect_view();
+                let unfiled = (!loose.is_empty()).then(|| {
+                    view!{<LibraryTable ui=ui docs=loose summary_document=summary_document/>}
+                });
+                view! { {groups}{unfiled} }.into_any()
             }}
             <Show when=move||ui.docs.get().is_empty()><div class="empty">{move||if german(){"Importiere ein Dokument, um deine Bibliothek aufzubauen."}else{"Import a document to start building your library."}}</div></Show>
             <Show when=move||!ui.docs.get().is_empty() && visible_documents().is_empty()><div class="empty" role="status">{move||if german(){"Keine Dokumente entsprechen diesem Filter."}else{"No documents match this filter."}}</div></Show>
         </Show>
         <Show when=move||!submitted.get().is_empty()&&!ui.busy.get()&&ui.hits.get().is_empty()&&ui.error.get().is_empty()>
-            <div class="empty" role="status">{move||if german(){"Keine passenden Quellen."}else{"No matching sources."}}</div>
+            <div class="empty" role="status">{move||if german(){"Keine passenden Quellen. Suche mit einem anderen Begriff."}else{"No matching sources. Try another word."}}</div>
         </Show>
         <Show when=move||!submitted.get().is_empty()&&!ui.hits.get().is_empty()><section class="native-search-results"><h2>{move||if german(){"Quellenabschnitte"}else{"Source passages"}}</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
         <DocumentSummary ui=ui document=summary_document/>
         <WorkspaceStorage ui=ui/>
         <FolderSync ui=ui/>
     </section>}
+}
+
+fn library_group(
+    ui: Ui,
+    group: crate::library_tree::Group,
+    summary_document: RwSignal<Option<(i64, String)>>,
+    expansion: RwSignal<std::collections::BTreeMap<String, bool>>,
+    initially_open: bool,
+) -> AnyView {
+    let count = group.file_count();
+    let key = group.key;
+    let open = expansion.with_untracked(|groups| groups.get(&key).copied().unwrap_or(initially_open));
+    let children = group.children.into_iter()
+        .map(|child| library_group(ui, child, summary_document, expansion, false))
+        .collect_view();
+    let docs = (!group.documents.is_empty()).then(|| {
+        view! { <LibraryTable ui=ui docs=group.documents summary_document=summary_document /> }
+    });
+    view! {
+        <details class="native-library-group" open=open on:toggle=move|event|{
+            if let Some(element) = event.target().and_then(|target| target.dyn_into::<web_sys::HtmlElement>().ok()) {
+                expansion.update(|groups| {groups.insert(key.clone(), element.has_attribute("open"));});
+            }
+        }>
+            <summary>{group.name} <span class="muted">{count}</span></summary>
+            <div class="native-library-group__children">{children}{docs}</div>
+        </details>
+    }.into_any()
 }
 
 #[component]
@@ -608,20 +676,26 @@ fn WorkspaceStorage(ui: Ui) -> impl IntoView {
     let data = RwSignal::new(None::<Result<Value, String>>);
     let german = move || translation::language(ui) == "de";
     let opened = RwSignal::new(false);
+    let revision = RwSignal::new(0_u64);
     Effect::new(move |_| {
         let id = workspace.get();
         let open = opened.get();
-        data.set(None);
-        reading.set(false);
-        if let Some(id) = id && open {
+        let busy = ui.busy.get();
+        let request_revision = revision.get_untracked().wrapping_add(1);
+        revision.set(request_revision);
+        if let Some(id) = id && open && !busy {
+            data.set(None);
             reading.set(true);
             spawn_local(async move {
                 let result = request(json!({"action":"workspace_storage","workspace":id})).await;
-                if workspace.try_get_untracked() == Some(Some(id)) && opened.try_get_untracked() == Some(true) {
+                if revision.try_get_untracked() == Some(request_revision) {
                     data.set(Some(result));
                     reading.set(false);
                 }
             });
+        } else {
+            data.set(None);
+            reading.set(false);
         }
     });
     view! {
@@ -639,6 +713,7 @@ fn WorkspaceStorage(ui: Ui) -> impl IntoView {
                             <dt>{if german(){"Dokumente"}else{"Documents"}}</dt><dd>{value["documents"].to_string()}</dd>
                             <dt>{if german(){"Quelldateien"}else{"Source files"}}</dt><dd>{format!("{} B",value["sourceBytes"])}</dd>
                             <dt>{if german(){"Verschlüsselte Datenbank"}else{"Encrypted database"}}</dt><dd>{format!("{} B",value["databaseBytes"])}</dd>
+                            <dt>{if german(){"Gespeicherte native Vektoren"}else{"Stored native vectors"}}</dt><dd>{value["storedNativeVectors"].to_string()}</dd>
                         </dl>
                     }.into_any(),
                     Some(Err(error))=>view!{<p class="error" role="alert">{error}</p>}.into_any(),
@@ -982,7 +1057,7 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
             <div class="settings-row"><div class="settings-row__label"><span class="settings-row__label-text">{move||translation::text(ui).settings_status}</span><span class="settings-row__hint">{move||if ui.status.get()["generation"]["ready"]==true{translation::text(ui).state_ready}else{translation::text(ui).state_not_loaded}}</span></div></div>
             <Show when=move||ui.status.get()["generation"]["ready"]!=true><p class="muted">{move||translation::text(ui).settings_not_loaded_hint}</p></Show>
             <Show when=move||ui.status.get()["generation"]["ready"]==true><p class="muted">{move||translation::text(ui).settings_usage_hint}</p></Show>
-            <LocalProviderCheck ui=ui/>
+            <LocalProviderCheck ui=ui open=open/>
         </div>
         <div hidden=move||section.get()!="Profile">
             <div class="preferences-heading"><h3>{move||if german(){"Profil"}else{"Profile"}}</h3></div>
@@ -1060,11 +1135,36 @@ fn Settings(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
 }
 
 #[component]
-fn LocalProviderCheck(ui: Ui) -> impl IntoView {
+fn LocalProviderCheck(ui: Ui, open: RwSignal<bool>) -> impl IntoView {
     let german = move || translation::language(ui) == "de";
     let port = RwSignal::new("11434".to_owned());
     let probing = RwSignal::new(false);
     let result = RwSignal::new(None::<Result<Value, String>>);
+    let url = RwSignal::new(String::new());
+    let remote = RwSignal::new(false);
+    let password = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        if open.get() {
+            let endpoint = &ui.status.get()["ollamaEndpoint"];
+            url.set(endpoint["url"].as_str().unwrap_or("http://localhost:11434").into());
+            remote.set(endpoint["allowRemote"] == true);
+        } else {
+            password.set(String::new());
+            result.set(None);
+        }
+    });
+    let check = move |input| {
+        if probing.get_untracked() { return; }
+        probing.set(true);
+        result.set(None);
+        let generation = ui.generation.get_untracked();
+        spawn_local(async move {
+            let reply = request(input).await;
+            if probing.try_set(false).is_none() && ui.generation.try_get_untracked() == Some(generation) {
+                result.set(Some(reply));
+            }
+        });
+    };
     view! {
         <section>
             <h2>{move||if german(){"Lokales Ollama prüfen"}else{"Check local Ollama"}}</h2>
@@ -1075,17 +1175,8 @@ fn LocalProviderCheck(ui: Ui) -> impl IntoView {
             }}</p>
             <form class="toolbar" on:submit=move|event|{
                 event.prevent_default();
-                if probing.get_untracked(){return;}
                 let Some(port)=port.get_untracked().parse::<u16>().ok().filter(|port|*port!=0) else {return;};
-                probing.set(true);
-                result.set(None);
-                let generation=ui.generation.get_untracked();
-                spawn_local(async move {
-                    let reply=request(json!({"action":"probe_local_provider","port":port})).await;
-                    if probing.try_set(false).is_none() && ui.generation.try_get_untracked()==Some(generation) {
-                        result.set(Some(reply));
-                    }
-                });
+                check(json!({"action":"probe_local_provider","port":port}));
             }>
                 <label>{move||if german(){"Lokaler Port"}else{"Local port"}}
                     <input type="number" min="1" max="65535" required
@@ -1094,6 +1185,38 @@ fn LocalProviderCheck(ui: Ui) -> impl IntoView {
                         on:input=move|event|{port.set(event_target_value(&event));result.set(None);}/>
                 </label>
                 <button disabled=move||probing.get()>{move||if german(){"Verbindung prüfen"}else{"Check connection"}}</button>
+            </form>
+            <form class="native-ollama-endpoint" on:submit=move|event|{
+                event.prevent_default();
+                if ui.busy.get_untracked() || probing.get_untracked() { return; }
+                let current = password.get_untracked();
+                password.set(String::new());
+                result.set(None);
+                ui.run(json!({"action":"save_ollama_endpoint","url":url.get_untracked(),
+                    "allow_remote":remote.get_untracked(),"password":current}));
+            }>
+                <h3>{move||if german(){"Gespeicherter Ollama-Endpunkt"}else{"Saved Ollama endpoint"}}</h3>
+                <label for="ollama-endpoint">{move||if german(){"Endpunkt-URL"}else{"Endpoint URL"}}</label>
+                <input id="ollama-endpoint" type="url" required maxlength="2048" prop:value=move||url.get()
+                    on:input=move|event|{url.set(event_target_value(&event));remote.set(false);password.set(String::new());result.set(None);}/>
+                <label class="native-ollama-consent">
+                    <input type="checkbox" prop:checked=move||remote.get() on:change=move|event|{
+                        remote.set(event_target_checked(&event));password.set(String::new());
+                    }/>
+                    {move||if german(){"Verbindung zu diesem entfernten Endpunkt erlauben"}else{"Allow a connection to this remote endpoint"}}
+                </label>
+                <Show when=move||remote.get() && (ui.status.get()["ollamaEndpoint"]["allowRemote"] != true
+                    || ui.status.get()["ollamaEndpoint"]["url"].as_str() != Some(url.get().as_str()))>
+                    <label for="ollama-confirm-password">{move||if german(){"Aktuelles Passwort zur Bestätigung"}else{"Current password to confirm"}}</label>
+                    <input id="ollama-confirm-password" type="password" autocomplete="current-password" required
+                        prop:value=move||password.get() on:input=move|event|password.set(event_target_value(&event))/>
+                </Show>
+                <div class="toolbar">
+                    <button disabled=move||ui.busy.get()||probing.get()>{move||if german(){"Endpunkt speichern"}else{"Save endpoint"}}</button>
+                    <button type="button" disabled=move||ui.busy.get()||probing.get() on:click=move|_|{
+                        check(json!({"action":"probe_saved_ollama_endpoint"}));
+                    }>{move||if german(){"Gespeicherten Endpunkt prüfen"}else{"Check saved endpoint"}}</button>
+                </div>
             </form>
             <Show when=move||probing.get()><p role="status">{move||if german(){"Verbindung wird geprüft…"}else{"Checking connection…"}}</p></Show>
             {move||match result.get() {

@@ -5,6 +5,7 @@ mod document_revisions;
 mod folder_sync;
 mod ocr;
 mod provider_diagnostics;
+mod provider_endpoint;
 mod speech;
 mod quiz;
 use loklm_core::{
@@ -252,6 +253,12 @@ enum Request {
     SaveSettings {
         settings: loklm_core::settings::DesktopSettings,
     },
+    SaveOllamaEndpoint {
+        url: String,
+        allow_remote: bool,
+        password: Option<String>,
+    },
+    ProbeSavedOllamaEndpoint,
     Register {
         name: String,
         password: String,
@@ -778,7 +785,12 @@ impl Runtime {
             })
             .unwrap_or_default();
         let default_workspace = live.vault.as_ref().and_then(Vault::default_workspace);
-        json!({"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
+        let ollama_endpoint = live.vault.as_ref().and_then(|vault| {
+            let settings = vault.provider_settings().ok()?;
+            provider_endpoint::parse(&settings.base_url).ok()?;
+            Some(json!({"url":settings.base_url,"allowRemote":settings.allow_remote_ollama}))
+        });
+        json!({"ollamaEndpoint":ollama_endpoint,"registered":self.root.join("loklm.vault").exists(),"unlocked":live.vault.is_some(),"workspace":live.workspace,"workspaces":workspaces,"defaultWorkspaceId":default_workspace,"epoch":self.sessions.epoch(),"backup":live.vault.as_ref().is_some_and(|v|v.loaded_from_backup),"settings":live.vault.as_ref().and_then(|v|v.desktop_settings().ok()),"displayName":live.vault.as_ref().map(|v|&v.header.display_name),"language":live.vault.as_ref().map(|v|v.organizer_preferences().language),"models":{"generator":live.generator.is_some(),"embedding":live.embedder.is_some(),"reranker":live.reranker.is_some()},"generation":{"on_demand":live.prepared_generator().is_some(),"ready":live.generator.is_some() || (live.gpu.selected.is_some() && live.prepared_generator().is_some())},"gpu":Self::gpu_status(live)})
     }
     fn open_startup_workspace(&self, live: &mut Live) -> Result<Value> {
         let id = live.vault.as_ref().and_then(Vault::startup_workspace);
@@ -1251,6 +1263,47 @@ impl Runtime {
                             }
                             Ok(json!({"status":self.status(&live),"message":"Settings saved"}))
                         }
+                        Request::SaveOllamaEndpoint { url, allow_remote, password } => {
+                            let password = password.map(Zeroizing::new);
+                            let endpoint = provider_endpoint::parse(&url)?;
+                            if endpoint.scheme() != "http" {
+                                return Err(Error::Invalid("This build supports HTTP Ollama endpoints only".into()));
+                            }
+                            let mut settings = live.vault.as_ref().ok_or(Error::Revoked)?.provider_settings()?;
+                            let remote = allow_remote && !provider_endpoint::is_local(&endpoint);
+                            let endpoint = endpoint.to_string();
+                            let needs_password = remote && (!settings.allow_remote_ollama || settings.base_url != endpoint);
+                            if needs_password {
+                                live.failures.retain(|attempt| attempt.elapsed() < Duration::from_secs(300));
+                                if live.failures.len() >= 5 {
+                                    return Err(Error::Invalid("Too many attempts; wait five minutes".into()));
+                                }
+                                if password.as_ref().is_none_or(|value| value.is_empty()) {
+                                    return Err(Error::Invalid("Enter your current password to confirm this remote endpoint".into()));
+                                }
+                            }
+                            settings.base_url = endpoint;
+                            settings.allow_remote_ollama = remote;
+                            let result = live.vault.as_mut().ok_or(Error::Revoked)?.save_provider_settings(
+                                settings,
+                                password.as_ref().filter(|_| needs_password).map(|p| p.as_bytes()),
+                                &self.root.join("loklm.vault"),
+                                &ticket,
+                            );
+                            match result {
+                                Ok(()) => {
+                                    if needs_password {
+                                        live.failures.clear();
+                                    }
+                                    Ok(json!({"status":self.status(&live),"message":"Ollama endpoint saved."}))
+                                }
+                                Err(Error::Authentication) if needs_password => {
+                                    live.failures.push(Instant::now());
+                                    Err(Error::Invalid("Current password is incorrect".into()))
+                                }
+                                Err(error) => Err(error),
+                            }
+                        }
                         Request::CreateWorkspace { name } => {
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
                             let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
@@ -1499,7 +1552,9 @@ impl Runtime {
                             Self::require_workspace(&live, workspace)?;
                             let store = live.store.as_ref().ok_or(Error::Revoked)?;
                             let (documents, source_bytes, metadata_bytes) = store.storage_details(&ticket)?;
-                            Ok(json!({"documents":documents,"sourceBytes":source_bytes,"databaseBytes":metadata_bytes}))
+                            let stored_vectors = store.stored_native_vectors(&ticket)?;
+                            Ok(json!({"documents":documents,"sourceBytes":source_bytes,
+                                "databaseBytes":metadata_bytes,"storedNativeVectors":stored_vectors}))
                         }
                         Request::DiscoverGpu { workspace } => {
                             if live.workspace != workspace {
@@ -2449,6 +2504,17 @@ async fn dispatch(
     if let Request::ProbeLocalProvider { port } = &input {
         let ticket = state.sessions.ticket().map_err(|error| error.to_string())?;
         return provider_diagnostics::probe_ollama(*port, &ticket).await.map_err(|error| error.to_string());
+    }
+    if matches!(input, Request::ProbeSavedOllamaEndpoint) {
+        let ticket = state.sessions.ticket().map_err(|error| error.to_string())?;
+        let settings = {
+            let live = state.live.lock().map_err(|_| Error::Revoked.to_string())?;
+            live.vault.as_ref().ok_or_else(|| Error::Revoked.to_string())?
+                .provider_settings().map_err(|error| error.to_string())?
+        };
+        let endpoint = provider_endpoint::parse(&settings.base_url).map_err(|error| error.to_string())?;
+        return provider_diagnostics::probe_endpoint(&endpoint, settings.allow_remote_ollama, &ticket)
+            .await.map_err(|error| error.to_string());
     }
     if globally_retires_quiz(&input) {
         quiz::retire(&state);

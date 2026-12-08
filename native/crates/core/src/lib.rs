@@ -15,6 +15,8 @@ pub mod migration;
 pub mod models;
 pub mod ordered_json;
 #[cfg(feature = "storage")]
+pub mod provider_settings;
+#[cfg(feature = "storage")]
 pub mod organizer;
 pub mod qa;
 pub mod quiz;
