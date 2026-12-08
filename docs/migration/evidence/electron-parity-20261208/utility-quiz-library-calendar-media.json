@@ -276,6 +276,705 @@
           "speech-fixture.wav"
         ]
       }
+    },
+    "electron-quiz-dark-scale-r2": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Quiz",
+          "state": "Multi-question deck and attempt after restart",
+          "action": "Reopen the scored profile under a new app process and expand history.",
+          "expected": "A previously generated two-question deck and its 2/2 result survive restart.",
+          "file": "multi-deck-restarted.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Quiz",
+          "state": "Dark multi-question deck at 760 pixels",
+          "action": "Switch the app to dark and emulate 1.5x renderer device scale.",
+          "expected": "The persisted deck actions and score fit within the viewport.",
+          "file": "multi-deck-dark-760.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.5,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Quiz",
+          "state": "Dark multi-question deck at 1440 pixels",
+          "action": "Switch the app to dark and emulate 1.5x renderer device scale.",
+          "expected": "The persisted deck actions and score fit within the viewport.",
+          "file": "multi-deck-dark-1440.png",
+          "layout": {
+            "viewport": [
+              1440,
+              900
+            ],
+            "scale": 1.5,
+            "horizontalOverflow": []
+          }
+        }
+      ]
+    },
+    "native-quiz-dark-scale-final": {
+      "kind": "native",
+      "baseline": "818b59c3",
+      "receipts": [
+        {
+          "screen": "Quiz",
+          "state": "Multi-question deck and attempt after restart",
+          "action": "Reopen the scored profile under a new app process and expand history.",
+          "expected": "A previously generated two-question deck and its 2/2 result survive restart.",
+          "file": "multi-deck-restarted.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Quiz",
+          "state": "Dark multi-question deck at 760 pixels",
+          "action": "Switch the app to dark and emulate 1.5x renderer device scale.",
+          "expected": "The persisted deck actions and score fit within the viewport.",
+          "file": "multi-deck-dark-760.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.5,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Quiz",
+          "state": "Dark multi-question deck at 1440 pixels",
+          "action": "Switch the app to dark and emulate 1.5x renderer device scale.",
+          "expected": "The persisted deck actions and score fit within the viewport.",
+          "file": "multi-deck-dark-1440.png",
+          "layout": {
+            "viewport": [
+              1440,
+              900
+            ],
+            "scale": 1.5,
+            "horizontalOverflow": []
+          }
+        }
+      ]
+    },
+    "native-quiz-singular-final": {
+      "kind": "native",
+      "baseline": "818b59c3",
+      "receipts": [
+        {
+          "screen": "Quiz",
+          "state": "English singular one-question deck",
+          "action": "Open the saved one-question deck in the English UI.",
+          "expected": "The count label uses the singular form, 1 question.",
+          "file": "english-singular.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ]
+    },
+    "electron-calendar-validation-r2": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Calendar",
+          "state": "Invalid calendar date",
+          "action": "Clear the date and press Ctrl+S.",
+          "expected": "The event remains editable and the calendar explains the invalid date.",
+          "file": "event-invalid-date.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "End time precedes start",
+          "action": "Set 11:00 to 09:00 and submit.",
+          "expected": "The event stays open with validation feedback.",
+          "file": "event-invalid-end.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "Corrected timed calendar event",
+          "action": "Change the end time to 12:00 and save.",
+          "expected": "The event appears in the selected-day agenda.",
+          "file": "event-valid-recovery.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "invalidDate": {
+        "text": "Wähle ein gültiges Datum für diesen Termin.",
+        "aria": "true",
+        "describedBy": ":r9:-time-error"
+      },
+      "invalidEnd": {
+        "text": "Wähle eine Endzeit nach dem Beginn an diesem Datum.",
+        "aria": "true",
+        "describedBy": ":r9:-time-error"
+      }
+    },
+    "native-calendar-validation-final": {
+      "kind": "native",
+      "baseline": "818b59c3",
+      "receipts": [
+        {
+          "screen": "Calendar",
+          "state": "Invalid calendar date",
+          "action": "Clear the date and press Ctrl+S.",
+          "expected": "The event remains editable and the calendar explains the invalid date.",
+          "file": "event-invalid-date.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "End time precedes start",
+          "action": "Set 11:00 to 09:00 and submit.",
+          "expected": "The event stays open with validation feedback.",
+          "file": "event-invalid-end.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "Corrected timed calendar event",
+          "action": "Change the end time to 12:00 and save.",
+          "expected": "The event appears in the selected-day agenda.",
+          "file": "event-valid-recovery.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "invalidDate": {
+        "text": "Wähle ein gültiges Datum für diesen Termin.",
+        "aria": "true",
+        "describedBy": "calendar-event-validation"
+      },
+      "invalidEnd": {
+        "text": "Wähle eine Endzeit nach dem Beginn an diesem Datum.",
+        "aria": "true",
+        "describedBy": "calendar-event-validation"
+      }
+    },
+    "electron-calendar-restart-r1": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Calendar",
+          "state": "Corrected timed calendar event after restart",
+          "action": "Reopen the saved profile under a new app process.",
+          "expected": "The corrected title and start/end times are still in today’s agenda.",
+          "file": "event-persisted-restart.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ]
+    },
+    "native-calendar-restart-final": {
+      "kind": "native",
+      "baseline": "818b59c3",
+      "receipts": [
+        {
+          "screen": "Calendar",
+          "state": "Corrected timed calendar event after restart",
+          "action": "Reopen the saved profile under a new app process.",
+          "expected": "The corrected title and start/end times are still in today’s agenda.",
+          "file": "event-persisted-restart.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ]
+    },
+    "electron-library-corrupt-r2": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Before opening owned file picker",
+          "action": "Open the Library in the disposable workspace.",
+          "expected": "The fixture Library exposes the import action.",
+          "file": "library-before-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Owned Library picker cancelled",
+          "action": "Open the Windows picker and close only the matching process-owned window.",
+          "expected": "No document is added and the import action remains available.",
+          "file": "library-cancelled-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Corrupt PDF submitted through owned picker",
+          "action": "Choose the malformed PDF fixture in the owned picker.",
+          "expected": "The Library shows an error or failed input and still offers import.",
+          "file": "library-corrupt-input.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Owned Library picker recovery",
+          "action": "Reopen the picker and select the disposable Markdown file.",
+          "expected": "The selected source appears in the Library.",
+          "file": "library-recovered-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Library file drop target",
+          "action": "Drag a fixture path into the offscreen Library via Chromium.",
+          "expected": "A visible overlay invites dropping the file.",
+          "file": "library-drop-overlay.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Dropped Markdown appears in Library",
+          "action": "Drop the local Vienna Markdown fixture.",
+          "expected": "The file is imported and the overlay is removed.",
+          "file": "library-drop-success.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "invalidPdf": "1 Dokument konnte nicht indexiert werden",
+      "pickerTitle": "Open",
+      "dropOverlay": true
+    },
+    "native-library-corrupt-r1": {
+      "kind": "native",
+      "baseline": "4ceca73a",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Before opening owned file picker",
+          "action": "Open the Library in the disposable workspace.",
+          "expected": "The fixture Library exposes the import action.",
+          "file": "library-before-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Owned Library picker cancelled",
+          "action": "Open the Windows picker and close only the matching process-owned window.",
+          "expected": "No document is added and the import action remains available.",
+          "file": "library-cancelled-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Corrupt PDF submitted through owned picker",
+          "action": "Choose the malformed PDF fixture in the owned picker.",
+          "expected": "The Library shows an error or failed input and still offers import.",
+          "file": "library-corrupt-input.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Owned Library picker recovery",
+          "action": "Reopen the picker and select the disposable Markdown file.",
+          "expected": "The selected source appears in the Library.",
+          "file": "library-recovered-picker.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "invalidPdf": "Unsupported format: Document parsing failed; no content was imported; original data was not modified",
+      "pickerTitle": "Import document"
+    },
+    "electron-speech-cancel-r2": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Transcription",
+          "state": "Audio file actively transcribing",
+          "action": "Submit the extended synthetic speech WAV.",
+          "expected": "Progress and cancel are available while transcribing.",
+          "file": "speech-active.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Transcription",
+          "state": "Audio cancellation opens original result",
+          "action": "Cancel the active synthetic job.",
+          "expected": "The original displays an empty result shell if no segments arrived.",
+          "file": "speech-cancelled-result.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Transcription",
+          "state": "Audio transcription cancelled",
+          "action": "Cancel the active synthetic job.",
+          "expected": "The job does not publish a completed result and the file input is available again.",
+          "file": "speech-cancelled.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Transcription",
+          "state": "Transcription succeeds after cancellation",
+          "action": "Submit the short valid WAV.",
+          "expected": "A fresh completed transcript is displayed.",
+          "file": "speech-recovered.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "cancelledPresentation": "Kopieren\nExportieren\n.txt\n.srt\n.vtt\nIn Arbeitsbereich speichern\nNeue Transkription\nKeine Sprache erkannt."
+    },
+    "native-speech-cancel-r1": {
+      "kind": "native",
+      "baseline": "4ceca73afbc010ff12a251c1608925a7d4f00346",
+      "receipts": [
+        {
+          "file": "speech-active.png",
+          "screen": "Transcription",
+          "state": "Audio file actively transcribing",
+          "action": "Submit the extended synthetic speech WAV.",
+          "expected": "Progress and cancel are available while transcribing.",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "file": "speech-cancelled.png",
+          "screen": "Transcription",
+          "state": "Audio transcription cancelled",
+          "action": "Cancel the active synthetic job.",
+          "expected": "The job does not publish a completed result and the picker is available again.",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "file": "speech-recovered.png",
+          "screen": "Transcription",
+          "state": "Transcription succeeds after cancellation",
+          "action": "Submit the short valid WAV.",
+          "expected": "A fresh completed transcript is displayed.",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "details": {
+        "binaryHash": "29a8ebc68abe1332930136ce5607521209e8df45a25cca79a9370e7e9ff30563"
+      }
+    }
+  },
+  "finalBuild": {
+    "sourceRevision": "818b59c358dbd7253f3a4d42595eac190aec6508",
+    "target": "x86_64-pc-windows-msvc",
+    "features": [
+      "engine-llama",
+      "gpu-cuda"
+    ],
+    "executableSha256": "dbf8e261a119f704ec3aafd4005e45ca9b07cb221dfaf305b3acd1b709547e15",
+    "frontendAssets": {
+      ".trunk-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+      "index.html": "62daa36e16c471acceec5dbc7a79d103ef318678e10072534ce44848b4d23912",
+      "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+      "loklm-ui-5108e32bc0d537a7.js": "f41bee2ea70a1a0c209e86f9cfc864ae0ab0db4b854faac96468ef0281871f33",
+      "loklm-ui-aa685b1cbfe6587f_bg.wasm": "14dcee050088cbe9929126fe8bb17163b9af0e7f8bcf35778098cb3f3bd474b6",
+      "organizer-63c9a352a757aeb3.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+      "quiz-reference-5bd8b098561d6756.css": "354e6ba2083d9aec20d081c147f2fec9cc0ebd577f40e9128d062abc4ee659c9",
+      "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+      "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+      "style-290126e89bed9fe4.css": "2c067d27f011c4170661a1880e5911c106b1175f98fc72fb0b4f439985ce2105",
+      "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6",
+      "transcription-1f08302599bad9f2.css": "fc33645a4c31188a6641fa2cc3b3c881cfc6610014d385ddf400985d28e0e06d",
+      "translation-21c896f095a5309f.css": "7f7d1cc44b4ea9a7eed817b4d1bbbaa8fc450facf6d3532206dac38a49a9e1e4",
+      "writing-3cf2774bc0fce5a1.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5"
+    },
+    "dlls": {
+      "cublas64_13.dll": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+      "cublasLt64_13.dll": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+      "msvcp140.dll": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "vcruntime140.dll": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "vcruntime140_1.dll": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  },
+  "finalModelRetest": {
+    "samples": [
+      {
+        "free": 18699,
+        "util": 73,
+        "darner": false,
+        "availableRam": 34274152448
+      },
+      {
+        "free": 18699,
+        "util": 77,
+        "darner": false,
+        "availableRam": 35276263424
+      },
+      {
+        "free": 18699,
+        "util": 81,
+        "darner": false,
+        "availableRam": 35307737088
+      },
+      {
+        "free": 29347,
+        "util": 8,
+        "darner": false,
+        "availableRam": 37982294016
+      },
+      {
+        "free": 29410,
+        "util": 5,
+        "darner": false,
+        "availableRam": 48048750592
+      },
+      {
+        "free": 29341,
+        "util": 7,
+        "darner": false,
+        "availableRam": 48466472960
+      }
+    ],
+    "fixture": 1,
+    "buildSha256": "dbf8e261a119f704ec3aafd4005e45ca9b07cb221dfaf305b3acd1b709547e15",
+    "writingInvalid": "The text is too long. Shorten it and try again.",
+    "writingStopControls": 0,
+    "writingRetry": "Please meet me in Berlin at 10:30 for project ALPHA-47.",
+    "translationCancelled": "Translation stopped. Your source text is still here.",
+    "translationRetry": "Lassen Sie uns in Berlin um 10:30 Uhr für das Projekt ALPHA-47 zusammenkommen.",
+    "writeFailure": null,
+    "writeFallback": "Please revise the Berlin project FAILWRITE.",
+    "translateFailure": null,
+    "translateFallback": "Berlin-Projekt FAILTRANSLATE.",
+    "requests": [
+      {
+        "url": "/api/generate",
+        "writing": false,
+        "translation": false
+      },
+      {
+        "url": "/api/generate",
+        "writing": true,
+        "translation": false
+      },
+      {
+        "url": "/api/generate",
+        "writing": false,
+        "translation": false
+      },
+      {
+        "url": "/api/generate",
+        "writing": false,
+        "translation": true
+      },
+      {
+        "url": "/api/generate",
+        "writing": false,
+        "translation": false
+      }
+    ],
+    "device": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
     }
   }
 }
