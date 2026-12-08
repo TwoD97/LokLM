@@ -3,6 +3,7 @@ use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, pa
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::Path;
+use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use zeroize::Zeroizing;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -16,6 +17,8 @@ pub struct Document {
     pub content_hash: Option<String>,
     #[serde(default)]
     pub added_at: Option<i64>,
+    #[serde(default)]
+    pub status: String,
 }
 /// Bounded reader of the indexed revision, never a read of a mutable source file.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -38,6 +41,31 @@ pub struct SourceHit {
     pub heading_path: Option<Vec<String>>,
     pub language: Option<String>,
     pub score: f64,
+}
+
+#[derive(Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LibrarySort {
+    #[default]
+    Relevance,
+    Filename,
+    Added,
+}
+
+struct LibraryCandidate {
+    chunk: i64,
+    title: String,
+    score: f64,
+    added_at: Option<i64>,
+    filename_key: String,
+}
+
+impl LibraryCandidate {
+    fn new(chunk: i64, title: String, score: f64, added_at: Option<i64>) -> Self {
+        let title = title.to_lowercase();
+        let filename_key = title.nfd().filter(|ch| !is_combining_mark(*ch)).collect();
+        Self { chunk, title, score, added_at, filename_key }
+    }
 }
 
 type ProvenanceRow = (String, Vec<u8>, String, usize, usize);
@@ -1012,7 +1040,7 @@ impl Store {
         ticket.check()?;
         let mut st = self
             .db
-            .prepare("SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at FROM documents ORDER BY id")?;
+            .prepare("SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status FROM documents ORDER BY id")?;
         let rows = st
             .query_map([], |r| {
                 Ok(Document {
@@ -1024,6 +1052,7 @@ impl Store {
                     byte_size: r.get(5)?,
                     content_hash: r.get(6)?,
                     added_at: r.get(7)?,
+                    status: r.get(8)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -1299,6 +1328,85 @@ impl Store {
     pub fn search(&self, query: &str, limit: usize, ticket: &Ticket) -> Result<Vec<SourceHit>> {
         self.search_scoped(query, limit, &[], ticket)
     }
+    pub fn storage_details(&self, ticket: &Ticket) -> Result<(i64, i64, i64)> {
+        ticket.check()?;
+        let (documents, source_bytes) = self.db.query_row(
+            "SELECT count(*), coalesce(sum(byte_size),0) FROM documents",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        let database_bytes = self.db.query_row(
+            "SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()",
+            [],
+            |row| row.get(0),
+        )?;
+        ticket.check()?;
+        Ok((documents, source_bytes, database_bytes))
+    }
+
+    pub fn search_library(
+        &self,
+        query: &str,
+        added_after: Option<i64>,
+        sort: LibrarySort,
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
+        ticket.check()?;
+        if query.len() > 4096 {
+            return Err(Error::Invalid("Query too long".into()));
+        }
+        let query = query.trim();
+        if query.is_empty() {
+            return Ok(vec![]);
+        }
+        let mut matches = std::collections::BTreeMap::new();
+        let terms = fts_terms(query);
+        if !terms.is_empty() {
+            let mut statement = self.db.prepare(
+                "SELECT c.id,c.document_id,d.title,-bm25(chunks_fts),d.added_at
+                 FROM chunks_fts JOIN chunks c ON c.id=chunks_fts.rowid JOIN documents d ON d.id=c.document_id
+                 WHERE chunks_fts MATCH ?1 AND d.status='ready' AND (?2 IS NULL OR d.added_at>=?2)
+                 ORDER BY bm25(chunks_fts),c.id",
+            )?;
+            let mut rows = statement.query(params![terms, added_after])?;
+            while let Some(row) = rows.next()? {
+                ticket.check()?;
+                let id = row.get::<_, i64>(1)?;
+                if let std::collections::btree_map::Entry::Vacant(entry) = matches.entry(id) {
+                    entry.insert(LibraryCandidate::new(row.get(0)?, row.get(2)?, row.get(3)?, row.get(4)?));
+                }
+            }
+        }
+        let mut statement = self.db.prepare(
+            "SELECT c.id,c.document_id,d.title,d.added_at
+             FROM documents d JOIN chunks c ON c.id=(SELECT id FROM chunks WHERE document_id=d.id ORDER BY ordinal,id LIMIT 1)
+             WHERE d.status='ready' AND instr(lower(d.title),lower(?1))>0 AND (?2 IS NULL OR d.added_at>=?2)",
+        )?;
+        let mut rows = statement.query(params![query, added_after])?;
+        while let Some(row) = rows.next()? {
+            ticket.check()?;
+            let id = row.get::<_, i64>(1)?;
+            if let std::collections::btree_map::Entry::Vacant(entry) = matches.entry(id) {
+                entry.insert(LibraryCandidate::new(row.get(0)?, row.get(2)?, 0.0, row.get(3)?));
+            }
+        }
+        let query = query.to_lowercase();
+        let mut matches = matches.into_iter().collect::<Vec<_>>();
+        matches.sort_by(|(left_id, left), (right_id, right)| {
+            match sort {
+                LibrarySort::Filename => left.filename_key.cmp(&right.filename_key).then_with(|| left.title.cmp(&right.title)),
+                LibrarySort::Added => right.added_at.cmp(&left.added_at),
+                LibrarySort::Relevance => right.title.contains(&query).cmp(&left.title.contains(&query))
+                    .then_with(|| right.score.total_cmp(&left.score)),
+            }.then_with(|| left_id.cmp(right_id))
+        });
+        ticket.check()?;
+        matches.into_iter().take(50).map(|(_,candidate)| {
+            let mut result = self.source(candidate.chunk,ticket)?;
+            result.score = candidate.score;
+            Ok(result)
+        }).collect()
+    }
     pub fn corpus_documents(
         &self, theme: &[String], documents: &[i64], ticket: &Ticket,
     ) -> Result<Vec<crate::query_router::CorpusDocument>> {
@@ -1399,7 +1507,7 @@ impl Store {
     ) -> Result<DocumentPage> {
         ticket.check()?;
         let document = self.db.query_row(
-            "SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at FROM documents WHERE id=?1",
+            "SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status FROM documents WHERE id=?1",
             [id],
             |r| {
                 Ok(Document {
@@ -1411,6 +1519,7 @@ impl Store {
                     byte_size: r.get(5)?,
                     content_hash: r.get(6)?,
                     added_at: r.get(7)?,
+                    status: r.get(8)?,
                 })
             },
         )?;

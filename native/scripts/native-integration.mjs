@@ -46,6 +46,11 @@ const sha256 = createHash('sha256').update(await readFile(exe)).digest('hex')
 const errors = [], external = [], phases = []
 let child, browser, page
 const localizedNames = {
+  'Import document': /^Import document$|^Dokument importieren$/,
+  'Search documents': /^Search documents$|^Dokumente durchsuchen$/,
+  Search: /^Search$|^Suchen$/,
+  'Show folder': /^Show folder$|^Ordner anzeigen$/,
+  'Organize library': /^Organize library$|^Bibliothek organisieren$/,
   Library: /^Library$|^Bibliothek$/,
   Notes: /^Notes$|^Notizen$/,
   Calendar: /^Calendar$|^Kalender$/,
@@ -481,6 +486,8 @@ try {
   await page.locator('.native-search-results .hit').filter({ hasText: 'Violet source' }).click()
   await expect(reader()).toContainText('Violet source after replacement.')
   await click('Close source')
+  const clearLibrarySearch = page.getByRole('button', { name: /^(Clear search|Suche leeren)$/ })
+  if (await clearLibrarySearch.count()) await clearLibrarySearch.click()
   phases.push('physical Markdown import, refresh, replacement, reindex and search-to-source')
   if (!baseline) {
     const menu = replacementRow().getByRole('button', { name: 'Document actions' })
@@ -536,7 +543,7 @@ try {
   if (libraryParity) {
     await click('Library')
     await click('Organize library')
-    const organizer = page.getByRole('region', { name: 'Organize library' })
+    const organizer = page.getByRole('region', { name: localizedNames['Organize library'] })
     await label('Folder name').fill('Course')
     await click('Create folder')
     await expect(organizer.getByRole('status')).toHaveText('Folder created')

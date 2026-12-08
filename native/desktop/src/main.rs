@@ -9,7 +9,7 @@ mod quiz;
 use loklm_core::{
     Error, Result,
     session::{Sessions, Ticket},
-    store::{DocumentRevision, RevisionInput, RevisionMode, RevisionOutcome, Store},
+    store::{DocumentRevision, LibrarySort, RevisionInput, RevisionMode, RevisionOutcome, Store},
     vault::Vault,
 };
 use loklm_inference::gpu_policy::{DeviceId, GpuBackend};
@@ -343,6 +343,12 @@ enum Request {
     },
     Search {
         query: String,
+        #[serde(default)]
+        sort: LibrarySort,
+        added_after: Option<i64>,
+    },
+    WorkspaceStorage {
+        workspace: u64,
     },
     Source {
         chunk_id: i64,
@@ -1477,13 +1483,19 @@ impl Runtime {
                             }
                             Ok(json!({"documents":live.store.as_ref().unwrap().list(&ticket)?}))
                         }
-                        Request::Search { query } => {
+                        Request::Search { query, sort, added_after } => {
                             let hits = live
                                 .store
                                 .as_ref()
                                 .ok_or(Error::Invalid("Select a workspace".into()))?
-                                .search(&query, 8, &ticket)?;
+                                .search_library(&query, added_after, sort, &ticket)?;
                             Ok(json!({"hits":hits,"mode":"lexical","epoch":ticket.epoch()}))
+                        }
+                        Request::WorkspaceStorage { workspace } => {
+                            Self::require_workspace(&live, workspace)?;
+                            let store = live.store.as_ref().ok_or(Error::Revoked)?;
+                            let (documents, source_bytes, metadata_bytes) = store.storage_details(&ticket)?;
+                            Ok(json!({"documents":documents,"sourceBytes":source_bytes,"databaseBytes":metadata_bytes}))
                         }
                         Request::DiscoverGpu { workspace } => {
                             if live.workspace != workspace {

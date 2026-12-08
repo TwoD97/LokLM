@@ -4,7 +4,7 @@ mod summary;
 use summary::DocumentSummary;
 #[path = "views_library_organization.rs"]
 mod library_organization;
-use library_organization::{LibraryOrganization, metadata};
+use library_organization::{LibraryOrganization, folder_label, metadata};
 use wasm_bindgen::JsCast;
 
 fn view_name(ui: Ui, name: &'static str) -> &'static str {
@@ -215,6 +215,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
     let expanded = RwSignal::new(true);
     let settings = RwSignal::new(false);
     let workspace_name = RwSignal::new(String::new());
+    let german = move || translation::language(ui) == "de";
     let last_activity = RwSignal::new(0.0);
     let activity = move || {
         let now = js_sys::Date::now();
@@ -258,7 +259,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                     <div class="sidebar__section-label">"Workspaces"</div>
                     <select aria-label="Workspace" disabled=move||ui.busy.get() prop:value=move||ui.status.get()["workspace"].as_u64().map(|n|n.to_string()).unwrap_or_default() on:change=move|e|{if let Ok(id)=event_target_value(&e).parse::<u64>(){ui.generation.update(|n|*n+=1);ui.run(json!({"action":"select_workspace","id":id}));}}><option value="">"Select workspace"</option>{move||ui.status.get()["workspaces"].as_array().cloned().unwrap_or_default().into_iter().map(|w|view!{<option value=w["id"].to_string()>{w["name"].as_str().unwrap_or("").to_string()}</option>}).collect_view()}</select>
                     <Show when=move||tab.get()=="Library"><WorkspaceManagement ui=ui/></Show>
-                    <details class="native-new-workspace"><summary>"New workspace"</summary>
+                    <details class="native-new-workspace"><summary>{move||if german(){"Neuer Workspace"}else{"New workspace"}}</summary>
                         <form on:submit=move|event|{
                             event.prevent_default();
                             let name=workspace_name.get_untracked();
@@ -266,9 +267,9 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                                 ui.run(json!({"action":"create_workspace","name":name}));
                             }
                         }>
-                            <label>"New workspace name"<input required maxlength="128" prop:value=move||workspace_name.get()
+                            <label>{move||if german(){"Name des neuen Workspace"}else{"New workspace name"}}<input required maxlength="128" prop:value=move||workspace_name.get()
                                 on:input=move|event|workspace_name.set(event_target_value(&event))/></label>
-                            <button disabled=move||ui.busy.get()||workspace_name.get().trim().is_empty()>"Create workspace"</button>
+                            <button disabled=move||ui.busy.get()||workspace_name.get().trim().is_empty()>{move||if german(){"Workspace erstellen"}else{"Create workspace"}}</button>
                         </form>
                     </details>
                 </div></Show>
@@ -382,15 +383,47 @@ fn DocumentActions(
 #[component]
 fn Library(ui: Ui) -> impl IntoView {
     let query = RwSignal::new(String::new());
+    let submitted = RwSignal::new(String::new());
     let summary_document = RwSignal::new(None::<(i64, String)>);
     let organization = RwSignal::new(Value::Null);
     let folder_filter = RwSignal::new("all".to_owned());
-    let order = RwSignal::new("added".to_owned());
+    let order = RwSignal::new("relevance".to_owned());
+    let status_filter = RwSignal::new("");
+    let date_days = RwSignal::new(0_u16);
+    let presentation = RwSignal::new("list");
+    let german = move || translation::language(ui) == "de";
+    let workspace = Memo::new(move |_| ui.status.get()["workspace"].as_u64());
+    Effect::new(move |_| {
+        let _ = workspace.get();
+        query.set(String::new());
+        submitted.set(String::new());
+    });
+    let date_limit = move || {
+        let days = date_days.get();
+        (days > 0).then(|| (js_sys::Date::now() / 1000.0) as i64 - i64::from(days) * 86_400)
+    };
+    let search = move |text: String| {
+        ui.hits.set(Vec::new());
+        if text.is_empty() {
+            ui.message.set(String::new());
+        } else {
+            ui.run(json!({"action":"search","query":text,"sort":order.get_untracked(),"added_after":date_limit()}));
+        }
+    };
     let visible_documents = move || {
         let state = organization.get();
         let filter = folder_filter.get();
         let mut documents: Vec<_> = ui.docs.get().into_iter()
             .map(|doc| {let options = metadata(&state,&doc["id"]); (doc, options)})
+            .filter(|(doc, _)| {
+                let status=doc["status"].as_str().unwrap_or_default();
+                let matches_status = match status_filter.get() {
+                    "" => true,
+                    "indexing" => matches!(status,"pending"|"indexing"|"reembedding"),
+                    filter => status==filter,
+                };
+                matches_status && date_limit().is_none_or(|limit|doc["added_at"].as_i64().is_some_and(|date|date>=limit))
+            })
             .filter(|(_, options)| match filter.as_str() {
                 "all" => true,
                 "unfiled" => options["folder"].is_null(),
@@ -413,16 +446,207 @@ fn Library(ui: Ui) -> impl IntoView {
         documents
     };
     view! {<section class="library">
-        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or("Library").to_string()}}</h1><p class="muted">"Your documents, stored privately on this device."</p></div><button class="primary" disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null() on:click=move|_|ui.run(json!({"action":"import"}))>"Import document"</button></header>
-        <form class="native-search" on:submit=move|e|{e.prevent_default();ui.run(json!({"action":"search","query":query.get_untracked()}));}><input aria-label="Search documents" placeholder="Search your documents…" prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/><button disabled=move||ui.busy.get()||ui.status.get()["workspace"].is_null()>"Search"</button></form>
-        <LibraryOrganization ui=ui organization=organization filter=folder_filter order=order/>
-        <FolderSync ui=ui/>
-        <table class="library__table"><thead><tr><th>"Document"</th><th>"Passages"</th><th>"Type"</th><th>"Actions"</th></tr></thead><tbody>{move||visible_documents().into_iter().map(|(d, options)|{let id=d["id"].as_i64().unwrap_or(0);let generated=d["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));let title=d["title"].as_str().unwrap_or("").to_string();view!{<tr><td><button class="native-document-link" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>{title.clone()}</button><Show when=move||options["pinned"]==true><span class="muted">" · Pinned"</span></Show></td><td>{d["chunk_count"].to_string()}</td><td>{match d["mime_type"].as_str(){Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—"}}</td><td><DocumentActions ui=ui document=id generated=generated title=title summary_document=summary_document/></td></tr>}}).collect_view()}</tbody></table>
-        <Show when=move||ui.docs.get().is_empty()><div class="empty">"Import a document to start building your library."</div></Show>
-        <Show when=move||!ui.docs.get().is_empty() && visible_documents().is_empty()><div class="empty">"No documents match this filter."</div></Show>
-        <Show when=move||!ui.hits.get().is_empty()><section class="native-search-results"><h2>"Source passages"</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
+        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or(if german(){"Bibliothek"}else{"Library"}).to_string()}}</h1><p class="muted">{move||if german(){"Deine Dokumente bleiben privat auf diesem Gerät."}else{"Your documents, stored privately on this device."}}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokument importieren"}else{"Import document"}}</button></header>
+        <form class="native-search" on:submit=move|e|{
+            e.prevent_default();
+            let text=query.get_untracked().trim().to_owned();
+            submitted.set(text.clone());
+            search(text);
+        }>
+            <input aria-label=move||if german(){"Dokumente durchsuchen"}else{"Search documents"}
+                placeholder=move||if german(){"Dokumente durchsuchen…"}else{"Search your documents…"}
+                prop:value=move||query.get() on:input=move|e|query.set(event_target_value(&e))/>
+            <button disabled=move||ui.busy.get()||workspace.get().is_none()>{move||if german(){"Suchen"}else{"Search"}}</button>
+            <Show when=move||!submitted.get().is_empty()><button type="button" disabled=move||ui.busy.get() on:click=move|_|{
+                query.set(String::new()); submitted.set(String::new()); search(String::new());
+            }>{move||if german(){"Suche leeren"}else{"Clear search"}}</button></Show>
+        </form>
+        <LibraryOrganization ui=ui organization=organization filter=folder_filter/>
+        <Show when=move||workspace.get().is_some()>
+            <div class="toolbar native-library-discovery">
+                <label>{move||if german(){"Dokumente sortieren"}else{"Sort documents"}}
+                    <select disabled=move||ui.busy.get() prop:value=move||order.get() on:change=move|event|{
+                        order.set(event_target_value(&event));
+                        let text=submitted.get_untracked();
+                        if !text.is_empty(){search(text);}
+                    }>
+                        <option value="relevance">{move||if german(){"Relevanz"}else{"Relevance"}}</option>
+                        <option value="filename">{move||if german(){"Dateiname"}else{"Filename"}}</option>
+                        <option value="added">{move||if german(){"Importdatum"}else{"Date added"}}</option>
+                    </select>
+                </label>
+                <label>{move||if german(){"Datum"}else{"Date"}}
+                    <select disabled=move||ui.busy.get() prop:value=move||date_days.get().to_string() on:change=move|event|{
+                        date_days.set(event_target_value(&event).parse().unwrap_or_default());
+                        let text=submitted.get_untracked();
+                        if !text.is_empty(){search(text);}
+                    }>
+                        <option value="0">{move||if german(){"Beliebig"}else{"Any time"}}</option>
+                        <option value="7">{move||if german(){"Letzte 7 Tage"}else{"Last 7 days"}}</option>
+                        <option value="30">{move||if german(){"Letzte 30 Tage"}else{"Last 30 days"}}</option>
+                        <option value="365">{move||if german(){"Letztes Jahr"}else{"Last year"}}</option>
+                    </select>
+                </label>
+                <Show when=move||submitted.get().is_empty()>
+                    <label>"Status"
+                        <select prop:value=move||status_filter.get() on:change=move|event|{
+                            status_filter.set(match event_target_value(&event).as_str() {
+                                "ready"=>"ready", "failed"=>"failed", "indexing"=>"indexing", _=>"",
+                            });
+                        }>
+                            <option value="">{move||if german(){"Alle"}else{"All"}}</option>
+                            <option value="ready">{move||if german(){"Fertig"}else{"Ready"}}</option>
+                            <option value="failed">{move||if german(){"Fehlgeschlagen"}else{"Failed"}}</option>
+                            <option value="indexing">{move||if german(){"Indexierung"}else{"Indexing"}}</option>
+                        </select>
+                    </label>
+                </Show>
+            </div>
+            <Show when=move||submitted.get().is_empty()>
+                <div class="toolbar native-library-view-mode" role="group" aria-label=move||if german(){"Bibliotheksansicht"}else{"Library view"}>
+                    {[("list","List","Liste"),("folder","Folders","Ordner"),("location","By location","Nach Speicherort")].into_iter().map(|(mode,en,de)|view!{
+                        <button aria-pressed=move||(presentation.get()==mode).to_string()
+                            on:click=move|_|presentation.set(mode)>{move||if german(){de}else{en}}</button>
+                    }).collect_view()}
+                </div>
+            </Show>
+        </Show>
+        <Show when=move||submitted.get().is_empty()>
+            {move||{
+                let docs=visible_documents();
+                let mode=presentation.get();
+                if mode=="list" {
+                    return view!{<LibraryTable ui=ui docs=docs summary_document=summary_document/>}.into_any();
+                }
+                let org=organization.get();
+                let mut groups=std::collections::BTreeMap::<String,Vec<(Value,Value)>>::new();
+                for (doc, options) in docs {
+                    let group=if mode=="folder" {
+                        options["folder"].as_i64().map(|id|folder_label(&org,id))
+                            .unwrap_or_else(|| if german(){"Ohne Ordner"}else{"Unfiled"}.to_owned())
+                    } else {
+                        let source=doc["source_path"].as_str().unwrap_or_default().replace('\\',"/");
+                        if source.starts_with("loklm-generated:") {
+                            if german(){"Erstellte Dokumente"}else{"Generated documents"}.to_owned()
+                        } else {
+                            source.rsplit_once('/').map(|(folder,_)|folder.to_owned())
+                                .unwrap_or_else(||if german(){"Unbekannter Speicherort"}else{"Unknown location"}.to_owned())
+                        }
+                    };
+                    groups.entry(group).or_default().push((doc,options));
+                }
+                groups.into_iter().map(|(name,docs)|view!{
+                    <details class="native-library-group" open><summary>{name}</summary>
+                        <LibraryTable ui=ui docs=docs summary_document=summary_document/>
+                    </details>
+                }).collect_view().into_any()
+            }}
+            <Show when=move||ui.docs.get().is_empty()><div class="empty">{move||if german(){"Importiere ein Dokument, um deine Bibliothek aufzubauen."}else{"Import a document to start building your library."}}</div></Show>
+            <Show when=move||!ui.docs.get().is_empty() && visible_documents().is_empty()><div class="empty" role="status">{move||if german(){"Keine Dokumente entsprechen diesem Filter."}else{"No documents match this filter."}}</div></Show>
+        </Show>
+        <Show when=move||!submitted.get().is_empty()&&!ui.busy.get()&&ui.hits.get().is_empty()&&ui.error.get().is_empty()>
+            <div class="empty" role="status">{move||if german(){"Keine passenden Quellen."}else{"No matching sources."}}</div>
+        </Show>
+        <Show when=move||!submitted.get().is_empty()&&!ui.hits.get().is_empty()><section class="native-search-results"><h2>{move||if german(){"Quellenabschnitte"}else{"Source passages"}}</h2>{move||ui.hits.get().into_iter().map(|h|{let id=h["chunk_id"].clone();view!{<button class="hit" disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"source","chunk_id":id,"workspace":ui.workspace()}))><strong>{h["title"].as_str().unwrap_or("").to_string()}</strong><p>{h["text"].as_str().unwrap_or("").chars().take(350).collect::<String>()}</p></button>}}).collect_view()}</section></Show>
         <DocumentSummary ui=ui document=summary_document/>
+        <WorkspaceStorage ui=ui/>
+        <FolderSync ui=ui/>
     </section>}
+}
+
+#[component]
+fn LibraryTable(
+    ui: Ui,
+    docs: Vec<(Value, Value)>,
+    summary_document: RwSignal<Option<(i64, String)>>,
+) -> impl IntoView {
+    let german = move || translation::language(ui) == "de";
+    view! {
+        <table class="library__table">
+            <thead><tr>
+                <th>{move||if german(){"Dokument"}else{"Document"}}</th>
+                <th>{move||if german(){"Abschnitte"}else{"Passages"}}</th>
+                <th>{move||if german(){"Typ"}else{"Type"}}</th>
+                <th>{move||if german(){"Aktionen"}else{"Actions"}}</th>
+            </tr></thead>
+            <tbody>{docs.into_iter().map(|(doc, options)|{
+                let id=doc["id"].as_i64().unwrap_or_default();
+                let generated=doc["source_path"].as_str().is_some_and(|path|path.starts_with("loklm-generated:"));
+                let title=doc["title"].as_str().unwrap_or_default().to_owned();
+                let pinned=options["pinned"]==true;
+                let status=doc["status"].as_str().unwrap_or_default().to_owned();
+                view! {<tr>
+                    <td>
+                        <button class="native-document-link" disabled=move||ui.busy.get()
+                            on:click=move|_|ui.run(json!({"action":"document","workspace":ui.workspace(),"document_id":id,"offset":0}))>
+                            {title.clone()}
+                        </button>
+                        {pinned.then(||view!{<span class="muted">{move||if german(){" · Angeheftet"}else{" · Pinned"}}</span>})}
+                        {matches!(status.as_str(),"failed"|"pending"|"indexing").then(||view!{
+                            <span class="muted native-document-status">{move|| match (german(),status.as_str()) {
+                                (true,"failed")=>"Fehlgeschlagen", (false,"failed")=>"Failed",
+                                (true,_)=>"Indexierung", (false,_)=>"Indexing",
+                            }}</span>
+                        })}
+                    </td>
+                    <td>{doc["chunk_count"].to_string()}</td>
+                    <td>{match doc["mime_type"].as_str(){
+                        Some("text/html")=>"HTML",Some("text/markdown")=>"Markdown",Some("text/plain")=>"Text",
+                        Some("application/pdf")=>"PDF",Some("application/vnd.openxmlformats-officedocument.wordprocessingml.document")=>"DOCX",_=>"—",
+                    }}</td>
+                    <td><DocumentActions ui=ui document=id generated=generated title=title summary_document=summary_document/></td>
+                </tr>}
+            }).collect_view()}</tbody>
+        </table>
+    }
+}
+
+#[component]
+fn WorkspaceStorage(ui: Ui) -> impl IntoView {
+    let workspace = Memo::new(move |_| ui.status.get()["workspace"].as_u64());
+    let reading = RwSignal::new(false);
+    let data = RwSignal::new(None::<Result<Value, String>>);
+    let german = move || translation::language(ui) == "de";
+    let opened = RwSignal::new(false);
+    Effect::new(move |_| {
+        let id = workspace.get();
+        let open = opened.get();
+        data.set(None);
+        reading.set(false);
+        if let Some(id) = id && open {
+            reading.set(true);
+            spawn_local(async move {
+                let result = request(json!({"action":"workspace_storage","workspace":id})).await;
+                if workspace.try_get_untracked() == Some(Some(id)) && opened.try_get_untracked() == Some(true) {
+                    data.set(Some(result));
+                    reading.set(false);
+                }
+            });
+        }
+    });
+    view! {
+        <Show when=move||workspace.get().is_some()>
+            <details class="native-organize-panel" open=move||opened.get() on:toggle=move|event|{
+                if let Some(details)=event.target().and_then(|target|target.dyn_into::<web_sys::HtmlElement>().ok()){
+                    opened.set(details.has_attribute("open"));
+                }
+            }>
+                <summary>{move||if german(){"Speicherdetails"}else{"Storage details"}}</summary>
+                <Show when=move||reading.get()><p role="status">{move||if german(){"Wird geladen…"}else{"Loading…"}}</p></Show>
+                {move||match data.get() {
+                    Some(Ok(value))=>view! {
+                        <dl class="native-library-storage">
+                            <dt>{if german(){"Dokumente"}else{"Documents"}}</dt><dd>{value["documents"].to_string()}</dd>
+                            <dt>{if german(){"Quelldateien"}else{"Source files"}}</dt><dd>{format!("{} B",value["sourceBytes"])}</dd>
+                            <dt>{if german(){"Verschlüsselte Datenbank"}else{"Encrypted database"}}</dt><dd>{format!("{} B",value["databaseBytes"])}</dd>
+                        </dl>
+                    }.into_any(),
+                    Some(Err(error))=>view!{<p class="error" role="alert">{error}</p>}.into_any(),
+                    None=>().into_any(),
+                }}
+            </details>
+        </Show>
+    }
 }
 
 #[component]

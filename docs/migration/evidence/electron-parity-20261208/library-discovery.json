@@ -1,0 +1,68 @@
+{
+  "nativeExecutableSha256": "e7db1291aece0e6aea7b714b8456c6a292fa52bca1953d7eb754cd5aa81f49eb",
+  "electronSourceCommit": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "fixtureDatabaseSha256": "093f98234cfed11ee0ff6ff9d11f4bf6ccb08e489a3d97ecee112c46466fd0fc",
+  "native": {
+    "failedFilterEmpty": true,
+    "last7DaysCount": 2,
+    "folder": true,
+    "location": true,
+    "storage": true,
+    "filename": [
+      "Äpfel.md",
+      "Zebra.md"
+    ],
+    "added": [
+      "Zebra.md",
+      "Äpfel.md"
+    ],
+    "emptyQueryResults": true
+  },
+  "electron": {
+    "failedFilterEmpty": true,
+    "last7DaysCount": 2,
+    "folder": true,
+    "location": true,
+    "storage": true,
+    "filename": [
+      "Äpfel.md",
+      "Zebra.md"
+    ],
+    "added": [
+      "Zebra.md",
+      "Äpfel.md"
+    ],
+    "emptyQueryResults": true
+  },
+  "nativeLongQueryRejectionPassed": true,
+  "nativeCoreTestsPassed": 11,
+  "nativeRegression": [
+    "physical account copy, wrong-password rejection and isolation from unrelated files",
+    "original encrypted library and document actions keyboard focus",
+    "physical Markdown import, refresh, replacement, reindex and search-to-source",
+    "document summary model readiness and focus return",
+    "conversation source scoping and rename through encrypted storage",
+    "notes, tasks and calendar saves through real IPC",
+    "Quiz navigation and actual model-unavailable Writing and Translation interfaces",
+    "conversation source scope and preferences restored after restart",
+    "encrypted locale and organizer persistence after clean restart, ephemeral Writing draft"
+  ],
+  "nativePageErrors": [],
+  "nativeExternalRequests": [],
+  "nativeDeletionWithExternalSource": {
+    "cancelPreservedFiles": true,
+    "inactiveDefaultSaved": true,
+    "fallbackAfterActiveDelete": true,
+    "deletedDirectoryRemoved": true,
+    "externalSourcePreserved": true,
+    "restartPreservedSurvivingDocument": true
+  },
+  "electronDeletionWithExternalSource": {
+    "cancelPreservedFiles": true,
+    "inactiveDefaultSaved": true,
+    "fallbackAfterActiveDelete": true,
+    "deletedDirectoryRemoved": true,
+    "externalSourcePreserved": true,
+    "restartPreservedSurvivingDocument": true
+  }
+}

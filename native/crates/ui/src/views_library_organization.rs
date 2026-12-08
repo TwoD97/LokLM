@@ -47,7 +47,6 @@ pub(super) fn LibraryOrganization(
     ui: Ui,
     organization: RwSignal<Value>,
     filter: RwSignal<String>,
-    order: RwSignal<String>,
 ) -> impl IntoView {
     let german = move || translation::language(ui) == "de";
     let open = RwSignal::new(false);
@@ -130,28 +129,23 @@ pub(super) fn LibraryOrganization(
     view! {
         <Show when=move||workspace.get().is_some()>
             <div class="toolbar native-library-organization">
-                <label>"Show folder "<select aria-label="Show folder" prop:value=move||filter.get() on:change=move|event|filter.set(event_target_value(&event))>
-                    <option value="all">"All documents"</option><option value="unfiled">"Unfiled"</option><option value="pinned">"Pinned"</option>
+                <label>{move||if german(){"Ordner anzeigen"}else{"Show folder"}}<select prop:value=move||filter.get() on:change=move|event|filter.set(event_target_value(&event))>
+                    <option value="all">{move||if german(){"Alle Dokumente"}else{"All documents"}}</option>
+                    <option value="unfiled">{move||if german(){"Ohne Ordner"}else{"Unfiled"}}</option>
+                    <option value="pinned">{move||if german(){"Angeheftet"}else{"Pinned"}}</option>
                     <FolderOptions organization=organization/>
                     {move||organization.get()["documents"].as_array().into_iter().flatten()
                         .flat_map(|doc|doc["tags"].as_array().into_iter().flatten())
                         .filter_map(Value::as_str).map(str::to_owned).collect::<std::collections::BTreeSet<_>>()
                         .into_iter().map(|tag|view!{<option value=format!("tag:{tag}")>{format!("Tag: {tag}")}</option>}).collect_view()}
                 </select></label>
-                <label>
-                    {move||if german(){"Dokumente sortieren"}else{"Sort documents"}}
-                    <select prop:value=move||order.get() on:change=move|event|order.set(event_target_value(&event))>
-                        <option value="added">{move||if german(){"Importdatum"}else{"Date added"}}</option>
-                        <option value="filename">{move||if german(){"Dateiname"}else{"Filename"}}</option>
-                    </select>
-                </label>
                 <button type="button" aria-expanded=move||open.get().to_string() on:click=move|_|{
                     open.update(|value|*value= !*value);
                     if open.get_untracked() {apply(json!({"command":"list"}),"");}
-                }>"Organize library"</button>
+                }>{move||if german(){"Bibliothek organisieren"}else{"Organize library"}}</button>
             </div>
             <Show when=move||open.get()>
-                <section class="native-organize-panel" aria-label="Organize library">
+                <section class="native-organize-panel" aria-label=move||if german(){"Bibliothek organisieren"}else{"Organize library"}>
                     <fieldset><legend>"Folders"</legend>
                         <div class="toolbar">
                             <input aria-label="Folder name" placeholder="Folder name" maxlength="200" prop:value=move||name.get() on:input=move|event|name.set(event_target_value(&event))/>

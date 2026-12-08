@@ -1,5 +1,34 @@
 #![cfg(feature = "storage")]
-use loklm_core::{chunking::chunk_pages, models::EMBEDDING_DIM, session::Sessions, store::Store};
+use loklm_core::{chunking::chunk_pages, models::EMBEDDING_DIM, session::Sessions, store::{LibrarySort, Store}};
+
+#[test]
+fn library_search_sorts_documents_and_filters_before_returning_passages() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let key = [92; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open(&path, &key, true).unwrap();
+    let apple = store.import_text("apple.txt", "Äpfel", "Violet is a colour.", &ticket).unwrap();
+    let zebra = store.import_text("zebra.txt", "Zebra", "Violet is also found here.", &ticket).unwrap();
+    let titled = store.import_text("title.txt", "Violet notebook", "A different source.", &ticket).unwrap();
+    drop(store);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    db.execute_batch(&format!("PRAGMA cipher='sqlcipher'; PRAGMA key=\"x'{}'\";", hex::encode(key))).unwrap();
+    db.execute("UPDATE documents SET added_at=id", []).unwrap();
+    drop(db);
+    let store = Store::open(&path, &key, false).unwrap();
+    let ids = |date, sort| store.search_library("violet",date,sort,&ticket).unwrap()
+        .into_iter().map(|hit|hit.document_id).collect::<Vec<_>>();
+    assert_eq!(ids(None,LibrarySort::Filename), [apple,titled,zebra]);
+    assert_eq!(ids(None,LibrarySort::Added), [titled,zebra,apple]);
+    assert_eq!(ids(Some(zebra),LibrarySort::Filename), [titled,zebra]);
+    assert_eq!(ids(None,LibrarySort::Relevance)[0], titled);
+    let (documents, source_bytes, database_bytes)=store.storage_details(&ticket).unwrap();
+    assert_eq!(documents, 3);
+    assert!(source_bytes>0 && database_bytes>0);
+}
 
 #[test]
 fn ordered_bounded_reader_and_atomic_removal_preserve_other_documents_and_original_file() {

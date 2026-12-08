@@ -228,12 +228,50 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   margin-bottom: var(--desktop-gap);
 }
 
-.native-library-organization label {
+.native-library-organization label,
+.native-library-discovery label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--desktop-gap);
   min-width: 0;
+}
+
+.native-library-discovery,
+.native-library-view-mode {
+  margin-bottom: var(--desktop-gap);
+}
+
+.native-library-view-mode [aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.native-library-group {
+  margin-block: var(--desktop-gap);
+  overflow-wrap: anywhere;
+}
+
+.native-library-group summary {
+  padding: var(--desktop-gap);
+  background: var(--bg-0);
+  border-radius: 6px;
+}
+
+.native-document-status {
+  display: block;
+}
+
+.native-library-storage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--desktop-gap);
+  padding: 0 var(--desktop-group-gap) var(--desktop-gap);
+}
+
+.native-library-storage dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .native-organize-panel fieldset,
