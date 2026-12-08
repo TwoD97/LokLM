@@ -1,0 +1,56 @@
+{
+  "binaryHash": "a2067d196e76a6b171a4dcf1ca1b10157f2344fb34cd72d64525ec8e4d8caf44",
+  "fixture": "Cargo.toml marker with source and documentation directories",
+  "selected": "src",
+  "nativeLayout": [
+    {
+      "viewport": [
+        900,
+        620
+      ],
+      "inside": true,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "inside": true,
+      "horizontalOverflow": false
+    }
+  ],
+  "native": {
+    "codebasePersisted": true,
+    "scopePersisted": true,
+    "blankSelectionDisabled": true,
+    "editCancelKeptPriorScope": true,
+    "scopeChangeKeptSoftMissingDocument": true,
+    "governedRootAutoIndexedWithReadOnlyScope": true
+  },
+  "originalLayout": [
+    {
+      "viewport": [
+        900,
+        620
+      ],
+      "inside": true,
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "inside": true,
+      "horizontalOverflow": false
+    }
+  ],
+  "original": {
+    "codebaseAfterAttachment": true,
+    "scopeStored": true,
+    "blankSelectionDisabled": true,
+    "restartKeptScope": true,
+    "scopeChangeKeptSoftMissingDocument": true
+  }
+}

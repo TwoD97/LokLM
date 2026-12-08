@@ -214,11 +214,51 @@ impl Store {
 
     pub fn sync_root_directories(&self, root: &str, ticket: &Ticket) -> Result<std::collections::BTreeSet<String>> {
         ticket.check()?;
+        let exists: bool = self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='sync_folder_index_dirs')",
+            [],
+            |row| row.get(0),
+        )?;
+        if !exists {
+            return Ok(Default::default());
+        }
         let mut query = self.db.prepare("SELECT dir FROM sync_folder_index_dirs WHERE folder_path=?1")?;
         let directories = query.query_map([root], |row| Ok(row.get::<_, String>(0)?.to_ascii_lowercase()))?
             .collect::<rusqlite::Result<_>>()?;
         ticket.check()?;
         Ok(directories)
+    }
+
+    pub fn set_sync_root_directories(
+        &mut self,
+        root: &str,
+        directories: &[String],
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let tx = self.db.transaction()?;
+        let connected: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sync_folders WHERE path=?1)",
+            [root],
+            |row| row.get(0),
+        )?;
+        if !connected {
+            return Err(Error::Invalid("This folder is no longer connected".into()));
+        }
+        tx.execute_batch("CREATE TABLE IF NOT EXISTS sync_folder_index_dirs (
+            folder_path TEXT NOT NULL, dir TEXT NOT NULL, PRIMARY KEY (folder_path, dir)
+        );")?;
+        tx.execute("DELETE FROM sync_folder_index_dirs WHERE folder_path=?1", [root])?;
+        for directory in directories {
+            ticket.check()?;
+            tx.execute(
+                "INSERT INTO sync_folder_index_dirs(folder_path,dir) VALUES(?1,?2)",
+                params![root, directory],
+            )?;
+        }
+        ticket.check()?;
+        tx.commit()?;
+        ticket.check()
     }
 
     pub fn connect_sync_root(&mut self, root: &str, ticket: &Ticket) -> Result<()> {

@@ -162,6 +162,33 @@ impl Vault {
         Ok(id)
     }
 
+    pub fn classify_workspace_as_codebase(
+        &mut self,
+        id: u64,
+        path: &Path,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        ticket.check()?;
+        let entries = self.body["manifest"]["workspaces"].as_array_mut().ok_or(Error::Authentication)?;
+        let index = entries.iter().position(|workspace| workspace["id"].as_u64() == Some(id))
+            .ok_or_else(|| Error::Invalid("This workspace no longer exists".into()))?;
+        if entries[index]["type"] == "codebase" {
+            return Ok(());
+        }
+        let previous = entries[index].as_object_mut().ok_or(Error::Authentication)?
+            .insert("type".into(), json!("codebase"));
+        let result = ticket.check().and_then(|_| self.persist(path));
+        if result.is_err() {
+            let entry = self.body["manifest"]["workspaces"][index].as_object_mut().unwrap();
+            if let Some(previous) = previous {
+                entry.insert("type".into(), previous);
+            } else {
+                entry.remove("type");
+            }
+        }
+        result
+    }
+
     fn validated_workspace_name(name: &str) -> Result<&str> {
         let name = name.trim();
         if name.is_empty() || name.encode_utf16().count() > 128 {

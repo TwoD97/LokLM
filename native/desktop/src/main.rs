@@ -359,6 +359,15 @@ enum Request {
     ConnectSyncFolder {
         workspace: u64,
     },
+    SyncFolderDirectories {
+        workspace: u64,
+        path: String,
+    },
+    SaveSyncFolderDirectories {
+        workspace: u64,
+        path: String,
+        directories: Vec<String>,
+    },
     PollSyncFolders {
         workspace: u64,
     },
@@ -772,7 +781,7 @@ impl Runtime {
             }
             for chunk in pending {
                 let input = store.embedding_input(chunk.chunk_id, ticket)?;
-                let vector = model.embed(&input.model_text()?, false, ticket)?;
+                let vector = model.embed(&input.model_text()?, false, false, ticket)?;
                 store.put_provider_vector_for_input(&input, &fingerprint, &vector, model.dimensions(), ticket)?;
                 count += 1;
             }
@@ -800,7 +809,7 @@ impl Runtime {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .map(|e| json!({"id":e["id"],"name":e["name"]}))
+                    .map(|e| json!({"id":e["id"],"name":e["name"],"type":e["type"].as_str().unwrap_or("library")}))
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
@@ -1011,6 +1020,36 @@ impl Runtime {
             .and_then(|vault| vault.body["manifest"]["workspaces"].as_array())
             .and_then(|entries| entries.iter().find(|entry| entry["id"].as_u64() == Some(workspace)))
             .is_some_and(|entry| entry["type"] == "codebase")
+    }
+
+    fn sync_folder_scope(live: &Live, workspace: u64, path: &str, ticket: &Ticket) -> Result<Value> {
+        Self::require_workspace(live, workspace)?;
+        if !Self::codebase_workspace(live, workspace) {
+            return Err(Error::Invalid("Directory selection is available for codebase workspaces".into()));
+        }
+        let store = live.store.as_ref().ok_or(Error::Revoked)?;
+        if !store.sync_roots(ticket)?.iter().any(|root| root == path) {
+            return Err(Error::Invalid("This folder is no longer connected".into()));
+        }
+        let root = Path::new(path);
+        let directories = folder_sync::top_level_directories(root, ticket)?;
+        let stored = store.sync_root_directories(path, ticket)?;
+        let selected = directories.iter().filter(|name| stored.is_empty() || stored.contains(&name.to_ascii_lowercase()))
+            .cloned().collect::<Vec<_>>();
+        Ok(json!({"path":path,"directories":directories,"selected":selected,"mode":"edit",
+            "governed":folder_sync::governed_by_gitignore(root)}))
+    }
+
+    fn sync_folders_view(&self, live: &mut Live, ticket: &Ticket) -> Result<Value> {
+        let workspace = live.workspace.ok_or(Error::Revoked)?;
+        let codebase = Self::codebase_workspace(live, workspace);
+        let store = live.store.as_mut().ok_or(Error::Revoked)?;
+        let roots = store.sync_roots(ticket)?;
+        let rules = folder_sync::root_rules(store, &roots, codebase, ticket)?;
+        let receipt = folder_sync::sync(store, &roots, &rules, ticket)?;
+        let mut value = self.workspace_view(live, ticket)?;
+        value["sync_receipt"] = json!(receipt);
+        Ok(value)
     }
 
     fn poll_sync_folders(&self, workspace: u64) -> Result<Value> {
@@ -1572,26 +1611,86 @@ impl Runtime {
                         }
                         Request::ConnectSyncFolder { workspace } => {
                             Self::require_workspace(&live, workspace)?;
-                            let folder = app.dialog().file().set_title("Select a folder to sync")
-                                .blocking_pick_folder().map(|path| path.into_path()).transpose()
-                                .map_err(|_| Error::Invalid("Sync folder path".into()))?;
+                            #[cfg(feature = "ui-test")]
+                            let fixture = std::env::var_os("LOKLM_NATIVE_TEST_PICK_FOLDER").map(PathBuf::from);
+                            #[cfg(not(feature = "ui-test"))]
+                            let fixture: Option<PathBuf> = None;
+                            let folder = if let Some(path) = fixture {
+                                let folder = folder_sync::root_directory(&path)?;
+                                let scratch = self.root.parent().ok_or(Error::Revoked)?.canonicalize()?;
+                                if !folder.canonicalize()?.starts_with(scratch) {
+                                    return Err(Error::Revoked);
+                                }
+                                Some(folder)
+                            } else {
+                                app.dialog().file().set_title("Select a folder to sync")
+                                    .blocking_pick_folder().map(|path| path.into_path()).transpose()
+                                    .map_err(|_| Error::Invalid("Sync folder path".into()))?
+                            };
                             ticket.check()?;
+                            let mut classification_error = None;
+                            let mut folder_scope = Value::Null;
                             if let Some(folder) = folder {
                                 let folder = folder_sync::root_directory(&folder)?;
                                 let path = folder.to_str().ok_or_else(|| Error::Invalid("Sync folder path must be Unicode".into()))?;
-                                live.store.as_mut().ok_or(Error::Revoked)?.connect_sync_root(path, &ticket)?;
+                                let codebase = Self::codebase_workspace(&live, workspace);
+                                let store = live.store.as_mut().ok_or(Error::Revoked)?;
+                                store.connect_sync_root(path, &ticket)?;
+                                if !codebase {
+                                    let classified = folder_sync::classify(&store.sync_roots(&ticket)?, &ticket)
+                                        .and_then(|codebase| {
+                                            if codebase {
+                                                live.vault.as_mut().ok_or(Error::Revoked)?
+                                                    .classify_workspace_as_codebase(workspace, &self.root.join("loklm.vault"), &ticket)?;
+                                            }
+                                            Ok(())
+                                        });
+                                    if let Err(error) = classified {
+                                        ticket.check()?;
+                                        classification_error = Some(error.to_string());
+                                    }
+                                }
+                                live.sync_fingerprint = None;
+                                if Self::codebase_workspace(&live, workspace) {
+                                    let mut scope = Self::sync_folder_scope(&live, workspace, path, &ticket)?;
+                                    if scope["governed"] == true
+                                        || scope["directories"].as_array().is_none_or(Vec::is_empty)
+                                    {
+                                        return self.sync_folders_view(&mut live, &ticket);
+                                    }
+                                    scope["mode"] = json!("add");
+                                    folder_scope = scope;
+                                }
                             }
-                            self.workspace_view(&live, &ticket)
+                            let mut value = self.workspace_view(&live, &ticket)?;
+                            value["sync_folder_scope"] = folder_scope;
+                            if let Some(error) = classification_error {
+                                value["message"] = json!(format!("Folder connected. Could not classify workspace: {error}"));
+                            }
+                            Ok(value)
                         }
                         Request::SyncFolders { workspace } => {
                             Self::require_workspace(&live, workspace)?;
-                            let codebase = Self::codebase_workspace(&live, workspace);
+                            self.sync_folders_view(&mut live, &ticket)
+                        }
+                        Request::SyncFolderDirectories { workspace, path } => {
+                            let scope = Self::sync_folder_scope(&live, workspace, &path, &ticket)?;
+                            Ok(json!({"sync_folder_scope":scope,"epoch":ticket.epoch()}))
+                        }
+                        Request::SaveSyncFolderDirectories { workspace, path, directories } => {
+                            let scope = Self::sync_folder_scope(&live, workspace, &path, &ticket)?;
+                            let allowed = scope["directories"].as_array().ok_or(Error::Authentication)?;
+                            let selected: std::collections::BTreeSet<_> = directories.iter().map(|name| name.to_ascii_lowercase()).collect();
+                            if scope["governed"] == true
+                                || selected.len() != directories.len()
+                                || directories.iter().any(|name| !allowed.contains(&json!(name)))
+                            {
+                                return Err(Error::Invalid("Reload the available directories and choose again".into()));
+                            }
                             let store = live.store.as_mut().ok_or(Error::Revoked)?;
-                            let roots = store.sync_roots(&ticket)?;
-                            let rules = folder_sync::root_rules(store, &roots, codebase, &ticket)?;
-                            let receipt = folder_sync::sync(store, &roots, &rules, &ticket)?;
-                            let mut value = self.workspace_view(&live, &ticket)?;
-                            value["sync_receipt"] = json!(receipt);
+                            store.set_sync_root_directories(&path, &directories, &ticket)?;
+                            let mut value = self.sync_folders_view(&mut live, &ticket)?;
+                            value["sync_folder_scope"] = Value::Null;
                             Ok(value)
                         }
                         Request::DisconnectSyncFolder { workspace, path } => {
@@ -2268,7 +2367,7 @@ impl Runtime {
                                                 .into(),
                                         ));
                                     }
-                                    let vector = model.embed(&retrieval_query, true, &ticket)?;
+                                    let vector = model.embed(&retrieval_query, true, codebase, &ticket)?;
                                     let dense = store.dense_provider_scoped(
                                         &vector,
                                         &fingerprint,

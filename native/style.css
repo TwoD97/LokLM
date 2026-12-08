@@ -281,6 +281,40 @@ html,body{height:100%;overflow:hidden}body{margin:0}button,input,select,textarea
   padding-inline-start: var(--desktop-gap);
 }
 
+.native-directory-scope[open] {
+  display: grid;
+  gap: var(--desktop-gap);
+  width: 480px;
+}
+
+.native-directory-scope::backdrop {
+  backdrop-filter: none;
+}
+
+.native-directory-scope > h2,
+.native-directory-scope > p {
+  margin: 0;
+}
+
+.native-directory-scope fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.native-directory-scope .settings-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--desktop-gap);
+}
+
+.native-directory-scope .settings-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .native-library-no-workspace h2 {
   margin: 0;
   font-size: 18px;

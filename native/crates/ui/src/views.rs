@@ -423,6 +423,11 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
     let tree_expansion = RwSignal::new(std::collections::BTreeMap::<String, bool>::new());
     let german = move || translation::language(ui) == "de";
     let workspace = Memo::new(move |_| ui.status.get()["workspace"].as_u64());
+    let codebase = move || {
+        let status = ui.status.get();
+        status["workspaces"].as_array().into_iter().flatten()
+            .any(|entry| entry["id"] == status["workspace"] && entry["type"] == "codebase")
+    };
     Effect::new(move |_| {
         let _ = workspace.get();
         query.set(String::new());
@@ -477,7 +482,12 @@ fn Library(ui: Ui, show_workspace_form: Callback<()>) -> impl IntoView {
         documents
     };
     view! {<section class="library">
-        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or(if german(){"Bibliothek"}else{"Library"}).to_string()}}</h1><p class="muted">{move||if german(){"Deine Dokumente bleiben privat auf diesem Gerät."}else{"Your documents, stored privately on this device."}}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokument importieren"}else{"Import document"}}</button></header>
+        <header class="native-library-header"><div><h1>{move||{let status=ui.status.get();let id=&status["workspace"];status["workspaces"].as_array().and_then(|a|a.iter().find(|w|&w["id"]==id)).and_then(|w|w["name"].as_str()).unwrap_or(if german(){"Bibliothek"}else{"Library"}).to_string()}}</h1><p class="muted">{move||match (german(),codebase()){
+            (true,true)=>"Codebasis-Arbeitsbereich",
+            (false,true)=>"Codebase workspace",
+            (true,false)=>"Deine Dokumente bleiben privat auf diesem Gerät.",
+            (false,false)=>"Your documents, stored privately on this device.",
+        }}</p></div><button class="primary" disabled=move||ui.busy.get()||workspace.get().is_none() on:click=move|_|ui.run(json!({"action":"import"}))>{move||if german(){"Dokument importieren"}else{"Import document"}}</button></header>
         <form class="native-search" on:submit=move|e|{
             e.prevent_default();
             let text=query.get_untracked().trim().to_owned();
@@ -728,41 +738,138 @@ fn WorkspaceStorage(ui: Ui) -> impl IntoView {
 fn FolderSync(ui: Ui) -> impl IntoView {
     let removing = RwSignal::new(None::<String>);
     let workspace = Memo::new(move |_| ui.status.get()["workspace"].clone());
+    let german = move || translation::language(ui) == "de";
+    let scope = ui.sync_folder_scope;
+    let dialog = NodeRef::<leptos::html::Dialog>::new();
+    let selected = RwSignal::new(std::collections::BTreeSet::<String>::new());
+    let codebase = move || {
+        let value = ui.status.get();
+        value["workspaces"].as_array().into_iter().flatten()
+            .any(|entry| entry["id"] == value["workspace"] && entry["type"] == "codebase")
+    };
     Effect::new(move |_| {
         let _ = workspace.get();
         removing.set(None);
     });
+    Effect::new(move |_| {
+        let picking = scope.get();
+        selected.set(picking["selected"].as_array().into_iter().flatten()
+            .filter_map(Value::as_str).map(str::to_owned).collect());
+        if let Some(window) = dialog.get() {
+            if !picking.is_null() && !window.open() {
+                let _ = window.show_modal();
+            } else if picking.is_null() && window.open() {
+                window.close();
+            }
+        }
+    });
+    let save_scope = move |directories: Vec<String>| {
+        if !ui.busy.get_untracked() {
+            ui.run(json!({"action":"save_sync_folder_directories","workspace":ui.workspace(),
+                "path":scope.get_untracked()["path"],"directories":directories}));
+        }
+    };
     view! {
         <Show when=move||!workspace.get().is_null()>
             <details class="native-organize-panel">
-                <summary>"Synced folders"</summary>
+                <summary>{move||if german(){"Synchronisierte Ordner"}else{"Synced folders"}}</summary>
                 <div class="toolbar">
-                    <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"connect_sync_folder","workspace":ui.workspace()}))>"Connect folder"</button>
+                    <button disabled=move||ui.busy.get() on:click=move|_|ui.run(json!({"action":"connect_sync_folder","workspace":ui.workspace()}))>
+                        {move||if german(){"Ordner verbinden"}else{"Connect folder"}}
+                    </button>
                     <button disabled=move||ui.busy.get()||ui.sync_folders.get().is_empty()
-                        on:click=move|_|{ui.sync_receipt.set(Value::Null);ui.run(json!({"action":"sync_folders","workspace":ui.workspace()}));}>"Sync now"</button>
+                        on:click=move|_|{ui.sync_receipt.set(Value::Null);ui.run(json!({"action":"sync_folders","workspace":ui.workspace()}));}>
+                        {move||if german(){"Jetzt synchronisieren"}else{"Sync now"}}
+                    </button>
                 </div>
                 <ul>{move||ui.sync_folders.get().into_iter().map(|path|{
                     let name=path.clone();
-                    view!{<li><span class="filename">{path}</span> <button disabled=move||ui.busy.get()
-                        on:click=move|_|removing.set(Some(name.clone()))>"Disconnect"</button></li>}
+                    let scope_path=path.clone();
+                    view!{<li><span class="filename">{path}</span>
+                        <Show when=codebase><button type="button" disabled=move||ui.busy.get()
+                            on:click={let scope_path=scope_path.clone();move|_|ui.run(json!({"action":"sync_folder_directories",
+                                "workspace":ui.workspace(),"path":scope_path}))}>
+                            {move||if german(){"Verzeichnisse auswählen"}else{"Choose directories"}}
+                        </button></Show>
+                        <button disabled=move||ui.busy.get() on:click=move|_|removing.set(Some(name.clone()))>
+                            {move||if german(){"Verbindung trennen"}else{"Disconnect"}}
+                        </button></li>}
                 }).collect_view()}</ul>
                 <Show when=move||removing.get().is_some()>
-                    <p>"Remove indexed copies from this folder? Source files and copies covered by another connected folder are kept."</p>
+                    <p>{move||if german(){"Indexierte Kopien aus diesem Ordner entfernen? Quelldateien und Kopien aus anderen verbundenen Ordnern bleiben erhalten."}else{"Remove indexed copies from this folder? Source files and copies covered by another connected folder are kept."}}</p>
                     <button disabled=move||ui.busy.get() on:click=move|_|{
                         if let Some(path)=removing.get_untracked(){ui.run(json!({"action":"disconnect_sync_folder","workspace":ui.workspace(),"path":path}));}
                         removing.set(None);
                         ui.sync_receipt.set(Value::Null);
-                    }>"Confirm disconnect"</button>
-                    <button on:click=move|_|removing.set(None)>"Keep folder"</button>
+                    }>{move||if german(){"Trennung bestätigen"}else{"Confirm disconnect"}}</button>
+                    <button on:click=move|_|removing.set(None)>{move||if german(){"Ordner behalten"}else{"Keep folder"}}</button>
                 </Show>
                 {move||{
                     let receipt=ui.sync_receipt.get();
                     if receipt.is_null(){return ().into_any();}
                     let errors=receipt["errors"].as_array().cloned().unwrap_or_default();
-                    view!{<p role="status">{format!("{} imported, {} refreshed, {} unchanged, {} newly missing.",receipt["imported"],receipt["refreshed"],receipt["unchanged"],receipt["missing"])}</p>
+                    let summary = if german() {
+                        format!("{} importiert, {} aktualisiert, {} unverändert, {} neuerdings nicht verfügbar.",receipt["imported"],receipt["refreshed"],receipt["unchanged"],receipt["missing"])
+                    } else {
+                        format!("{} imported, {} refreshed, {} unchanged, {} newly missing.",receipt["imported"],receipt["refreshed"],receipt["unchanged"],receipt["missing"])
+                    };
+                    view!{<p role="status">{summary}</p>
                         <ul>{errors.into_iter().filter_map(|error|error.as_str().map(str::to_owned)).map(|error|view!{<li class="error">{error}</li>}).collect_view()}</ul>}.into_any()
                 }}
             </details>
+            <dialog node_ref=dialog class="native-settings native-directory-scope"
+                aria-label=move||if german(){"Verzeichnisse zum Indexieren"}else{"Directories to index"}
+                on:cancel=move|event:web_sys::Event|{
+                    event.prevent_default();
+                    if !ui.busy.get_untracked() && scope.get_untracked()["mode"]=="edit" {
+                        scope.set(Value::Null);
+                    }
+                }>
+                <h2>{move||if german(){"Verzeichnisse zum Indexieren"}else{"Directories to index"}}</h2>
+                <p class="filename">{move||scope.get()["path"].as_str().unwrap_or_default().to_owned()}</p>
+                <Show when=move||!ui.error.get().is_empty()>
+                    <p class="error" role="alert">{move||ui.error.get()}</p>
+                </Show>
+                <Show when=move||scope.get()["governed"]==true fallback=move||view!{
+                    <fieldset>
+                        <legend>{move||if german(){"Unterverzeichnisse auf oberster Ebene"}else{"Top-level directories"}}</legend>
+                        {move||scope.get()["directories"].as_array().cloned().unwrap_or_default()
+                            .into_iter().filter_map(|value|value.as_str().map(str::to_owned)).map(|directory|{
+                                let checked=directory.clone();
+                                let target=directory.clone();
+                                view!{<label class="settings-row">
+                                    <input type="checkbox" disabled=move||ui.busy.get()
+                                        prop:checked=move||selected.with(|values|values.contains(&checked))
+                                        on:change=move|event|selected.update(|values|{
+                                            if event_target_checked(&event){values.insert(target.clone());}
+                                            else{values.remove(&target);}
+                                        })/>
+                                    <span>{directory}</span>
+                                </label>}
+                            }).collect_view()}
+                    </fieldset>
+                    <div class="toolbar">
+                        <button type="button" class="primary" disabled=move||ui.busy.get()||selected.with(|values|values.is_empty())
+                            on:click=move|_|save_scope(selected.with_untracked(|values|values.iter().cloned().collect()))>
+                            {move||if german(){"Auswahl indexieren"}else{"Index selected directories"}}
+                        </button>
+                        <Show when=move||scope.get()["mode"]=="add">
+                            <button type="button" disabled=move||ui.busy.get() on:click=move|_|save_scope(Vec::new())>
+                                {move||if german(){"Alles indexieren"}else{"Index everything"}}
+                            </button>
+                        </Show>
+                    </div>
+                }>
+                    <p>{move||if german(){".gitignore legt fest, welche Verzeichnisse indexiert werden."}else{".gitignore controls which directories are indexed."}}</p>
+                </Show>
+                <Show when=move||scope.get()["mode"]=="edit">
+                    <button type="button" disabled=move||ui.busy.get() on:click=move|_|scope.set(Value::Null)>
+                        {move||if scope.get()["governed"]==true {
+                            if german(){"Schließen"}else{"Close"}
+                        } else if german(){"Abbrechen"}else{"Cancel"}}
+                    </button>
+                </Show>
+            </dialog>
         </Show>
     }
 }

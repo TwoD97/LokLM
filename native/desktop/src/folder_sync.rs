@@ -15,6 +15,7 @@ use std::{
 };
 
 const MAX_SCAN_ENTRIES: usize = 100_000;
+const MAX_CLASSIFICATION_FILES: usize = 5000;
 
 #[derive(Default, Serialize)]
 pub struct Receipt {
@@ -58,6 +59,26 @@ pub fn under(path: &Path, root: &Path) -> bool {
     Path::new(&key(path)).starts_with(Path::new(&key(root)))
 }
 
+fn outside_selected_directories(path: &Path, rules: &RootRules) -> bool {
+    let path = normalized(path);
+    let path_key = key(&path);
+    rules.iter().any(|(root, selected)| {
+        if selected.is_empty() {
+            return false;
+        }
+        let root = Path::new(root);
+        if !Path::new(&path_key).starts_with(root) {
+            return false;
+        }
+        let mut components = path.components().skip(root.components().count());
+        let Some(directory) = components.next() else {
+            return false;
+        };
+        components.next().is_some()
+            && !selected.contains(&directory.as_os_str().to_string_lossy().to_ascii_lowercase())
+    })
+}
+
 fn redirected(metadata: &fs::Metadata) -> bool {
     if metadata.file_type().is_symlink() {
         return true;
@@ -97,6 +118,36 @@ const IGNORED_CODE_DIRECTORIES: &[&str] = &[
     "pods",
     "deriveddata",
 ];
+
+pub fn governed_by_gitignore(root: &Path) -> bool {
+    fs::symlink_metadata(root.join(".gitignore"))
+        .is_ok_and(|metadata| metadata.is_file() && !redirected(&metadata))
+}
+
+pub fn top_level_directories(root: &Path, ticket: &Ticket) -> Result<Vec<String>> {
+    let root = root_directory(root)?;
+    let mut directories = Vec::new();
+    for entry in fs::read_dir(root)? {
+        ticket.check()?;
+        let entry = entry?;
+        let metadata = fs::symlink_metadata(entry.path())?;
+        if !metadata.is_dir() || redirected(&metadata) {
+            continue;
+        }
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if name.starts_with('.')
+            || IGNORED_CODE_DIRECTORIES.contains(&name.to_ascii_lowercase().as_str())
+        {
+            continue;
+        }
+        directories.push(name.to_owned());
+    }
+    directories.sort_by_key(|name| name.to_lowercase());
+    Ok(directories)
+}
 
 fn codebase_extension(path: &Path) -> bool {
     let extension = path
@@ -182,6 +233,12 @@ fn ignore_layer(dir: &Path, root: bool) -> Result<Gitignore> {
 
 type RootRules = BTreeMap<String, BTreeSet<String>>;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ScanMode {
+    Indexing,
+    Classification,
+}
+
 pub fn root_rules(
     store: &Store,
     roots: &[String],
@@ -205,6 +262,7 @@ pub fn root_rules(
 fn scan(
     roots: &[String],
     rules: &RootRules,
+    mode: ScanMode,
     ticket: &Ticket,
 ) -> Result<(BTreeMap<String, PathBuf>, Vec<PathBuf>)> {
     let mut files = BTreeMap::new();
@@ -219,7 +277,7 @@ fn scan(
         .collect();
     let mut unavailable = Vec::new();
     let mut entries = 0;
-    while let Some((dir, root, include, mut layers)) = stack.pop() {
+    'scan: while let Some((dir, root, include, mut layers)) = stack.pop() {
         ticket.check()?;
         if !visited.insert((key(&root), key(&dir))) {
             continue;
@@ -254,7 +312,9 @@ fn scan(
             }
             let entry = entry?;
             let name = entry.file_name();
-            if name.to_string_lossy().starts_with('.') || name == "node_modules" {
+            if (mode == ScanMode::Indexing && name.to_string_lossy().starts_with('.'))
+                || name == "node_modules"
+            {
                 continue;
             }
             let path = entry.path();
@@ -270,11 +330,37 @@ fn scan(
                 let name = name.to_string_lossy().to_ascii_lowercase();
                 if metadata.is_dir()
                     && (IGNORED_CODE_DIRECTORIES.contains(&name.as_str())
+                        || (mode == ScanMode::Classification
+                            && matches!(
+                                name.as_str(),
+                                ".git"
+                                    | ".svn"
+                                    | ".hg"
+                                    | ".pnpm-store"
+                                    | ".next"
+                                    | ".nuxt"
+                                    | ".svelte-kit"
+                                    | ".turbo"
+                                    | ".parcel-cache"
+                                    | ".cache"
+                                    | ".nyc_output"
+                                    | ".pytest_cache"
+                                    | ".mypy_cache"
+                                    | ".ruff_cache"
+                                    | ".tox"
+                                    | ".venv"
+                                    | ".gradle"
+                                    | ".idea"
+                                    | ".vscode"
+                                    | ".vs"
+                                    | ".dart_tool"
+                            ))
                         || (dir == root && !include.is_empty() && !include.contains(&name)))
                 {
                     continue;
                 }
-                if metadata.is_file()
+                if mode == ScanMode::Indexing
+                    && metadata.is_file()
                     && (metadata.len() > 1_000_000
                         || !codebase_extension(&path)
                         || matches!(
@@ -305,19 +391,221 @@ fn scan(
                 unavailable.push(path);
             } else if metadata.is_dir() {
                 stack.push((path, root.clone(), include, layers.clone()));
-            } else if metadata.is_file() && source_mime(&path).is_ok() {
-                files.insert(key(&path), path);
+            } else if metadata.is_file() {
+                let accepted = match mode {
+                    ScanMode::Indexing => source_mime(&path).is_ok(),
+                    ScanMode::Classification => classification_file(&path),
+                };
+                if accepted {
+                    files.insert(key(&path), path);
+                    if mode == ScanMode::Classification && files.len() == MAX_CLASSIFICATION_FILES {
+                        break 'scan;
+                    }
+                }
             }
         }
     }
     Ok((files, unavailable))
 }
 
+fn classification_file(path: &Path) -> bool {
+    let name = path
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    let extension = path
+        .extension()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    !matches!(
+        name.as_str(),
+        "package-lock.json" | "pnpm-lock.yaml" | "bun.lockb" | "go.sum" | "thumbs.db"
+    ) && !matches!(
+        extension.as_str(),
+        "bin"
+            | "exe"
+            | "dll"
+            | "so"
+            | "dylib"
+            | "o"
+            | "a"
+            | "lib"
+            | "obj"
+            | "class"
+            | "pyc"
+            | "pyo"
+            | "wasm"
+            | "zip"
+            | "tar"
+            | "gz"
+            | "tgz"
+            | "bz2"
+            | "xz"
+            | "7z"
+            | "rar"
+            | "jar"
+            | "war"
+            | "png"
+            | "jpg"
+            | "jpeg"
+            | "gif"
+            | "bmp"
+            | "ico"
+            | "webp"
+            | "tiff"
+            | "svg"
+            | "psd"
+            | "mp3"
+            | "wav"
+            | "flac"
+            | "ogg"
+            | "mp4"
+            | "mov"
+            | "avi"
+            | "mkv"
+            | "webm"
+            | "ttf"
+            | "otf"
+            | "woff"
+            | "woff2"
+            | "eot"
+            | "pdf"
+            | "doc"
+            | "docx"
+            | "ppt"
+            | "pptx"
+            | "xls"
+            | "xlsx"
+            | "sqlite"
+            | "db"
+            | "gguf"
+            | "onnx"
+            | "npy"
+            | "parquet"
+            | "map"
+            | "lock"
+    ) && !name.starts_with(".env")
+        && name != ".ds_store"
+        && !name.ends_with(".min.js")
+        && !name.ends_with(".min.css")
+}
+
+fn project_files(paths: impl IntoIterator<Item = PathBuf>) -> bool {
+    let mut total = 0;
+    let mut code = 0;
+    for path in paths {
+        let name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_ascii_lowercase();
+        let extension = path
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_ascii_lowercase();
+        if matches!(
+            name.as_str(),
+            "package.json"
+                | "tsconfig.json"
+                | "deno.json"
+                | "deno.jsonc"
+                | "cargo.toml"
+                | "go.mod"
+                | "pyproject.toml"
+                | "requirements.txt"
+                | "setup.py"
+                | "pipfile"
+                | "pom.xml"
+                | "build.gradle"
+                | "build.gradle.kts"
+                | "build.sbt"
+                | "gemfile"
+                | "composer.json"
+                | "cmakelists.txt"
+                | "makefile"
+                | "mix.exs"
+                | "pubspec.yaml"
+                | "project.clj"
+                | "dune-project"
+        ) || matches!(
+            extension.as_str(),
+            "csproj" | "sln" | "fsproj" | "xcodeproj"
+        ) {
+            return true;
+        }
+        total += 1;
+        if matches!(
+            extension.as_str(),
+            "ts" | "tsx"
+                | "mts"
+                | "cts"
+                | "js"
+                | "jsx"
+                | "mjs"
+                | "cjs"
+                | "py"
+                | "pyi"
+                | "rs"
+                | "go"
+                | "java"
+                | "kt"
+                | "kts"
+                | "scala"
+                | "rb"
+                | "php"
+                | "c"
+                | "h"
+                | "cc"
+                | "cpp"
+                | "cxx"
+                | "hpp"
+                | "hh"
+                | "cs"
+                | "fs"
+                | "swift"
+                | "m"
+                | "mm"
+                | "dart"
+                | "ex"
+                | "exs"
+                | "erl"
+                | "clj"
+                | "hs"
+                | "ml"
+                | "lua"
+                | "r"
+                | "jl"
+                | "sh"
+                | "bash"
+                | "zsh"
+                | "ps1"
+                | "sql"
+                | "vue"
+                | "svelte"
+        ) {
+            code += 1;
+        }
+    }
+    code >= 5 && code * 2 >= total
+}
+
+pub fn classify(roots: &[String], ticket: &Ticket) -> Result<bool> {
+    let rules = roots
+        .iter()
+        .map(|root| (key(Path::new(root)), BTreeSet::new()))
+        .collect();
+    let (files, _) = scan(roots, &rules, ScanMode::Classification, ticket)?;
+    Ok(project_files(files.into_values()))
+}
+
 type Fingerprint = [u8; 32];
 
 pub fn fingerprint(roots: &[String], rules: &RootRules, ticket: &Ticket) -> Result<Fingerprint> {
     use sha2::{Digest, Sha256};
-    let (files, mut unavailable) = scan(roots, rules, ticket)?;
+    let (files, mut unavailable) = scan(roots, rules, ScanMode::Indexing, ticket)?;
     let mut hash = Sha256::new();
     for root in roots {
         hash.update(root.as_bytes());
@@ -355,7 +643,7 @@ pub fn sync(
     rules: &RootRules,
     ticket: &Ticket,
 ) -> Result<Receipt> {
-    let (files, unavailable) = scan(roots, rules, ticket)?;
+    let (files, unavailable) = scan(roots, rules, ScanMode::Indexing, ticket)?;
     let documents = store.list(ticket)?;
     let by_path: BTreeMap<_, _> = documents
         .iter()
@@ -431,7 +719,7 @@ pub fn sync(
         {
             continue;
         }
-        if !matches!(path.try_exists(), Ok(false)) {
+        if !outside_selected_directories(path, rules) && !matches!(path.try_exists(), Ok(false)) {
             continue;
         }
         let revision = store.document_revision(doc.id, ticket)?;
@@ -441,4 +729,35 @@ pub fn sync(
         }
     }
     Ok(receipt)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use loklm_core::session::Sessions;
+
+    #[test]
+    fn classification_ignores_vendor_markers_and_uses_original_code_ratio() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path();
+        let roots = vec![dir.to_string_lossy().to_owned()];
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        fs::create_dir(dir.join("vendor")).unwrap();
+        fs::write(dir.join("vendor/package.json"), "{}").unwrap();
+        for i in 0..5 {
+            fs::write(dir.join(format!("note-{i}.md")), "fixture").unwrap();
+        }
+        for i in 0..4 {
+            fs::write(dir.join(format!("code-{i}.rs")), "fn f() {}").unwrap();
+        }
+        assert!(!classify(&roots, &ticket).unwrap());
+        fs::write(dir.join("code-4.rs"), "fn f() {}").unwrap();
+        assert!(classify(&roots, &ticket).unwrap());
+        fs::write(dir.join(".gitignore"), "*.rs\n").unwrap();
+        assert!(!classify(&roots, &ticket).unwrap());
+        fs::write(dir.join("Cargo.toml"), "[workspace]").unwrap();
+        assert!(classify(&roots, &ticket).unwrap());
+    }
 }

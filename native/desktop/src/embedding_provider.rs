@@ -119,9 +119,15 @@ impl<'a> Embedder<'a> {
         }
     }
 
-    pub fn embed(&self, text: &str, query: bool, ticket: &Ticket) -> Result<Vec<f32>> {
+    pub fn embed(
+        &self,
+        text: &str,
+        query: bool,
+        codebase: bool,
+        ticket: &Ticket,
+    ) -> Result<Vec<f32>> {
         match self {
-            Self::Bundled(model) => model.embed(text, query, false, ticket),
+            Self::Bundled(model) => model.embed(text, query, codebase, ticket),
             Self::Ollama {
                 provider,
                 dimensions,

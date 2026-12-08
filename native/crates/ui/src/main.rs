@@ -78,6 +78,7 @@ struct Ui {
     docs: RwSignal<Vec<Value>>,
     sync_folders: RwSignal<Vec<String>>,
     sync_receipt: RwSignal<Value>,
+    sync_folder_scope: RwSignal<Value>,
     hits: RwSignal<Vec<Value>>,
     source: RwSignal<Value>,
     document_page: RwSignal<Value>,
@@ -230,6 +231,7 @@ impl Ui {
         self.conversation_page.set(Value::Null);
         self.docs.set(vec![]);
         self.sync_folders.set(vec![]);
+        self.sync_folder_scope.set(Value::Null);
         self.sync_receipt.set(Value::Null);
         self.hits.set(vec![]);
         self.source.set(Value::Null);
@@ -534,6 +536,9 @@ impl Ui {
                     if let Some(receipt) = value.get("sync_receipt") {
                         self.sync_receipt.set(receipt.clone());
                     }
+                    if let Some(scope) = value.get("sync_folder_scope") {
+                        self.sync_folder_scope.set(scope.clone());
+                    }
                     if let Some(h) = value["hits"].as_array() {
                         self.hits.set(h.clone());
                         self.source.set(Value::Null);
@@ -674,6 +679,7 @@ fn App() -> impl IntoView {
         docs: RwSignal::new(vec![]),
         sync_folders: RwSignal::new(vec![]),
         sync_receipt: RwSignal::new(Value::Null),
+        sync_folder_scope: RwSignal::new(Value::Null),
         hits: RwSignal::new(vec![]),
         source: RwSignal::new(Value::Null),
         document_page: RwSignal::new(Value::Null),
@@ -735,6 +741,7 @@ fn App() -> impl IntoView {
         if ui.busy.get_untracked()
             || sync_pending.get_untracked()
             || ui.sync_folders.get_untracked().is_empty()
+            || !ui.sync_folder_scope.get_untracked().is_null()
             || workspace.is_null()
         {
             return;

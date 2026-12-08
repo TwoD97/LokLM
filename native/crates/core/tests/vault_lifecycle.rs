@@ -6,6 +6,28 @@ use loklm_core::{
 use serde_json::json;
 
 #[test]
+fn codebase_classification_persists_without_replacing_workspace_storage() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("loklm.vault");
+    let password = b"Synthetic-fixture-47!";
+    let phrase = Vault::new_recovery_phrase();
+    let mut vault = Vault::create("Synthetic", password, phrase.as_bytes()).unwrap();
+    let id = vault.add_workspace("Source project").unwrap();
+    vault.persist(&path).unwrap();
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let before = vault.body["manifest"]["workspaces"][0].clone();
+    assert!(vault.classify_workspace_as_codebase(id, &path.join("bad"), &ticket).is_err());
+    assert_eq!(vault.body["manifest"]["workspaces"][0], before);
+    vault.classify_workspace_as_codebase(id, &path, &ticket).unwrap();
+    let reopened = Vault::open(&path, password).unwrap();
+    let mut expected = before;
+    expected["type"] = json!("codebase");
+    assert_eq!(reopened.body["manifest"]["workspaces"][0], expected);
+}
+
+#[test]
 fn workspace_removal_clears_its_default_and_never_reuses_its_id() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("loklm.vault");

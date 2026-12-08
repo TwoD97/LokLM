@@ -1,0 +1,6 @@
+{
+  "binaryHash": "f285b377b6a682b09afcb87718cc31ce8233a5b6f3e6e9525754f485cba3ee02",
+  "model": "loklm-visual-qwen",
+  "calibrationAccepted": true,
+  "rankedQueryReachedGeneratorGate": true
+}

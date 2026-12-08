@@ -1,0 +1,26 @@
+{
+  "binaryHash": "f285b377b6a682b09afcb87718cc31ce8233a5b6f3e6e9525754f485cba3ee02",
+  "model": "loklm-visual-qwen",
+  "embedModel": "loklm-visual-bge",
+  "query": "Berlin",
+  "native": [
+    {
+      "query": "Berlin",
+      "passageHash": "ae1aa6798e2b59663d65fc275950d8873fb3ada6ab4ba51f07639716d1e8120b",
+      "done": true,
+      "reason": "stop",
+      "score": "1",
+      "status": 200
+    }
+  ],
+  "original": [
+    {
+      "query": "Berlin",
+      "passageHash": "ae1aa6798e2b59663d65fc275950d8873fb3ada6ab4ba51f07639716d1e8120b",
+      "done": true,
+      "reason": "stop",
+      "score": "1",
+      "status": 200
+    }
+  ]
+}
