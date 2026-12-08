@@ -1,0 +1,986 @@
+{
+  "build": {
+    "sourceRevision": "8fdfffe8a49571ac71b344f436cfc47c89ea9c93",
+    "target": "x86_64-pc-windows-msvc",
+    "features": [
+      "engine-llama",
+      "gpu-cuda"
+    ],
+    "executableSha256": "b0c4d6ea16dde0a425066359d6052398b2fc6f901f849f5ed1b6eec8b116ba0b",
+    "frontendAssets": {
+      ".trunk-lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "chat-8e7589f9b217458b.css": "dc937bf7440ef74f8c4dc3b9a6fe9bda7b78d21a39d288f8c319046aae1f5713",
+      "index.html": "a34ccd41d4ca13f3a4f58f9706f92723a2c8ee9e01401f2063e2c2a53d6f562a",
+      "library-c86bff284cd02238.css": "8f55b0200d6962ca468883520df657baf678e4b6856e023d518a72dc14984988",
+      "loklm-ui-5427e5458e35cabc.js": "4d41778c0ed498fabb30e30a3cb55f5cd9b7c7e13c8b3343fc88122f10ff5b78",
+      "loklm-ui-ca9092cb3da71614_bg.wasm": "b28bf88403ccfb9ee530a30e2629d2236205530304806011c368fb9f30bebb59",
+      "organizer-63c9a352a757aeb3.css": "6b4f68776b8e02a96b28b52b7de33493f4b1692491b0f8c5c27cb2214e896b01",
+      "quiz-reference-5bd8b098561d6756.css": "354e6ba2083d9aec20d081c147f2fec9cc0ebd577f40e9128d062abc4ee659c9",
+      "SettingsModal-b425e26d6dc94c1f.css": "ae132bb6f5da979159fd7a0d18c6d50ff069d976c87a9d2eadbc8aa3525ca7e4",
+      "shell-e1ae5e6271c1db3b.css": "ba568f239d657cc2abbf6a6ca2fdd95d7694b3de39740e177e4ddd7a8b8d298f",
+      "style-718c185b6e7c59fa.css": "805c9812f3bd141c4ec584627ce5c6b8aa283a663224ceea3d634cb265b0fc6e",
+      "styles-6f2bfbe1d71e1344.css": "283961781bcb50b91e62da37201a0ca358966eab6e3dc09f60eace8d8ba1a8c6",
+      "transcription-1f08302599bad9f2.css": "fc33645a4c31188a6641fa2cc3b3c881cfc6610014d385ddf400985d28e0e06d",
+      "translation-21c896f095a5309f.css": "7f7d1cc44b4ea9a7eed817b4d1bbbaa8fc450facf6d3532206dac38a49a9e1e4",
+      "writing-3cf2774bc0fce5a1.css": "20a09959e17719960b82912c94f32a4b7d8ebab029d4e5db1e9a426bcb5f11b5"
+    },
+    "dlls": {
+      "cublas64_13.dll": "f1d500d0cd892f5b8c6b6cdbffd82d0c55d5f5427215668e7ceb55aeeccc1b63",
+      "cublasLt64_13.dll": "b592cd016d7673e9cb97716a22b27c4010ee635377a3ba28f37070a9bdb76a68",
+      "msvcp140.dll": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9",
+      "vcruntime140.dll": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "vcruntime140_1.dll": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    }
+  },
+  "ggufSha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "gpuName": "NVIDIA GeForce RTX 5090",
+  "coreTests": {
+    "passed": 116,
+    "failed": 0,
+    "ignored": 1
+  },
+  "corpusFixture": {
+    "expedition-record.md": "9d94fe4ea96e36f7911126f5431ea3fd8f3b3e79b915538704a07122f3b7b38f",
+    "weather-reference.md": "95e081508a31790ecb8bf5b4e0c3f7badf78a05b7184044fe4a8bed6b8a5c968",
+    "archive-reference.md": "d1fd5568a417d52ce85f1733f7122a50897927c8d3ee14186426ad0e0bb61683"
+  },
+  "fixtureEmbeddings": "Shared deterministic loopback vectors. Answers and Quiz use the bundled Qwen GGUF.",
+  "original": {
+    "answers": [
+      {
+        "query": "Compare the Berlin dispatch code and the Riga archive collection label. Cite both documents. Name ALPHA-47 and SILVER-18.",
+        "text": "The supplied excerpts can be read consistently. The cited source statements are:\n\nBerlin ist die Hauptstadt. English content. ALPHA-47.\n\n1\n\n# Archive reference\n\nThe Riga archive collection is labelled SILVER-18. It holds 36 paper maps. The Tallinn archive has 52 silver photographs.\n\n2"
+      },
+      {
+        "query": "What does the Riga archive hold, and how many? Cite its source.",
+        "text": "The Riga archive holds 36 paper maps. 1"
+      },
+      {
+        "query": "When does the Dresden cargo arrive, and what is the weather forecast for Graz? Cite both documents.",
+        "text": "The provided Context does not contain information about when the Dresden cargo arrives. The only weather forecast mentioned is for Graz, which is snow tomorrow 1."
+      }
+    ],
+    "scored": "43 / 43",
+    "count": 43,
+    "groundingSamples": [
+      {
+        "ordinal": 0,
+        "stem": "According to the Berlin dispatch records, what is the departure time for the train and which platform does it leave from?",
+        "options": [
+          "09:30 from platform 6",
+          "10:30 from platform 4",
+          "08:30 from platform 2",
+          "09:15 from platform 7"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          2
+        ]
+      },
+      {
+        "ordinal": 4,
+        "stem": "According to the Berlin dispatch log entries, which document does Klara Weber sign during the inspection process?",
+        "options": [
+          "The outbound checklist",
+          "The physical route register",
+          "The orange circular inspection seal",
+          "The signed copy kept in the station office archive"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          3
+        ]
+      },
+      {
+        "ordinal": 18,
+        "stem": "What specific item does the east signal box store alongside the physical route register?",
+        "options": [
+          "A black circular seal",
+          "A white triangular inspection seal",
+          "A digital log file",
+          "An outbound checklist copy"
+        ],
+        "correctIndex": 2,
+        "sourceChunkIds": [
+          6
+        ]
+      },
+      {
+        "ordinal": 24,
+        "stem": "Where are the physical route register and green square inspection seal stored during a Hamburg inspection?",
+        "options": [
+          "In the station office local archive until the end of the month.",
+          "With the driver before collecting the route register.",
+          "At the control desk for departure authorization checks.",
+          "In locker number twenty-seven at the river signal box."
+        ],
+        "correctIndex": 3,
+        "sourceChunkIds": [
+          8
+        ]
+      },
+      {
+        "ordinal": 31,
+        "stem": "At what point in the procedure must the driver sign the outbound checklist relative to collecting the route register?",
+        "options": [
+          "After collecting it from the river signal box",
+          "After authorizing departure by the control desk",
+          "After archiving it at the station office",
+          "While waiting for Mira Keller's signature on Log entry 9"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          10
+        ]
+      },
+      {
+        "ordinal": 42,
+        "stem": "What is the retention policy for signed copies of documents kept by the station office regarding Dresden routes?",
+        "options": [
+          "They are destroyed immediately after departure authorization",
+          "They remain archived until the end of the month",
+          "They are transferred to the control desk permanently",
+          "They are kept indefinitely unless requested otherwise"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          13
+        ]
+      }
+    ]
+  },
+  "native": {
+    "answers": [
+      {
+        "query": "Compare the Berlin dispatch code and the Riga archive collection label. Cite both documents. Name ALPHA-47 and SILVER-18.",
+        "text": "The supplied excerpts can be read consistently. The cited source statements are:\n\n# Berlin dispatch\n\nThe Berlin dispatch code is ALPHA-47. The departure time for the Berlin train is 09:30. The Berlin train departs from platform 6.\n\nLog entry 1 for the Berlin route confirms that Klara Weber signed the inspection sheets. The north signal box stores the physical route register and the orange circular inspection seal. The driver signs the outbound checklist before collecting the route register. The station office keeps the signed copy in its local archive until the end of the month. The control desk checks reference numbers against the route register before authorizing departure.\n\nLog entry 2 for the Berlin route confirms that Klara Weber signed the inspection sheets. The north signal box stores the physical route register and the orange circular inspection seal. The driver signs the outbound checklist before collecting the route register. The station office keeps the signed copy in its local archive until the end of the month. The control desk checks reference numbers against the route register before authorizing departure.\n\nLog entry 3 for the Berlin route confirms that Klara Weber signed the inspection sheets. The north signal box stores the physical route register and the orange circular inspection seal. The driver signs the outbound checklist before collecting the route register. The station office keeps the signed copy in its local archive until the end of the month. The control desk checks reference numbers against the route register before authorizing departure.\n\nLog entry 4 for the Berlin route confirms that Klara Weber signed the inspection sheets. The north signal box stores the physical route register and the orange circular inspection seal. The driver signs the outbound checklist before collecting the route register. The station office keeps the signed copy in its local archive until the end of the month. The control desk checks reference numbers against the route register before authorizing departure.\n\n[doc:2, chunk:2]\n\n# Archive reference\n\nThe Riga archive collection is labelled SILVER-18. It holds 36 paper maps. The Tallinn archive has 52 silver photographs.\n\n[doc:4, chunk:15]"
+      },
+      {
+        "query": "What does the Riga archive hold, and how many? Cite its source.",
+        "text": "The provided Context does not contain information about the Riga archive collection label, what it holds, or how many items it contains. The only document mentioning \"Riga\" in the supplied Context is [doc:1, chunk:1], which states only that \"English content\" is present and does not describe the archive's contents or quantity. Therefore, based strictly on the supplied Context, the answer to what the Riga archive holds and how many items it contains is unavailable."
+      },
+      {
+        "query": "When does the Dresden cargo arrive, and what is the weather forecast for Graz? Cite both documents.",
+        "text": "The Dresden cargo arrives at 18:20 [doc:2, chunk:11]. The supplied Context does not contain information regarding the weather forecast for Graz."
+      }
+    ],
+    "scored": "14/14",
+    "count": 14,
+    "questions": [
+      {
+        "ordinal": 0,
+        "stem": "What is the departure time for the Berlin train?",
+        "options": [
+          "08:30",
+          "09:15",
+          "09:30",
+          "10:45"
+        ],
+        "correctIndex": 2,
+        "sourceChunkIds": [
+          2
+        ]
+      },
+      {
+        "ordinal": 1,
+        "stem": "From which platform does the Berlin train depart?",
+        "options": [
+          "Platform 1",
+          "Platform 3",
+          "Platform 6",
+          "Platform 9"
+        ],
+        "correctIndex": 2,
+        "sourceChunkIds": [
+          2
+        ]
+      },
+      {
+        "ordinal": 2,
+        "stem": "Who signed the inspection sheets according to Log entry 1 for the Berlin route?",
+        "options": [
+          "Hans Mueller",
+          "Klara Weber",
+          "Erik Schmidt",
+          "Lena Hoffmann"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          2
+        ]
+      },
+      {
+        "ordinal": 3,
+        "stem": "What is the Vienna dispatch code?",
+        "options": [
+          "ALPHA-50",
+          "BETA-62",
+          "GAMMA-73",
+          "DELTA-41"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          5
+        ]
+      },
+      {
+        "ordinal": 4,
+        "stem": "At what time does the Vienna train depart?",
+        "options": [
+          "10:15",
+          "11:15",
+          "12:15",
+          "09:15"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          5
+        ]
+      },
+      {
+        "ordinal": 5,
+        "stem": "From which platform does the Vienna train leave?",
+        "options": [
+          "Platform 2",
+          "Platform 3",
+          "Platform 4",
+          "Platform 5"
+        ],
+        "correctIndex": 2,
+        "sourceChunkIds": [
+          5
+        ]
+      },
+      {
+        "ordinal": 6,
+        "stem": "Who is the Hamburg inspection officer?",
+        "options": [
+          "Mira Keller",
+          "Station Office Clerk",
+          "Control Desk Officer",
+          "River Signal Box Keeper"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          8
+        ]
+      },
+      {
+        "ordinal": 7,
+        "stem": "Which locker does the Hamburg inspection use?",
+        "options": [
+          "Locker 27",
+          "Locker 15",
+          "Locker 9",
+          "Locker 33"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          8
+        ]
+      },
+      {
+        "ordinal": 8,
+        "stem": "On which day of the week is the Hamburg inspection scheduled?",
+        "options": [
+          "Thursday",
+          "Friday",
+          "Wednesday",
+          "Tuesday"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          8
+        ]
+      },
+      {
+        "ordinal": 9,
+        "stem": "Where are the physical route register and green square inspection seal stored?",
+        "options": [
+          "Station office local archive",
+          "Control desk reference files",
+          "River signal box",
+          "Driver's vehicle log"
+        ],
+        "correctIndex": 2,
+        "sourceChunkIds": [
+          8
+        ]
+      },
+      {
+        "ordinal": 10,
+        "stem": "How many orange crates are contained in the Dresden cargo?",
+        "options": [
+          "10",
+          "12",
+          "8",
+          "6"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          11
+        ]
+      },
+      {
+        "ordinal": 11,
+        "stem": "What is the total weight of the Dresden cargo?",
+        "options": [
+          "240 kilograms",
+          "300 kilograms",
+          "150 kilograms",
+          "200 kilograms"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          11
+        ]
+      },
+      {
+        "ordinal": 12,
+        "stem": "At what time does the Dresden cargo arrive?",
+        "options": [
+          "17:30",
+          "18:20",
+          "19:45",
+          "20:00"
+        ],
+        "correctIndex": 1,
+        "sourceChunkIds": [
+          11
+        ]
+      },
+      {
+        "ordinal": 13,
+        "stem": "Who signed the inspection sheets for the Dresden route according to Log entry 1?",
+        "options": [
+          "Lina Vogt",
+          "Hans Mueller",
+          "Elena Rossi",
+          "Felix Klein"
+        ],
+        "correctIndex": 0,
+        "sourceChunkIds": [
+          11
+        ]
+      }
+    ],
+    "device": {
+      "allocated_weight_bytes": 2729969664,
+      "device": {
+        "backend": "cuda",
+        "registry_index": 0
+      },
+      "execution_proof": "not_reported_by_status",
+      "full_offload_proven": false,
+      "name": "CUDA0",
+      "observation": "load_placement",
+      "requested_layers": 33,
+      "weight_regions": 426
+    },
+    "provider": {
+      "writingFallback": "Verbessern · Englisch · 13.3 s · Lokales Ersatzmodell",
+      "writingRemote": "Verbessern · Englisch · 0.0 s · Ollama",
+      "translationFallback": "3.3 s · 1 Sätze · Lokales Ersatzmodell",
+      "translationRemote": "0.0 s · 1 Sätze · Ollama"
+    },
+    "providerEnglishRetest": {
+      "writingFallbackLabel": "Formal · English · 0.4 s · Bundled fallback",
+      "writingRemoteLabel": "Formal · English · 0.0 s · Ollama",
+      "translationFallbackLabel": "0.1 s · 1 sentences · Bundled fallback",
+      "translationRemoteLabel": "0.0 s · 1 sentences · Ollama",
+      "buildSha256": "b0c4d6ea16dde0a425066359d6052398b2fc6f901f849f5ed1b6eec8b116ba0b",
+      "device": {
+        "allocated_weight_bytes": 2729969664,
+        "device": {
+          "backend": "cuda",
+          "registry_index": 0
+        },
+        "execution_proof": "not_reported_by_status",
+        "full_offload_proven": false,
+        "name": "CUDA0",
+        "observation": "load_placement",
+        "requested_layers": 33,
+        "weight_regions": 426
+      }
+    }
+  },
+  "runs": {
+    "electron-library-mixed-r1": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Mixed batch shows one failed source",
+          "action": "Select valid Markdown and a corrupt PDF together in the owned picker.",
+          "expected": "The valid file appears alongside the persistent failed entry.",
+          "file": "mixed-failed-row.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "In-place retry recovers the failed source",
+          "action": "Replace the corrupt fixture bytes with a valid PDF and retry from Library.",
+          "expected": "The existing document ID becomes ready and the failure banner disappears.",
+          "file": "mixed-recovered-row.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "pickerTitle": "Open",
+      "picker": {
+        "pid": 35064,
+        "title": "Open",
+        "selected_path": "\"C:\\loklm-acceptance-20261208\\visual-gallery\\electron-library-mixed-r1\\identical-storage-fixture.md\" \"C:\\loklm-acceptance-20261208\\visual-gallery\\electron-library-mixed-r1\\CORRUPT-INPUT.pdf\"",
+        "dialog": 4327164,
+        "filename_control": 4131462,
+        "open_control": 1051206,
+        "method": "Win32 owned controls"
+      },
+      "failedRecord": {
+        "id": 3,
+        "workspaceId": 1,
+        "title": "CORRUPT-INPUT.pdf",
+        "sourcePath": "C:\\loklm-acceptance-20261208\\visual-gallery\\electron-library-mixed-r1\\CORRUPT-INPUT.pdf",
+        "mimeType": "application/pdf",
+        "byteSize": 43,
+        "status": "failed",
+        "chunkCount": 0,
+        "tokenCount": 0,
+        "addedAt": 1796739945,
+        "contentHash": "a0935d8d2ef64ead8a40a17b48f4fc1d1dbe935741945b65c2b1120aa43c4324",
+        "sourceMtime": 1796739944488,
+        "missingAt": null,
+        "missingDismissedAt": null,
+        "summary": null,
+        "pinned": false,
+        "language": "mixed"
+      },
+      "repairedRecord": {
+        "id": 3,
+        "workspaceId": 1,
+        "title": "CORRUPT-INPUT.pdf",
+        "sourcePath": "C:\\loklm-acceptance-20261208\\visual-gallery\\electron-library-mixed-r1\\CORRUPT-INPUT.pdf",
+        "mimeType": "application/pdf",
+        "byteSize": 631,
+        "status": "ready",
+        "chunkCount": 1,
+        "tokenCount": 0,
+        "addedAt": 1796739945,
+        "contentHash": "92b58c16d2f2efb7984c6eab7a3b6d4ce3e8c4bbe892ae3cac9d0c7aa551be0c",
+        "sourceMtime": 1796739932606,
+        "missingAt": null,
+        "missingDismissedAt": null,
+        "summary": null,
+        "pinned": false,
+        "language": "en"
+      }
+    },
+    "native-library-mixed-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Native Library file drag overlay",
+          "action": "Dispatch the platform bridge enter notification to the isolated renderer.",
+          "expected": "The focus-independent drop overlay appears.",
+          "file": "native-drop-overlay.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Native Library drop overlay dismissed",
+          "action": "Dispatch leave without completing the drop.",
+          "expected": "The overlay disappears and no file is imported.",
+          "file": "native-drop-leave.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "Mixed batch shows one failed source",
+          "action": "Select valid Markdown and a corrupt PDF together in the owned picker.",
+          "expected": "The valid file appears alongside the persistent failed entry.",
+          "file": "mixed-failed-row.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Library",
+          "state": "In-place retry recovers the failed source",
+          "action": "Replace the corrupt fixture bytes with a valid PDF and retry from Library.",
+          "expected": "The existing document ID becomes ready and the failure banner disappears.",
+          "file": "mixed-recovered-row.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "pickerTitle": "Import document",
+      "picker": {
+        "pid": 24424,
+        "title": "Import document",
+        "selected_path": "\"C:\\loklm-acceptance-20261208\\visual-gallery\\native-library-mixed-final\\identical-storage-fixture.md\" \"C:\\loklm-acceptance-20261208\\visual-gallery\\native-library-mixed-final\\CORRUPT-INPUT.pdf\"",
+        "dialog": 9963962,
+        "filename_control": 5769684,
+        "open_control": 30280192,
+        "method": "Win32 owned controls"
+      },
+      "failedRecord": {
+        "added_at": 1796740463,
+        "byte_size": null,
+        "chunk_count": 0,
+        "content_hash": null,
+        "id": 3,
+        "mime_type": "application/pdf",
+        "source_path": "C:\\loklm-acceptance-20261208\\visual-gallery\\native-library-mixed-final\\CORRUPT-INPUT.pdf",
+        "status": "failed",
+        "title": "CORRUPT-INPUT.pdf"
+      },
+      "repairedRecord": {
+        "added_at": 1796740463,
+        "byte_size": 631,
+        "chunk_count": 1,
+        "content_hash": "92b58c16d2f2efb7984c6eab7a3b6d4ce3e8c4bbe892ae3cac9d0c7aa551be0c",
+        "id": 3,
+        "mime_type": "application/pdf",
+        "source_path": "C:\\loklm-acceptance-20261208\\visual-gallery\\native-library-mixed-final\\CORRUPT-INPUT.pdf",
+        "status": "ready",
+        "title": "CORRUPT-INPUT.pdf"
+      }
+    },
+    "native-library-retry-restart-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Recovered PDF reopens after restart",
+          "action": "Reopen the saved document from Library under a fresh app process.",
+          "expected": "The persisted indexed text contains the fixture marker.",
+          "file": "saved-content-after-restart.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": []
+    },
+    "native-calendar-german-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8",
+      "receipts": [
+        {
+          "screen": "Calendar",
+          "state": "Invalid calendar date",
+          "action": "Clear the date and press Ctrl+S.",
+          "expected": "The event remains editable and the calendar explains the invalid date.",
+          "file": "event-invalid-date.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "End time precedes start",
+          "action": "Set 11:00 to 09:00 and submit.",
+          "expected": "The event stays open with validation feedback.",
+          "file": "event-invalid-end.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Calendar",
+          "state": "Corrected timed calendar event",
+          "action": "Change the end time to 12:00 and save.",
+          "expected": "The event appears in the selected-day agenda.",
+          "file": "event-valid-recovery.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "invalidDate": {
+        "text": "Wähle ein gültiges Datum für diesen Termin.",
+        "aria": "true",
+        "describedBy": "calendar-event-validation"
+      },
+      "invalidEnd": {
+        "text": "Wähle eine Endzeit nach dem Beginn an diesem Datum.",
+        "aria": "true",
+        "describedBy": "calendar-event-validation"
+      }
+    },
+    "electron-organizer-edit-r3": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Notes",
+          "state": "Keep an unsaved note draft",
+          "action": "Edit a saved note then cancel the discard prompt.",
+          "expected": "The edited body remains in the editor.",
+          "file": "note-keep-unsaved.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Notes",
+          "state": "No notes match the search",
+          "action": "Filter with a term absent from the saved note.",
+          "expected": "The saved note is hidden and no note is removed.",
+          "file": "note-search-miss.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Notes",
+          "state": "Confirmed deletion removes an edited note",
+          "action": "Cancel the first deletion, then confirm a second attempt.",
+          "expected": "Only the confirmed operation removes the saved note.",
+          "file": "note-delete-confirmed.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Todos",
+          "state": "Task date edited and completion saved",
+          "action": "Move the due date by one day and mark the task done.",
+          "expected": "The task keeps its new date and completed checkbox.",
+          "file": "todo-date-completed.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Todos",
+          "state": "Confirmed deletion removes a completed task",
+          "action": "Cancel the first deletion, then confirm the second.",
+          "expected": "The task remains until confirmation and disappears afterward.",
+          "file": "todo-confirm-delete.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "screen": "Todos"
+    },
+    "native-organizer-edit-r2": {
+      "kind": "native",
+      "baseline": "ef9aa7d9",
+      "receipts": [
+        {
+          "screen": "Notes",
+          "state": "Keep an unsaved note draft",
+          "action": "Edit a saved note then cancel the discard prompt.",
+          "expected": "The edited body remains in the editor.",
+          "file": "note-keep-unsaved.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Notes",
+          "state": "No notes match the search",
+          "action": "Filter with a term absent from the saved note.",
+          "expected": "The saved note is hidden and no note is removed.",
+          "file": "note-search-miss.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Notes",
+          "state": "Confirmed deletion removes an edited note",
+          "action": "Cancel the first deletion, then confirm a second attempt.",
+          "expected": "Only the confirmed operation removes the saved note.",
+          "file": "note-delete-confirmed.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Todos",
+          "state": "Task date edited and completion saved",
+          "action": "Move the due date by one day and mark the task done.",
+          "expected": "The task keeps its new date and completed checkbox.",
+          "file": "todo-date-completed.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "screen": "Todos",
+          "state": "Confirmed deletion removes a completed task",
+          "action": "Cancel the first deletion, then confirm the second.",
+          "expected": "The task remains until confirmation and disappears afterward.",
+          "file": "todo-confirm-delete.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "screen": "Todos"
+    },
+    "electron-speech-retain-r2": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Transcription",
+          "state": "Original loses emitted speech on cancel",
+          "action": "Cancel during speaker identification after recognized speech is visible.",
+          "expected": "The result shell is empty despite previously visible recognized text.",
+          "file": "speech-retained-after-cancel.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "visibleBeforeCancel": "Transkribiere…\nAbbrechen\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.\n\nThe Blue Train Leaves Berlin at 9.30\n\nPlease bring the paper ticket.\n\nThe Red Train Leaves at 11.15\n\nI will meet you at the station.",
+      "retained": "Kopieren\nExportieren\n.txt\n.srt\n.vtt\nIn Arbeitsbereich speichern\nNeue Transkription\nKeine Sprache erkannt."
+    },
+    "native-speech-retain-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8a49571ac71b344f436cfc47c89ea9c93",
+      "receipts": [
+        {
+          "file": "speech-retained-after-cancel.png",
+          "screen": "Transcription",
+          "state": "Previously emitted speech retained on cancel",
+          "action": "Cancel during speaker identification after recognized speech is visible.",
+          "expected": "Recognized text remains available for saving.",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        },
+        {
+          "file": "speech-retained-saved.png",
+          "screen": "Transcription",
+          "state": "Retained speech saved after cancellation",
+          "action": "Save the retained result to the local workspace.",
+          "expected": "The app confirms save and the indexed document contains the retained speech.",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": [],
+      "details": {
+        "binaryHash": "b0c4d6ea16dde0a425066359d6052398b2fc6f901f849f5ed1b6eec8b116ba0b",
+        "visibleBeforeCancel": "Kopieren\nTXT\nSRT\nVTT\nIn Bibliothek speichern\n0.0 s\nThe Blue Train Leaves Berlin at 9.30\n3.8 s\nPlease bring the paper ticket.\n6.5 s\nThe Red Train Leaves at 11.15\n9.4 s\nI will meet you at the station.\n11.8 s\nThe Blue Train Leaves Berlin at 9.30\n15.7 s\nPlease bring the paper ticket.\n18.3 s\nThe Red Train Leaves at 11.15\n21.3 s\nI will meet you at the station.\n23.7 s\nThe Blue Train Leaves Berlin at 9.30\n27.4 s\nPlease bring the paper ticket.\n30.2 s\nThe Red Train Leaves at 11.15\n33.1 s\nI will meet you at the station.\n35.5 s\nThe Blue Train Leaves Berlin at 9.30\n39.4 s\nPlease bring the paper ticket.\n42.0 s\nThe Red Train Leaves at 11.15\n45.0 s\nI will meet you at the station.\n47.4 s\nThe Blue Train Leaves Berlin at 9.30\n51.1 s\nPlease bring the paper ticket.\n53.8 s\nThe Red Train Leaves at 11.15\n56.7 s\nI will meet you at the station.\n59.2 s\nThe Blue Train Leaves Berlin at 9.30\n63.0 s\nPlease bring the paper ticket.\n65.6 s\nThe Red Train Leaves at 11.15\n68.6 s\nI will meet you at the station.\n71.0 s\nThe Blue Train Leaves Berlin at 9.30\n74.8 s\nPlease bring the paper ticket.\n77.4 s\nThe Red Train Leaves at 11.15\n80.4 s\nI will meet you at the station.",
+        "retained": "Kopieren\nTXT\nSRT\nVTT\nIn Bibliothek speichern\n0.0 s\nThe Blue Train Leaves Berlin at 9.30\n3.8 s\nPlease bring the paper ticket.\n6.5 s\nThe Red Train Leaves at 11.15\n9.4 s\nI will meet you at the station.\n11.8 s\nThe Blue Train Leaves Berlin at 9.30\n15.7 s\nPlease bring the paper ticket.\n18.3 s\nThe Red Train Leaves at 11.15\n21.3 s\nI will meet you at the station.\n23.7 s\nThe Blue Train Leaves Berlin at 9.30\n27.4 s\nPlease bring the paper ticket.\n30.2 s\nThe Red Train Leaves at 11.15\n33.1 s\nI will meet you at the station.\n35.5 s\nThe Blue Train Leaves Berlin at 9.30\n39.4 s\nPlease bring the paper ticket.\n42.0 s\nThe Red Train Leaves at 11.15\n45.0 s\nI will meet you at the station.\n47.4 s\nThe Blue Train Leaves Berlin at 9.30\n51.1 s\nPlease bring the paper ticket.\n53.8 s\nThe Red Train Leaves at 11.15\n56.7 s\nI will meet you at the station.\n59.2 s\nThe Blue Train Leaves Berlin at 9.30\n63.0 s\nPlease bring the paper ticket.\n65.6 s\nThe Red Train Leaves at 11.15\n68.6 s\nI will meet you at the station.\n71.0 s\nThe Blue Train Leaves Berlin at 9.30\n74.8 s\nPlease bring the paper ticket.\n77.4 s\nThe Red Train Leaves at 11.15\n80.4 s\nI will meet you at the station.",
+        "savedDocument": {
+          "added_at": 1796740466,
+          "byte_size": 909,
+          "chunk_count": 1,
+          "content_hash": "0ab8623cc970ab3ef43642facca47eb66afe32960d2e1e6c6f30af5590a36e57",
+          "id": 2,
+          "mime_type": "text/plain",
+          "source_path": "loklm-generated:48f2d916-3572-4081-ac01-22f977220d0c.txt",
+          "status": "ready",
+          "title": "transcript-1796740466312.txt"
+        }
+      }
+    },
+    "native-speech-retain-restart-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8",
+      "receipts": [
+        {
+          "screen": "Library",
+          "state": "Saved cancelled transcript reopens after restart",
+          "action": "Reopen the saved document from Library under a fresh app process.",
+          "expected": "The persisted indexed text contains the fixture marker.",
+          "file": "saved-content-after-restart.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": []
+    },
+    "electron-real-quiz-restart-final": {
+      "kind": "electron",
+      "baseline": "Electron v0.7.4 ebc657e46a8730043397977290cb38bdb69bf46c",
+      "receipts": [
+        {
+          "screen": "Quiz",
+          "state": "Real corpus Quiz score and deck survive restart",
+          "action": "Reopen the scored model-backed fixture under a new app process.",
+          "expected": "The question count and correct score are still visible.",
+          "file": "real-corpus-deck-restarted.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": []
+    },
+    "native-real-quiz-restart-final": {
+      "kind": "native",
+      "baseline": "8fdfffe8",
+      "receipts": [
+        {
+          "screen": "Quiz",
+          "state": "Real corpus Quiz score and deck survive restart",
+          "action": "Reopen the scored model-backed fixture under a new app process.",
+          "expected": "The question count and correct score are still visible.",
+          "file": "real-corpus-deck-restarted.png",
+          "layout": {
+            "viewport": [
+              760,
+              520
+            ],
+            "scale": 1.0000000298023224,
+            "horizontalOverflow": []
+          }
+        }
+      ],
+      "gaps": []
+    }
+  }
+}
