@@ -1,0 +1,14 @@
+{
+  "testedNativeRevision": "8c793398",
+  "binarySha256": "c0d8549659596b622accd56ae2ea1fd7ca8256c3875da6322e13c7ed0ccbeae7",
+  "electronBaseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "query": "Welche Stadt wird in der Quelle genannt? Es geht um Berlin.",
+  "sameRerankRequestAndScore": true,
+  "sameFallbackTextAfterNormalizingCitationLabel": true,
+  "nativeAnswer": "Frage: \"Welche Stadt wird in der Quelle genannt? Es geht um Berlin.\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n• Berlin ist die Hauptstadt. English content. ALPHA-47. [doc:1, chunk:1] (Berlin / Grüße, § Reisen, S. 2)",
+  "originalAnswer": "Frage: \"Welche Stadt wird in der Quelle genannt? Es geht um Berlin.\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n• Berlin ist die Hauptstadt. English content. ALPHA-47. 1 (Berlin / Grüße, § Reisen, S. 2)",
+  "citationLabelDifference": {
+    "native": "[doc:1, chunk:1]",
+    "electron": "1"
+  }
+}

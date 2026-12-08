@@ -269,6 +269,10 @@ impl Generator {
 }
 
 impl answers::Provider for Generator {
+    fn structured_chat(&self) -> bool {
+        matches!(self, Self::Ollama(_))
+    }
+
     fn checked(
         &self,
         context: &ContextPlan,
@@ -287,18 +291,24 @@ impl answers::Provider for Generator {
         &self,
         system: &str,
         prompt: &str,
+        history: &[loklm_core::qa::HistoryMessage],
         limit: usize,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
     ) -> Result<String> {
         match self {
             Self::Bundled(model) => model.generate(system, prompt, limit, ticket, emit),
-            Self::Ollama(model) => Ok(model.generate("chat", &json!({
-                "model":model.model,
-                "messages":[{"role":"system","content":system},{"role":"user","content":prompt}],
-                "stream":true,
-                "options":{"num_ctx":CONTEXT_TOKENS,"num_predict":limit}
-            }), false, ticket, emit)?.text.trim().to_owned()),
+            Self::Ollama(model) => {
+                let mut messages = vec![json!({"role":"system","content":system})];
+                messages.extend(history.iter().map(|turn| json!(turn)));
+                messages.push(json!({"role":"user","content":prompt}));
+                Ok(model.generate("chat", &json!({
+                    "model":model.model,
+                    "messages":messages,
+                    "stream":true,
+                    "options":{"num_ctx":CONTEXT_TOKENS,"num_predict":limit}
+                }), false, ticket, emit)?.text.trim().to_owned())
+            }
         }
     }
 }

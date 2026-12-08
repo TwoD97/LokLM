@@ -1,0 +1,94 @@
+{
+  "binaryHash": "265b6114b5f873e6d4674e868f74735868d6533e7cea662078dbe8dc1770870d",
+  "requests": [
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": true,
+      "translation": false,
+      "maxTokens": 32,
+      "temperature": 0
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "translation": false,
+      "maxTokens": 148
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "translation": true,
+      "maxTokens": 256,
+      "temperature": 0
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/chat",
+      "model": "fixture-generator",
+      "quiz": false,
+      "checked": false,
+      "calibration": false,
+      "maxTokens": 2048
+    },
+    {
+      "path": "/api/generate",
+      "model": "fixture-generator",
+      "quiz": true,
+      "checked": false,
+      "calibration": false,
+      "translation": false,
+      "maxTokens": 2624
+    }
+  ],
+  "writingRouted": true,
+  "translationRouted": true,
+  "standaloneChatUsedOrdinaryRoute": true,
+  "sourceFallbackAfterEmptyReply": true,
+  "retryAfterFallback": true,
+  "ordinaryChatStreamed": true,
+  "originalConciseSystemPrompt": true,
+  "historySentAsRoleMessages": true,
+  "abortedWithoutCompletedText": true,
+  "quizReady": true,
+  "restartKeptSelection": true
+}

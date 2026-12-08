@@ -9,6 +9,10 @@ use loklm_core::{
 };
 
 pub(crate) trait Provider {
+    fn structured_chat(&self) -> bool {
+        false
+    }
+
     fn checked(
         &self,
         plan: &ContextPlan,
@@ -19,6 +23,7 @@ pub(crate) trait Provider {
         &self,
         system: &str,
         prompt: &str,
+        history: &[qa::HistoryMessage],
         limit: usize,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
@@ -38,6 +43,7 @@ impl Provider for loklm_inference::Model {
         &self,
         system: &str,
         prompt: &str,
+        _history: &[qa::HistoryMessage],
         limit: usize,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
@@ -83,11 +89,22 @@ pub(crate) fn generate(
         ticket.check()?;
         Ok(answer)
     } else {
-        let system = qa::system_prompt(language, qa::Depth::Thorough, codebase);
+        let structured_chat = provider.structured_chat();
+        let depth = match (structured_chat, codebase) {
+            (true, true) => qa::bump_depth_for_code(qa::Depth::Concise),
+            (true, false) => qa::Depth::Concise,
+            (false, _) => qa::Depth::Thorough,
+        };
+        let system = qa::system_prompt(language, depth, codebase);
         let hits: Vec<_> = plan.hits().iter().map(|hit| hit.passage().clone()).collect();
         let pinned: Vec<_> = plan.pinned_hits().iter().map(|hit| hit.passage().clone()).collect();
-        let prompt = qa::build_prompt(query, &hits, plan.history(), language, &pinned, plan.context_preamble());
-        provider.ordinary(system, &prompt, plan.max_tokens(), ticket, &mut emit)
+        let (prompt_history, messages) = if structured_chat {
+            (&[][..], plan.history())
+        } else {
+            (plan.history(), &[][..])
+        };
+        let prompt = qa::build_prompt(query, &hits, prompt_history, language, &pinned, plan.context_preamble());
+        provider.ordinary(system, &prompt, messages, plan.max_tokens(), ticket, &mut emit)
     }
 }
 
@@ -130,12 +147,14 @@ mod tests {
             &self,
             _system: &str,
             prompt: &str,
+            history: &[qa::HistoryMessage],
             _limit: usize,
             _ticket: &Ticket,
             emit: &mut dyn FnMut(&str) -> Result<()>,
         ) -> Result<String> {
             self.ordinary_calls.set(self.ordinary_calls.get() + 1);
             assert!(prompt.contains("Earlier synthetic question"));
+            assert!(history.is_empty());
             emit("ordinary partial")?;
             Ok("ordinary partial".into())
         }
