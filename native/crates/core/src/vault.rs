@@ -141,6 +141,10 @@ impl Vault {
             .join(" ")
     }
     pub fn add_workspace(&mut self, name: &str) -> Result<u64> {
+        self.add_workspace_with_vector_storage(name, false)
+    }
+
+    pub fn add_workspace_with_vector_storage(&mut self, name: &str, plaintext_vectors: bool) -> Result<u64> {
         let name = Self::validated_workspace_name(name)?;
         let deleted_id = self.body["manifest"]["nativeDeletedWorkspaceId"].as_u64().unwrap_or(0);
         let entries = self.body["manifest"]["workspaces"]
@@ -156,10 +160,21 @@ impl Vault {
             .ok_or(Error::Authentication)?;
         let key = Zeroizing::new(crypto::random::<32>());
         entries.push(json!({"id":id,"name":name,"createdAt":now_ms()/1000,"encryptionLevel":"full","type":"library","dir":format!("ws-{id}"),"wrappedKey":crypto::wrap(&self.dek,key.as_ref())?,"vectorCount":0,"indexConfig":{"metric":"cosine","dims":1024,"numPartitions":1,"numSubVectors":0}}));
+        if plaintext_vectors {
+            let entry = entries.last_mut().ok_or(Error::Authentication)?;
+            entry["encryptionLevel"] = json!("none");
+            entry["nativePlaintextVectors"] = json!(true);
+        }
         if self.body["manifest"]["defaultWorkspaceId"].is_null() {
             self.body["manifest"]["defaultWorkspaceId"] = json!(id);
         }
         Ok(id)
+    }
+
+    pub fn workspace_plaintext_vectors(&self, id: u64) -> bool {
+        self.body["manifest"]["workspaces"].as_array().into_iter().flatten()
+            .find(|entry| entry["id"].as_u64() == Some(id))
+            .is_some_and(|entry| entry["nativePlaintextVectors"].as_bool() == Some(true))
     }
 
     pub fn classify_workspace_as_codebase(

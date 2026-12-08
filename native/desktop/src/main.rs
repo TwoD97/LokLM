@@ -306,6 +306,8 @@ enum Request {
     Lock,
     CreateWorkspace {
         name: String,
+        #[serde(default)]
+        plaintext_vectors: bool,
     },
     SelectWorkspace {
         id: u64,
@@ -987,7 +989,9 @@ impl Runtime {
         if file.exists() && !std::fs::canonicalize(&file)?.starts_with(&scope) {
             return Err(Error::Revoked);
         }
-        let mut store = Store::open(&file, &key, !file.exists())?;
+        let mut store = Store::open_with_vector_storage(
+            &file, &key, !file.exists(), vault.workspace_plaintext_vectors(id)
+        )?;
         store.quiz_reconcile_interrupted(ticket)?;
         ticket.check()?;
         Ok(store)
@@ -1527,9 +1531,9 @@ impl Runtime {
                             };
                             Ok(json!({"status":self.status(&live),"message":message}))
                         }
-                        Request::CreateWorkspace { name } => {
+                        Request::CreateWorkspace { name, plaintext_vectors } => {
                             let old = live.vault.as_ref().ok_or(Error::Revoked)?.body.clone();
-                            let id = live.vault.as_mut().unwrap().add_workspace(&name)?;
+                            let id = live.vault.as_mut().unwrap().add_workspace_with_vector_storage(&name, plaintext_vectors)?;
                             let prepared =
                                 self.prepare_workspace(&live, id, &ticket)
                                     .and_then(|store| {
@@ -1836,9 +1840,13 @@ impl Runtime {
                             let store = live.store.as_ref().ok_or(Error::Revoked)?;
                             let (documents, source_bytes, metadata_bytes) = store.storage_details(&ticket)?;
                             let (stored_vectors, vector_bytes) = store.native_vector_storage(&ticket)?;
+                            let vector_file = store.plaintext_vector_file_bytes(&ticket)?;
                             Ok(json!({"documents":documents,"sourceBytes":source_bytes,
                                 "databaseBytes":metadata_bytes,"storedNativeVectors":stored_vectors,
-                                "vectorPayloadBytes":vector_bytes}))
+                                "vectorPayloadBytes":vector_bytes,"plaintextVectorFileBytes":vector_file,
+                                "atRestBytes":metadata_bytes+vector_file.unwrap_or(0),
+                                "openBytes":metadata_bytes+vector_file.unwrap_or(0),
+                                "estDecryptOnOpenMs":vector_file.map(|_| 0)}))
                         }
                         Request::DiscoverGpu { workspace } => {
                             if live.workspace != workspace {

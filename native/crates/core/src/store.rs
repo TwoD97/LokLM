@@ -482,6 +482,7 @@ pub struct SummaryInput {
 
 pub struct Store {
     pub(crate) db: Connection,
+    plaintext_vectors: bool,
     input_owner: std::sync::Arc<()>,
     pub(crate) quiz_generations:
         std::sync::Mutex<std::collections::HashMap<i64, std::sync::Arc<()>>>,
@@ -734,6 +735,9 @@ impl Store {
         tx.execute_batch("CREATE TABLE IF NOT EXISTS native_vectors_v1 (chunk_id INTEGER NOT NULL REFERENCES chunks(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL, content_sha256 TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY(chunk_id,fingerprint));
             CREATE TABLE IF NOT EXISTS native_vector_inputs_v1 (chunk_id INTEGER NOT NULL, fingerprint TEXT NOT NULL, input_sha256 TEXT NOT NULL, PRIMARY KEY(chunk_id,fingerprint), FOREIGN KEY(chunk_id,fingerprint) REFERENCES native_vectors_v1(chunk_id,fingerprint) ON DELETE CASCADE);")?;
         validate_vector_input_schema(&tx)?;
+        if self.plaintext_vectors {
+            Self::install_plaintext_cleanup(&tx)?;
+        }
         ticket.check()?;
         tx.commit()?;
         ticket.check()
@@ -919,7 +923,14 @@ impl Store {
         let text: String =
             tx.query_row("SELECT text FROM chunks WHERE id=?1", [chunk], |r| r.get(0))?;
         let hash = hex::encode(Sha256::digest(text.as_bytes()));
-        tx.execute("INSERT INTO native_vectors_v1(chunk_id,fingerprint,content_sha256,vector) VALUES(?1,?2,?3,?4) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET content_sha256=excluded.content_sha256,vector=excluded.vector",params![chunk,fingerprint,hash,bytes])?;
+        let binding = if self.plaintext_vectors {
+            tx.execute("INSERT INTO vector_file.plaintext_native_vectors(chunk_id,fingerprint,vector) VALUES(?1,?2,?3) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET vector=excluded.vector",
+                params![chunk, fingerprint, bytes])?;
+            Sha256::digest(&bytes).to_vec()
+        } else {
+            bytes
+        };
+        tx.execute("INSERT INTO native_vectors_v1(chunk_id,fingerprint,content_sha256,vector) VALUES(?1,?2,?3,?4) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET content_sha256=excluded.content_sha256,vector=excluded.vector",params![chunk,fingerprint,hash,binding])?;
         tx.execute("INSERT INTO native_vector_inputs_v1(chunk_id,fingerprint,input_sha256) VALUES(?1,?2,?3) ON CONFLICT(chunk_id,fingerprint) DO UPDATE SET input_sha256=excluded.input_sha256", params![chunk,fingerprint,input.digest])?;
         ticket.check()?;
         tx.commit()?;
@@ -976,7 +987,21 @@ impl Store {
         let mut hits = Vec::new();
         while let Some(r) = rows.next()? {
             ticket.check()?;
-            let bytes: Vec<u8> = r.get(1)?;
+            let chunk_id: i64 = r.get(0)?;
+            let binding_bytes: Vec<u8> = r.get(1)?;
+            let bytes = if self.plaintext_vectors {
+                let bytes: Vec<u8> = self.db.query_row(
+                    "SELECT vector FROM vector_file.plaintext_native_vectors WHERE chunk_id=?1 AND fingerprint=?2",
+                    params![chunk_id, fingerprint],
+                    |row| row.get(0),
+                ).optional()?.ok_or(Error::Authentication)?;
+                if Sha256::digest(&bytes)[..] != binding_bytes {
+                    return Err(Error::Authentication);
+                }
+                bytes
+            } else {
+                binding_bytes
+            };
             let hash: String = r.get(2)?;
             let text: String = r.get(3)?;
             let provenance: Option<String> = r.get(4)?;
@@ -1028,6 +1053,10 @@ impl Store {
         Ok(hits)
     }
     pub fn open(path: &Path, key: &[u8], create: bool) -> Result<Self> {
+        Self::open_with_vector_storage(path, key, create, false)
+    }
+
+    pub fn open_with_vector_storage(path: &Path, key: &[u8], create: bool, plaintext_vectors: bool) -> Result<Self> {
         if key.len() != 32 {
             return Err(Error::Authentication);
         }
@@ -1053,11 +1082,87 @@ impl Store {
         if create {
             db.execute_batch(include_str!("schema.sql"))?;
         }
+        if plaintext_vectors {
+            Self::attach_plaintext_vectors(&db, path)?;
+        }
         Ok(Self {
             db,
+            plaintext_vectors,
             input_owner: std::sync::Arc::new(()),
             quiz_generations: std::sync::Mutex::new(std::collections::HashMap::new()),
         })
+    }
+
+    fn attach_plaintext_vectors(db: &Connection, path: &Path) -> Result<()> {
+        let sidecar = path.with_file_name("native-vectors.sqlite");
+        match std::fs::symlink_metadata(&sidecar) {
+            Ok(metadata) => {
+                #[cfg(windows)]
+                {
+                    use std::os::windows::fs::MetadataExt;
+                    if metadata.file_attributes() & 0x400 != 0 {
+                        return Err(Error::Authentication);
+                    }
+                }
+                if !metadata.file_type().is_file() {
+                    return Err(Error::Authentication);
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                if table_exists(db, "native_vectors_v1")?
+                    && db.query_row("SELECT EXISTS(SELECT 1 FROM main.native_vectors_v1)", [], |row| row.get::<_, bool>(0))?
+                {
+                    return Err(Error::Authentication);
+                }
+            }
+            Err(error) => return Err(error.into()),
+        }
+        db.execute(
+            "ATTACH DATABASE ?1 AS vector_file KEY ''",
+            [sidecar.to_str().ok_or(Error::Authentication)?],
+        )?;
+        // SQLite uses a super-journal to commit the encrypted reference and
+        // plaintext vector together. WAL does not provide that cross-file guarantee.
+        for pragma in ["PRAGMA main.journal_mode=DELETE", "PRAGMA vector_file.journal_mode=DELETE"] {
+            let mode: String = db.query_row(pragma, [], |row| row.get(0))?;
+            if mode != "delete" {
+                return Err(Error::Authentication);
+            }
+        }
+        db.execute_batch(
+            "PRAGMA main.synchronous=FULL;
+             PRAGMA vector_file.synchronous=FULL;
+             PRAGMA vector_file.secure_delete=ON;
+             CREATE TABLE IF NOT EXISTS vector_file.plaintext_native_vectors (
+                 chunk_id INTEGER NOT NULL, fingerprint TEXT NOT NULL, vector BLOB NOT NULL,
+                 PRIMARY KEY(chunk_id, fingerprint)
+             ) WITHOUT ROWID;",
+        )?;
+        if table_exists(db, "native_vectors_v1")? {
+            Self::install_plaintext_cleanup(db)?;
+            let detached: bool = db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM main.native_vectors_v1 v
+                 LEFT JOIN vector_file.plaintext_native_vectors p USING(chunk_id, fingerprint)
+                 WHERE p.chunk_id IS NULL)",
+                [],
+                |row| row.get(0),
+            )?;
+            if detached {
+                return Err(Error::Authentication);
+            }
+        }
+        Ok(())
+    }
+
+    fn install_plaintext_cleanup(db: &Connection) -> Result<()> {
+        db.execute_batch(
+            "CREATE TEMP TRIGGER IF NOT EXISTS cleanup_plaintext_native_vectors
+             AFTER DELETE ON main.native_vectors_v1 BEGIN
+                DELETE FROM plaintext_native_vectors
+                WHERE chunk_id=OLD.chunk_id AND fingerprint=OLD.fingerprint;
+             END;",
+        )?;
+        Ok(())
     }
     pub fn list(&self, ticket: &Ticket) -> Result<Vec<Document>> {
         ticket.check()?;
@@ -1378,7 +1483,14 @@ impl Store {
             [],
             |row| row.get(0),
         )?;
-        let storage = if exists {
+        let storage = if self.plaintext_vectors && exists {
+            self.db.query_row(
+                "SELECT count(*), coalesce(sum(length(p.vector)), 0) FROM main.native_vectors_v1 v
+                 JOIN vector_file.plaintext_native_vectors p USING(chunk_id, fingerprint)",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?
+        } else if exists {
             self.db.query_row(
                 "SELECT count(*), coalesce(sum(length(vector)), 0) FROM native_vectors_v1",
                 [],
@@ -1389,6 +1501,20 @@ impl Store {
         };
         ticket.check()?;
         Ok(storage)
+    }
+
+    pub fn plaintext_vector_file_bytes(&self, ticket: &Ticket) -> Result<Option<i64>> {
+        ticket.check()?;
+        if !self.plaintext_vectors {
+            return Ok(None);
+        }
+        let bytes = self.db.query_row(
+            "SELECT page_count * page_size FROM pragma_page_count('vector_file'), pragma_page_size('vector_file')",
+            [],
+            |row| row.get(0),
+        )?;
+        ticket.check()?;
+        Ok(Some(bytes))
     }
 
     pub fn search_library(

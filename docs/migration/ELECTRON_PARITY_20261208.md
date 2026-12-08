@@ -87,7 +87,7 @@ Native now uses ordinary streaming for Ollama Chat, including standalone Library
 
 Both apps used the same encrypted Berlin fixture and local Qwen GGUF on the private Windows desktop. The checked answer matched after normalizing the citation label. Both generated a ready single-question German Quiz deck with the same source chunk. The question and distractor wording differed while both decks tested the city named as the capital. The native run used the previously verified CUDA comparison binary. The compact playback runs reopened those generated decks and both scored one correct answer. [Real model and deck receipt](evidence/electron-parity-20261208/checked-quiz-real-pair.json)
 
-The optional plaintext Lance choice remains specific to the original storage architecture. Native displays measured logical vector payload inside SQLCipher. Original Lance encryption copies and estimated decrypt-on-open time therefore still require separate parity work.
+The original stores plaintext vectors with Lance. Native now offers the same at-rest choice for newly created workspaces using an adjacent SQLite vector file. Native keeps the document and index provenance encrypted.
 
 ## Isolated visual and provider failure states
 
@@ -96,3 +96,11 @@ At 760 × 520, both apps showed the saved German deck, blocked incomplete Test s
 The original creation form allows plaintext vectors for new workspaces and reports zero decrypt-on-open time for the disposable workspace created with that choice. That workspace contained no stored vectors, so this run does not establish a measured plaintext vector-store size.
 
 Native opened and cancelled the real Windows import and audio queue dialogs on a private desktop. Owned dialog controls also selected a Markdown fixture, an invalid WAV, and a valid two-speaker WAV. The valid audio transcribed through the installed speech runtime. The test renamed a speaker, exported SRT and saved the transcript to the disposable Library. Fake WebView audio separately exercised capture and permission denial without using a physical microphone. An attempted private-desktop bitmap disconnected the test renderer, so the gallery uses before and after captures for the OS dialog flows. The proxy now awaits stream forwarding and aborts upstream on downstream disconnect. The local regression handled both cancellation and upstream reset, then completed the next request. [Private desktop coverage receipt](evidence/electron-parity-20261208/private-desktop-coverage.json)
+
+## Populated plaintext workspace and paired speech
+
+Native keeps encrypted vector storage as the creation default. The opt-in plaintext workspace keeps document content and authenticated vector references in SQLCipher, with vector bytes in a separate SQLite file. SQLite rollback journaling commits the vector and its authenticated reference together. Retrieval rejects altered vectors, and document deletion cascades into the vector file. Existing encrypted workspaces keep their storage format.
+
+Both apps indexed the same Markdown fixture with one 1024-dimensional vector. Native measured 184,320 bytes for the encrypted workspace and 192,512 bytes for the two plaintext-mode files combined, including a 12,288-byte vector file. Electron measured 166,530 bytes at rest for the encrypted workspace and estimated 173,316 bytes while open, with about 0.042 ms of vector decryption. Its plaintext workspace measured 166,529 bytes with an estimated 0 ms of vector decryption. Native plaintext also reports 0 ms of vector decryption when opening. The figures reflect each application's storage format and the fixed overhead on this one-vector fixture.
+
+The same synthetic speech fixture produced the same four transcript lines and speaker assignments in both apps. The original accepted the fixture through its renderer file input and native used its Windows picker on the private desktop. Both handled invalid audio, renamed a speaker, and saved the transcript. [Populated storage and paired speech receipt](evidence/electron-parity-20261208/plaintext-vector-and-paired-speech.json)

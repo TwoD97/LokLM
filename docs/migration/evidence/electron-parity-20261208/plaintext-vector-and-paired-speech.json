@@ -1,0 +1,74 @@
+{
+  "originalBaseline": "ebc657e46a8730043397977290cb38bdb69bf46c",
+  "storageFixture": {
+    "source": "Exact same synthetic Markdown",
+    "dimensions": 1024,
+    "vectorCountPerWorkspace": 1,
+    "native": [
+      {
+        "encrypted": true,
+        "id": 2,
+        "atRestBytes": 184320,
+        "databaseBytes": 184320,
+        "documents": 1,
+        "estDecryptOnOpenMs": null,
+        "openBytes": 184320,
+        "plaintextVectorFileBytes": null,
+        "sourceBytes": 61,
+        "storedNativeVectors": 1,
+        "vectorPayloadBytes": 4096
+      },
+      {
+        "encrypted": false,
+        "id": 3,
+        "atRestBytes": 192512,
+        "databaseBytes": 180224,
+        "documents": 1,
+        "estDecryptOnOpenMs": 0,
+        "openBytes": 192512,
+        "plaintextVectorFileBytes": 12288,
+        "sourceBytes": 61,
+        "storedNativeVectors": 1,
+        "vectorPayloadBytes": 4096
+      }
+    ],
+    "electron": [
+      {
+        "encrypted": true,
+        "id": 2,
+        "workspaceId": 2,
+        "vectorBytes": 6786,
+        "metaDbBytes": 159744,
+        "atRestBytes": 166530,
+        "openBytes": 173316,
+        "estDecryptOnOpenMs": 0.041631901840490794,
+        "vectorCount": 1,
+        "measured": true
+      },
+      {
+        "encrypted": false,
+        "id": 3,
+        "workspaceId": 3,
+        "vectorBytes": 6785,
+        "metaDbBytes": 159744,
+        "atRestBytes": 166529,
+        "openBytes": 166529,
+        "estDecryptOnOpenMs": 0,
+        "vectorCount": 1,
+        "measured": true
+      }
+    ]
+  },
+  "pairedSpeech": {
+    "fixtureSha256": "62efbfc45cfdf80f637a24319c6e0e5162c67190bdf7edf250b128335ed158cd",
+    "speakerLabelsAndAllFourLinesMatched": true,
+    "normalizedLines": [
+      "Speaker 1: The Blue Train Leaves Berlin at 9.30",
+      "Speaker 2: Please bring the paper ticket.",
+      "The red train leaves at 11.15",
+      "I will meet you at the station."
+    ],
+    "electronCapture": "file-input automation",
+    "nativeCapture": "private-desktop Windows file dialog"
+  }
+}

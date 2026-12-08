@@ -215,6 +215,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
     let expanded = RwSignal::new(true);
     let settings = RwSignal::new(false);
     let workspace_name = RwSignal::new(String::new());
+    let encrypt_vectors = RwSignal::new(true);
     let workspace_form_open = RwSignal::new(false);
     let workspace_name_field = NodeRef::<leptos::html::Input>::new();
     let focus_workspace_name = RwSignal::new(false);
@@ -235,6 +236,7 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
             pending_workspace.set(None);
             if ui.error.get_untracked().is_empty() && ui.status.get_untracked()["workspace"] != previous {
                 workspace_name.set(String::new());
+                encrypt_vectors.set(true);
                 workspace_form_open.set(false);
             }
         }
@@ -293,11 +295,22 @@ pub fn Desktop(ui: Ui) -> impl IntoView {
                             let name=workspace_name.get_untracked();
                             if !name.trim().is_empty() && !ui.busy.get_untracked() {
                                 pending_workspace.set(Some(ui.status.get_untracked()["workspace"].clone()));
-                                ui.run(json!({"action":"create_workspace","name":name}));
+                                ui.run(json!({"action":"create_workspace","name":name,
+                                    "plaintext_vectors":!encrypt_vectors.get_untracked()}));
                             }
                         }>
                             <label>{move||if german(){"Name des neuen Workspace"}else{"New workspace name"}}<input node_ref=workspace_name_field required maxlength="128" prop:value=move||workspace_name.get()
                                 on:input=move|event|workspace_name.set(event_target_value(&event))/></label>
+                            <Show when=move||!workspace_name.get().trim().is_empty()>
+                                <label class="native-workspace-encryption"><input type="checkbox" prop:checked=move||encrypt_vectors.get()
+                                    disabled=move||ui.busy.get()
+                                    on:change=move|event|encrypt_vectors.set(event_target_checked(&event))/>
+                                    {move||if german(){"Vektoren verschlüsselt speichern"}else{"Encrypt vectors at rest"}}
+                                </label>
+                                <Show when=move||!encrypt_vectors.get()>
+                                    <p class="muted">{move||if german(){"Vektoren werden im Klartext gespeichert. Dokumenttext bleibt verschlüsselt."}else{"Vectors are stored in plaintext. Document text stays encrypted."}}</p>
+                                </Show>
+                            </Show>
                             <button disabled=move||ui.busy.get()||workspace_name.get().trim().is_empty()>{move||if german(){"Workspace erstellen"}else{"Create workspace"}}</button>
                         </form>
                     </details>
@@ -724,7 +737,12 @@ fn WorkspaceStorage(ui: Ui) -> impl IntoView {
                             <dt>{if german(){"Quelldateien"}else{"Source files"}}</dt><dd>{format!("{} B",value["sourceBytes"])}</dd>
                             <dt>{if german(){"Verschlüsselte Datenbank"}else{"Encrypted database"}}</dt><dd>{format!("{} B",value["databaseBytes"])}</dd>
                             <dt>{if german(){"Gespeicherte native Vektoren"}else{"Stored native vectors"}}</dt><dd>{value["storedNativeVectors"].to_string()}</dd>
-                            <dt>{if german(){"Vektordaten in der verschlüsselten Datenbank"}else{"Vector data inside the encrypted database"}}</dt><dd>{format!("{} B",value["vectorPayloadBytes"])}</dd>
+                            <dt>{if german(){"Vektordaten"}else{"Vector payload"}}</dt><dd>{format!("{} B",value["vectorPayloadBytes"])}</dd>
+                            {value["plaintextVectorFileBytes"].as_i64().map(|bytes|view!{
+                                <dt>{if german(){"Vektordatei im Klartext"}else{"Plaintext vector file"}}</dt><dd>{format!("{bytes} B")}</dd>
+                                <dt>{if german(){"Speicherplatz geschlossen und offen"}else{"Storage closed and open"}}</dt><dd>{format!("{} B",value["atRestBytes"])}</dd>
+                                <dt>{if german(){"Vektorentschlüsselung beim Öffnen"}else{"Vector decryption on open"}}</dt><dd>"0 ms"</dd>
+                            })}
                         </dl>
                     }.into_any(),
                     Some(Err(error))=>view!{<p class="error" role="alert">{error}</p>}.into_any(),

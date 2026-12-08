@@ -2,6 +2,47 @@
 use loklm_core::{chunking::chunk_pages, models::EMBEDDING_DIM, session::Sessions, store::{LibrarySort, Store}};
 
 #[test]
+fn opt_in_vectors_are_plain_but_retrieval_and_cascades_are_bound_to_encrypted_metadata() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("meta.db");
+    let vector_file = root.path().join("native-vectors.sqlite");
+    let key = [93; 32];
+    let sessions = Sessions::default();
+    sessions.publish(sessions.epoch()).unwrap();
+    let ticket = sessions.ticket().unwrap();
+    let mut store = Store::open_with_vector_storage(&path, &key, true, true).unwrap();
+    let id = store.import_text("test.txt", "Synthetic", "Only the encrypted database holds these words.", &ticket).unwrap();
+    store.initialize_native_index(&ticket).unwrap();
+    let chunk = store.document_page(id, 0, None, &ticket).unwrap().chunks[0].chunk_id;
+    let vector = [0.5, 0.6, 0.7];
+    let fingerprint = "b".repeat(64);
+    let input = store.embedding_input(chunk, &ticket).unwrap();
+    store.put_provider_vector_for_input(&input, &fingerprint, &vector, 3, &ticket).unwrap();
+    assert_eq!(store.native_vector_storage(&ticket).unwrap(), (1, 12));
+    assert_eq!(
+        store.plaintext_vector_file_bytes(&ticket).unwrap(),
+        Some(std::fs::metadata(&vector_file).unwrap().len() as i64)
+    );
+    drop(store);
+
+    let vectors = rusqlite::Connection::open(&vector_file).unwrap();
+    let bytes: Vec<u8> = vectors.query_row("SELECT vector FROM plaintext_native_vectors", [], |row| row.get(0)).unwrap();
+    assert_eq!(bytes.len(), 12);
+    let private = b"Only the encrypted database holds these words.";
+    assert!(!std::fs::read(&vector_file).unwrap().windows(private.len()).any(|window| window == private));
+    let raw = rusqlite::Connection::open(&path).unwrap();
+    assert!(raw.query_row("SELECT count(*) FROM documents", [], |row| row.get::<_, i64>(0)).is_err());
+    drop(raw);
+    let mut store = Store::open_with_vector_storage(&path, &key, false, true).unwrap();
+    assert_eq!(store.dense_provider_scoped(&vector, &fingerprint, 5, &[], 3, &ticket).unwrap()[0].chunk_id, chunk);
+    vectors.execute("UPDATE plaintext_native_vectors SET vector=zeroblob(12)", []).unwrap();
+    assert!(store.dense_provider_scoped(&vector, &fingerprint, 5, &[], 3, &ticket).is_err());
+    store.remove_document(id, &ticket).unwrap();
+    let remaining: i64 = vectors.query_row("SELECT count(*) FROM plaintext_native_vectors", [], |row| row.get(0)).unwrap();
+    assert_eq!(remaining, 0);
+}
+
+#[test]
 fn library_search_sorts_documents_and_filters_before_returning_passages() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("meta.db");
