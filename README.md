@@ -1,12 +1,42 @@
 # LokLM
 
-**Lokaler KI-Wissensassistent mit Quellenverweisen** — Desktop-Anwendung für
-Windows, Linux und macOS, mit der Benutzer eigene Dokumente (PDF, DOCX,
-Markdown, Text, HTML, Quellcode) lokal speichern, in Arbeitsbereiche
-organisieren und über eine Chat-Oberfläche befragen können. Klickbare Quellenverweise
-öffnen die Originalstelle (PDF-Seite bzw. Code-Zeile) zum Gegenprüfen. Sie garantieren
-nicht, dass eine Aussage korrekt belegt ist; das Modell kann Fehler machen oder
-Widersprüche übersehen.
+**Stell deinen eigenen Dokumenten Fragen und prüfe die Antworten direkt im Original.**
+Ein Klick auf die Quelle öffnet die passende PDF-Seite oder Codezeile.
+Nach dem Download laufen die mitgelieferten Modelle offline auf deinem Rechner.
+Du brauchst dafür eine unterstützte GPU.
+
+[LokLM für Windows, Linux und macOS herunterladen](https://loklm.com/#download) ·
+[Voraussetzungen](#voraussetzungen) · [Selbst bauen](#quickstart)
+
+**English** — LokLM is a desktop app for asking questions about your own documents.
+Click a citation to check the original PDF page or line of code. Organize files into
+workspaces, translate documents, draft text, create quizzes and transcribe audio.
+The bundled models run offline after download and require a supported GPU.
+
+## Was du mit LokLM machen kannst
+
+- **Arbeitsbereiche anlegen** – Sammle PDFs, DOCX-Dateien, Markdown, Text, HTML
+  und Quellcode lokal in einem eigenen Arbeitsbereich pro Projekt.
+- **Dokumente befragen** – Frag zum Beispiel „Wann beginnt der Probebetrieb?“
+  und öffne den verlinkten Abschnitt im Projektplan.
+- **Übersetzen und schreiben** – Übersetze Dokumente mit dem ausgewählten
+  Sprachmodell oder lass dir vom Schreibassistenten beim Formulieren helfen.
+- **Lernen** – Erstelle aus deinen Unterlagen eine Zusammenfassung und teste
+  dein Wissen mit einem Quiz.
+- **Audio transkribieren** – Wandle Aufnahmen lokal mit Whisper in Text um
+  und stelle im Arbeitsbereich Fragen zum Transkript.
+
+<!-- TODO: Screenshots mit rein fiktiven Daten im Demo-Arbeitsbereich „Mondgarten“ aufnehmen.
+1. Dokumentliste mit „Projektplan.pdf“ und „Pflanzzeiten.md“.
+2. Chat zur Frage „Wann beginnt der Probebetrieb?“ mit anklickbarem Quellenverweis.
+3. Geöffnete Seite 2 von „Projektplan.pdf“ mit markiertem Starttermin.
+Keine echten Dokumente, Namen, E-Mail-Adressen, lokalen Pfade oder Wiederherstellungswörter zeigen. -->
+
+## Quellen und Datenschutz
+
+**Prüfe wichtige Aussagen im Original.** Ein Quellenverweis garantiert nicht,
+dass die verlinkte Stelle die Aussage belegt. Das Modell kann Fehler machen
+oder Widersprüche übersehen.
 
 Mit den mitgelieferten Modellen läuft die Verarbeitung nach dem Modell-Download
 offline, ohne externe KI-APIs oder Telemetrie. Optional lässt sich Ollama für Chat,
@@ -145,7 +175,7 @@ node-llama-cpp (Qwen3.5 GGUF, BGE-M3-Embeddings, BGE-Reranker).
 ## Status
 
 In aktiver Entwicklung; Version **v0.7.4** (Windows, Linux, macOS).
-Änderungen: [Release Notes](docs/releases/v0.7.0.md).
+Änderungen: [Release Notes](docs/releases/v0.7.4.md).
 
 **Query-Routing (ADR-0003):** Chat-Anfragen werden regex-first auf drei Routen
 verteilt, statt jede Frage durch Chunk-Retrieval zu zwingen:
