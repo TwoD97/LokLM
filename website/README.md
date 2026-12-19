@@ -1,135 +1,148 @@
 # LokLM Website
 
-Verteilungs-Homepage für LokLM. Astro 7 + Tailwind 4, rein statischer
-Build. Eigener pnpm-Workspace — läuft komplett getrennt von der
-Electron-App.
+The LokLM download site is a fully static build using Astro 7 and Tailwind 4.
+It has its own pnpm workspace and runs independently of the Electron app.
 
-## Loslegen
+<a id="loslegen"></a>
+
+## Getting started
 
 ```bash
 cd website
-cp .env.example .env       # PUBLIC_INSTALLER_BASE_URL eintragen
+cp .env.example .env       # Set PUBLIC_INSTALLER_BASE_URL
 pnpm install
 pnpm dev                   # http://localhost:4321
 ```
 
 ## Scripts
 
-| Script                 | Zweck                                                               |
-| ---------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`             | Astro-Dev-Server mit HMR                                            |
-| `pnpm build`           | Production-Build → `dist/`                                          |
-| `pnpm preview`         | Den `dist/`-Stand lokal servieren                                   |
-| `pnpm check`           | Astro- und TypeScript-Check                                         |
-| `pnpm test`            | Vitest-Unit-Suite (i18n-Parität, Releases, Schema, GitHub, Blog)    |
-| `pnpm test:watch`      | Vitest im Watch-Modus                                               |
-| `pnpm test:coverage`   | Coverage-Report (v8; Schwellen 80 % / 70 % in `vitest.config`)      |
-| `pnpm test:e2e`        | Playwright-E2E (Home, Lang-Switch, Download, Anchors, a11y, Visual) |
-| `pnpm test:e2e:headed` | E2E mit sichtbarem Browser                                          |
-| `pnpm lighthouse`      | Lighthouse-Report (Preview muss laufen; Ausgabe in `.lighthouse/`)  |
-| `pnpm ci`              | Komplette Pipeline lokal: check → coverage → build → e2e            |
+| Script                 | Purpose                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | Start the Astro development server with HMR                                                           |
+| `pnpm build`           | Write a production build to `dist/`                                                                   |
+| `pnpm preview`         | Serve the contents of `dist/` locally                                                                 |
+| `pnpm check`           | Run Astro and TypeScript checks                                                                       |
+| `pnpm test`            | Run Vitest unit tests (i18n parity, releases, schema, GitHub, blog)                                   |
+| `pnpm test:watch`      | Run Vitest in watch mode                                                                              |
+| `pnpm test:coverage`   | Generate a V8 coverage report (80% / 70% thresholds in `vitest.config`)                               |
+| `pnpm test:e2e`        | Run Playwright end-to-end tests (home, language switcher, downloads, anchors, accessibility, visuals) |
+| `pnpm test:e2e:headed` | Run end-to-end tests in a visible browser                                                             |
+| `pnpm lighthouse`      | Generate a Lighthouse report in `.lighthouse/` with the preview server running                        |
+| `pnpm ci`              | Run the full pipeline locally (check → coverage → build → e2e)                                        |
 
-## Test-Ebenen
+<a id="test-ebenen"></a>
 
-| Ebene  | Pfad                          | Deckt ab                                                                          |
-| ------ | ----------------------------- | --------------------------------------------------------------------------------- |
-| Unit   | `src/**/*.test.ts`            | `lib/github`, `lib/schema`, `i18n/ui`, `i18n/utils`, `data/releases`, `data/blog` |
-| Public | `tests/public-assets.test.ts` | Brand-Assets, Screenshots, robots.txt vorhanden und keine 1×1-Stubs               |
-| Dist   | `tests/dist-smoke.test.ts`    | HTML-Seiten, JSON-LD, canonical, Sitemap (skippt ohne `dist/`)                    |
-| E2E    | `tests/e2e/*.spec.ts`         | DE/EN-Smoke, LangSwitch, Download-Links, Anker-Navigation, axe-a11y, Visual       |
+## Test coverage
 
-Die visuellen Baselines liegen unter `tests/e2e/visual.spec.ts-snapshots/`.
-Nach gewollten Design-Änderungen per `pnpm test:e2e --update-snapshots`
-neu erzeugen.
+| Level  | Path                          | Coverage                                                                                                                 |
+| ------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Unit   | `src/**/*.test.ts`            | `lib/github`, `lib/schema`, `i18n/ui`, `i18n/utils`, `data/releases`, `data/blog`                                        |
+| Public | `tests/public-assets.test.ts` | Checks for brand assets, screenshots and robots.txt and rejects 1×1 placeholders                                         |
+| Dist   | `tests/dist-smoke.test.ts`    | HTML pages, JSON-LD, canonical URLs and sitemap (skipped if `dist/` is missing)                                          |
+| E2E    | `tests/e2e/*.spec.ts`         | German and English smoke tests, LangSwitch, download links, anchor navigation, axe accessibility checks and visual tests |
 
-Das E2E-Setup fährt `astro preview` selbst hoch (Build + Serve auf
-`127.0.0.1:4321`); im `ci`-Script passiert der Build vorab und `preview`
-wird wiederverwendet.
+Visual baselines live in `tests/e2e/visual.spec.ts-snapshots/`.
+After intentional design changes, regenerate them with
+`pnpm test:e2e --update-snapshots`.
 
-### Lighthouse-Baseline (Desktop, Mai 2026)
+The end-to-end setup builds the site and starts `astro preview` on
+`127.0.0.1:4321`. The `ci` script builds the site in advance and reuses
+`preview`.
 
-| Kategorie      | Score |
+<a id="lighthouse-baseline-desktop-mai-2026"></a>
+
+### Lighthouse baseline (desktop, May 2026)
+
+| Category       | Score |
 | -------------- | ----- |
 | Performance    | 100   |
 | Accessibility  | 93    |
 | Best Practices | 100   |
 | SEO            | 100   |
 
-Dies ist eine historische Messung, kein aktuelles Qualitätsversprechen.
-Die Browser-Prüfungen umfassen inzwischen auch mobile Navigation,
-Tastaturzugang, sprachübergreifende Artikel und Quellen-Leitfäden.
-Automatisierte Prüfungen ersetzen keine vollständige manuelle Barrierefreiheitsprüfung.
+These historical scores do not guarantee current performance. Browser tests
+now also cover mobile navigation, keyboard access, articles across languages
+and guides to checking sources. A full manual accessibility review is still
+necessary alongside automated checks.
 
-## Struktur
+<a id="struktur"></a>
 
-| Pfad                       | Inhalt                                              |
-| -------------------------- | --------------------------------------------------- |
-| `src/pages/index.astro`    | Startseite DE (Default-Locale, `/`)                 |
-| `src/pages/en/index.astro` | Startseite EN (`/en/`)                              |
-| `src/components/`          | Hero, Features, Download, Nav, Footer, BackgroundFx |
-| `src/layouts/Base.astro`   | Seiten-Shell (Meta, Background, Nav, Footer)        |
-| `src/content/blog/`        | Blog-Artikel DE/EN (Content Collections)            |
-| `src/i18n/ui.ts`           | Übersetzungs-Strings DE/EN                          |
-| `src/data/releases.ts`     | Version + Asset-Manifest pro Plattform              |
-| `src/styles/global.css`    | Tailwind-Tokens + Komponenten-Klassen               |
+## Structure
 
-## Release veröffentlichen
+| Path                       | Contents                                              |
+| -------------------------- | ----------------------------------------------------- |
+| `src/pages/index.astro`    | German homepage (default locale, `/`)                 |
+| `src/pages/en/index.astro` | English homepage (`/en/`)                             |
+| `src/components/`          | Hero, Features, Download, Nav, Footer, BackgroundFx   |
+| `src/layouts/Base.astro`   | Page shell (metadata, background, navigation, footer) |
+| `src/content/blog/`        | German and English blog posts (Content Collections)   |
+| `src/i18n/ui.ts`           | German and English translation strings                |
+| `src/data/releases.ts`     | Version and asset manifest for each platform          |
+| `src/styles/global.css`    | Tailwind tokens and component classes                 |
 
-1. Installer bauen (Electron-App).
-2. Nach `${PUBLIC_INSTALLER_BASE_URL}/v<version>/<asset>` hochladen — die
-   zugehörige `.sha256`-Datei direkt daneben.
-3. In `src/data/releases.ts` bumpen: `version`, `releasedAt`, `sizeBytes`,
-   `sha256`, `available`.
-4. Auf `main` pushen — die Action baut und rsync't.
+<a id="release-veröffentlichen"></a>
 
-Die Site hostet selbst keine Installer, sie verlinkt nur darauf.
+## Publishing a release
 
-## Plattform-Verfügbarkeit
+1. Build the installer for the Electron app.
+2. Upload it to `${PUBLIC_INSTALLER_BASE_URL}/v<version>/<asset>` with
+   the matching `.sha256` file alongside it.
+3. Update `version`, `releasedAt`, `sizeBytes`, `sha256` and `available`
+   in `src/data/releases.ts`.
+4. Push to `main`. The GitHub Action builds the site and deploys it via rsync.
 
-Jedes Asset trägt ein `available: boolean`. Bei `false` zeigt die Card
-„Bald verfügbar" statt eines Links. Aktuell sind Windows, macOS und Linux
-alle auf `true`.
+The site links to installers hosted elsewhere.
 
-Die OS-Erkennung in der Download-Komponente setzt nur ein
-„Erkannt"-Badge auf die passende Card — ohne JS rendert alles trotzdem
-normal.
+<a id="plattform-verfügbarkeit"></a>
+
+## Platform availability
+
+Each asset has an `available: boolean` field. When set to `false`, the card
+shows “Bald verfügbar” (“Coming soon”) in place of a link. Windows, macOS
+and Linux are currently all set to `true`.
+
+OS detection in the download component only adds an “Erkannt für dein System”
+(“Detected for your system”) badge to the matching card. Everything still renders without JavaScript.
 
 ## CI
 
-| Workflow             | Trigger                                           | Was                       |
-| -------------------- | ------------------------------------------------- | ------------------------- |
-| `checks.yml`         | PR + Push auf Branches ≠ `main`                   | Astro-Check + Smoke-Build |
-| `deploy-website.yml` | Push auf `main` (`website/**`), workflow_dispatch | Build + rsync auf Hetzner |
+| Workflow             | Trigger                                                    | Action                                |
+| -------------------- | ---------------------------------------------------------- | ------------------------------------- |
+| `checks.yml`         | Pull requests and pushes to branches other than `main`     | Astro check and smoke build           |
+| `deploy-website.yml` | Pushes to `main` affecting `website/**`, workflow_dispatch | Build and deploy to Hetzner via rsync |
 
 ### Secrets
 
-Repo-Settings → Secrets and variables → Actions.
+In the repository settings, go to **Secrets and variables → Actions**.
 
-| Name                        | Inhalt                                                    |
-| --------------------------- | --------------------------------------------------------- |
-| `HETZNER_HOST`              | Hostname/IP (z. B. `loklm.example`)                       |
-| `HETZNER_USER`              | SSH-User (z. B. `deploy`)                                 |
-| `HETZNER_PATH`              | Webroot (z. B. `/var/www/loklm`)                          |
-| `HETZNER_SSH_KEY`           | Private Key, kompletter PEM inkl. BEGIN/END               |
-| `PUBLIC_INSTALLER_BASE_URL` | z. B. `https://downloads.loklm.example` (ohne trailing /) |
+| Name                        | Value                                                                  |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `HETZNER_HOST`              | Hostname or IP address (e.g. `loklm.example`)                          |
+| `HETZNER_USER`              | SSH user (e.g. `deploy`)                                               |
+| `HETZNER_PATH`              | Web root (e.g. `/var/www/loklm`)                                       |
+| `HETZNER_SSH_KEY`           | Private key in full PEM format, including BEGIN/END                    |
+| `PUBLIC_INSTALLER_BASE_URL` | Base URL such as `https://downloads.loklm.example` (no trailing slash) |
 
-### SSH-Key
+<a id="ssh-key"></a>
+
+### SSH key
 
 ```bash
-# lokal: Deploy-Key ohne Passphrase generieren
+# Generate a deployment key locally without a passphrase
 ssh-keygen -t ed25519 -C "loklm-deploy" -f ~/.ssh/loklm_deploy -N ""
 
-# Public Key auf den Server
+# Copy the public key to the server
 ssh-copy-id -i ~/.ssh/loklm_deploy.pub deploy@loklm.example
 
-# Private Key in GitHub als HETZNER_SSH_KEY hinterlegen
+# Store the private key in GitHub as HETZNER_SSH_KEY
 cat ~/.ssh/loklm_deploy
 ```
 
-Der `deploy`-User braucht kein sudo — Schreibrechte auf den Webroot
-genügen.
+The `deploy` user only needs write access to the web root. No sudo access is required.
 
-### Fallback (manuell)
+<a id="fallback-manuell"></a>
+
+### Manual fallback
 
 ```bash
 cd website
@@ -137,7 +150,9 @@ pnpm build
 rsync -avz --delete dist/ deploy@loklm.example:/var/www/loklm/
 ```
 
-## nginx-Beispiel
+<a id="nginx-beispiel"></a>
+
+## nginx example
 
 ```nginx
 server {
@@ -151,7 +166,7 @@ server {
     try_files $uri $uri/ $uri.html =404;
   }
 
-  # gehashte Assets — aggressiv cachen
+  # Cache hashed assets aggressively
   location /assets/ {
     add_header Cache-Control "public, max-age=31536000, immutable";
   }
@@ -172,73 +187,77 @@ server {
 
 ## i18n
 
-Astros eingebautes i18n: `de` ist Default ohne Präfix (`/`), `en` liegt
-unter `/en`. Seiten-Metadaten und `LangSwitch` nutzen dieselben tatsächlich
-veröffentlichten Sprachpaare. Ohne veröffentlichte Übersetzung wird kein
-Homepage-Link als Übersetzung ausgegeben. Persona-Routen stehen in
-`src/data/cluster.ts`; Blog-Paare teilen einen `translationKey`.
+Astro's built-in i18n serves the default locale `de` without a prefix (`/`)
+and `en` under `/en`. Page metadata and `LangSwitch` use the same pairs of
+published pages. If a translation is missing, neither presents the homepage
+as a translation. See `src/data/cluster.ts` for audience-specific routes.
+Paired blog posts share a `translationKey`.
 
-## Produkt- und Inhaltsstrategie (7. Oktober 2026)
+<a id="produkt--und-inhaltsstrategie-7-oktober-2026"></a>
 
-Die Website spricht Selbstständige, Forschende/Studierende und Mitarbeitende
-kleiner Unternehmen an. Gemeinsam ist die Arbeit mit eigenen Dokumenten auf
-einem persönlichen Rechner. Gemeinsame Echtzeitbearbeitung, zentrale
-Rollenverwaltung oder ein synchronisierter Team-Vault werden nicht versprochen.
+## Product and content strategy (October 7, 2026)
 
-Die Recherche offizieller Produktdokumentation zeigt: Lokale Dokumenten-Chats
-sind bereits Teil der Kategorie. [LM Studio](https://lmstudio.ai/docs/app/offline)
-beschreibt Offline-Chat und lokale Dokumentensuche nach dem Modell-Download;
+The site speaks to self-employed professionals, researchers, students and
+employees of small businesses who work with their own documents on a personal
+computer. It makes no promises about real-time collaboration, centralized
+role management or a synchronized team vault.
+
+Official product documentation shows that chat with local documents is already
+a feature of this category. [LM Studio](https://lmstudio.ai/docs/app/offline)
+describes offline chat and local document search after model download.
 [GPT4All LocalDocs](https://docs.gpt4all.io/gpt4all_desktop/localdocs.html)
-beschreibt Sammlungen, Indexierungsfortschritt und Quellen;
+describes collections, indexing progress and sources.
 [AnythingLLM Desktop Assistant](https://docs.anythingllm.com/desktop-assistant/introduction)
-beschreibt einen kontextbezogenen Desktop-Assistenten. Diese Dokumentation
-belegt Funktionen, keinen Leistungsvergleich mit LokLM.
+describes a context-aware desktop assistant. These sources document features
+without comparing performance with LokLM.
 
-Unsere daraus abgeleitete Positionierung: ein übersichtlicher persönlicher
-Dokumenten-Arbeitsbereich mit verständlichen Hardware-Voraussetzungen,
-sichtbaren Datenzielen und einer gut erreichbaren Originalquelle. Die
-Anwendungsseiten erklären konkrete Abläufe für unterschiedliche Berufe;
-der Unternehmens-Einstieg benennt die Grenze zur Team-Plattform.
+Based on those findings, we present LokLM as a personal document workspace
+that makes it easy to understand hardware requirements, see where data goes
+and open the original source. Use case pages walk through specific tasks
+for different professions. The business landing page explains where LokLM
+falls short of a team platform.
 
-Zwei neue Themenpaare beantworten praktische Fragen auf Deutsch und Englisch:
+Two new pairs of articles answer practical questions in German and English.
 
-- PDFs mit KI befragen, Texte/OCR prüfen, Quellen und widersprüchliche Fassungen
-  kontrollieren; mit wiederverwendbarer Vorlage für eine Quellen-Notiz.
-- Lokale KI mit 4 GB Grafikspeicher: Downloadgröße, RAM, VRAM, Kontext,
-  Modellwechsel und ein eigenes Messprotokoll für den ersten Dokumentensatz.
+- How to ask AI about PDFs, check extracted text and OCR, verify sources
+  and compare conflicting versions. The guide includes a reusable template
+  for source notes.
+- How to run local AI with 4 GB of graphics memory. The guide covers download
+  size, RAM, VRAM, context, model switching and a procedure for recording
+  measurements on your first set of documents.
 
-Suchabsichten wie „PDF KI Quellen prüfen“ oder „local AI 4 GB VRAM“ sind
-Hypothesen aus diesen Aufgaben, keine gemessenen Suchvolumina. Es gibt keine
-Ranking- oder Traffic-Prognose. Die Inhalte folgen Googles
-[Leitlinie für hilfreiche Inhalte](https://developers.google.com/search/docs/fundamentals/creating-helpful-content):
-konkrete Aufgaben, eigene Beispiele, nachvollziehbare Quellen und ehrliche
-Grenzen. Bestehende Datenschutz-, Quellen- und Rechtsartikel wurden sachlich
-korrigiert; ihre URLs und ursprünglichen Veröffentlichungsdaten bleiben erhalten.
-Substantielle Änderungen tragen ein echtes Änderungsdatum. KI-Unterstützung
-und die Herausgeberschaft des Projekts sind sichtbar.
+Search queries such as “PDF KI Quellen prüfen” (“check PDF sources with AI”)
+and “local AI 4 GB VRAM” are hypotheses based on these tasks. We have no
+measured search volumes or forecasts for rankings or traffic. The content
+follows Google's [guidance on helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
+by focusing on concrete tasks, original examples, traceable sources and
+clear limitations. We corrected factual errors in existing articles on
+privacy, sources and legal topics while preserving their URLs and original
+publication dates. Substantial changes carry the actual revision date.
+The site discloses AI assistance and identifies the project as the publisher.
 
-Technisch prüfen die erzeugten Seiten selbstreferenzierende Canonicals,
-gegenseitige Sprachverweise, vollständige Sitemap-Abdeckung, RSS-URLs und
-interne Links einschließlich Sprungmarken. JSON-LD muss zur jeweiligen Seite
-passen; valide Markup-Ausgabe ist kein Anspruch auf ein Rich Result.
+Checks on generated pages cover self-referencing canonical URLs, reciprocal
+language links, complete sitemap coverage, RSS URLs and internal links,
+including anchors. JSON-LD must match the page. Valid markup alone does
+not guarantee a rich result.
 
-Nach der Veröffentlichung: Die Sitemap `https://loklm.com/sitemap-index.xml`
-in einer verifizierten Search-Console-Property einreichen, ausgewählte neue
-URLs prüfen und Indexierung, Suchanfragen, Impressionen und Klicks beobachten.
-Das benötigt Zugriff des Website-Betreibers. Eine erfolgreiche Bereitstellung
-oder ein grüner Test weist keine Google-Indexierung nach. Es wurde kein
-Besucher-Tracking ergänzt.
+After publication, submit `https://loklm.com/sitemap-index.xml` in a verified
+Search Console property, inspect selected new URLs and monitor indexing,
+queries, impressions and clicks. This requires site owner access. Neither
+a successful deployment nor passing tests prove that Google has indexed
+the pages. We added no visitor tracking.
 
-Die App-Produktprioritäten bleiben: verlässlicher Modell-Download und
-Wiederholung nach Fehlern, verständliche GPU-/Indexierungszustände sowie
-korrekte Quellen- und Versionsprüfung. Überzeugend formulierte Antworten auf
-widersprüchliche Quellen sind weiterhin eine bekannte RAG-Grenze. Die Website
-verspricht deshalb Quellenverweise zum Gegenprüfen statt automatische
-Quellenverifikation; ein Website-Release ist keine Freigabe dieses RAG-Gates.
+The app's priorities remain reliable model downloads and retries after
+failures, clear GPU and indexing status, and accurate source and version
+checks. RAG can still produce convincing answers when sources conflict.
+The site promises citations readers can check themselves. It makes no
+claim of automatic source verification. A website release leaves this
+RAG acceptance criterion open.
 
-## Offene Punkte
+<a id="offene-punkte"></a>
 
-- Installer-Build-Automation: die ~20-GB-Artefakte passen nicht auf
-  GH-hosted Runner (~14 GB Disk) — muss auf Hetzner laufen, per Cron oder
-  self-hosted Runner.
-- Hinweis zur Code-Signatur im UI, sobald signiert ausgeliefert wird.
+## Open items
+
+- Automate installer builds on Hetzner using cron or a self-hosted runner.
+  The ~20 GB artifacts exceed the ~14 GB of disk space on GitHub-hosted runners.
+- Add a code signing notice to the UI once we ship signed builds.
