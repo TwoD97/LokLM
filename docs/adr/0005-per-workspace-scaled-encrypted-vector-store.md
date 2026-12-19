@@ -1,196 +1,220 @@
-# ADR-0005 — Per-Workspace skalierter, verschlüsselter Vektor-Store (LanceDB + Block-Crypto)
+<a id="adr-0005--per-workspace-skalierter-verschlüsselter-vektor-store-lancedb--block-crypto"></a>
 
-**Status:** accepted (Revision 2026-06-16: ObjectStore-Hook im Node-SDK nicht verfügbar → Decrypt-on-Open, siehe §3)
-**Datum:** 2026-06-16
+# ADR-0005 — Encrypted vector storage scaled per workspace (LanceDB + block encryption)
+
+**Status:** accepted (2026-06-16 revision: Node SDK lacks ObjectStore hook → decrypt on open, see §3)
+**Date:** 2026-06-16
 **Owner:** Denys
-**Bezug:** [ADR-0002](0002-envelope-encryption-aes-gcm.md) (Envelope-Encryption), [ADR-0003](0003-query-routing-und-summary-index.md) (Retrieval), [PH] §3.1.1 (Verschlüsselung), §3.2 (Retrieval/Skalierung)
+**Related work:** [ADR-0002](0002-envelope-encryption-aes-gcm.md) (envelope encryption), [ADR-0003](0003-query-routing-und-summary-index.md) (retrieval), [PH] §3.1.1 (encryption), §3.2 (retrieval/scaling)
 **Scaffold:** [src/main/services/storage/](../../src/main/services/storage/), [src/main/services/auth/workspaceKeys.ts](../../src/main/services/auth/workspaceKeys.ts), [src/shared/workspaceStorage.ts](../../src/shared/workspaceStorage.ts)
 
 ## Libraries
 
-| Paket                  | Rolle in dieser Entscheidung                                                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@lancedb/lancedb`     | **Neu.** Embedded (In-Process, kein Sidecar) Vektor-DB. Rust-Kern, Native-Node-Bindings. IVF-PQ / RaBitQ auf Platte, ~1–5 ms bei Milliarden-Scale. Dataset = ein Verzeichnis pro Workspace. |
-| `node:crypto`          | Block-Crypto (`aes-256-gcm`) für die At-Rest-Verschlüsselung der Workspace-Dateien (Decrypt-on-Open, §3) + WDEK-Wrapping. Gleiche Primitive wie ADR-0002, kein neues Krypto-Surface.        |
-| `@electric-sql/pglite` | **Bestand, Rolle schrumpft.** Bleibt zunächst pro Workspace als Relationen-/FTS-Store (documents, chunks-Text, conversations, BM25). Hält _keine_ Vektoren mehr im WASM-Heap.               |
-| `argon2`               | Unverändert — leitet nur noch den Master-KEK ab (ADR-0001). WDEKs hängen am Master-DEK, nicht direkt an Argon2.                                                                             |
+| Package                | Role in this decision                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@lancedb/lancedb`     | **New.** Embedded vector DB (in-process, no sidecar). Rust core, native Node bindings. On-disk IVF-PQ / RaBitQ, ~1–5 ms at billion scale. One dataset directory per workspace. |
+| `node:crypto`          | Block encryption (`aes-256-gcm`) for workspace files at rest (decrypt on open, §3) and WDEK wrapping. Reuses ADR-0002 primitives without expanding cryptographic scope.        |
+| `@electric-sql/pglite` | **Existing, reduced role.** Initially remains the relational/FTS store per workspace (documents, chunk text, conversations, BM25). Removes vectors from the WASM heap.         |
+| `argon2`               | Unchanged, now derives only the master KEK (ADR-0001). The master DEK wraps WDEKs, insulating them from Argon2.                                                                |
 
-Bewusst **nicht** gewählt (Begründung unter „Verworfene Alternativen"): Qdrant (Sidecar), usearch, sqlite-vec, pgvectorscale, gocryptfs/Cryptomator-FUSE, Full-File-Encryption des Index.
+**Excluded** (see “Rejected alternatives”): Qdrant (sidecar), usearch, sqlite-vec, pgvectorscale, gocryptfs/Cryptomator-FUSE, whole-file index encryption.
 
 ---
 
 ## Context
 
-### Das Skalierungsziel bricht das aktuelle Modell
+<a id="das-skalierungsziel-bricht-das-aktuelle-modell"></a>
 
-Ziel: 100–500 Mio. Vektoren. Der heutige Stack hält die **gesamte DB im Speicher**: PGlite ist Postgres-in-WASM, und der Vault-Body wird beim Unlock vollständig entschlüsselt und via `loadDataDir` in den WASM-Heap geladen ([AuthService.login](../../src/main/services/auth/AuthService.ts)). Das ist mit dem Ziel grundsätzlich unvereinbar — keine Tuning-Maßnahme rettet es:
+### The current model cannot meet the scaling target
 
-| Vektoren | float32 (roh) | int8 (scalar) | 1-bit (binary/RaBitQ) |
-| -------: | ------------: | ------------: | --------------------: |
-| 100 Mio. |       ~410 GB |       ~102 GB |                ~13 GB |
-| 500 Mio. |         ~2 TB |       ~512 GB |                ~64 GB |
+Target: 100–500 million vectors. Today the **entire DB resides in memory**. PGlite runs Postgres in WASM. Unlock decrypts the entire vault body into the WASM heap via `loadDataDir` ([AuthService.login](../../src/main/services/auth/AuthService.ts)). No tuning can bridge this gap:
 
-(BGE-M3, 1024 dim: 4096 B/Vektor roh.) WASM hat eine harte Speichergrenze, und PGlite kann keinen platten-residenten, memory-mapped ANN-Index betreiben. Selbst die _binary_-Spalte ist im Prozess nicht haltbar. Hinzu kommt der HNSW-Graph-Overhead (~128 B/Vektor bei M=16) — bei 500 Mio. nochmal ~64 GB nur für Kanten.
+| Vectors     | float32 (raw) | int8 (scalar) | 1-bit (binary/RaBitQ) |
+| ----------- | ------------- | ------------- | --------------------- |
+| 100 million | ~410 GB       | ~102 GB       | ~13 GB                |
+| 500 million | ~2 TB         | ~512 GB       | ~64 GB                |
 
-### Was der Nutzer will (und warum es zusammenfällt)
+(BGE-M3, 1024 dimensions: 4096 B/vector raw.) WASM has a hard memory limit. PGlite cannot run a disk-resident, memory-mapped ANN index. Even the _binary_ column exceeds process capacity. HNSW graph overhead (~128 B/vector at M=16) adds ~64 GB for edges alone at 500 million vectors.
 
-1. **Pro Workspace laden, nicht den ganzen Vault.** Der residente Speicher soll am _größten einzelnen_ Workspace hängen, nicht an der Summe.
-2. **Mehrere verschlüsselte Dateien statt einer Monolith-Vault.** Das alte Ein-Datei-Layout (ADR-0002) musste bei jedem Lock den kompletten Tresor neu schreiben — bei dieser Datenmenge untragbar (die Open Question „Snapshot-Splitting > 1 GB" aus ADR-0002 wird hier eingelöst).
-3. **Verschlüsselungs-Level pro Workspace.**
-4. **Default-Workspace** automatisch laden.
-5. **Performanteste Lösung.**
+<a id="was-der-nutzer-will-und-warum-es-zusammenfällt"></a>
 
-Alle fünf fallen auf **eine** Architektur zusammen: _ein platten-residenter, block-verschlüsselter Index- und Metadaten-Satz pro Workspace, von denen nur der aktive geöffnet wird._
+### How user requirements fit together
 
-### Die eigentliche Spannung: Verschlüsselung vs. Disk-ANN-Performance
+1. **Load individual workspaces.** Resident memory should track the _largest single_ workspace independently of total vault size.
+2. **Multiple encrypted files.** Rewriting the entire single-file vault (ADR-0002) on every lock is untenable at this scale. This resolves ADR-0002's “snapshot splitting > 1 GB” question.
+3. **Encryption level per workspace.**
+4. Automatically load the **default workspace**.
+5. **Maximize performance.**
 
-Disk-ANN ist schnell, _weil_ der Index gemappt wird und eine Query nur wenige Seiten anfasst. Eine Voll-Datei-Verschlüsselung zerstört das (zurück zum „alles entschlüsseln" — genau der Schmerz, den wir loswerden). Die performante Antwort ist **Block-/Seiten-Verschlüsselung**: dieselbe Konstruktion, mit der SQLCipher SQLite seitenweise (per-page AES) verschlüsselt — eine Query entschlüsselt nur die Blöcke, die sie liest.
+All five requirements lead to **one** architecture: _a disk-resident, block-encrypted index and metadata set per workspace, opening only the active one._
+
+<a id="die-eigentliche-spannung-verschlüsselung-vs-disk-ann-performance"></a>
+
+### Encryption versus disk ANN performance
+
+Disk ANN is fast _because_ queries touch only a few pages of a mapped index. Whole-file encryption forces full decryption again. **Block/page encryption** preserves performance by decrypting only blocks a query reads, as SQLCipher does with per-page AES for SQLite.
 
 ---
 
 ## Decision
 
-### 1. Storage-Topologie: ein Verzeichnis pro Workspace
+<a id="1-storage-topologie-ein-verzeichnis-pro-workspace"></a>
+
+### 1. Storage topology: one directory per workspace
 
 ```
 userData/
-  loklm.vault                 ← klein: Auth-Header + verschlüsselter VaultManifest (defaultWorkspaceId, wrapped WDEKs)
+  loklm.vault                 ← small: auth header + encrypted VaultManifest (defaultWorkspaceId, wrapped WDEKs)
   workspaces/
     ws-1/
-      vectors.lance/          ← LanceDB-Dataset (block-verschlüsselt)
-      meta.db                 ← Relationen + Chunk-Text + BM25 (per Workspace)
+      vectors.lance/          ← LanceDB dataset (block-encrypted)
+      meta.db                 ← relations + chunk text + BM25 (per workspace)
     ws-2/
       …
 ```
 
-Nur der **aktive** Workspace ist geöffnet (`WorkspaceStore.open(id)`); Wechsel schließt den vorigen. Resident-Footprint ∝ größter Workspace.
+Only the **active** workspace is open (`WorkspaceStore.open(id)`). Switching closes the previous one. Resident footprint ∝ largest workspace.
 
-### 2. Vektor-Engine: LanceDB (embedded), quantisiert, platten-resident
+<a id="2-vektor-engine-lancedb-embedded-quantisiert-platten-resident"></a>
 
-- Einzige _wirklich_ embedded Vektor-DB im Node-Ökosystem (In-Process, kein Sidecar-Prozess zu verwalten) — passt zum Electron-Modell. AnythingLLM nutzt sie genau so als Zero-Config-Backend.
-- IVF-PQ / RaBitQ: Coarse-Quantizer (IVF-Zentroiden) + PQ-Codes resident, volle Vektoren auf Platte zum Rescoring. Genau das DiskANN-Muster, das Single-Node-Milliarden-Scale erst ermöglicht.
-- Columnar Dataset = Verzeichnis pro Workspace → 1:1-Mapping auf Topologie und „pro Workspace laden".
-- Indexparameter pro Workspace nach Größe ([`suggestIndexConfig`](../../src/shared/workspaceStorage.ts)): < 50k Vektoren → flach (Brute-Force schlägt Indexpflege), darüber IVF mit `numPartitions ≈ √rows`, PQ ~1 Byte / 8 dims.
+### 2. Vector engine: LanceDB (embedded), quantized, disk-resident
 
-### 3. Verschlüsselung: Block-verschlüsselt at-rest, Decrypt-on-Open pro Workspace
+- The only _truly_ embedded vector DB in the Node ecosystem (in-process, no sidecar to manage), fitting Electron. AnythingLLM uses it this way as a zero-configuration backend.
+- IVF-PQ / RaBitQ keeps coarse quantizers (IVF centroids) and PQ codes resident with full vectors on disk for rescoring. This DiskANN pattern enables billions of vectors on one node.
+- One columnar dataset directory per workspace maps directly to storage topology and per-workspace loading.
+- Index parameters by workspace size ([`suggestIndexConfig`](../../src/shared/workspaceStorage.ts)): below 50k vectors, flat search (brute force beats index maintenance). Above that, IVF with `numPartitions ≈ √rows` and PQ ~1 byte / 8 dimensions.
 
-> **Revision 2026-06-16.** Die ursprüngliche Idee — LanceDB durch einen
-> **verschlüsselten ObjectStore** schreiben zu lassen — wurde gegen die reale
-> API verifiziert und **verworfen**: `ObjectStoreRegistry` / `WrappingObjectStore`
-> existieren nur im **Rust-Kern**, sind im Node- (und selbst im Python-) SDK
-> _nicht_ exponiert (das Python-`Session`-Binding nimmt nur Cache-Größen). LanceDB
-> OSS hat keine At-Rest-Verschlüsselung für lokale Dateien (nur Cloud-KMS auf S3).
-> Ein In-Process-Block-Crypto-Hook wäre nur über einen Fork der nativen Bindings
-> machbar — zu groß/fragil. Gewählt (Q3): **Decrypt-on-Open pro Workspace.**
+<a id="3-verschlüsselung-block-verschlüsselt-at-rest-decrypt-on-open-pro-workspace"></a>
 
-Die Block-Crypto-Primitive aus [`blockCipher.ts`](../../src/main/services/storage/blockCipher.ts)
-bleiben unverändert die Grundlage — sie verschlüsseln jetzt die Dateien **at-rest**,
-nicht zur Laufzeit der Engine:
+### 3. Encryption: block encryption at rest, decrypt on open per workspace
 
-- **At-Rest:** Jede Workspace-Datei (Lance-Fragmente, Manifeste, `meta.db`) liegt
-  als Folge von AES-256-GCM-Blöcken im `enc/`-Verzeichnis des Workspaces.
-  Blocklayout `nonce(12) ‖ tag(16) ‖ ciphertext`, 64 KiB Klartext/Block, frischer
-  Random-Nonce pro Write, **AAD = relPath ‖ blockIndex** (bindet jeden Block an
-  Datei + Position; Reorder/Relocation scheitert am Tag). Wrong-Key-Detection
-  rein über den GCM-Tag (konsistent ADR-0002).
-- **Open:** Beim Öffnen eines Workspaces wird _nur dessen_ `enc/`-Baum in ein
-  0600-Arbeitsverzeichnis entschlüsselt; LanceDB läuft normal darauf. Entschlüsselt
-  wird **ein** Workspace (typ. wenige GB), nicht der 100–500-GB-Gesamtkorpus —
-  genau der Schmerz, den der Single-Vault hatte, ist damit auf die aktive
-  Workspace-Größe begrenzt.
-- **Close/Lock:** Geänderte/neue Arbeitsdateien werden zurück nach `enc/`
-  verschlüsselt (inkrementell — Lance schreibt neue, immutable Fragmente, also
-  ist Delta-Persist natürlich), entfernte Dateien gelöscht, dann das
-  Arbeitsverzeichnis gewiped.
+> **Revision 2026-06-16.** Checking the actual API led us to
+> **reject** having LanceDB write through an **encrypted ObjectStore**.
+> `ObjectStoreRegistry` / `WrappingObjectStore`
+> exist only in the **Rust core**. Neither Node nor Python exposes them
+> (Python's `Session` binding accepts only cache sizes). LanceDB
+> OSS lacks local file encryption at rest (only cloud KMS on S3).
+> In-process block encryption hooks require forking native bindings,
+> too large and fragile a change. Q3 choice: **decrypt on open per workspace.**
 
-**Akzeptierter Trade (Q3):** Während ein Workspace _offen_ ist, liegen seine
-Dateien als Klartext im 0600-Arbeitsverzeichnis. Im Ruhezustand (locked) ist
-alles verschlüsselt. Das gibt **nicht** „nur die angefassten Blöcke entschlüsseln";
-es ist der buildbare In-Process-Kompromiss ohne FUSE/WinFsp-Treiber oder
-LanceDB-Fork. Die transparente Block-Crypto-Variante (FUSE/WinFsp oder Rust-Fork)
-bleibt als Upgrade-Pfad dokumentiert.
+The block encryption primitives from [`blockCipher.ts`](../../src/main/services/storage/blockCipher.ts)
+remain unchanged. They now encrypt files **at rest**,
+outside engine runtime:
 
-**Entscheidung Q2: „full block-level crypto" für jeden Workspace** — `EncryptionLevel`
-bleibt als Feld im Manifest (forward-compat), aktuell nur `'full'`.
+- **At rest:** Each workspace file (Lance fragments, manifests, `meta.db`) resides
+  as AES-256-GCM blocks in the workspace's `enc/` directory.
+  Block layout `nonce(12) ‖ tag(16) ‖ ciphertext`, 64 KiB plaintext/block, fresh
+  random nonce per write, **AAD = relPath ‖ blockIndex** (binds blocks to
+  file and position, so reordering or relocation fails tag verification).
+  The GCM tag alone detects incorrect keys (ADR-0002).
+- **Open:** Decrypt _only this workspace's_ `enc/` tree into a
+  0600 working directory. LanceDB runs normally there. Decrypting
+  **one** workspace (typically a few GB) avoids processing the entire
+  100–500 GB corpus. The former single-vault cost is now bounded
+  by active workspace size.
+- **Close/lock:** Encrypt changed/new working files back into `enc/`
+  incrementally. Lance writes immutable new fragments, naturally
+  supporting delta persistence. Delete removed files, then
+  wipe the working directory.
 
-### 4. Schlüssel: hierarchisches Envelope, Master-DEK → WDEK pro Workspace
+**Accepted trade-off (Q3):** While a workspace is _open_, its files
+remain in plaintext in the 0600 working directory. At rest (locked),
+everything is encrypted. This decrypts more than the blocks accessed,
+but works in-process without FUSE/WinFsp drivers or a LanceDB fork.
+Transparent block encryption (FUSE/WinFsp or a Rust fork)
+remains a documented upgrade path.
 
-Erweitert ADR-0002 um eine zweite Ebene ([`workspaceKeys.ts`](../../src/main/services/auth/workspaceKeys.ts)):
+**Q2 decision: full block-level encryption for every workspace.** `EncryptionLevel`
+remains in the manifest for forward compatibility, currently only `'full'`.
+
+<a id="4-schlüssel-hierarchisches-envelope-master-dek--wdek-pro-workspace"></a>
+
+### 4. Keys: hierarchical envelope, master DEK → WDEK per workspace
+
+Extends ADR-0002 with a second level ([`workspaceKeys.ts`](../../src/main/services/auth/workspaceKeys.ts)):
 
 ```
-master DEK (32 B, install-lifetime, gewrappt unter Passwort- + Recovery-KEK)
+master DEK (32 B, installation lifetime, wrapped under password and recovery KEKs)
    │ wraps (AES-256-GCM)
    ▼
-WDEK[workspace_i] (32 B)  ──► keyt EncryptedBlockFile für vectors.lance + meta.db
+WDEK[workspace_i] (32 B)  ──► key for EncryptedBlockFile for vectors.lance + meta.db
 ```
 
-- **Unabhängiges Laden:** Öffnen eines Workspaces unwrappt nur dessen WDEK.
-- **Pro-Workspace-Lifecycle:** Löschen = WDEK vergessen + Verzeichnis droppen, kein Re-Encrypt von irgendwas anderem.
-- **Recovery gratis:** Der Master-DEK ist über die 18-Wort-Passphrase wiederherstellbar → jeder davon gewrappte WDEK auch. Kein neuer Recovery-Channel.
+- **Independent loading:** Opening a workspace unwraps only its WDEK.
+- **Per-workspace lifecycle:** Delete by forgetting the WDEK and dropping the directory. Nothing else needs re-encryption.
+- **Recovery included:** The 18-word passphrase recovers the master DEK and thus every WDEK it wraps. No new recovery channel.
 
-Das ist das Standard-Hierarchie-Muster: 1Password („Account Unlock Key" → Vault-Keys), AWS KMS (CMK → per-object Data Keys).
+Standard hierarchy as in 1Password (“Account Unlock Key” → vault keys) and AWS KMS (CMK → per-object data keys).
 
-### 5. Vault-Manifest + Default-Workspace
+<a id="5-vault-manifest--default-workspace"></a>
 
-Der `loklm.vault` schrumpft zum **Manifest** ([`VaultManifest`](../../src/shared/workspaceStorage.ts)): `defaultWorkspaceId`, und pro Workspace `{ id, name, dir, encryptionLevel, wrappedKey, vectorCount, indexConfig }`. Klein, vollständig beim Unlock geladen, liegt im verschlüsselten Vault-Body (erbt dessen Vertraulichkeit). [`resolveDefaultWorkspace`](../../src/shared/workspaceStorage.ts) wählt beim Unlock: konfigurierter Default → sonst jüngster → sonst Picker.
+### 5. Vault manifest and default workspace
+
+The `loklm.vault` shrinks to a **manifest** ([`VaultManifest`](../../src/shared/workspaceStorage.ts)) containing `defaultWorkspaceId` and per-workspace `{ id, name, dir, encryptionLevel, wrappedKey, vectorCount, indexConfig }`. Small enough to load fully at unlock, it inherits confidentiality from the encrypted vault body. [`resolveDefaultWorkspace`](../../src/shared/workspaceStorage.ts) chooses the configured default at unlock, then the most recent workspace, then the picker.
 
 ---
 
 ## Prior Art
 
-| System                         | Übernommenes Muster                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **LanceDB / AnythingLLM**      | Embedded Disk-ANN, ein Dataset-Verzeichnis pro Scope, IVF-PQ/RaBitQ.                                                           |
-| **SQLCipher / Signal-Desktop** | Per-Page-AES → Random-Access bleibt bezahlbar trotz At-Rest-Crypto.                                                            |
-| **1Password / AWS KMS**        | Hierarchische Keys: Root-Key wrappt per-Scope Data-Keys (unser Master-DEK → WDEK).                                             |
-| **Qdrant**                     | Quantisierungs-Stufen (binary + Rescoring) als Recall/RAM-Trade — wir übernehmen die _Technik_ (in LanceDB), nicht den Server. |
+| System                         | Pattern adopted                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| **LanceDB / AnythingLLM**      | Embedded disk ANN, one dataset directory per scope, IVF-PQ/RaBitQ.                                                       |
+| **SQLCipher / Signal Desktop** | Per-page AES keeps random access affordable with encryption at rest.                                                     |
+| **1Password / AWS KMS**        | Hierarchical keys. A root key wraps per-scope data keys (our master DEK → WDEK).                                         |
+| **Qdrant**                     | Quantization levels (binary + rescoring) trade recall against RAM. We adopt the technique in LanceDB without the server. |
 
 ---
 
-## Verworfene Alternativen
+<a id="verworfene-alternativen"></a>
 
-- **Qdrant als Sidecar.** Stark bei Scale + Quantisierung, und Sidecar-Infra existiert (`sidecars/`). Aber: zweiter Prozess (Lifecycle, Ports, Crash-Recovery), und **keine** native At-Rest-Verschlüsselung → wir müssten das Block-Layer trotzdem bauen, dann lieber In-Process. Re-evaluieren, falls LanceDB-Bindings sich als unzureichend erweisen.
-- **usearch.** Leichtgewichtig, mmap, Quantisierung — aber nur ein Index, Metadaten/Text müssten separat verwaltet werden. Mehr Eigenbau für weniger DB.
-- **sqlite-vec / sqlite-vss.** Beste Krypto-Story (SQLCipher gratis), aber Brute-Force/limitiertes ANN — bei 100–500 Mio. nicht tragfähig. Genau der Trade, der die Engine-Wahl forciert: beste Crypto ↔ schlechtestes Scaling.
-- **pgvectorscale (StreamingDiskANN auf pgvector).** Exzellent — aber braucht echtes Postgres, nicht PGlite-WASM. Würde einen Postgres-Sidecar bedeuten; widerspricht dem Offline-Single-File-Desktop-Modell.
-- **Full-File-Encryption des Lance-Datasets.** Erzwingt Voll-Decrypt → tötet Disk-ANN. Der Kern-Grund für Block-Crypto.
-- **Decrypt-on-Unlock in ein Klartext-Arbeitsverzeichnis.** Bei 100–500 GB pro Unlock minutenlang + Klartext auf Platte — genau das, was der Nutzer ablehnt.
-- **gocryptfs / Cryptomator-FUSE.** Cross-Platform-Treiber/Driver-Schmerz in einer Electron-App; Windows-First macht das untragbar.
+## Rejected alternatives
+
+- **Qdrant sidecar.** Strong scaling and quantization with existing sidecar infrastructure (`sidecars/`). But a second process needs lifecycle, ports and crash recovery and lacks native at-rest encryption. Building the block layer in-process is preferable. Revisit if LanceDB bindings fall short.
+- **usearch.** Lightweight, mmap and quantization, but index only. Separate metadata/text management increases custom work for fewer DB features.
+- **sqlite-vec / sqlite-vss.** Easy encryption via SQLCipher but brute force/limited ANN cannot sustain 100–500 million vectors. The best encryption option scales worst, driving engine choice.
+- **pgvectorscale (StreamingDiskANN on pgvector).** Excellent but requires full Postgres beyond PGlite WASM. A Postgres sidecar conflicts with the offline single-file desktop model.
+- **Whole-file Lance dataset encryption.** Forces complete decryption and defeats disk ANN, motivating block encryption.
+- **Decrypt on unlock into a plaintext working directory.** At 100–500 GB, minutes per unlock plus plaintext on disk, exactly what the user rejects.
+- **gocryptfs / Cryptomator-FUSE.** Cross-platform drivers in a Windows-first Electron app are impractical.
 
 ---
 
 ## Consequences
 
-**Positiv**
+**Benefits**
 
-- Skaliert auf 100–500 Mio. Vektoren — beschränkt durch Platte, nicht RAM.
-- Pro-Workspace-Lock: schneller Switch, Footprint am aktiven Workspace, kein Monolith-Rewrite beim Lock (löst ADR-0002 Open Question „Snapshot-Splitting").
-- Per-Workspace-Lifecycle (Erstellen/Löschen/Backup) wird billig und granular.
-- At-Rest-Verschlüsselung bleibt, ohne Disk-ANN zu opfern (Block-Crypto).
+- Scales to 100–500 million vectors with disk capacity as the limiting resource.
+- Per-workspace locking enables fast switching, active-workspace footprint and no monolithic rewrite on lock (resolves ADR-0002 snapshot splitting).
+- Creating, deleting and backing up individual workspaces becomes cheap and granular.
+- Block encryption preserves at-rest protection and disk ANN.
 
-**Negativ**
+**Costs**
 
-- **Großer Architektur-Schnitt.** Neuer Engine-Dependency (Rust-Native-Build pro Plattform), neue I/O-Schicht, Retrieval muss von `searchChunksByVector` auf `VectorStore` umziehen.
-- **Migrationspfad nötig** für bestehende v4-Single-Vaults → Manifest + per-Workspace-Stores (siehe Spec).
-- **Block-Crypto kostet** AES-NI-Zyklen pro angefasstem Block (statt Zero-Copy-mmap). Vernachlässigbar, weil Queries wenige Blöcke anfassen und AES-NI GB/s liefert — aber nicht null.
-- **Zwei Stores pro Workspace** (Lance + meta.db) statt einer DB → mehr Konsistenz-Sorgfalt (Dokument-Löschung muss beide treffen).
+- **Major architectural change.** New engine dependency (native Rust build per platform), new I/O layer and retrieval migration from `searchChunksByVector` to `VectorStore`.
+- **Migration required** from v4 single vaults to manifest and per-workspace stores (see spec).
+- **Block encryption costs** AES-NI cycles per accessed block compared with zero-copy mmap. Small but nonzero because queries touch few blocks and AES-NI delivers GB/s.
+- **Two stores per workspace** (Lance + meta.db) require extra consistency checks. Document deletion must reach both.
 
 ---
 
-## Empirische Validierung (2026-06-23)
+<a id="empirische-validierung-2026-06-23"></a>
 
-Stresstest des **echten** Stacks (`LanceWorkspaceStore` + `EncryptedWorkspaceDir`, synthetische 1024-d-Vektoren, separater bge-m3-Durchsatz-Probe auf echtem Wikipedia-Text) bis **5 Mio. Vektoren** auf i9-9900K / 32 GB / RTX 5090. Harness + voller Report: [tests/evals/scale/run-storage-scale.ts](../../tests/evals/scale/run-storage-scale.ts), [report/storage-2026-06-23T12-53-46.md](../../tests/evals/scale/report/storage-2026-06-23T12-53-46.md).
+## Empirical validation (2026-06-23)
 
-**Bestätigt „beschränkt durch Platte, nicht RAM" (Consequences):** Query-p95 bleibt ~43 ms bis 5 Mio. (IVF-PQ greift bei 50k, sublinear — bei 50k sogar schneller als der Flat-Scan: 34 → 8 ms), RSS ~1,6 GiB (platten-resident/mmap), 0 VRAM (Suche läuft auf der CPU). Gemessen ~4,4 KB/Vektor → 22 GB bei 5 Mio.
+Stress-tested the **actual** stack (`LanceWorkspaceStore` + `EncryptedWorkspaceDir`, synthetic 1024-dimensional vectors, separate bge-m3 throughput probe on real Wikipedia text) to **5 million vectors** on i9-9900K / 32 GB / RTX 5090. Harness and full report: [tests/evals/scale/run-storage-scale.ts](../../tests/evals/scale/run-storage-scale.ts), [report/storage-2026-06-23T12-53-46.md](../../tests/evals/scale/report/storage-2026-06-23T12-53-46.md).
 
-**Quantifiziert den akzeptierten Trade (§3):** Decrypt-on-Open lief mit **~163 MB/s** → 22 GB = **2,3 min**, und solange offen verdoppelt das Klartext-`work/` den Platten-Fußabdruck. Damit kehrt genau der Schmerz der verworfenen Alternative _„Decrypt-on-Unlock … minutenlang pro Unlock"_ zurück, sobald **ein einzelner** Workspace die in §3 angenommene Größe (_„typ. wenige GB"_) überschreitet — Gültigkeitsgrenze der Annahme ≈ wenige zehn GB (≈ 1–2 Mio. Chunks). Hochrechnung bei Produktions-Chunking (~2000 Zeichen): 100 GB Text ≈ 50 Mio. Vektoren ≈ **~222 GB** at-rest / **~444 GB** offen / **~23 min Decrypt pro Unlock** / ~9,5 d einmaliges sequentielles Embedding.
+**Confirms disk-bound scaling (Consequences):** Query p95 stays ~43 ms through 5 million (sublinear IVF-PQ kicks in at 50k, already beating flat scan there: 34 → 8 ms), RSS ~1.6 GiB (disk-resident/mmap), zero VRAM (CPU search). Measured ~4.4 KB/vector → 22 GB at 5 million.
 
-**Ingest:** der Produktionspfad (`mergeInsert`, 32er-Batch = `EMBED_BATCH`) scannt die ganze Tabelle → Batch-Latenz wächst linear, 14 → 176 ms (10k → 5 Mio.); IVF-PQ-Neubau plateaut bei ~3–4 min. **SQLite/FTS5 (meta.db) noch ungetestet** — `better-sqlite3-multiple-ciphers` ist für Electrons ABI gebaut, nicht für node, lädt also im headless-Harness nicht; braucht einen In-Electron-Lauf.
+**Quantifies §3 trade-off:** Decryption on open reached **~163 MB/s** → 22 GB takes **2.3 min**, and plaintext `work/` doubles disk footprint while open. The rejected alternative's _minutes per unlock_ return once **one workspace** exceeds §3's “typically a few GB” assumption. The practical threshold is a few tens of GB (≈ 1–2 million chunks). Extrapolating production chunking (~2000 characters), 100 GB text ≈ 50 million vectors ≈ **~222 GB** at rest / **~444 GB** open / **~23 min decryption per unlock** / ~9.5 days of one-time sequential embedding.
 
-## Folgearbeiten / Open Questions
+**Ingest:** Production (`mergeInsert`, batch of 32 = `EMBED_BATCH`) scans the whole table. Batch latency grows linearly from 14 → 176 ms (10k → 5 million). IVF-PQ rebuilds plateau at ~3–4 min. **SQLite/FTS5 (meta.db) still untested** because `better-sqlite3-multiple-ciphers` targets Electron's ABI and cannot load in the headless Node harness. Requires running inside Electron.
 
-- **mmap-Fast-Path:** `EncryptedBlockFile` ist heute `fs`-positional (korrekt, getestet). Der Decrypt-on-Page-Fault-Pfad über den LanceDB-ObjectStore ist der Performance-Follow-up. **Hochpriorisiert durch die empirische Validierung (s.o.):** bei sehr großen Einzel-Workspaces ist Decrypt-on-Open (gemessen ~163 MB/s, minutenlang ab ~zehn GB) die praktische Größengrenze — nicht RAM oder Query-Latenz. Bis der Fast-Path steht, gilt „pro Workspace wenige GB" als Design-Annahme.
-- **LanceDB-ObjectStore-Hook:** verifizieren, dass die Node-Bindings einen Custom-Store mit unseren Read/Write-Hooks zulassen; sonst Fallback auf Block-verschlüsseltes Dataset-Verzeichnis mit Datei-Granularität.
-- **meta.db-Engine:** SQLCipher vs. Block-verschlüsseltes PGlite-Dump pro Workspace — Bench entscheidet.
-- **WDEK-Rotation** bei Workspace-Export/-Sharing (heute, wie Master-DEK, nicht rotierbar).
-- **Backfill-/Embedding-Pipeline** muss pro-Workspace batchen statt global (EmbeddingBackfillService).
+<a id="folgearbeiten--open-questions"></a>
+
+## Follow-up work / open questions
+
+- **mmap fast path:** `EncryptedBlockFile` currently uses positional `fs` (correct and tested). Next is decryption on page fault via LanceDB ObjectStore. **High priority after validation:** For large individual workspaces, decryption on open (~163 MB/s, minutes from roughly ten GB) sets the practical limit ahead of RAM or query latency. Assume a few GB per workspace until then.
+- **LanceDB ObjectStore hook:** Verify Node bindings allow custom stores with our read/write hooks. Otherwise use a block-encrypted dataset directory at file granularity.
+- **meta.db engine:** Benchmark SQLCipher against block-encrypted PGlite dumps per workspace.
+- **WDEK rotation** for export/sharing (currently fixed like master DEK).
+- **Backfill/embedding pipeline** must batch per workspace instead of globally (EmbeddingBackfillService).

@@ -1,135 +1,149 @@
-# ADR-0003 — Query-Routing + Per-Dokument-Summary-Index
+<a id="adr-0003--query-routing--per-dokument-summary-index"></a>
+
+# ADR-0003 — Query routing and per-document summary index
 
 **Status:** accepted
-**Datum:** 2026-06-13
+**Date:** 2026-06-13
 **Owner:** Denys
-**Bezug:** Retrieval + Chat/QA ; [ADR-0002](0002-envelope-encryption-aes-gcm.md) (Vault, in dem die Summaries+Embeddings liegen)
-**Implementierung:**
+**Related work:** Retrieval and chat/QA, [ADR-0002](0002-envelope-encryption-aes-gcm.md) (vault storing summaries and embeddings)
+**Implementation:**
 [src/main/services/qa/router.ts](../../src/main/services/qa/router.ts),
 [src/main/services/qa/QAService.ts](../../src/main/services/qa/QAService.ts),
 [src/main/services/qa/corpusAnswer.ts](../../src/main/services/qa/corpusAnswer.ts),
-[src/main/db/database.ts](../../src/main/db/database.ts) (`searchDocumentsByTheme`, `topDocumentsBySummarySimilarity`, Summary-Embedding-Methoden),
+[src/main/db/database.ts](../../src/main/db/database.ts) (`searchDocumentsByTheme`, `topDocumentsBySummarySimilarity`, summary embedding methods),
 [src/main/db/migrations/0010_document_summary_embedding.sql](../../src/main/db/migrations/0010_document_summary_embedding.sql),
 [src/main/services/embeddings/EmbeddingBackfillService.ts](../../src/main/services/embeddings/EmbeddingBackfillService.ts),
 [src/main/services/retrieval/RetrievalService.ts](../../src/main/services/retrieval/RetrievalService.ts) (`docPrefilter`)
 
 ## Context
 
-Vor diesem ADR lief **jede** Chat-Frage durch dieselbe Chunk-Retrieval-Pipeline (BM25 + dense + RRF + optional Rerank), und die einzige Anpassung an die Fragetyp war ein topK-Bump (`classifyQueryBreadth`: summary → 12 Chunks). Zwei Fragetypen sind damit strukturell nicht beantwortbar:
+Previously **every** chat question used the same chunk retrieval pipeline (BM25 + dense + RRF + optional reranking). Only topK varied by question type (`classifyQueryBreadth`: summary → 12 chunks). This cannot structurally answer two kinds of questions:
 
-1. **„Fasse Dokument X zusammen"** — top-k Chunks liefern Fragmente, nie einen Überblick über das ganze Dokument. Gleichzeitig lag ein gecachter Whole-Doc-Summarizer ([SummarizationService](../../src/main/services/summarize/SummarizationService.ts), Mig 0008) ungenutzt daneben — der nur über die Library-„Summarize"-Aktion erreichbar war, nicht aus dem Chat.
-2. **„Wie viele / welche Dokumente habe ich zu Y"** — eine Aggregation über die Dokumentmenge. Chunk-top-k kann sie prinzipiell nicht beantworten: sie zählt Chunks, nicht Dokumente.
+1. **“Summarize document X”** — Top-k chunks yield fragments without an overview. A cached whole-document summarizer ([SummarizationService](../../src/main/services/summarize/SummarizationService.ts), migration 0008) was available only through the Library “Summarize” action, inaccessible from chat.
+2. **“How many / which documents do I have on Y?”** — Aggregating over documents requires counting documents. Chunk top-k counts chunks.
 
-Die Aufgabe: Anfragen an die **richtige** Strategie routen, ohne die bestehende, hart erkämpfte Pipeline (CPU-Preset, kein-LLM-vor-Retrieval, bilingual DE/EN, Stage-Reporter) umzubauen.
+Route requests to the **right** strategy while preserving the existing pipeline (CPU preset, no LLM before retrieval, bilingual DE/EN, stage reporter).
 
-Drei produktive Open-Source-Implementierungen desselben Problems wurden im Quelltext studiert — **LlamaIndex** (`RouterQueryEngine`, `DocumentSummaryIndex`), **Microsoft GraphRAG** (local/global search), **RAGFlow** (Metadaten-Filter + `doc_aggs`). Die Adopt/Reject-Tabelle unten ist das Ergebnis ; jede Zeile wurde gegen den tatsächlichen Quelltext der Projekte verifiziert, nicht gegen deren Docs.
+We studied three production open-source implementations in source code: **LlamaIndex** (`RouterQueryEngine`, `DocumentSummaryIndex`), **Microsoft GraphRAG** (local/global search), **RAGFlow** (metadata filters + `doc_aggs`). We verified each row of the adopt/reject table below against actual project source.
 
 ## Decision
 
-### Drei Routen hinter einem regex-first Dispatcher
+<a id="drei-routen-hinter-einem-regex-first-dispatcher"></a>
 
-`resolveRoute(query, ctx)` ([router.ts](../../src/main/services/qa/router.ts)) entscheidet **rein heuristisch** (Regex + Titel-Token-Matching, kein LLM-Call) zwischen:
+### Three routes behind a regex-first dispatcher
 
-- **`corpus`** — „wie viele / welche Dokumente zu X" → beantwortet aus der `documents`-Tabelle (Drizzle/PGlite), templatierte DE/EN-Antwort, **kein LLM**.
-- **`doc_summary`** — „fasse X zusammen" mit eindeutig aufgelöstem Zieldokument → gecachter Whole-Doc-Summary als unzitierter Context-Preamble.
-- **`retrieval`** — der Default ; jeder Routing-Miss landet hier.
+`resolveRoute(query, ctx)` ([router.ts](../../src/main/services/qa/router.ts)) chooses **purely heuristically** (regex and title token matching, no LLM call):
 
-**Präzedenz: `corpus` > `doc_summary` > `retrieval`.** Corpus hat das engste Gate (Intent UND Scope-Noun), darf also zuerst greifen. Ein Query, das weder Gate trifft, zahlt **keinen** zusätzlichen DB-Round-Trip — `getDocuments` ist lazy.
+- **`corpus`** — “wie viele / welche Dokumente zu X” (how many / which documents on X) → answer from the `documents` table (Drizzle/PGlite) using a DE/EN template, **no LLM**.
+- **`doc_summary`** — “fasse X zusammen” (summarize X) with a uniquely resolved target → cached whole-document summary as an uncited context preamble.
+- **`retrieval`** — Default for every routing miss.
 
-Routing-Fehler **erroren nie und fragen nie das LLM**. Das ist die bewusste Inversion von LlamaIndex' `RouterQueryEngine`, das bei mehrdeutiger Selektion `ValueError` wirft: Bei uns fällt ein nicht-auflösbarer Treffer still auf `retrieval` zurück — dort produziert die Chunk-Pipeline immer _irgendetwas_, während eine falsche Routing-Entscheidung eine echte Antwort durch eine Dokumentliste / das falsche Summary ersetzt. Daher die durchgehende Regel: **False-Negative ist die billigere Fehlentscheidung.**
+**Precedence: `corpus` > `doc_summary` > `retrieval`.** Corpus goes first because its gate is strictest (intent AND scope noun). Queries matching neither gate incur **no** extra DB round trip because `getDocuments` is lazy.
 
-### Multi-Question-Messages (Decomposition)
+Routing misses **never raise errors or ask the LLM**. LlamaIndex's `RouterQueryEngine` throws `ValueError` on ambiguous selection. We deliberately fall back silently to `retrieval` because chunk retrieval always produces _something_, whereas a misroute replaces a real answer with a document list or the wrong summary. **False negatives cost less.**
 
-Eine Chat-Nachricht kann mehrere distinkte Fragen enthalten („Was ist argon2id? Und wie viele Dokumente habe ich zum Vault?"). Ohne Behandlung wären drei Fehlermodi aktiv: (1) das Routing wählt **einen** Gewinner für die ganze Nachricht — die corpus-Regex greift auf der zweiten Hälfte und die erste Frage fällt still weg ; (2) der Dense-Embedder bekommt **einen** Vektor für mehrere Themen, ein Zentroid, der keines gut trifft ; (3) das kleine lokale Modell beantwortet oft nur den auffälligsten Teil.
+### Multi-question messages (decomposition)
 
-`splitQuestions(query)` ([retrieval/heuristics.ts](../../src/main/services/retrieval/heuristics.ts)) zerlegt die Nachricht **rein heuristisch** (Split nur an `?`-Grenzen, kein LLM, hot-path-safe). Konservativ: ein „and"/„und" **innerhalb** einer Frage („Unterschied zwischen X und Y?", „wie funktioniert X und warum?") bleibt zusammen, weil nur an `?` getrennt wird — ein False-Merge (Status quo) ist billiger als ein False-Split. Daraus zwei Eingriffe:
+A message can contain distinct questions (“What is argon2id? And how many documents do I have on the vault?”). Three problems arise. (1) Routing chooses **one** winner for the message. The corpus regex matches the second half and silently drops the first question. (2) The dense embedder produces **one** vector across topics, a centroid matching none well. (3) Small local models often answer only the most prominent part.
 
-- **Router-Guard:** eine compound Message umgeht die single-intent-Routen (corpus/doc*summary beantworten je \_ein* Ding) und geht auf `retrieval`.
-- **Retrieval-Decomposition** ([RetrievalService](../../src/main/services/retrieval/RetrievalService.ts)): jede Teilfrage wird separat retrievt, die Pools werden RRF-fusioniert (dieselbe Maschinerie wie `multiQuery`, nur sind die Varianten die Teilfragen statt Paraphrasen — und heuristisch statt LLM-generiert). Das Modell bekommt **eine** zusammengeführte Kontext-Menge mit Coverage über alle Themen und beantwortet die ganze Nachricht. Default on (`decomposeQuestions`, opt-out für Evals) ; nimmt Vorrang vor der Paraphrase-Expansion. **Eine** Antwort, kein separater Pro-Frage-Stream — der Citation/Streaming-Vertrag bleibt unverändert.
+`splitQuestions(query)` ([retrieval/heuristics.ts](../../src/main/services/retrieval/heuristics.ts)) splits messages **heuristically** (only at `?` boundaries, no LLM, safe on the hot path). Splitting only at `?` keeps “and”/“und” **within** a question intact (“Difference between X and Y?”, “How does X work and why?”). A false merge (current behavior) costs less than a false split. Two changes follow:
 
-### Prompt-Komposition + Citation-Vertrag (Option A)
+- **Router guard:** Compound messages bypass single-intent routes (corpus/doc_summary each answer _one_ thing) and go to `retrieval`.
+- **Retrieval decomposition** ([RetrievalService](../../src/main/services/retrieval/RetrievalService.ts)): Retrieve each subquestion independently and fuse pools with RRF (same machinery as `multiQuery`, using heuristic subquestions in place of LLM-generated paraphrases). The model receives **one** combined context covering all topics and answers the entire message. Enabled by default (`decomposeQuestions`, opt out for evaluations), taking precedence over paraphrase expansion. **One** answer stream preserves the citation and streaming contract.
 
-Phase 1 traf auf das parallel entwickelte Pinned-Docs-Feature (`dd62973`). Beide stellen dem Prompt Inhalt voran. Die Auflösung (in [prompt.ts `buildPrompt`](../../src/main/services/llm/prompt.ts)):
+<a id="prompt-komposition--citation-vertrag-option-a"></a>
+
+### Prompt composition and citation contract (option A)
+
+Phase 1 overlapped with pinned documents (`dd62973`). Both prepend prompt content. The resolution (in [prompt.ts `buildPrompt`](../../src/main/services/llm/prompt.ts)):
 
 ```
 [system] → [Context (pinned)] → [history] → [Context: summary-preamble → rag-hits] → [question]
 ```
 
-- **Pinned-Sektion führt** — sie ist über Turns hinweg byte-stabil, was node-llama-cpp's Sequence-Alignment in KV-Cache-Reuse übersetzt. Alles davor würde diesen stabilen Präfix pro Turn invalidieren.
-- **Summary-Preamble danach, vor den RAG-Hits** — sie ist per-Turn volatil (aufgelöstes Doc + Packing-Ergebnis), gehört also in die volatile Region. Innerhalb dieser: Summaries zuerst, Chunks absorbieren den Budget-Overflow (GraphRAG-Fill-Order).
+- **Pinned section first** — Byte-stable across turns, enabling node-llama-cpp sequence alignment to reuse KV cache. Anything preceding it would invalidate this stable prefix each turn.
+- **Summary preamble next, before RAG hits** — The resolved document and packing result vary per turn, so this belongs in the volatile region. Summaries go first there, with chunks absorbing budget overflow (GraphRAG fill order).
 
-**Citation-Vertrag bleibt chunk-gebunden (Option A).** Das Summary wird als _unzitierter_ Hintergrund-Block gefüttert (`buildSummaryPreamble`, ohne `[doc:X, chunk:Y]`-Header) ; die zitierbaren Belege sind die top-up-Chunks aus demselben Dokument. Damit bleiben das Marker-Grammar, die `citations.chunkId`-NOT-NULL-FK und die Renderer-Chips unverändert. Korpus-Antworten zitieren jedes gelistete Dokument über den **ersten Chunk** (`[doc:X, chunk:firstChunkId]`) — gleicher Mechanismus, kein neues StreamEvent.
+**Citations remain chunk-based (option A).** The summary supplies _uncited_ background (`buildSummaryPreamble`, no `[doc:X, chunk:Y]` header). Supplemental chunks from the same document provide citable evidence. Marker grammar, the `citations.chunkId` NOT NULL FK and renderer chips remain unchanged. Corpus answers cite each listed document via its **first chunk** (`[doc:X, chunk:firstChunkId]`), reusing the mechanism without a new StreamEvent.
 
-### Per-Dokument-Summary-Embedding-Index (Phase 3)
+<a id="per-dokument-summary-embedding-index-phase-3"></a>
 
-Migration 0010 fügt `documents.summary_embedding vector(1024)` + `summary_embedder_identity` hinzu. **Kein HNSW** — die Tabelle hat hunderte Zeilen, ein sequenzieller Cosine-Scan ist billiger als der Index-Unterhalt (Gegensatz zu `chunks`, das Größenordnungen größer ist und HNSW hat).
+### Per-document summary embedding index (phase 3)
 
-- **Lazy + Identity-diszipliniert** wie Chunk-Embeddings: NULL bis der Idle-Backfill ein vorhandenes Summary embedded ; `reindex_document` nullt Summary + Embedding gemeinsam ; ein Embedder-Wechsel (anderer `embedderModelStem`) purged + re-embedded.
-- **Genutzt für (a)** die Aboutness-Erkennung der Corpus-Route (Cosine ≥ 0.2 als zusätzliches Signal neben Title/Summary-ILIKE + Chunk-`doc_aggs`) und **(b)** einen optionalen hierarchischen Doc-Prefilter (`RetrievalOptions.docPrefilter`, **default off**, eval-gated) für broad Queries.
+Migration 0010 adds `documents.summary_embedding vector(1024)` and `summary_embedder_identity`. **No HNSW** — For hundreds of rows a sequential cosine scan costs less than index maintenance. The HNSW-indexed `chunks` is orders of magnitude larger.
 
-### Schlüsselparameter
+- **Lazy and identity-aware** like chunk embeddings. NULL until idle backfill embeds an existing summary. `reindex_document` clears summary and embedding together. Changing embedders (different `embedderModelStem`) triggers purging and re-embedding.
+- **Used for (a)** corpus topic detection (cosine ≥ 0.2 alongside title/summary ILIKE and chunk `doc_aggs`) and **(b)** optional hierarchical document prefiltering (`RetrievalOptions.docPrefilter`, **off by default**, evaluation-gated) for broad queries.
 
-| Parameter             | Wert               | Begründung                                                                                                                                               |
-| --------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Titel-Coverage-Gate   | `≥ 0.5`            | Anteil der Titel-Token (ohne Extension), die im Query vorkommen. Filename-Titel („TudosaDenys_Wochenbuch") lösen auf, ein generisches Einzeltoken nicht. |
-| Titel-Margin          | `best ≥ 2× second` | Darunter mehrdeutig → Fallback. Kein OSS-Projekt liefert einen Default — empirisch in `queryRoute.test.ts` gepinnt.                                      |
-| Corpus-Summary-Cosine | `≥ 0.2`            | RAGFlow's post-rerank-Similarity-Floor. Hoch genug gegen Fremdtreffer, niedrig genug für anderes Vokabular.                                              |
-| docPrefilter top-N    | `5`                | LlamaIndex' Drill-Down-`top_k`, hochkorrigiert von dessen brüchigem Default `1`.                                                                         |
-| CPU-Summary-Guard     | `> 2` Windows      | Bei Cache-Miss auf CPU + langem Doc fällt `doc_summary` auf `retrieval` zurück (Map-Reduce vor dem ersten Token = Minuten Stille).                       |
+<a id="schlüsselparameter"></a>
 
-## Adopt / Reject — was aus dem OSS-Quelltext übernommen wurde
+### Key parameters
 
-| Pattern                                                                          | Quelle               | Verdikt    | Begründung (LokLM-Constraint)                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------------------- | -------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Explizite Routen-Funktionen hinter dünnem heuristischem Dispatcher               | GraphRAG             | **adopt**  | GraphRAG liefert vier explizite Such-Modi und **null** Router — selbst die MS-Demo lässt den Nutzer wählen. Validiert, dass der heuristik-first-Dispatcher die Schicht ist, die GraphRAG bewusst weglässt ; kein Upstream-Druck Richtung LLM-vor-Retrieval. |
-| Regex-Shortcut für Count-Fragen → typisierte Query statt LLM                     | RAGFlow              | **adopt**  | RAGFlow's `is_row_count_question` ist genau diese Form in Produktion (zweiteilige Regex → hardcoded `COUNT(*)`). LokLM's `documents`-Schema ist statisch bekannt → typisierte Drizzle-Query, strikt besser als GraphRAGs LLM, das „top themes" durchzählt.  |
-| Summary-as-Retrieval-Unit (DocumentSummaryIndex EMBEDDING-Mode)                  | LlamaIndex           | **adopt**  | Phase-3-Feature fast wörtlich, bleibt embedder-only auf dem Hot Path. Eine nullable Vector-Spalte auf `documents` ersetzt den separaten Vector-Store ; `chunks.documentId`-FK kodiert bereits `summary_id_to_node_ids`.                                     |
-| Doc-Filter als echter Pre-Filter (gleicher Filter auf BM25- + kNN-Zweig)         | RAGFlow              | **adopt**  | `WHERE document_id IN (...)` in derselben SQL wie tsquery/Vector-ORDER-BY — `searchChunks` macht das schon. Als Invariante für alle neuen Routen kodifiziert (fetch-then-filter würde top-k still schrumpfen).                                              |
-| Distinkte Empty-Filter-Semantik (explizit → 0 Treffer ; inferiert → ungefiltert) | RAGFlow              | **adopt**  | Ein vom Nutzer gesetzter Pin/Filter, der nichts trifft, gibt 0 zurück ; ein heuristisch inferierter Filter-Miss degradiert zu ungefiltertem Retrieval. Der heuristische Extraktor fehlt öfter (DE/EN) → inferiert-Miss = sicherer Fallback.                 |
-| Doc-pinned Zero-Hit-Fallback (Doc trotzdem beantworten)                          | RAGFlow              | **adopt**  | Ein aufgelöstes Doc, dessen Chunks die Query-Phrasierung nicht treffen, bekommt trotzdem sein Summary beantwortet (kein „no results").                                                                                                                      |
-| Map-Reduce über vorab-berechnete Summaries für Korpus-Antworten                  | GraphRAG             | **adapt**  | Kernidee (Dataset-weite Fragen nur aus Summaries) übernommen ; die volle Map-Phase (1 LLM-Call pro 12k-Batch, 32-fach parallel, JSON) ist cloud-shaped → ersetzt durch Embedding-Preselection + templatierte Antwort ohne LLM.                              |
-| Title-first Target-Resolution mit Margin, Embedding als Tiebreak                 | RAGFlow / LlamaIndex | **adapt**  | RAGFlow löst Ziel-Docs gar nicht aus Query-Text auf, LlamaIndex embedding-only bei `top_k=1`. LokLM sitzt dazwischen: Title-Token primär, Margin-Check, Embedding sekundär.                                                                                 |
-| Token-Budget mit summaries-first Fill-Order                                      | GraphRAG             | **adapt**  | Reine Arithmetik, null Runtime-Kosten. Pinned + Summary werden vorab budgetiert, Chunks absorbieren Overflow — nie umgekehrt.                                                                                                                               |
-| LLM-Selector auf dem Hot Path (`RouterQueryEngine` + `BaseSelector`)             | LlamaIndex           | **reject** | Verletzt direkt „regex/heuristik-first, kein LLM vor Retrieval". Auf dem CPU-Preset addiert schon ein kleiner GGUF-Call Sekunden.                                                                                                                           |
-| `ValueError` bei mehrdeutiger Selektion, kein Default-Engine                     | LlamaIndex           | **reject** | Ein Routing-Miss darf in einer Offline-Desktop-App nie als Fehler erscheinen → invertiert zu stillem Fallback auf `retrieval`.                                                                                                                              |
-| Multi-Selection + LLM-Antwort-Fusion (`TreeSummarize`)                           | LlamaIndex           | **reject** | Verdoppelt/verdreifacht LLM-Passes pro Query. Routen sind mutually exclusive mit deterministischer Präzedenz.                                                                                                                                               |
-| Allgemeines LLM-Text-zu-SQL für Aggregation (`use_sql` + Retry/Repair)           | RAGFlow              | **reject** | Bis zu drei LLM-Invocations vor Retrieval + SQL-Injection-Guarding für ein statisch bekanntes Schema. Typisierte Drizzle-Queries decken Count/List ab.                                                                                                      |
-| LLM-Choice-Select-Retriever (`ceil(n_docs/10)` LLM-Calls/Query)                  | LlamaIndex           | **reject** | O(n_docs) LLM-Calls vor Retrieval — Minuten auf CPU. Embedding-Mode deckt denselben Bedarf.                                                                                                                                                                 |
-| DRIFT-Style iterative Decomposition (~63 LLM-Calls/Query default)                | GraphRAG             | **reject** | Größenordnungen außerhalb des CPU-Budgets. Die eine brauchbare Idee (Top-Docs via Summary-Embeddings, dann Chunks darin) ist bereits unser `docPrefilter` ohne die Follow-up-Schleife.                                                                      |
+| Parameter             | Value              | Rationale                                                                                                                                      |
+| --------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title coverage gate   | `≥ 0.5`            | Fraction of title tokens (excluding extension) in the query. Filename titles (“TudosaDenys_Wochenbuch”) resolve, single generic tokens do not. |
+| Title margin          | `best ≥ 2× second` | Below this, ambiguity triggers fallback. No OSS defaults available. Empirically fixed in `queryRoute.test.ts`.                                 |
+| Corpus summary cosine | `≥ 0.2`            | RAGFlow's post-rerank similarity floor. Rejects unrelated hits while allowing different vocabulary.                                            |
+| docPrefilter top-N    | `5`                | LlamaIndex drill-down `top_k`, raised from its brittle `1` default.                                                                            |
+| CPU summary guard     | `> 2` windows      | For long documents on CPU, a cache miss sends `doc_summary` to `retrieval` (map-reduce would mean minutes of silence before the first token).  |
 
-**Drei Disagreements, in denen die Projekte sich widersprechen, und unsere Seite:**
+<a id="adopt--reject--was-aus-dem-oss-quelltext-übernommen-wurde"></a>
 
-- _Routing-Mechanismus:_ LlamaIndex routet jede Query durch ein LLM ; GraphRAG hat keinen Router ; RAGFlow ist explizit-first + ein Regex-Shortcut. → **Seite GraphRAG/RAGFlow.**
-- _Failure-Handling:_ LlamaIndex wirft ; RAGFlow degradiert ; GraphRAG gibt fixe NO_DATA-Antwort. → **RAGFlows Fail-Soft fürs Routing, GraphRAGs fixe lokalisierte Refusal für Zero-Evidence-Corpus.**
-- _„Welche Dokumente sind über X":_ RAGFlow aus Chunk-Hit-Counts (`doc_aggs`) ; LlamaIndex/GraphRAG aus Summary-Embeddings. → **Summary-Embeddings primär (Aboutness ≠ Erwähnungshäufigkeit), `doc_aggs` als Fallback solange Summaries lazy fehlen.**
+## Adopt / reject — lessons from open-source implementations
 
-## Hardening (adversariale Review, alle Findings vor Commit gefixt)
+| Pattern                                                                       | Source               | Verdict    | Rationale (LokLM constraint)                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------- | -------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Explicit route functions behind a thin heuristic dispatcher                   | GraphRAG             | **adopt**  | GraphRAG has four explicit search modes and **zero** routers. Even the MS demo lets users choose. Our dispatcher fills a deliberately omitted layer without upstream pressure for an LLM before retrieval.                          |
+| Regex shortcut for counts → typed query without LLM                           | RAGFlow              | **adopt**  | RAGFlow's `is_row_count_question` uses this in production (two-part regex → hardcoded `COUNT(*)`). LokLM's static `documents` schema allows typed Drizzle queries, superior to GraphRAG's LLM counting “top themes”.                |
+| Summary as retrieval unit (DocumentSummaryIndex EMBEDDING mode)               | LlamaIndex           | **adopt**  | Almost identical to phase 3, with only the embedder on the hot path. A nullable vector column on `documents` replaces a separate vector store. The `chunks.documentId` FK already encodes `summary_id_to_node_ids`.                 |
+| True document prefilter (same filter for BM25 and kNN)                        | RAGFlow              | **adopt**  | `WHERE document_id IN (...)` in the same SQL as tsquery/vector ORDER BY, already implemented by `searchChunks`. Required across new routes because filtering after fetching silently shrinks top-k.                                 |
+| Distinct empty filter semantics (explicit → zero hits, inferred → unfiltered) | RAGFlow              | **adopt**  | User pins/filters matching nothing return zero. Inferred misses fall back to unfiltered retrieval because heuristic extraction often misses in DE/EN.                                                                               |
+| Pinned document fallback on zero hits                                         | RAGFlow              | **adopt**  | Even when chunks miss the wording, a resolved document still gets a summary answer instead of “no results”.                                                                                                                         |
+| Map-reduce over precomputed summaries for corpus answers                      | GraphRAG             | **adapt**  | Keep the idea of answering dataset-wide questions from summaries alone. Replace the cloud-oriented map phase (one LLM call per 12k batch, 32 concurrent, JSON) with embedding preselection and templated answers without LLM calls. |
+| Title-first resolution with margin and embedding tiebreaker                   | RAGFlow / LlamaIndex | **adapt**  | RAGFlow never resolves targets from query text. LlamaIndex uses embeddings alone for `top_k=1`. LokLM uses title tokens first, checks the margin, then uses embeddings.                                                             |
+| Token budgeting with summaries first                                          | GraphRAG             | **adapt**  | Pure arithmetic, zero runtime cost. Reserve pinned and summary budgets first. Chunks always absorb overflow.                                                                                                                        |
+| Hot-path LLM selector (`RouterQueryEngine` + `BaseSelector`)                  | LlamaIndex           | **reject** | Violates regex/heuristics first and no LLM before retrieval. Even a small GGUF call adds seconds on CPU.                                                                                                                            |
+| `ValueError` on ambiguity, no default engine                                  | LlamaIndex           | **reject** | Offline desktop routing misses must never surface as errors. Fall back silently to `retrieval`.                                                                                                                                     |
+| Multiple selections and LLM answer fusion (`TreeSummarize`)                   | LlamaIndex           | **reject** | Doubles or triples LLM passes per query. Routes are mutually exclusive with deterministic precedence.                                                                                                                               |
+| General LLM text-to-SQL aggregation (`use_sql` + retry/repair)                | RAGFlow              | **reject** | Up to three LLM calls before retrieval plus SQL injection safeguards for a static schema. Typed Drizzle queries cover count/list.                                                                                                   |
+| LLM choice retriever (`ceil(n_docs/10)` LLM calls/query)                      | LlamaIndex           | **reject** | O(n_docs) LLM calls before retrieval take minutes on CPU. Embedding mode meets the same need.                                                                                                                                       |
+| DRIFT-style iterative decomposition (~63 LLM calls/query by default)          | GraphRAG             | **reject** | Orders of magnitude over CPU budget. Our `docPrefilter` already uses the useful idea (top documents via summary embeddings, then chunks within them) without follow-up loops.                                                       |
 
-Ein mehrperspektivischer Review (drei Lenses, jedes Finding gegen den Quelltext gegenverifiziert) brachte u.a.:
+**Three disagreements and our choices:**
 
-- **ILIKE-Escape:** Das hand-gebaute Postgres-Array-Literal aß den Escape-Backslash → ein nacktes `%`-Theme-Token matchte jedes Doc. Fix: gebundene `sql`-Parameter statt Literal.
-- **Pin-Fallback respektiert Source-Focus:** Ein gepinntes Doc außerhalb der `activeDocumentIds`-Auswahl wird nicht mehr zum Summary-Ziel.
-- **Corpus-Regex SCOPE_TAIL:** Blockt Possessiv + Content-Auxiliar („how many documents **does chapter 3 mention**" → `retrieval`).
-- **Citations slice-then-filter** (spiegelt die gerenderte Liste, keine Phantom-Citations jenseits des Caps) ; **themeless count** sagt „Auswahl" statt „Workspace" unter Source-Focus ; **tokensPerSec** null bei 1-Token-Corpus-Turns.
+- _Routing:_ LlamaIndex routes every query via LLM, GraphRAG has no router, RAGFlow prefers explicit routing plus a regex shortcut. → **GraphRAG/RAGFlow.**
+- _Failure handling:_ LlamaIndex throws, RAGFlow degrades, GraphRAG returns fixed NO_DATA. → **RAGFlow graceful routing fallback and GraphRAG fixed localized refusal for zero-evidence corpus answers.**
+- _“Which documents cover X?”:_ RAGFlow counts chunk hits (`doc_aggs`), LlamaIndex/GraphRAG use summary embeddings. → **Prefer summary embeddings (topic ≠ mention frequency), with `doc_aggs` fallback while lazy summaries are missing.**
+
+<a id="hardening-adversariale-review-alle-findings-vor-commit-gefixt"></a>
+
+## Hardening (adversarial review, all findings fixed before commit)
+
+Review from three perspectives, with each finding checked against source, identified issues including:
+
+- **ILIKE escaping:** A handcrafted Postgres array literal swallowed the escape backslash, so a bare `%` topic token matched every document. Fixed with bound `sql` parameters.
+- **Pin fallback respects source focus:** Pinned documents outside the `activeDocumentIds` selection no longer become summary targets.
+- **Corpus regex SCOPE_TAIL:** Blocks possessive + content auxiliary (“how many documents **does chapter 3 mention**” → `retrieval`).
+- **Slice citations before filtering** to mirror the rendered list without phantom citations beyond the cap. **Topic-free counts** say “Auswahl” (selection) instead of “Workspace” under source focus. **tokensPerSec** is null for one-token corpus turns.
 
 ## Consequences
 
-**Positiv**
+**Benefits**
 
-- „Fasse X zusammen" und „wie viele Dokumente zu Y" werden korrekt beantwortet, ohne die Chunk-Pipeline anzufassen.
-- Corpus-Antworten sind exakt (typisierte SQL, kein LLM, das eine Zahl paraphrasiert) und billig (Cache-Hit-Summary-Route schlägt die alte topK-12-Latenz).
-- Der Hot Path bleibt regex-first ; jeder neue LLM-/Embedder-Touch ist gegated und degradiert sauber.
-- `routing: false` als Escape-Hatch (wie topK-Pinning) hält Evals/Tests auf der Plain-Pipeline.
+- “Summarize X” and “how many documents on Y” receive correct answers without changing chunk retrieval.
+- Corpus answers are exact (typed SQL without an LLM paraphrasing numbers) and cheap (cached summaries beat the old topK-12 latency).
+- Regex stays first on the hot path. Each new LLM/embedder interaction has a guard and graceful fallback.
+- `routing: false` (like pinning topK) lets evaluations/tests use the plain pipeline.
 
-**Negativ**
+**Costs**
 
-- **Background-Summary-_Generierung_ ist bewusst nicht implementiert.** Der Index füllt sich aus on-demand generierten Summaries (Library-Aktion / doc_summary-Route) + Inline-Embedding + Idle-Embedding-Backfill. Hintergrund-Generierung für nie-angefragte Docs bräuchte Chat-Activity-Gating (sonst monopolisiert sie den einzigen LLM-Worker) — verschoben, konsistent mit dem „deliberately NOT at ingest"-Prinzip des SummarizationService.
-- **Summary-Embedding-Signal ist lazy** — vor dem Backfill fällt die Corpus-Route auf ILIKE + `doc_aggs` zurück (per Design robust, aber „Aboutness" ist anfangs schwächer).
-- **Regex-Grenze bei polysemen Scope-Nomen** — „how many notes are in a C major scale" bleibt ein möglicher False-Positive (notes = musikalisch), weil „are in" auch in „how many documents are in this workspace" (legitim) vorkommt. Bewusst nicht über-getightened.
-- Mehr Code-Pfade in QAService/RetrievalService → mehr Tests, mehr Audit-Surface.
+- **Background summary _generation_ deliberately omitted.** On-demand summaries (Library action / doc_summary route), inline embedding and idle embedding backfill populate the index. Generating summaries for untouched documents needs chat activity checks to avoid monopolizing the only LLM worker. Deferred consistent with SummarizationService's “deliberately NOT at ingest” principle.
+- **Lazy summary embeddings** — Before backfill the corpus route uses ILIKE + `doc_aggs`, robust by design but initially weaker at detecting topics.
+- **Ambiguous scope nouns limit regex** — “how many notes are in a C major scale” remains a possible musical false positive because “are in” also occurs in the legitimate “how many documents are in this workspace”. Deliberately avoid overtightening.
+- More QAService/RetrievalService paths require more tests and auditing.
 
 ## Open Questions
 
-- **Background-Summary-Generierung auf GPU** (idle-throttled, chat-activity-gated) — der nächste sinnvolle Schritt, sobald die Activity-Koordination steht.
-- **docPrefilter-Default** — aktuell off, separat zu evaluieren (A/B gegen flat retrieval auf der Eval-Säule), bevor ein Default-Flip erwogen wird.
-- **Opt-in LLM-Fallback-Klassifikator** (hinter demselben Flag-Stil wie `multiQuery`, off im CPU-Preset) für Queries, die die Regex verfehlt — Prompt-Struktur-Input aus dem LlamaIndex-Selector + GBNF-constrained Output liegt recherchiert vor, ist aber nicht gebaut.
+- **GPU background summary generation** (idle throttling, chat activity checks) follows once activity coordination exists.
+- **docPrefilter default** — Currently off. Evaluate separately (A/B against flat retrieval in the evaluation suite) before considering a change.
+- **Opt-in LLM fallback classifier** (flag like `multiQuery`, off in CPU preset) for regex misses. Research covers LlamaIndex selector prompt structure and GBNF-constrained output. Implementation pending.

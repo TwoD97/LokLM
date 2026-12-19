@@ -1,42 +1,42 @@
 # ADR-0001 — Argon2id as the password / passphrase KDF
 
 **Status:** accepted
-**Datum:** 2026-05-14
+**Date:** 2026-05-14
 **Owner:** Denys
-**Bezug:** AP-2.1 (Auth: Passwortspeicherung, Recovery)
-**Implementierung:** [src/main/services/auth/AuthService.ts:54-61](../../src/main/services/auth/AuthService.ts#L54-L61), [src/main/services/auth/AuthService.ts:516-520](../../src/main/services/auth/AuthService.ts#L516-L520)
+**Related work:** AP-2.1 (Auth: password storage, recovery)
+**Implementation:** [src/main/services/auth/AuthService.ts:54-61](../../src/main/services/auth/AuthService.ts#L54-L61), [src/main/services/auth/AuthService.ts:516-520](../../src/main/services/auth/AuthService.ts#L516-L520)
 
 ## Libraries
 
-Konkrete Pakete aus [package.json](../../package.json), die diese Entscheidung tragen:
+Packages from [package.json](../../package.json) that implement this decision:
 
-| Paket                        | Version   | Rolle                                                                                                                                    |
+| Package                      | Version   | Role                                                                                                                                     |
 | ---------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `argon2`                     | `^0.44.0` | Node-Bindings zu **libargon2** (Referenz-Implementierung der PHC-Gewinner). Liefert `argon2.argon2id` und `raw: true`-Output.            |
-| `@electron/rebuild`          | `^3.7.1`  | Rebuildet `argon2`s Native-Binary gegen Electrons Node-ABI. Läuft via `postinstall`-Hook (`electron-rebuild -f -w argon2`).              |
-| `electron`                   | `^42.0.0` | Definiert die Node-ABI, gegen die `argon2` gebaut werden muss. Bump → `electron-rebuild` erneut ausführen.                               |
-| `node:crypto` (stdlib)       | Node ≥ 20 | `randomBytes(32)` für KEK-Salts und den Recovery-Passphrase-Entropy-Pool ([src/shared/authHelpers.ts](../../src/shared/authHelpers.ts)). |
-| `pnpm.onlyBuiltDependencies` | n/a       | In [package.json](../../package.json) gelistet, damit pnpm den Native-Build von `argon2` nicht silently überspringt.                     |
+| `argon2`                     | `^0.44.0` | Node bindings for **libargon2** (the PHC winners' reference implementation). Provides `argon2.argon2id` and `raw: true` output.          |
+| `@electron/rebuild`          | `^3.7.1`  | Rebuilds the native `argon2` binary against Electron's Node ABI via the `postinstall` hook (`electron-rebuild -f -w argon2`).            |
+| `electron`                   | `^42.0.0` | Defines the Node ABI used to build `argon2`. Rerun `electron-rebuild` after an upgrade.                                                  |
+| `node:crypto` (stdlib)       | Node ≥ 20 | `randomBytes(32)` for KEK salts and the recovery passphrase entropy pool ([src/shared/authHelpers.ts](../../src/shared/authHelpers.ts)). |
+| `pnpm.onlyBuiltDependencies` | n/a       | Listed in [package.json](../../package.json) so pnpm won't silently skip the native build of `argon2`.                                   |
 
-Keine direkten Konkurrenz-Pakete (`bcrypt`, `node-argon2-ffi`, `scrypt-js`, …) sind installiert — falls die je auftauchen, ist das ein Hinweis auf einen Verstoß gegen diesen ADR.
+No competing packages (`bcrypt`, `node-argon2-ffi`, `scrypt-js`, …) are installed. Their presence would suggest a violation of this ADR.
 
 ---
 
 ## Context
 
-LokLM ist eine rein lokale Single-User-Desktop-App. Aus zwei Geheimnissen — einem vom Benutzer gewählten Passwort und einem 18-Wort-Recovery-Passphrase — muss je ein symmetrischer Key abgeleitet werden, mit dem der **Data Encryption Key (DEK)** des Snapshots gewrappt wird (siehe [ADR-0002](0002-envelope-encryption-aes-gcm.md)).
+LokLM is a fully local, single-user desktop app. Two secrets, a user-selected password and an 18-word recovery passphrase, must each yield a symmetric key that wraps the snapshot's **Data Encryption Key (DEK)** (see [ADR-0002](0002-envelope-encryption-aes-gcm.md)).
 
-Anforderungen an die KDF:
+KDF requirements:
 
-1. **Resistenz gegen Offline-Brute-Force**: `auth.json` liegt unverschlüsselt auf der Platte. Ein Angreifer mit Festplattenzugriff kann beliebig viele Kandidaten gegen den GCM-Tag testen. Die KDF muss jeden einzelnen Versuch teuer machen.
-2. **Resistenz gegen GPU-/ASIC-Beschleunigung**: Klassische Hash-Iterationen (PBKDF2, bcrypt) sind speicherarm und auf spezialisierter Hardware um Größenordnungen billiger als auf der CPU des Angreifers.
-3. **Standardisiert, auditiert, nicht-experimentell**: Selbstgebaute Konstruktionen sind ein Risiko. Die KDF muss als Standard etabliert sein.
-4. **Tunbare Parameter** (`memoryCost`, `timeCost`, `parallelism`), um auf zukünftige Hardware reagieren zu können, ohne den Algorithmus zu wechseln.
-5. **Verfügbar als wartungsaktives Node-Modul** mit nativen Bindings (`argon2` npm-Paket).
+1. **Resistance to offline brute force**: `auth.json` sits unencrypted on disk. Anyone with disk access can test unlimited candidates against the GCM tag. Each attempt must be expensive.
+2. **Resistance to GPU/ASIC acceleration**: Conventional iterated hashes (PBKDF2, bcrypt) require little memory and cost orders of magnitude less on specialized hardware than on the attacker's CPU.
+3. **Standardized, audited, nonexperimental**: Custom designs carry risk. The KDF must be an established standard.
+4. **Tunable parameters** (`memoryCost`, `timeCost`, `parallelism`) to accommodate future hardware without switching algorithms.
+5. **Available as an actively maintained Node module** with native bindings (the `argon2` npm package).
 
 ## Decision
 
-**Argon2id** als KDF, mit folgenden Parametern:
+Use **Argon2id** with the following parameters:
 
 ```ts
 // src/main/services/auth/AuthService.ts:54
@@ -50,66 +50,74 @@ const ARGON_OPTS = {
 }
 ```
 
-Salt: 32 zufällige Bytes pro Geheimnis (Passwort + jeder Recovery-Eintrag), gespeichert in `auth.json`.
+Salt: 32 random bytes per secret (password and each recovery entry), stored in `auth.json`.
 
-Das Raw-Output **ist** der KEK — kein separater Verifier-Hash. Falsche Passworteingabe wird über den AES-GCM-Auth-Tag-Check beim Unwrap des DEK erkannt (Konstruktion vgl. [ADR-0002](0002-envelope-encryption-aes-gcm.md)).
+The raw output **is** the KEK. There is no separate verifier hash. The AES-GCM authentication tag check detects incorrect passwords when unwrapping the DEK (see [ADR-0002](0002-envelope-encryption-aes-gcm.md)).
 
-### Warum Argon2id
+<a id="warum-argon2id"></a>
 
-- **PHC-Gewinner** (Password Hashing Competition, 2015) und **RFC 9106** (2021). Algorithmus existiert seit über 10 Jahren in Produktion.
-- **Argon2id** kombiniert die Eigenschaften der zwei Varianten: die ersten Passes laufen daten-unabhängig (Argon2i — Side-Channel-resistent), die folgenden daten-abhängig (Argon2d — GPU-resistent). RFC 9106 §4 empfiehlt **explizit Argon2id** als Default, wenn keine zwingenden Gründe für eine reine Variante vorliegen.
-- **OWASP Password Storage Cheat Sheet** (aktuell zum Stand 2026-05) listet Argon2id als bevorzugte Wahl, gefolgt von scrypt und bcrypt.
+### Why Argon2id
 
-### Warum diese Parameter
+- **PHC winner** (Password Hashing Competition, 2015) and **RFC 9106** (2021). The algorithm has over ten years of production use.
+- **Argon2id** combines both variants. Initial passes are data-independent (Argon2i, side-channel resistant), subsequent ones data-dependent (Argon2d, GPU resistant). RFC 9106 §4 **explicitly recommends Argon2id** by default unless there is a compelling reason to use a pure variant.
+- The **OWASP Password Storage Cheat Sheet** (as of 2026-05) prefers Argon2id, followed by scrypt and bcrypt.
 
-| Parameter     | Wert     | Begründung                                                                                                                                                                                                  |
-| ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `memoryCost`  | 64 MiB   | OWASP-Mindestempfehlung für Argon2id mit `t=3`. Erzwingt 64 MiB pro Versuch — eine GPU mit 24 GiB VRAM kann höchstens ~370 Versuche parallel halten, statt zehntausenden bei PBKDF2.                        |
-| `timeCost`    | 3 Passes | RFC 9106 §4 Empfehlung für die `m=64 MiB`-Variante. Ergibt auf Desktop-Hardware ~300–500 ms pro Hash — gut bemerkbar für den Benutzer einmal pro Login, prohibitiv für einen Angreifer mit 10⁹+ Kandidaten. |
-| `parallelism` | 4 Lanes  | Entspricht dem typischen Desktop-Core-Count und macht den Algorithmus auf den am wahrscheinlichsten verbauten CPUs gut ausgelastet, ohne den schwächsten Lehrlings-Laptop zu blockieren.                    |
-| `hashLength`  | 32 Bytes | Genau ein AES-256-Key. Raw-Output kann direkt als KEK verwendet werden, kein zweites HKDF nötig.                                                                                                            |
-| Salt          | 32 Bytes | Mehr als ausreichend (≫ 16-Byte-Minimum aus RFC 9106 §3.1). Wird in `auth.json` neben dem gewrappten DEK gespeichert.                                                                                       |
+<a id="warum-diese-parameter"></a>
 
-Diese Profile liegen **auf oder über** den Defaults der referenzierten Production-Deployments (siehe unten).
+### Why these parameters
 
-### Wie Production-Systeme das umsetzen
+| Parameter     | Value    | Rationale                                                                                                                                                                                |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memoryCost`  | 64 MiB   | OWASP minimum recommendation for Argon2id with `t=3`. Requires 64 MiB per attempt. A GPU with 24 GiB VRAM can hold at most ~370 concurrent attempts versus tens of thousands for PBKDF2. |
+| `timeCost`    | 3 passes | RFC 9106 §4 recommendation for the `m=64 MiB` variant. Desktop hardware takes ~300–500 ms per hash, noticeable once per login and prohibitive for an attacker with 10⁹+ candidates.      |
+| `parallelism` | 4 lanes  | Matches typical desktop core counts and keeps common CPUs busy without blocking even the slowest apprentice laptop.                                                                      |
+| `hashLength`  | 32 bytes | Exactly one AES-256 key. The raw output serves directly as the KEK without a second HKDF.                                                                                                |
+| Salt          | 32 bytes | More than sufficient (≫ the 16-byte minimum in RFC 9106 §3.1). Stored in `auth.json` alongside the wrapped DEK.                                                                          |
 
-Die Wahl orientiert sich bewusst an etablierten Password-Managern und Secrets-Tools mit ähnlichem Bedrohungsmodell (Offline-Brute-Force gegen ein Vault auf der Disk):
+These profiles **meet or exceed** the production defaults below.
 
-| System                      | KDF                                          | Parameter                                                      | Quelle                                                                               |
-| --------------------------- | -------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Bitwarden / Vaultwarden** | Argon2id (Default seit 2023.2)               | `m=64 MiB, t=3, p=4`                                           | Bitwarden Security Whitepaper, Sektion "KDFs" (`bitwarden.com/help/kdf-algorithms/`) |
-| **1Password**               | Argon2d (in `2SKD` über `PBKDF2-HKDF`)       | Tunable, Vergleichbare Größenordnung                           | 1Password Security Design White Paper, Sektion "Key derivation"                      |
-| **Signal Desktop**          | Argon2id (für Local-Database-Key)            | `m=16 MiB, t=32, p=1`                                          | Signal Desktop Source (`Signal-Desktop/ts/sql/Server.ts`, `getArgon2Hash`)           |
-| **age (FiloSottile)**       | scrypt (KDF-Recipient `x25519`) — kein Argon | N=2^18 default                                                 | age spec §scrypt                                                                     |
-| **Tauri Stronghold**        | Argon2id                                     | `m=4 GiB (!), t=4, p=1` (überdimensioniert für mobile/desktop) | Stronghold-Engine Source                                                             |
+<a id="wie-production-systeme-das-umsetzen"></a>
 
-LokLM landet exakt auf dem **Bitwarden-Profil**, weil dort das Bedrohungsmodell am dichtesten am unseren liegt: lokal entschlüsselter Tresor, Angreifer hat das verschlüsselte Blob, jeder Versuch muss durch den vollen KDF-Pass.
+### Production implementations
 
-### Verworfene Alternativen
+Established password managers and secrets tools with similar threat models (offline brute force against an on-disk vault) informed this choice.
 
-- **PBKDF2-HMAC-SHA256** — Speicherarm. Mit 600k Iterations (OWASP-Minimum) auf einer Mid-Range-GPU ~10⁶ Versuche/s. Argon2id mit 64 MiB drückt das auf < 100/s/GPU.
-- **scrypt** — Speicher-hart und solide, aber Argon2id ist der jüngere PHC-Gewinner und in RFC 9106 explizit empfohlen. Neue Projekte sollten Argon2id wählen; scrypt bleibt für Bestandssysteme akzeptabel.
-- **bcrypt** — Auf 72 Byte Eingabe begrenzt, kein Memory-Hardening. Disqualifiziert für ein KEK-Derivat.
-- **Eigene Konstruktion (HKDF + Iterations)** — Verstößt gegen Anforderung 3. Nie.
+| System                      | KDF                                       | Parameters                                             | Source                                                                               |
+| --------------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| **Bitwarden / Vaultwarden** | Argon2id (default since 2023.2)           | `m=64 MiB, t=3, p=4`                                   | Bitwarden Security Whitepaper, "KDFs" section (`bitwarden.com/help/kdf-algorithms/`) |
+| **1Password**               | Argon2d (in `2SKD` via `PBKDF2-HKDF`)     | Tunable, comparable scale                              | 1Password Security Design White Paper, "Key derivation" section                      |
+| **Signal Desktop**          | Argon2id (local database key)             | `m=16 MiB, t=32, p=1`                                  | Signal Desktop source (`Signal-Desktop/ts/sql/Server.ts`, `getArgon2Hash`)           |
+| **age (FiloSottile)**       | scrypt (KDF recipient `x25519`), no Argon | N=2^18 default                                         | age spec §scrypt                                                                     |
+| **Tauri Stronghold**        | Argon2id                                  | `m=4 GiB (!), t=4, p=1` (excessive for mobile/desktop) | Stronghold engine source                                                             |
+
+LokLM matches the **Bitwarden profile** exactly because its threat model is closest to ours. The vault is decrypted locally, the attacker has the encrypted blob, and every attempt requires a full KDF pass.
+
+<a id="verworfene-alternativen"></a>
+
+### Rejected alternatives
+
+- **PBKDF2-HMAC-SHA256** — Low memory use. At 600k iterations (OWASP minimum), a midrange GPU handles ~10⁶ attempts/s. Argon2id with 64 MiB reduces this to < 100/s/GPU.
+- **scrypt** — Solid and memory-hard, but Argon2id won the more recent PHC and RFC 9106 explicitly recommends it. New projects should choose Argon2id. Existing systems can keep scrypt.
+- **bcrypt** — Limited to 72 input bytes, with no memory hardening. Unsuitable for KEK derivation.
+- **Custom construction (HKDF + iterations)** — Violates requirement 3. Never use it.
 
 ## Consequences
 
-**Positiv**
+**Benefits**
 
-- Offline-Angriff gegen `auth.json` ist auf Desktop-Hardware ~5–6 Größenordnungen langsamer als gegen einen PBKDF2-geschützten Container vergleichbarer Iteration-Count.
-- Recovery-Passphrase + Passwort durchlaufen denselben Pfad — eine KDF-Konfiguration für beide Geheimnisse.
-- Raw-Output (`raw: true`) liefert direkt einen AES-256-Key; kein zweites HKDF nötig, kein Verifier-Hash.
-- Parameter sind durchgängig auf OWASP-/Bitwarden-Niveau — schließt die häufigste Audit-Findung ("Argon2 mit `m=4 MiB` ist nicht stark genug") proaktiv aus.
+- On desktop hardware, offline attacks on `auth.json` are ~5–6 orders of magnitude slower than on a PBKDF2-protected container with a comparable iteration count.
+- Recovery passphrase and password share one path and one KDF configuration.
+- Raw output (`raw: true`) provides an AES-256 key directly without a second HKDF or verifier hash.
+- All parameters meet OWASP/Bitwarden levels, preempting the most common audit finding ("Argon2 with `m=4 MiB` is too weak").
 
-**Negativ**
+**Costs**
 
-- **Native Bindings:** Das `argon2`-npm-Paket benötigt `electron-rebuild` für Electron-Renderer-/Main-Builds (bereits in `postinstall` verankert, siehe [Skeleton-Spec §Build](../specs/2026-05-13-ap-1-1-project-skeleton-design.md)). Das verkompliziert CI-Caches.
-- **Login-Latenz:** Ein vollständiger KDF-Pass kostet auf einem 2020er Mid-Range-Laptop 300–500 ms. Der Benutzer sieht eine spürbare Verzögerung beim Entsperren — Schmerz für den Benutzer ist hier explizites Ziel.
-- **Parameter-Migration:** Falls wir später `memoryCost` oder `timeCost` erhöhen, muss die KDF beim nächsten erfolgreichen Login re-derived werden (DEK bleibt gleich, KEK wird neu gewrapped). Aktuell nicht implementiert — wird beim ersten Parameter-Bump in einem Folge-ADR adressiert.
-- **RAM-Footprint:** 64 MiB pro paralleler Argon2-Operation. Da Login sequentiell ist und während Login nichts anderes läuft, unkritisch.
+- **Native bindings:** The `argon2` npm package requires `electron-rebuild` for Electron renderer/main builds (already in `postinstall`, see [Skeleton spec §Build](../specs/2026-05-13-ap-1-1-project-skeleton-design.md)). This complicates CI caching.
+- **Login latency:** A full KDF pass takes 300–500 ms on a midrange laptop from 2020. The noticeable delay at unlock is intentional.
+- **Parameter migration:** Raising `memoryCost` or `timeCost` requires deriving the key again at the next successful login (same DEK, new KEK wrapping). This is unimplemented. A follow-up ADR will cover it when parameters first increase.
+- **RAM footprint:** 64 MiB per concurrent Argon2 operation. Login is sequential and runs alone, so this is acceptable.
 
 ## Open Questions
 
-- Sollen wir den `t=3`-Wert anhand einer Hardware-Probe beim ersten Start kalibrieren (vgl. Bitwarden-Iterations-Slider)? Aktuell hartkodiert, einfacher zu auditieren. Re-evaluierung wenn Lehrlings-Hardware sich als zu langsam erweist.
-- Re-Hash-on-Login (Parameter-Migration) ist offen — sobald die App in Produktion ist und ein Bump nötig wird.
+- Should a hardware probe calibrate `t=3` on first launch (compare Bitwarden's iteration slider)? Hardcoding it currently simplifies audits. Revisit if apprentices' hardware proves too slow.
+- Rehashing on login (parameter migration) remains open until production requires a parameter increase.

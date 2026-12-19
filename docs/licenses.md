@@ -1,134 +1,150 @@
 # Third-Party Licenses — LokLM
 
 **Status:** living document
-**Letzte Aktualisierung:** 2026-05-14
-**Eigenes Projekt-Lizenz:** MIT (siehe [LICENSE](../LICENSE))
+**Last updated:** 2026-05-14
+**Project license:** MIT (see [LICENSE](../LICENSE))
 
 ---
 
-## Zweck
+<a id="zweck"></a>
 
-Diese Datei führt **alle direkten Abhängigkeiten** von LokLM (Produktion + Entwicklung) mit Version, Lizenz und Urheberrechts-Inhaber auf. Sie ist die Anlaufstelle für:
+## Purpose
 
-1. **Attribution** — MIT/BSD/ISC/Apache-2.0 verlangen, dass Copyright-Hinweis + Lizenztext bei Weiterverteilung mitgeliefert werden.
-2. **Lizenz-Kompatibilität** — Nachweis, dass keine der eingesetzten Lizenzen mit der MIT-Lizenz des Projekts kollidiert (alle aufgeführten Lizenzen sind GPL-kompatibel-permissive und mit MIT-Distribution vereinbar).
-3. **Projektdokumentation** — die Projektdokumentation verlangt eine Lizenzübersicht der eingesetzten Third-Party-Komponenten.
+This file lists **all direct dependencies** of LokLM (production and development), their versions, licenses and copyright holders. It covers:
 
-Transitive Abhängigkeiten (npm-/pnpm-Resolver pflegt sie in `pnpm-lock.yaml`) werden hier **nicht einzeln gelistet**. Sie sind über `pnpm licenses list` reproduzierbar abrufbar — siehe [§ Reproduzierbarkeit](#reproduzierbarkeit). Die Lizenz-Verteilung der ~700 transitiven Pakete liegt zu > 95 % bei MIT/ISC/BSD/Apache-2.0 (kompatibel) — keine Copyleft-Lizenz (GPL/AGPL/LGPL/MPL) in der `dependencies`- oder `devDependencies`-Hülle.
+1. **Attribution** — MIT/BSD/ISC/Apache-2.0 require copyright notices and license text on redistribution.
+2. **License compatibility** — Documents compatibility with the project's MIT license (all listed licenses are permissive, GPL-compatible and compatible with MIT distribution).
+3. **Project documentation** — The project requires an overview of third-party component licenses.
 
-## Produktions-Abhängigkeiten
+Transitive dependencies (maintained by the npm/pnpm resolver in `pnpm-lock.yaml`) are **not individually listed** here. Retrieve them reproducibly via `pnpm licenses list` as described in [§ Reproducibility](#reproduzierbarkeit). More than 95% of ~700 transitive packages use MIT/ISC/BSD/Apache-2.0 (compatible). Neither the `dependencies` nor `devDependencies` dependency tree contains copyleft licenses (GPL/AGPL/LGPL/MPL).
 
-Diese Pakete werden mit dem Electron-Bundle ausgeliefert und müssen attributiert werden.
+<a id="produktions-abhängigkeiten"></a>
 
-| Paket                                                            | Version | Lizenz       | Copyright-Inhaber      | Rolle                                                                                                                 |
-| ---------------------------------------------------------------- | ------- | ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [`@electric-sql/pglite`](https://github.com/electric-sql/pglite) | 0.4.5   | Apache-2.0   | Electric DB Limited    | WASM-Postgres als lokale relationale DB; Quelle des Tar-Dumps, der verschlüsselt wird.                                |
-| [`argon2`](https://github.com/ranisalt/node-argon2)              | 0.44.0  | MIT          | Ranieri Althoff        | Node-Bindings zu libargon2; KDF für Passwort und Recovery-Passphrase ([ADR-0001](adr/0001-argon2id-password-kdf.md)). |
-| [`dotenv`](https://github.com/motdotla/dotenv)                   | 17.4.2  | BSD-2-Clause | Scott Motte / Motdotla | Lädt `.env` für Dev-Konfiguration (Pfade, Feature-Flags). Nicht in Production aktiv.                                  |
-| [`drizzle-orm`](https://github.com/drizzle-team/drizzle-orm)     | 0.45.2  | Apache-2.0   | Drizzle Team           | Typsicherer SQL-Builder für PGlite; Schema + Migrationen ([Drizzle-Spec](specs/database-drizzle.md)).                 |
+## Production dependencies
 
-### Stdlib-Komponenten (kein Lizenz-Eintrag nötig)
+These packages ship in the Electron bundle and require attribution.
 
-Werden über Node.js / Electron-Runtime bezogen und unterliegen der jeweiligen Runtime-Lizenz:
+| Package                                                          | Version | License      | Copyright holder       | Role                                                                                                                   |
+| ---------------------------------------------------------------- | ------- | ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`@electric-sql/pglite`](https://github.com/electric-sql/pglite) | 0.4.5   | Apache-2.0   | Electric DB Limited    | Local relational DB using WASM Postgres. Supplies the tar dump for encryption.                                         |
+| [`argon2`](https://github.com/ranisalt/node-argon2)              | 0.44.0  | MIT          | Ranieri Althoff        | Node bindings for libargon2, the password and recovery passphrase KDF ([ADR-0001](adr/0001-argon2id-password-kdf.md)). |
+| [`dotenv`](https://github.com/motdotla/dotenv)                   | 17.4.2  | BSD-2-Clause | Scott Motte / Motdotla | Loads `.env` for development configuration (paths, feature flags). Inactive in production.                             |
+| [`drizzle-orm`](https://github.com/drizzle-team/drizzle-orm)     | 0.45.2  | Apache-2.0   | Drizzle Team           | Type-safe SQL builder for PGlite, schema and migrations ([Drizzle spec](specs/database-drizzle.md)).                   |
+
+<a id="stdlib-komponenten-kein-lizenz-eintrag-nötig"></a>
+
+### Standard library components (no license entry required)
+
+Provided by Node.js / Electron under their respective runtime licenses:
 
 - **`node:crypto`** — AES-256-GCM, `randomBytes`, `timingSafeEqual` ([ADR-0002](adr/0002-envelope-encryption-aes-gcm.md))
-- **`node:fs/promises`** — Atomare Datei-Persistenz
-- **`node:path`**, **`node:os`** — Pfad-Auflösung
-- **Electron Runtime / Chromium** — Renderer-Prozess; Electron MIT, Chromium BSD-3-Clause (Attribution via Electrons gebündelter `LICENSES.chromium.html` im Distributable)
+- **`node:fs/promises`** — Atomic file persistence
+- **`node:path`**, **`node:os`** — Path resolution
+- **Electron Runtime / Chromium** — Renderer process. Electron MIT, Chromium BSD-3-Clause (attribution via Electron's bundled `LICENSES.chromium.html` in the distribution)
 
-## Entwicklungs-Abhängigkeiten
+<a id="entwicklungs-abhängigkeiten"></a>
 
-Werden **nicht** ausgeliefert. Attribution ist nicht zwingend erforderlich, aber Inventar für Audits.
+## Development dependencies
+
+These packages **do not ship**. Attribution is optional. We inventory them for audits.
 
 ### Build / Bundling
 
-| Paket                                                                 | Version | Lizenz     | Rolle                                                                            |
-| --------------------------------------------------------------------- | ------- | ---------- | -------------------------------------------------------------------------------- |
-| [`electron`](https://github.com/electron/electron)                    | 42.0.0  | MIT        | Desktop-Runtime; Container für Main + Renderer.                                  |
-| [`electron-vite`](https://github.com/alex8088/electron-vite)          | 2.3.0   | MIT        | Build-Tool für die drei Electron-Bundles (main/preload/renderer) auf Vite-Basis. |
-| [`vite`](https://github.com/vitejs/vite)                              | 5.4.20  | MIT        | Underlying Bundler.                                                              |
-| [`@vitejs/plugin-react`](https://github.com/vitejs/vite-plugin-react) | 4.7.0   | MIT        | React-Fast-Refresh + JSX-Transform für Renderer.                                 |
-| [`@electron/rebuild`](https://github.com/electron/rebuild)            | 3.7.2   | MIT        | Rebuildet Native-Module (`argon2`) gegen die Electron-Node-ABI.                  |
-| [`tsx`](https://github.com/privatenumber/tsx)                         | 4.20.6  | MIT        | TypeScript-Runner für Scripts (`scripts/download-models.mjs`-Pendants).          |
-| [`typescript`](https://github.com/microsoft/TypeScript)               | 5.9.3   | Apache-2.0 | TypeScript-Compiler; `pnpm typecheck` und IDE-Type-Checking.                     |
+| Package                                                               | Version | License    | Role                                                                       |
+| --------------------------------------------------------------------- | ------- | ---------- | -------------------------------------------------------------------------- |
+| [`electron`](https://github.com/electron/electron)                    | 42.0.0  | MIT        | Desktop runtime hosting main and renderer.                                 |
+| [`electron-vite`](https://github.com/alex8088/electron-vite)          | 2.3.0   | MIT        | Vite-based build tool for three Electron bundles (main/preload/renderer).  |
+| [`vite`](https://github.com/vitejs/vite)                              | 5.4.20  | MIT        | Underlying bundler.                                                        |
+| [`@vitejs/plugin-react`](https://github.com/vitejs/vite-plugin-react) | 4.7.0   | MIT        | React Fast Refresh and JSX transform for the renderer.                     |
+| [`@electron/rebuild`](https://github.com/electron/rebuild)            | 3.7.2   | MIT        | Rebuilds native modules (`argon2`) against Electron's Node ABI.            |
+| [`tsx`](https://github.com/privatenumber/tsx)                         | 4.20.6  | MIT        | TypeScript runner for scripts (`scripts/download-models.mjs` equivalents). |
+| [`typescript`](https://github.com/microsoft/TypeScript)               | 5.9.3   | Apache-2.0 | TypeScript compiler, `pnpm typecheck` and IDE type checking.               |
 
 ### React / Renderer
 
-| Paket                                                                    | Version  | Lizenz | Rolle                                     |
-| ------------------------------------------------------------------------ | -------- | ------ | ----------------------------------------- |
-| [`react`](https://github.com/facebook/react)                             | 18.3.1   | MIT    | Renderer-Framework.                       |
-| [`react-dom`](https://github.com/facebook/react)                         | 18.3.1   | MIT    | DOM-Rendering-Pfad für React.             |
-| [`@types/react`](https://github.com/DefinitelyTyped/DefinitelyTyped)     | 18.3.28  | MIT    | TypeScript-Typdefinitionen.               |
-| [`@types/react-dom`](https://github.com/DefinitelyTyped/DefinitelyTyped) | 18.3.7   | MIT    | TypeScript-Typdefinitionen.               |
-| [`@types/node`](https://github.com/DefinitelyTyped/DefinitelyTyped)      | 22.19.19 | MIT    | TypeScript-Typdefinitionen für Node-APIs. |
+| Package                                                                  | Version  | License | Role                                       |
+| ------------------------------------------------------------------------ | -------- | ------- | ------------------------------------------ |
+| [`react`](https://github.com/facebook/react)                             | 18.3.1   | MIT     | Renderer framework.                        |
+| [`react-dom`](https://github.com/facebook/react)                         | 18.3.1   | MIT     | React DOM rendering path.                  |
+| [`@types/react`](https://github.com/DefinitelyTyped/DefinitelyTyped)     | 18.3.28  | MIT     | TypeScript type definitions.               |
+| [`@types/react-dom`](https://github.com/DefinitelyTyped/DefinitelyTyped) | 18.3.7   | MIT     | TypeScript type definitions.               |
+| [`@types/node`](https://github.com/DefinitelyTyped/DefinitelyTyped)      | 22.19.19 | MIT     | TypeScript type definitions for Node APIs. |
 
-### Tests / Qualitätssicherung
+<a id="tests--qualitätssicherung"></a>
 
-| Paket                                                                                | Version | Lizenz | Rolle                                      |
-| ------------------------------------------------------------------------------------ | ------- | ------ | ------------------------------------------ |
-| [`vitest`](https://github.com/vitest-dev/vitest)                                     | 2.1.9   | MIT    | Test-Runner.                               |
-| [`@vitest/coverage-v8`](https://github.com/vitest-dev/vitest)                        | 2.1.9   | MIT    | Coverage-Reporter über V8-Instrumentation. |
-| [`@testing-library/react`](https://github.com/testing-library/react-testing-library) | 16.3.2  | MIT    | DOM-Test-Utilities für React-Komponenten.  |
-| [`@testing-library/jest-dom`](https://github.com/testing-library/jest-dom)           | 6.9.1   | MIT    | DOM-Matcher-Erweiterungen.                 |
-| [`jsdom`](https://github.com/jsdom/jsdom)                                            | 25.0.1  | MIT    | Headless-DOM für Renderer-Tests.           |
+### Testing and quality assurance
 
-### Linting / Formatting / Git-Hooks
+| Package                                                                              | Version | License | Role                                       |
+| ------------------------------------------------------------------------------------ | ------- | ------- | ------------------------------------------ |
+| [`vitest`](https://github.com/vitest-dev/vitest)                                     | 2.1.9   | MIT     | Test runner.                               |
+| [`@vitest/coverage-v8`](https://github.com/vitest-dev/vitest)                        | 2.1.9   | MIT     | Coverage reporting via V8 instrumentation. |
+| [`@testing-library/react`](https://github.com/testing-library/react-testing-library) | 16.3.2  | MIT     | DOM test utilities for React components.   |
+| [`@testing-library/jest-dom`](https://github.com/testing-library/jest-dom)           | 6.9.1   | MIT     | DOM matcher extensions.                    |
+| [`jsdom`](https://github.com/jsdom/jsdom)                                            | 25.0.1  | MIT     | Headless DOM for renderer tests.           |
 
-| Paket                                                                                       | Version | Lizenz | Rolle                                                             |
-| ------------------------------------------------------------------------------------------- | ------- | ------ | ----------------------------------------------------------------- |
-| [`eslint`](https://github.com/eslint/eslint)                                                | 9.39.4  | MIT    | Linter.                                                           |
-| [`@eslint/js`](https://github.com/eslint/eslint)                                            | 9.39.4  | MIT    | Recommended JS-Regelsatz.                                         |
-| [`typescript-eslint`](https://github.com/typescript-eslint/typescript-eslint)               | 8.46.4  | MIT    | TypeScript-Integration für ESLint.                                |
-| [`eslint-plugin-react`](https://github.com/jsx-eslint/eslint-plugin-react)                  | 7.37.5  | MIT    | React-spezifische Regeln.                                         |
-| [`eslint-plugin-react-hooks`](https://github.com/facebook/react)                            | 5.2.0   | MIT    | Rules-of-Hooks-Validation.                                        |
-| [`eslint-plugin-react-refresh`](https://github.com/ArnaudBarre/eslint-plugin-react-refresh) | 0.4.21  | MIT    | HMR-Boundary-Validation.                                          |
-| [`eslint-config-prettier`](https://github.com/prettier/eslint-config-prettier)              | 9.1.2   | MIT    | Schaltet ESLint-Formatting-Regeln aus, wo Prettier zuständig ist. |
-| [`prettier`](https://github.com/prettier/prettier)                                          | 3.6.2   | MIT    | Code-Formatter.                                                   |
-| [`husky`](https://github.com/typicode/husky)                                                | 9.1.7   | MIT    | Git-Hook-Manager (`pre-commit`).                                  |
-| [`lint-staged`](https://github.com/lint-staged/lint-staged)                                 | 15.5.2  | MIT    | Führt Linter/Formatter nur auf gestaged Dateien aus.              |
-| [`globals`](https://github.com/sindresorhus/globals)                                        | 15.16.0 | MIT    | Bekannte Global-Variablen-Sets für ESLint-Konfiguration.          |
+### Linting / formatting / Git hooks
 
-### DB-Tooling
+| Package                                                                                     | Version | License | Role                                                  |
+| ------------------------------------------------------------------------------------------- | ------- | ------- | ----------------------------------------------------- |
+| [`eslint`](https://github.com/eslint/eslint)                                                | 9.39.4  | MIT     | Linter.                                               |
+| [`@eslint/js`](https://github.com/eslint/eslint)                                            | 9.39.4  | MIT     | Recommended JS rules.                                 |
+| [`typescript-eslint`](https://github.com/typescript-eslint/typescript-eslint)               | 8.46.4  | MIT     | TypeScript integration for ESLint.                    |
+| [`eslint-plugin-react`](https://github.com/jsx-eslint/eslint-plugin-react)                  | 7.37.5  | MIT     | React-specific rules.                                 |
+| [`eslint-plugin-react-hooks`](https://github.com/facebook/react)                            | 5.2.0   | MIT     | Rules of Hooks validation.                            |
+| [`eslint-plugin-react-refresh`](https://github.com/ArnaudBarre/eslint-plugin-react-refresh) | 0.4.21  | MIT     | HMR boundary validation.                              |
+| [`eslint-config-prettier`](https://github.com/prettier/eslint-config-prettier)              | 9.1.2   | MIT     | Disables ESLint formatting rules covered by Prettier. |
+| [`prettier`](https://github.com/prettier/prettier)                                          | 3.6.2   | MIT     | Code formatter.                                       |
+| [`husky`](https://github.com/typicode/husky)                                                | 9.1.7   | MIT     | Git hook manager (`pre-commit`).                      |
+| [`lint-staged`](https://github.com/lint-staged/lint-staged)                                 | 15.5.2  | MIT     | Runs linting/formatting on staged files only.         |
+| [`globals`](https://github.com/sindresorhus/globals)                                        | 15.16.0 | MIT     | Known global variable sets for ESLint configuration.  |
 
-| Paket                                                        | Version | Lizenz | Rolle                                                       |
-| ------------------------------------------------------------ | ------- | ------ | ----------------------------------------------------------- |
-| [`drizzle-kit`](https://github.com/drizzle-team/drizzle-orm) | 0.31.10 | MIT    | Migrations-CLI (`drizzle-kit generate`, `studio`, `check`). |
+### DB tooling
 
-### Dokumentation
+| Package                                                      | Version | License | Role                                                       |
+| ------------------------------------------------------------ | ------- | ------- | ---------------------------------------------------------- |
+| [`drizzle-kit`](https://github.com/drizzle-team/drizzle-orm) | 0.31.10 | MIT     | Migration CLI (`drizzle-kit generate`, `studio`, `check`). |
 
-| Paket                                              | Version | Lizenz     | Rolle                                                 |
-| -------------------------------------------------- | ------- | ---------- | ----------------------------------------------------- |
-| [`typedoc`](https://github.com/TypeStrong/TypeDoc) | 0.27.9  | Apache-2.0 | API-Doc-Generator aus TSDoc-Kommentaren (`pnpm doc`). |
+<a id="dokumentation"></a>
 
-## Lizenz-Cluster und Pflichten
+### Documentation
 
-| Lizenz            | Bedingungen für die Weiterverteilung                                                                                                                                                                    | Im Projekt                                                                                                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MIT**           | Copyright-Hinweis + Lizenztext müssen in jeder Kopie / jedem Substantial Portion enthalten sein.                                                                                                        | Erfüllt durch das Mitliefern dieser Datei + dem `node_modules/*/LICENSE`-Inhalt im Distributable (Electron-Builder packt das automatisch in `LICENSES.chromium.html`-Pendants).                                                                           |
-| **BSD-2-Clause**  | Wie MIT, plus die Klausel-Liste muss reproduziert werden. Kein Werbe-Verbotszusatz (das wäre BSD-4-Clause).                                                                                             | Erfüllt analog zu MIT.                                                                                                                                                                                                                                    |
-| **ISC**           | Funktional äquivalent zu MIT in der Anwendung (knapper formuliert).                                                                                                                                     | Erfüllt analog zu MIT.                                                                                                                                                                                                                                    |
-| **Apache-2.0**    | Copyright-Hinweis + Lizenztext + ggf. `NOTICE`-Datei (falls vom Upstream geliefert) + Hinweis auf modifizierte Dateien (entfällt — wir modifizieren keinen Apache-2.0-Code). Patent-Grant ist explizit. | Apache-2.0-Pakete: `@electric-sql/pglite`, `drizzle-orm`, `typedoc`, `typescript`. Falls die jeweils eine `NOTICE`-Datei enthalten, muss diese ins Distributable. Aktueller Stand: weder PGlite noch Drizzle noch TypeDoc noch TypeScript haben `NOTICE`. |
-| **BSD-3-Clause**  | (transitiv: einige Babel-/Istanbul-Pakete) Wie BSD-2-Clause plus Werbe-Klausel (Name darf nicht ohne Erlaubnis für Promotion verwendet werden).                                                         | Erfüllt analog.                                                                                                                                                                                                                                           |
-| **BlueOak-1.0.0** | (transitiv: minimatch, glob-related) Permissiv, Copyright-Hinweis-Reproduktion.                                                                                                                         | Erfüllt analog.                                                                                                                                                                                                                                           |
+| Package                                            | Version | License    | Role                                                 |
+| -------------------------------------------------- | ------- | ---------- | ---------------------------------------------------- |
+| [`typedoc`](https://github.com/TypeStrong/TypeDoc) | 0.27.9  | Apache-2.0 | Generates API docs from TSDoc comments (`pnpm doc`). |
 
-**Keine Copyleft-Abhängigkeiten** in der Distribution. Das `dotenv`-Paket (BSD-2-Clause) ist die einzige Nicht-MIT-Produktions-Dependency mit Attribution-Pflicht; das wird im Distributable aus dem `node_modules/dotenv/LICENSE`-Text mitgeliefert.
+<a id="lizenz-cluster-und-pflichten"></a>
 
-## Reproduzierbarkeit
+## License groups and obligations
 
-Diese Liste manuell zu pflegen ist fehleranfällig. Bei jedem nicht-trivialen Dep-Update neu erzeugen:
+| License           | Redistribution conditions                                                                                                                                                      | Project implementation                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MIT**           | Include copyright notice and license text in every copy or substantial portion.                                                                                                | Ship this file and `node_modules/*/LICENSE` contents in the distribution (electron-builder automatically packages these into `LICENSES.chromium.html` equivalents).                                       |
+| **BSD-2-Clause**  | Like MIT, also reproduce the clause list. No additional advertising restriction (BSD-4-Clause).                                                                                | Same as MIT.                                                                                                                                                                                              |
+| **ISC**           | Functionally equivalent to MIT in practice, more concise.                                                                                                                      | Same as MIT.                                                                                                                                                                                              |
+| **Apache-2.0**    | Copyright notice, license text, `NOTICE` file if upstream supplies one, and notice of modified files (irrelevant here as we modify no Apache-2.0 code). Explicit patent grant. | Apache-2.0 packages: `@electric-sql/pglite`, `drizzle-orm`, `typedoc`, `typescript`. Include any `NOTICE` files in the distribution. Currently PGlite, Drizzle, TypeDoc and TypeScript all lack `NOTICE`. |
+| **BSD-3-Clause**  | (Transitive: some Babel/Istanbul packages.) BSD-2-Clause plus a clause prohibiting promotional use of the name without permission.                                             | Same approach.                                                                                                                                                                                            |
+| **BlueOak-1.0.0** | (Transitive: minimatch, glob-related.) Permissive, reproduce copyright notices.                                                                                                | Same approach.                                                                                                                                                                                            |
+
+**No copyleft dependencies** in the distribution. The `dotenv` package (BSD-2-Clause) is the only non-MIT production dependency requiring attribution, supplied in the distribution from the `node_modules/dotenv/LICENSE` text.
+
+<a id="reproduzierbarkeit"></a>
+
+## Reproducibility
+
+Manual maintenance is error-prone. Regenerate after every substantial dependency update:
 
 ```bash
-# Nur Produktion (für Distribution-Attribution)
+# Production only (distribution attribution)
 pnpm licenses list --prod --long > docs/.licenses-prod.txt
 
-# Alles inkl. transitiver Devs (für vollständigen Audit)
+# Everything including transitive development dependencies (full audit)
 pnpm licenses list --long > docs/.licenses-all.txt
 ```
 
-Die `.txt`-Dumps sind die Wahrheit; diese Markdown-Datei ist die kuratierte Übersicht der **direkten** Pakete. Verschiebt sich eine Lizenz beim Versions-Bump (z. B. ein MIT-Paket wird Apache-2.0), muss die Tabelle hier nachgezogen und [Lizenz-Cluster](#lizenz-cluster-und-pflichten) auf neue Pflichten geprüft werden.
+The `.txt` dumps are authoritative. This Markdown file summarizes **direct** packages. If a version bump changes a license (e.g. MIT to Apache-2.0), update the table and review [License groups](#lizenz-cluster-und-pflichten) for new obligations.
 
-## Distribution-Bundle
+## Distribution bundle
 
-Beim Bauen des Installers (`pnpm build` → electron-builder) wird ein `LICENSES.chromium.html`-Pendant + ein aus `node_modules/*/LICENSE` zusammengetragenes `licenses.txt` mitgeliefert, das den vollen Lizenztext jedes mitausgelieferten Pakets enthält. Diese Datei ist die menschenlesbare Kurzfassung; die Bundle-Datei ist die rechtlich erforderliche Vollfassung.
+Installer builds (`pnpm build` → electron-builder) include a `LICENSES.chromium.html` equivalent and a `node_modules/*/LICENSE` compilation named `licenses.txt` containing full license texts for all bundled packages. This file is the human-readable summary. The bundle contains the legally required full version.
 
-**Aktuell offen:** Electron-Builder ist noch nicht konfiguriert (vorgesehen in AP-1.x). Bis dahin gilt diese Datei + die unveränderten `node_modules/<paket>/LICENSE`-Dateien als Attribution-Trägermenge.
+**Open:** Electron Builder configuration is pending (planned for AP-1.x). Until then this file and the unmodified `node_modules/<paket>/LICENSE` files provide attribution.

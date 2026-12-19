@@ -49,11 +49,11 @@ Footer (kept, expanded)
 Layout: text overlay on the left, product window dominating the right and bleeding off the page edge with a subtle 3D tilt (`perspective(1200px) rotateY(-8deg)`).
 
 - **Left column** (max-width ~480px, vertically centered):
-  - Eyebrow: `// LOKALER KI-WISSENSASSISTENT`
+  - Eyebrow: `// LOKALER KI-WISSENSASSISTENT` (“Local AI knowledge assistant”)
   - H1: existing copy from `hero.title` i18n key, kept word-for-word
   - Sub: existing `hero.subtitle`
   - CTAs: primary (Download) + ghost (See it work — jumps to How-it-works section)
-  - Stack pills (`100% offline · Lokale Verschlüsselung · Open Source · MIT`) below CTAs
+  - Stack pills (`100% offline · Lokale Verschlüsselung · Open Source · MIT`, with “Lokale Verschlüsselung” meaning “local encryption”) below CTAs
 - **Right column** (overflows right edge):
   - Product window with three-dot bar, document tree on left (4–5 file names), chat thread on right with one user question and one LokLM answer including a clickable citation
   - Use a real captured screenshot of the LokLM Electron app — placed inside the window chrome via CSS, not embedded with chrome baked in (so we can swap screenshots without re-rendering frames)
@@ -89,7 +89,7 @@ The copy is your strongest content. Keep it word-for-word.
 
 Visual polish:
 
-- The three-step counter (1/2/3 with Installieren/Importieren/Fragen) gets larger numbers and connecting hairlines between them, so it reads as a sequence instead of three separate stats.
+- The three-step counter (1/2/3 with Installieren/Importieren/Fragen, meaning Install/Import/Ask) gets larger numbers and connecting hairlines between them, so it reads as a sequence instead of three separate stats.
 - Problem column: keep the dashed border treatment. Tighten icon alignment.
 - Solution column: keep the glass card. The solution tagline gets gradient-text treatment for emphasis.
 

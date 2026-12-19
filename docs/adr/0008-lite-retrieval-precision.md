@@ -12,7 +12,7 @@ iGPU machines its cost, leaning on BM25 + dense + RRF fusion alone. Field
 testing on a real lite install (German technical study-sheet corpus) showed
 that fusion-only retrieval feeds the small model **noise**, and the model then
 confabulates a confident wrong answer. Traced from the live app with per-stage
-score logging on the query „Was ist ein Interpreter?":
+score logging on the query “Was ist ein Interpreter?” (“What is an interpreter?”):
 
 - **Dense cosine collapses on short keyword queries.** bge-m3 scored every
   candidate ~0.45–0.55 — it could not separate the interpreter chunk (0.49)
@@ -107,7 +107,7 @@ The lite path can't afford an LLM query-rewrite (a second full prefill — minut
 on the iGPU), so 0.6.x shipped a regex heuristic that _classified_ a follow-up by
 phrasing (meta / anaphoric / comparison / fragment). It does not scale: a bare
 comparison ("Was ist ein Interpreter?" → "…Compiler?" → "Was ist der
-Unterschied?") was contextualized to only the last subject, so retrieval answered
+Unterschied?", meaning “What is an interpreter?”, “…compiler?” and “What is the difference?”) was contextualized to only the last subject, so retrieval answered
 one-sided — and every new follow-up shape needed new regex.
 
 **Decision.** Gate enrichment on a cheap retrieval signal instead of phrasing
@@ -122,7 +122,7 @@ ratio, corpus-scale-independent.
 **Threshold = 2.0**, tuned on `tests/unit/contextualize-signal.test.ts` (a mock
 corpus + idf-weighted probe over 17 conversational scenarios incl. long chats):
 genuine follow-ups score ≥ 2.45×, while a standalone switch to a _rare_ topic
-("Was ist Rekursion?", strong bare anchor) tops out ~1.7× and stays bare.
+("Was ist Rekursion?" / “What is recursion?”, strong bare anchor) tops out ~1.7× and stays bare.
 
 **Why over-enrichment is cheap.** The reranker + relevance floor (above) re-score
 the candidate pool against the _original_ user query, so a wrongly-prepended
@@ -142,7 +142,7 @@ one thing the corpus signal can't disambiguate, so a little phrasing knowledge
 guards it — the gate is now a hybrid (form guard + signal), not pure BM25.
 
 **Remaining limit:** _under-enrich (rare):_ a comparison naming a **rare** operand
-("Unterschied zu Threads?") anchors on its own → kept bare → the prior subject is
+("Unterschied zu Threads?" / “How does it differ from threads?”) anchors on its own → kept bare → the prior subject is
 dropped. The one direction the floor can't repair (a missing chunk can't be
 re-ranked in). Rare in practice; live BM25 tuning moves the boundary.
 
