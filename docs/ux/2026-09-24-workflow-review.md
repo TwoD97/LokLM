@@ -1,6 +1,6 @@
 # LokLM workflow review — 24 September 2026
 
-The reported `?bersprungen` was a corrupted German label for `Übersprungen` (skipped). Repairing the character alone would still leave the user guessing. Startup now names the optional capability **Trefferprüfung**, explains why Auto turns it off on a small GPU, and confirms that document search remains available.
+The reported `?bersprungen` was a corrupted German label for `Übersprungen` (skipped). Repairing the character alone would still leave the user guessing. Startup now names the optional capability **Trefferprüfung** (search result review), explains why Auto turns it off on a small GPU, and confirms that document search remains available.
 
 This pass reviews the full application journey and implements the most consequential clarity, navigation, failure-recovery and accessibility fixes. It keeps the calm workspace design and existing inference architecture.
 

@@ -1,11 +1,8 @@
-# Evidence: LLM Comparison (lokale Antwortgenerierung)
+# Evidence — LLM comparison for local answer generation
 
-Domain: `llm-comparison`. Fokus: Auswahl des lokalen LLM für die RAG-Antwortgenerierung in LokLM.
-Zwei unabhängige Eval-Läufe: (A) ein kuratierter 3-Modell-Vergleich mit Config-Grid und (B) ein
-breiter 15-Modell-Answer-Sweep. Alle Zahlen sind wörtlich aus den Quelldateien übernommen; jede
-Tabelle nennt ihre Quelle.
+Domain `llm-comparison`. We select the local LLM for LokLM RAG answers using two independent evaluations, (A) a curated three-model configuration grid and (B) a broad 15-model answer sweep. Figures come directly from the source files identified for each table.
 
-Quelldateien (read):
+Source files reviewed
 
 - `tests/evals/report/3-model-comparison-2026-05-20.md`
 - `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/ranking.md`
@@ -13,29 +10,28 @@ Quelldateien (read):
 - `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/summary.json`
 - `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/env.json`
 - `tests/evals/answer/model-pack.json`
-- `tests/evals/answer/run-pack.ts` (nur Methodik-Kommentare oben)
+- `tests/evals/answer/run-pack.ts` (opening methodology comments only)
 
 ---
 
-## A. Kuratierter 3-Modell-Vergleich: Qwen3-8B vs Granite-3.3-8B vs Mistral-Nemo-12B
+## A. Curated comparison of Qwen3-8B vs Granite-3.3-8B vs Mistral-Nemo-12B
 
-Quelle gesamter Abschnitt A: `tests/evals/report/3-model-comparison-2026-05-20.md`
+All of section A draws on `tests/evals/report/3-model-comparison-2026-05-20.md`.
 
-### A.1 Methodik / Setup
+### A.1 Methods and setup
 
-- Lauf-Datum: 2026-05-20.
-- Hardware: Intel Core i9-9900K CPU @ 3.60GHz + RTX 5090 (32 GB VRAM).
-- Dataset: `tests/evals/data/datasets/agent-batch-claude-opus-4-7-2026-05-17T20-43-09.json`,
-  Dataset-Hash `43207410dc46debe`, 260 Fragen, 52 Chunks.
-- Pro Modell: top-3 Configs, je 30 Fragen.
-- Judge: Nemotron 3 Nano 30B-A3B, deterministisch fest gepinnt, in pass-2 geladen.
-- Composite-Formel: `Composite = 2·judge + recall@5 − 0.5·TTFT_sec`. Höher = besser.
-- Quantisierung aller Modelle: Q4_K_M.
-- Embedder bge-m3 läuft auf CPU (spiegelt prod-default); Reranker bge-reranker-v2-m3 GPU (auto).
+- Run date 2026-05-20.
+- Intel Core i9-9900K CPU @ 3.60GHz + RTX 5090 (32 GB VRAM).
+- Dataset `tests/evals/data/datasets/agent-batch-claude-opus-4-7-2026-05-17T20-43-09.json`, hash `43207410dc46debe`, 260 questions, 52 chunks.
+- Top 3 configurations per model with 30 questions each.
+- Judge Nemotron 3 Nano 30B-A3B, deterministically pinned, loaded on pass 2.
+- Composite `Composite = 2·judge + recall@5 − 0.5·TTFT_sec`. Higher is better.
+- All models quantized to Q4_K_M.
+- bge-m3 runs on CPU (production default) and bge-reranker-v2-m3 on GPU (auto).
 
-Setup-Tabelle (Quelle: 3-model-comparison-2026-05-20.md):
+Setup from 3-model-comparison-2026-05-20.md
 
-| Slot          | Modell                           | Backend                    | Footprint (Q4_K_M)         |
+| Slot          | Model                            | Backend                    | Footprint (Q4_K_M)         |
 | ------------- | -------------------------------- | -------------------------- | -------------------------- |
 | Under-test #1 | Qwen3-8B Instruct                | GPU (CUDA)                 | ~5 GB VRAM + ~6 GB RSS     |
 | Under-test #2 | IBM Granite 3.3-8B Instruct      | GPU (CUDA)                 | ~5 GB VRAM + ~5.7 GB RSS   |
@@ -46,7 +42,7 @@ Setup-Tabelle (Quelle: 3-model-comparison-2026-05-20.md):
 
 ### A.2 Cross-Model Cell Comparison (judge-score / TTFT p50 ms)
 
-Drei Configs × drei Modelle, gleicher Judge. Quelle: 3-model-comparison-2026-05-20.md.
+Three configurations × three models, same judge. See 3-model-comparison-2026-05-20.md.
 
 | Config      | Qwen3-8B       | Granite-3.3-8B | Mistral-Nemo-12B |
 | ----------- | -------------- | -------------- | ---------------- |
@@ -54,11 +50,11 @@ Drei Configs × drei Modelle, gleicher Judge. Quelle: 3-model-comparison-2026-05
 | grid_k5_rr0 | 0.923 / 640 ms | 0.913 / 693 ms | 0.912 / 674 ms   |
 | grid_k2_rr5 | 0.922 / 648 ms | 0.911 / 634 ms | 0.889 / 657 ms   |
 
-### A.3 Composite Score Ranking (alle Zellen kombiniert)
+### A.3 Composite score ranking (all cells combined)
 
-Quelle: 3-model-comparison-2026-05-20.md. Composite = 2·judge + recall@5 − 0.5·TTFT_sec.
+See 3-model-comparison-2026-05-20.md. Composite = 2·judge + recall@5 − 0.5·TTFT_sec.
 
-| Rang | Modell       | Config      | Composite | recall@5 | judge | corr | ground | help | TTFT p50 |
+| Rank | Model        | Config      | Composite | recall@5 | judge | corr | ground | help | TTFT p50 |
 | ---: | ------------ | ----------- | --------: | -------: | ----: | ---: | -----: | ---: | -------: |
 |    1 | Qwen3-8B     | grid_k3_rr0 |     2.243 |    0.700 | 0.923 | 0.95 |   0.96 | 0.86 |   606 ms |
 |    2 | Qwen3-8B     | grid_k5_rr0 |     2.227 |    0.700 | 0.923 | 0.95 |   0.97 | 0.85 |   640 ms |
@@ -72,9 +68,9 @@ Quelle: 3-model-comparison-2026-05-20.md. Composite = 2·judge + recall@5 − 0.
 
 ### A.4 Per-Phase Latency (Mean ms)
 
-Quelle: 3-model-comparison-2026-05-20.md.
+See 3-model-comparison-2026-05-20.md.
 
-| Modell       | Config      | qEmb (CPU) | retrieve | rerank (GPU) | promptAssemble | prefill (GPU) | fullResp p50 |
+| Model        | Config      | qEmb (CPU) | retrieve | rerank (GPU) | promptAssemble | prefill (GPU) | fullResp p50 |
 | ------------ | ----------- | ---------: | -------: | -----------: | -------------: | ------------: | -----------: |
 | Qwen3-8B     | grid_k3_rr0 |        503 |      0.3 |            0 |           0.01 |           190 |          809 |
 | Qwen3-8B     | grid_k5_rr0 |        514 |      0.3 |            0 |           0.00 |           138 |          920 |
@@ -86,45 +82,33 @@ Quelle: 3-model-comparison-2026-05-20.md.
 | Mistral-Nemo | grid_k5_rr0 |        521 |      0.3 |            0 |           0.01 |           159 |          795 |
 | Mistral-Nemo | grid_k2_rr5 |        523 |      0.3 |           84 |           0.01 |            64 |          578 |
 
-### A.5 Kern-Befunde (wörtlich aus Report)
+### A.5 Key findings (translated from the report)
 
-1. Qwen3-8B gewinnt über alle drei Configs. Judge-Margin über Granite: 0.010–0.014; über
-   Mistral-Nemo: 0.007–0.033. Klein aber konsistent.
-2. Größeres Modell ist nicht besser. Mistral-Nemo-12B ist 50 % größer als Qwen3-8B, liegt aber
-   unter dem 8B-Incumbent; insbesondere k=2_rr5 bricht bei Mistral-Nemo auf 0.889 ein (vs Qwen 0.922).
-3. Granite ist robuster: drei Configs in 0.005-Bandbreite (0.909 / 0.913 / 0.911).
-4. TTFT-Spannen klein auf GPU: 606–693 ms quer durch alle Modelle + Configs.
-5. RAM-Footprint sortiert wie Modellgröße: Granite 5.7 GB → Qwen 6.0 GB → Mistral-Nemo 8.2 GB.
-   Mistral-Nemo ist der einzige, der auf 16 GB end-user RAM kritisch wird.
-6. Reranker hilft inkonsistent: bei k=2 hilft rr=5 messbar (sonst recall-collapse), bei k=3+
-   eher schädlich. Vermutlich Artefakt vom sauber-vorsortierten cosine-pool (Produktion hat
-   BM25+dense fusion, noisiger).
+1. Qwen3-8B wins all three configurations by small but consistent judge margins of 0.010–0.014 over Granite and 0.007–0.033 over Mistral-Nemo.
+2. The 50% larger Mistral-Nemo-12B trails incumbent Qwen3-8B, especially at k=2_rr5 where Mistral-Nemo drops to 0.889 vs Qwen 0.922.
+3. Granite is more robust, with three configurations within 0.005 (0.909 / 0.913 / 0.911).
+4. GPU TTFT spans only 606–693 ms across models and configurations.
+5. RAM follows size, from Granite 5.7 GB → Qwen 6.0 GB → Mistral-Nemo 8.2 GB. Only Mistral-Nemo risks memory pressure on 16 GB user machines.
+6. Reranking helps inconsistently. At k=2, rr=5 measurably helps (otherwise recall collapses). At k=3+ it tends to hurt, likely due to clean cosine ordering (production BM25+dense fusion is noisier).
 
-### A.6 Production Recommendations (wörtlich aus Report)
+### A.6 Production recommendations (translated from the report)
 
-| Setting                           | Aktuell                | Empfehlung                                | Begründung                                                                   |
-| --------------------------------- | ---------------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| `QAService.DEFAULT_TOP_K`         | 8 → 3                  | gelandet                                  | k=3 maxt Qualität auf allen 3 Modellen, kleinerer Prompt = schneller TTFT    |
-| Default LLM                       | auto-picks XL on 32 GB | bleibt Qwen3-8B (full)                    | XL bringt keine Qualitäts-Rendite, kostet 18 GB load + ~60 s production TTFT |
-| `recommendedProfile()`            | XL für ≥32 GB RAM      | full standardmäßig, XL nur opt-in         | sweep zeigt 8B genügt für Corpus-Größe                                       |
-| Rerank default                    | opt-in via UI          | bleibt opt-in (cpuOptimized schaltet aus) | Daten ambivalent; Produktion-Fusion-Pool noisiger                            |
-| Mistral-Nemo / Granite als bundle | —                      | nicht hinzufügen                          | beide unter Qwen3-8B, kein Nutzen wert ~5 GB extra download                  |
+| Setting                       | Current                | Recommendation                         | Reason                                                                    |
+| ----------------------------- | ---------------------- | -------------------------------------- | ------------------------------------------------------------------------- |
+| `QAService.DEFAULT_TOP_K`     | 8 → 3                  | Adopted                                | k=3 maximizes quality on all 3 models and smaller prompts shorten TTFT    |
+| Default LLM                   | Auto-picks XL on 32 GB | Keep Qwen3-8B (full)                   | XL adds no quality and costs 18 GB to load plus ~60 s production TTFT     |
+| `recommendedProfile()`        | XL for ≥32 GB RAM      | Default to full, XL opt-in only        | The sweep shows 8B suffices for this corpus size                          |
+| Rerank default                | Opt-in via UI          | Keep opt-in (cpuOptimized disables it) | Mixed evidence, noisier production fusion pool                            |
+| Bundle Mistral-Nemo / Granite | —                      | Omit both                              | Both trail Qwen3-8B and offer too little benefit for ~5 GB extra download |
 
-### A.7 Caveats / Limitationen (Abschnitt A)
+### A.7 Caveats and limitations (section A)
 
-- n=30 Fragen pro Config. Margins (~0.01–0.03) liegen knapp über statistischem Rauschen; vor
-  finalen Entscheidungen bei knappen Rangfolgen mit n=100 wiederholen.
-- Eval umgeht die Produktions-RAG-Pipeline. Skipped: BM25+dense fusion, multi-query expansion,
-  Heuristiken (title boost / short chunk penalty / recency), doc diversification, whole-doc
-  fallback, neighbour expansion, DB I/O, worker IPC. Misst isoliert embedder + reranker + LLM auf
-  vorgefertigten Chunks. Produktion-TTFT von ~60 s muss separat debugged werden (höchstwahrscheinlich
-  auto-pick XL + cold-load + multi-query).
-- Mehrheitlich-DE Dataset. Mistral-Nemos angeblich bessere DE-Stärke zeigt sich hier nicht —
-  evtl. weil Nemotron als Judge DE-Nuancen nicht trennscharf bewertet, oder Dataset zu klein.
-- Reranker nicht auf CPU getestet. Auf GPU rerank ~80–160 ms; auf CPU 1–2 s. CPU-only
-  end-user-Pfad sollte rerank=off lassen.
+- With n=30 questions/configuration, margins (~0.01–0.03) barely exceed statistical noise. Repeat close rankings at n=100 before final decisions.
+- Evaluation bypasses production RAG, skipping BM25+dense fusion, multi-query expansion, title boost, short-chunk penalty, recency, document diversification, whole-document fallback, neighbor expansion, database I/O and worker IPC. It isolates embedding, reranking and generation on prepared chunks. Production TTFT of ~60 s needs separate debugging (most likely automatic XL selection, cold load and multi-query).
+- The predominantly German dataset shows no claimed German advantage for Mistral-Nemo. Nemotron may miss nuances or the sample may be too small.
+- CPU reranking is untested. GPU reranking takes ~80–160 ms vs an estimated 1–2 s on CPU. Keep rerank=off for CPU-only users.
 
-### A.8 Source Runs (für Abschnitt A)
+### A.8 Source runs for section A
 
 - Qwen3-8B (Q4_K_M, 5.0 GB) → `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/`
 - Granite-3.3-8B (Q4_K_M, 4.9 GB) → `tests/evals/report/runs/2026-05-20T20-49-53_45bf322_dirty/`
@@ -132,44 +116,32 @@ Quelle: 3-model-comparison-2026-05-20.md.
 
 ---
 
-## B. Breiter 15-Modell-Answer-Sweep
+## B. Broad 15-model answer sweep
 
 Run-Dir: `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/`
 
-### B.1 Methodik / Konfiguration
+### B.1 Methods and configuration
 
-- Pack: `tests/evals/answer/model-pack.json` (Pack-Name `loklm-rag-eval-15`; Summary nennt Run-Tag
-  `loklm-rag-eval-10`). Quelle: model-pack.json + summary.md.
-- Modelle im Pack: 15, erfolgreich: 15, skipped: 15, failed: 0. Quelle: summary.md / summary.json.
-- Dataset: `tests/evals/data/datasets/xquad-de-300q-2026-05-24T17-05-53.json` (XQuAD-DE). Quelle: summary.md.
-- n = 25 Queries pro Modell (`numQueries: 25`). Quelle: summary.json.
-- Composite-Formel: `Composite = judge*2 + recall@5 − ttft_sec*0.5`. Höher = besser. Quelle: ranking.md.
-- Quantisierung: Q4_K_M, contextSize 8192 (ctx-cap, nicht native Grenze; Phi-4 ist real 16k), alle
-  language `de`. Quelle: model-pack.json.
-- Lauf-Metadaten (env.json): gestartet 2026-05-24T16:53:18Z; git `c7ef2e3`, branch
-  `feat/tier-infrastructure`, dirty; Hardware win32 10.0.26200, x64, i9-9900K, 16 CPUs, 31.9 GB RAM;
-  Node v22.15.1; `OLLAMA_HOST=0.0.0.0:11434`.
-  (Hinweis: Run-Dir-Name trägt SHA `961e6d4`, env.json trägt `c7ef2e3` — siehe Caveats.)
+- Pack `tests/evals/answer/model-pack.json` (pack name `loklm-rag-eval-15`, summary run tag `loklm-rag-eval-10`). See model-pack.json and summary.md.
+- Of 15 models the reports list 15 successful, 15 skipped and 0 failed. See summary.md / summary.json.
+- Dataset `tests/evals/data/datasets/xquad-de-300q-2026-05-24T17-05-53.json` (XQuAD-DE). See summary.md.
+- n = 25 queries/model (`numQueries: 25`). See summary.json.
+- Composite `Composite = judge*2 + recall@5 − ttft_sec*0.5`. Higher is better. See ranking.md.
+- Q4_K_M, contextSize 8192 (imposed cap, Phi-4 natively supports 16k), all language `de`. See model-pack.json.
+- Run metadata (env.json) records start 2026-05-24T16:53:18Z, git `c7ef2e3`, branch `feat/tier-infrastructure`, dirty, win32 10.0.26200, x64, i9-9900K, 16 CPUs, 31.9 GB RAM, Node v22.15.1 and `OLLAMA_HOST=0.0.0.0:11434`. The directory SHA `961e6d4` differs from `c7ef2e3` in env.json (see caveats).
 
-Subprocess-per-Model-Isolation (Quelle: Methodik-Kommentare oben in `tests/evals/answer/run-pack.ts`):
+Per-model subprocess isolation (opening methodology comments in `tests/evals/answer/run-pack.ts`)
 
-- Nicht der in-process Pack-Modus von sweep.ts, weil erste in-process Pack-Runs nach Modell 4–5 mit
-  ACCESS_VIOLATION (Windows `0xC0000005`) crashten. node-llama-cpp leakt offenbar State über
-  load/unload-Zyklen (CUDA-Context, listener-registry o. ä.).
-- Saubere Isolation per Kindprozess kostet 10× corpus-embed (~5 min/Modell auf CPU), ist aber
-  crash-resistent: ein Modell killt nicht den gesamten ~3h-Lauf.
-- Workflow: parent legt EINEN run-dir an + schreibt env.json/dataset.json; pro Modell wird ein
-  temp single-model-pack.json geschrieben und `tsx tests/evals/sweep.ts --configs answer
---llm-models <temp> --run-dir <shared> --skip-summary --judge ...` gespawnt; jeder Kindprozess
-  macht eigenen pass-1 + judge-pass und schreibt `configs/answer@<label>/result.json`. Resume-fähig:
-  Modell mit existierendem result.json wird übersprungen. Am Ende werden alle result.json zu
-  kombinierter summary.md + ranking.md eingesammelt.
+- Initial sweep.ts in-process pack runs crashed after model 4–5 with ACCESS_VIOLATION (Windows `0xC0000005`). Apparently node-llama-cpp leaks state across load/unload cycles (CUDA context, listener registry or similar).
+- Isolation costs 10× corpus embedding (~5 min/model on CPU) but prevents one model from crashing the entire ~3h run.
+- The parent creates one run directory and writes env.json/dataset.json. For each model it writes a temporary single-model-pack.json and spawns `tsx tests/evals/sweep.ts --configs answer
+--llm-models <temp> --run-dir <shared> --skip-summary --judge ...`. Each child runs pass 1 and judging independently and writes `configs/answer@<label>/result.json`. Resuming skips models with an existing result.json. Finally all result.json files feed a combined summary.md and ranking.md.
 
-### B.2 Modell-Liste (Pack-Reihenfolge = Lade-Reihenfolge)
+### B.2 Model list (pack order = load order)
 
-Quelle: model-pack.json. Alle Q4_K_M, contextSize 8192, language `de`.
+See model-pack.json. All use Q4_K_M, contextSize 8192 and language `de`.
 
-|   # | Label             | GGUF-Pfad (repo-relativ zu models/)       |
+|   # | Label             | GGUF path relative to models/             |
 | --: | ----------------- | ----------------------------------------- |
 |   1 | qwen3-4b-instruct | Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf   |
 |   2 | llama-3.2-3b      | Llama-3.2-3B-Instruct-Q4_K_M.gguf         |
@@ -187,12 +159,11 @@ Quelle: model-pack.json. Alle Q4_K_M, contextSize 8192, language `de`.
 |  14 | qwen3.5-9b        | Qwen3.5-9B-Q4_K_M.gguf                    |
 |  15 | qwen3.5-27b       | Qwen3.5-27B-Q4_K_M.gguf                   |
 
-### B.3 Ranking (composite, höher = besser)
+### B.3 Ranking (composite, higher is better)
 
-Quelle: ranking.md / summary.md (identische Tabelle). n=25 je Modell. recall@5 ist konstant 0.520
-über alle Modelle (retrieval-Pipeline ist modell-unabhängig).
+See ranking.md / summary.md (identical table). With n=25 per model, model-independent retrieval keeps recall@5 constant at 0.520.
 
-| Rang | Modell                   | Composite | judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |   n |
+| Rank | Model                    | Composite | judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |   n |
 | ---: | ------------------------ | --------: | ----: | -------: | ------------: | ----------------: | --: |
 |    1 | answer@qwen3.5-4b        |     1.798 | 0.869 |    0.520 |           922 |              3254 |  25 |
 |    2 | answer@qwen3-4b-instruct |     1.732 | 0.819 |    0.520 |           850 |              2698 |  25 |
@@ -210,14 +181,11 @@ Quelle: ranking.md / summary.md (identische Tabelle). n=25 je Modell. recall@5 i
 |   14 | answer@qwen3.5-27b       |     1.501 | 0.831 |    0.520 |          1361 |             11673 |  25 |
 |   15 | answer@llama-3.2-3b      |     1.243 | 0.579 |    0.520 |           868 |              1243 |  25 |
 
-### B.4 Judge-Subscores + Ressourcen (per Modell)
+### B.4 Judge subscores and resources by model
 
-Quelle: summary.json (`judgeAvg` + `resourcePeak`). composite wörtlich (volle Präzision).
-score = aggregierter Judge-Score; corr/ground/help = correctness/groundedness/helpfulness;
-parsedFraction war für alle Modelle 1.0. recall@1=0.28, recall@5=recall@10=0.52, MRR=0.388,
-nDCG@10=0.42166 — konstant über alle 15 Modelle.
+See summary.json (`judgeAvg` and `resourcePeak`). Composite values retain full precision. Score aggregates judge ratings, corr/ground/help indicate correctness/groundedness/helpfulness and parsedFraction was 1.0 throughout. All 15 models share recall@1=0.28, recall@5=recall@10=0.52, MRR=0.388 and nDCG@10=0.42166.
 
-| Modell            | judge score |  corr | ground |  help | RSS max (MiB) | RSS mean (MiB) | freeVRAM min (GB) | composite (full) |
+| Model             | judge score |  corr | ground |  help | RSS max (MiB) | RSS mean (MiB) | freeVRAM min (GB) | composite (full) |
 | ----------------- | ----------: | ----: | -----: | ----: | ------------: | -------------: | ----------------: | ---------------: |
 | qwen3.5-4b        |      0.8693 | 0.736 |  1.000 | 0.872 |          5387 |           4461 |             26.95 |         1.797627 |
 | qwen3-4b-instruct |      0.8187 | 0.676 |  0.960 | 0.820 |          4505 |           3906 |             26.98 |         1.732134 |
@@ -235,32 +203,21 @@ nDCG@10=0.42166 — konstant über alle 15 Modelle.
 | qwen3.5-27b       |      0.8307 | 0.700 |  0.952 | 0.840 |         15375 |          12431 |             14.21 |         1.500645 |
 | llama-3.2-3b      |      0.5787 | 0.472 |  0.688 | 0.576 |          4122 |           3471 |             27.60 |         1.243399 |
 
-### B.5 Kern-Befunde (Abschnitt B)
+### B.5 Key findings (section B)
 
-- Gewinner ist `qwen3.5-4b` (Composite 1.798, höchster judge 0.869), nicht das größte Modell.
-- Die Qwen3.5-Reihe dominiert die Spitze: 4b > 2b > 9b nach Composite, alle vor qwen3-8b.
-- Die zwei größten Modelle landen unten: qwen3.5-27b (Rang 14) hat zwar den 2.-besten judge (0.831),
-  wird aber durch TTFT p50 1361 ms und FullResp p50 11673 ms (höchste Latenz) und ~14 GB freeVRAM-min
-  in der Composite-Wertung nach unten gezogen. Mistral-Nemo-12B nur Rang 11 (judge 0.760).
-- llama-3.2-3b ist klares Schlusslicht (Composite 1.243, judge 0.579, groundedness 0.688 — einziges
-  Modell unter 0.84 groundedness).
-- Latenz-Streuung ist groß bei FullResp p50: 1243 ms (llama-3.2-3b) bis 11673 ms (qwen3.5-27b);
-  TTFT p50 enger: 829–1361 ms.
-- RSS-Peak korreliert mit Größe: 3629 MiB (qwen3.5-2b) bis 15375 MiB (qwen3.5-27b).
+- `qwen3.5-4b` wins (composite 1.798, highest judge 0.869), outperforming larger models.
+- The report describes Qwen3.5 as dominant, with 4b > 2b > 9b by composite and all ahead of qwen3-8b. The ranking table places 9b just behind qwen3-8b.
+- The report highlights two large models near the bottom. Despite the second-best judge score (0.831), qwen3.5-27b ranks 14th with TTFT p50 1361 ms, FullResp p50 11673 ms (highest latency) and ~14 GB minimum free VRAM. Mistral-Nemo-12B ranks only 11th (judge 0.760).
+- llama-3.2-3b finishes clearly last (composite 1.243, judge 0.579, groundedness 0.688, the only model below 0.84 groundedness).
+- FullResp p50 varies widely from 1243 ms (llama-3.2-3b) to 11673 ms (qwen3.5-27b). TTFT p50 spans 829–1361 ms.
+- Peak RSS correlates with size, from 3629 MiB (qwen3.5-2b) to 15375 MiB (qwen3.5-27b).
 
-### B.6 Caveats / Limitationen (Abschnitt B)
+### B.6 Caveats and limitations (section B)
 
-- Konsistent mit Abschnitt A: kleines Modell schlägt großes in der Composite-Wertung; Composite ist
-  latenz-gewichtet, weshalb 27B trotz hohem judge unten landet — ein rein qualitäts-orientiertes
-  Ranking sähe anders aus (27b hätte dann judge-Rang 2).
-- recall@5 / recall@1 / MRR / nDCG@10 sind über alle 15 Modelle identisch (retrieval ist
-  modell-unabhängig in diesem Sweep) — diese Metriken trennen die Modelle nicht; nur judge + Latenz tun es.
-- n=25 Queries pro Modell — kleine Stichprobe; Composite-Abstände im Mittelfeld (Rang 6–13, ~1.54–1.63)
-  liegen eng beieinander.
-- SHA-Diskrepanz: Run-Dir-Name `...961e6d4_dirty`, aber env.json meldet git shortSha `c7ef2e3`
-  (branch `feat/tier-infrastructure`, dirty). Quelle der Diskrepanz nicht aufgelöst.
-- Pack-Name-Diskrepanz: model-pack.json heißt `loklm-rag-eval-15`, summary.md nennt `loklm-rag-eval-10`.
-- contextSize 8192 ist ctx-cap, nicht native Grenze (Phi-4 ist real 16k) — Modelle mit größerer
-  nativer Kapazität wurden in diesem Sweep gleich beschnitten.
-- Per-question.jsonl wurde absichtlich NICHT gelesen (zu groß); alle Per-Modell-Aggregate stammen aus
-  summary.json/result.json-Ebene.
+- As in section A, a small model beats a larger one by composite. Latency weighting puts 27B near the bottom despite a high judge score (rank 2 on quality alone).
+- Model-independent retrieval yields identical recall@5 / recall@1 / MRR / nDCG@10 for all 15 models. Only judge score and latency distinguish them.
+- n=25 queries/model is small. Midfield composite scores cluster tightly (ranks 6–13, ~1.54–1.63).
+- The directory name `...961e6d4_dirty` differs from git shortSha `c7ef2e3` in env.json (branch `feat/tier-infrastructure`, dirty). The cause remains unresolved.
+- Pack names differ between model-pack.json (`loklm-rag-eval-15`) and summary.md (`loklm-rag-eval-10`).
+- The contextSize cap of 8192 uniformly truncates larger native capacities (Phi-4 supports 16k).
+- We deliberately skipped per-question.jsonl due to size. All per-model aggregates come from summary.json/result.json.

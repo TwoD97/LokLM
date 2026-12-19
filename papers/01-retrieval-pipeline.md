@@ -1,165 +1,82 @@
-# Evaluierung der Retrieval-Pipeline: Embedder, Reranker und Top-K
+# Evaluating the retrieval pipeline — embedder, reranker and top-k
 
-**Kurzfassung.** Dieses paper evaluiert die retrieval-qualität der LokLM-pipeline aus
-embedder `bge-m3` und cross-encoder-reranker `bge-reranker-v2-m3` über zwei achsen:
-`topK` (an den LLM gereichte chunks) und `rerank-pool` (vor dem rerank gezogene
-kandidaten). Auf dem kleinen , sauber vor-sortierten `agent-batch`-pool (52 chunks)
-zeigt ein grid-sweep , dass `k=3` die qualität maximiert und ein cross-encoder-rerank
-dort nur inkonsistent hilft — der judge-gewinner ist rerank-off (`grid_k3_rr0` ,
-composite 2.243). Eine skalierte cross-dataset-validierung auf dem
-`wikipedia-survival`-haystack (2939 chunks , 1255 fragen) kehrt diesen befund um: der
-reranker hebt recall@1 von 0.552 auf 0.844 (+0.292) und MRR von 0.623 auf 0.867 , wobei
-recall@5 = recall@10 = 0.894 das ceiling des dense-top-50-pools markiert. Wir
-analysieren diesen recall-ceiling-effekt , den reranker-nutzen als funktion der
-pool-noisigkeit und die GPU-vs-CPU-timing-caveats (GPU-rerank ~80–160 ms vs. CPU
-1–2 s ; CPU-korpus-embed > 70 min). Alle zahlen stammen ausschließlich aus committeten
-run-reports bzw. den evidence-dateien ; offene messungen sind als „TODO: Lauf nötig"
-markiert.
+**Abstract.** We evaluate retrieval quality in LokLM with the `bge-m3` embedder and `bge-reranker-v2-m3` cross-encoder along two axes, `topK` (chunks passed to the LLM) and `rerank-pool` (candidates retrieved before reranking). In a grid sweep on the small, well-ordered `agent-batch` pool (52 chunks), `k=3` maximizes quality and reranking helps inconsistently. The winner with the judge has reranking off (`grid_k3_rr0`, composite 2.243). Cross-dataset validation at scale on `wikipedia-survival` (2939 chunks, 1255 questions) reverses this finding. Reranking raises recall@1 from 0.552 to 0.844 (+0.292) and MRR from 0.623 to 0.867. Here recall@5 = recall@10 = 0.894 marks the ceiling of the dense top-50 pool. We analyze this ceiling, how pool noise affects the value of reranking, and timing caveats (GPU reranking ~80–160 ms vs. CPU 1–2 s, CPU corpus embedding > 70 min). All figures come from committed run reports or evidence files. “TODO: run needed” marks outstanding measurements.
 
 ---
 
-## 1 Einleitung / Motivation
+## 1 Introduction and motivation
 
-LokLM ist eine lokal laufende RAG-anwendung ; die retrieval-stufe entscheidet , ob der
-under-test-LLM überhaupt den richtigen text-ausschnitt sieht. Diese stufe besteht aus
-einem dense embedder (`bge-m3` , prod-default auf CPU) und einem optionalen
-cross-encoder-reranker (`bge-reranker-v2-m3` , prod-default opt-in). Zwei
-freiheitsgrade bestimmen qualität und latenz unmittelbar: `topK` (wie viele chunks in
-den prompt wandern) und der `rerank-pool` (wie tief der reranker den dense-kandidatensatz
-re-ordnet). Die leitfrage lautet: **hilft cross-encoder-rerank auf einem sauberen
-cosine-pool , und welcher `topK` maximiert qualität bei niedrigster TTFT?**
+LokLM runs RAG locally. Retrieval determines whether the LLM under test sees the right passage at all. It uses a dense embedder (`bge-m3`, CPU by default in production) and an optional cross-encoder (`bge-reranker-v2-m3`, opt-in in production). Two parameters directly affect quality and latency, `topK` (prompt chunk count) and `rerank-pool` (how far down the dense candidate list the reranker reorders results). **Does cross-encoder reranking help on a clean pool ranked by cosine similarity, and which `topK` maximizes quality at the lowest TTFT?**
 
-Diese frage hat eine produktrelevanz: rerank kostet latenz (auf CPU 1–2 s) und sollte
-nur dann default-on sein , wenn der qualitätsgewinn ihn rechtfertigt. Zugleich war zu
-prüfen , ob ein befund vom kleinen 52-chunk-pool auf einen realistischen haystack mit
-tausenden distractor-chunks generalisiert — daher die skalierte cross-dataset-validierung
-auf `wikipedia-survival` (2939 chunks). Evals sind in LokLM eine **eigene säule neben
-der test-pyramide** (`unit/`, `integration/`, `tx/`, `e2e/`): sie testen nicht
-korrektheit (pass/fail) , sondern die **qualität einer probabilistischen pipeline** und
-liefern vergleichbare zahlen (recall@k , MRR , nDCG) statt binärer assertions. Eine eval
-„schlägt nicht fehl" — sie schneidet besser oder schlechter ab.
+Reranking adds latency (1–2 s on CPU), so enabling it by default requires a corresponding quality gain. To test whether findings from 52 chunks generalize to realistic collections with thousands of distractors, we validated on `wikipedia-survival` (2939 chunks). LokLM treats evaluations as **separate from the test pyramid** (`unit/`, `integration/`, `tx/`, `e2e/`). Tests check correctness with pass/fail assertions. Evaluations compare **probabilistic pipeline quality** using recall@k, MRR and nDCG. An evaluation can score better or worse without “failing.”
 
-## 2 Aufbau & Methodik
+## 2 Setup and methods
 
-### 2.1 Hardware (Dev-/Mess-Box)
+### 2.1 Hardware (development and measurement machine)
 
-Alle läufe liefen auf derselben mess-box: **Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz ×
-16 , 31.9 GB RAM** , dazu eine **RTX 5090 (32 GB VRAM)**. OS `win32` , release
-`10.0.26200` , arch `x64` , node `v22.15.1`. Die hardware-info wird von `runDir.ts`
-(`hardwareInfo()`) automatisch in `env.json` erfasst ; VRAM/GPU-backend reicht der
-caller nach.
+All runs used the same **Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz × 16, 31.9 GB RAM** and **RTX 5090 (32 GB VRAM)**. OS `win32`, release `10.0.26200`, architecture `x64`, Node `v22.15.1`. In `runDir.ts`, `hardwareInfo()` automatically records hardware in `env.json`. The caller supplies VRAM and GPU backend details.
 
-**Placement-konvention** (spiegelt den prod-default): **embedder auf CPU** ,
-reranker/LLM auf GPU. GPU-läufe sind explizit ein **korrektheits-/qualitäts-check ,
-NICHT der produktions-CPU-timing-benchmark** — faithful-CPU-timings sind separate
-`evals:sweep --no-llm`-läufe. Diese trennung ist für die timing-aussagen in abschnitt 5
-zentral.
+**Placement convention** (mirroring production defaults) puts the **embedder on CPU** and the reranker and LLM on GPU. GPU runs **check correctness and quality**. Representative production CPU timings require separate `evals:sweep --no-llm` runs. This distinction matters for section 5.
 
-### 2.2 Harness und Provenienz
+### 2.2 Harness and provenance
 
-Jeder sweep-run schreibt einen unveränderlichen run-dir
-`report/runs/<stamp>_<git-sha>[_dirty]/` mit `env.json` (CPU/RAM/OS/git/node) ,
-`dataset.json` (path + sha256-hash) , `summary.md`/`.json` (vergleichstabelle aller
-configs) , `ranking.md` (nach composite sortiert) und pro config einem unterordner mit
-`result.json` , `per-question.jsonl` und `resource-samples.jsonl`. **Folders werden nie
-überschrieben** ; git-sha + `_dirty`-flag im namen verhindern , dass ein dirty-run
-heimlich als clean-baseline gilt. `dataset.json` trägt einen sha256-prefix (erste 16
-hex) , damit reports über zeit komparabel bleiben.
+Each sweep writes an immutable `report/runs/<stamp>_<git-sha>[_dirty]/` containing `env.json` (CPU/RAM/OS/git/node), `dataset.json` (path and SHA-256 hash), `summary.md`/`.json` (configuration comparison), `ranking.md` (sorted by composite) and a directory per configuration with `result.json`, `per-question.jsonl` and `resource-samples.jsonl`. **Directories are never overwritten**. The Git SHA and `_dirty` flag prevent mistaking a dirty run for a clean baseline. The SHA-256 prefix in `dataset.json` (first 16 hex digits) supports comparison over time.
 
-Der chunker ist in allen produktiv genutzten configs der kanonische default
-`fixed-512-64` (512-zeichen-fenster , 64 overlap ; `step = size − overlap`). `size`
-ist dabei **zeichen , nicht tokens** — beim übersetzen in token-aussagen zu beachten.
+All production configurations use the canonical `fixed-512-64` chunker (512-character windows, overlap 64, `step = size − overlap`). When estimating tokens, remember that `size` counts **characters**.
 
-### 2.3 Metrik-Definitionen
+### 2.3 Metric definitions
 
-Wörtlich aus `tests/evals/metrics.ts` , single-relevant (jede query hat genau einen
-ground-truth `chunkId`):
+From `tests/evals/metrics.ts`, for one relevant result per query (exactly one ground-truth `chunkId`).
 
-| Metrik       | Definition (`metrics.ts`)                                                             | Formel im Code                                                                    |
-| ------------ | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| **recall@k** | anteil der queries , bei denen die richtige antwort in den ersten k ergebnissen liegt | `hits / results.length` , hit wenn `chunkIds.slice(0,k).includes(expected)`       |
-| **MRR**      | mean reciprocal rank , 1/rank über alle queries gemittelt                             | `Σ (1/rank) / N` , `rank = indexOf(expected)+1`                                   |
-| **nDCG@k**   | normalized discounted cumulative gain auf k                                           | `Σ (1/log2(rank+1)) / N` ; single-relevant ist ideal-DCG konstant `1/log2(2) = 1` |
+| Metric       | Definition (`metrics.ts`)                                             | Formula in code                                                                            |
+| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **recall@k** | Fraction of queries with the correct answer among the first k results | `hits / results.length`, hit if `chunkIds.slice(0,k).includes(expected)`                   |
+| **MRR**      | Mean reciprocal rank, averaging 1/rank over all queries               | `Σ (1/rank) / N`, `rank = indexOf(expected)+1`                                             |
+| **nDCG@k**   | Normalized discounted cumulative gain at k                            | `Σ (1/log2(rank+1)) / N`, ideal DCG for a single relevant result is always `1/log2(2) = 1` |
 
-Für broad/summary-fragen existiert zusätzlich `recall_req@k` (multi-relevant , mittlerer
-anteil der required-chunks in top-k) ; es reduziert sich exakt auf recall@k wenn
-`|required|=1`. Beide hier verwendeten datensätze sind single-relevant
-(`requiredChunkIds=[chunkId]`) , daher ist diese metrik hier deckungsgleich mit recall@k.
+Broad and summary questions also use `recall_req@k` (multiple relevant results, mean fraction of required chunks in the top k). It reduces exactly to recall@k when `|required|=1`. Both datasets evaluated here have one relevant result (`requiredChunkIds=[chunkId]`), so the metrics coincide.
 
-### 2.4 Composite-Score und Judge
+### 2.4 Composite score and judge
 
-Für die LLM-läufe (Lauf B) sortiert ein **composite-score** die configs:
+For the LLM runs (run B), a **composite score** ranks configurations.
 
 ```
 composite = 2 × judge.score + 1 × recall@5 − 0.5 × (TTFT_p50_ms / 1000)
 ```
 
-Gewichte (opinionated): judge ×2 (qualität ist hauptsache) , recall@5 ×1 (fallback wenn
-judge fehlt) , TTFT-penalty ×0.5 linear in sekunden (maximal −1 bei 2 s TTFT). Höher =
-besser , NaN-safe. Der **judge** ist **Nemotron 3 Nano 30B-A3B** (XL-profil , lokal ,
-~18 GB VRAM , deterministisch fest gepinnt , nur im 2. pass geladen). Er bewertet drei
-dimensionen (correctness , groundedness , helpfulness , skala 0–10 → normalisiert
-0..1) ; `score = (c + g + h) / 3`. Der under-test-LLM ist bewusst vom judge getrennt
-(pin auf `'full'` = Qwen3-8B) , sonst self-bias.
+The chosen weights prioritize quality (judge ×2), use recall@5 ×1 as fallback when the judge is absent and penalize TTFT linearly in seconds (×0.5, maximum penalty of −1 at 2 s TTFT). Higher is better, with NaN handling. The **judge** is **Nemotron 3 Nano 30B-A3B** (local XL profile, ~18 GB VRAM, deterministically pinned, loaded only on pass 2). It scores correctness, groundedness and helpfulness on 0–10 scales normalized to 0..1, with `score = (c + g + h) / 3`. Pinning the LLM under test separately (`'full'` = Qwen3-8B) avoids self-bias.
 
-Für den reinen retrieval-lauf (Lauf A , `llmEnabled` aus) ist die judge-spalte leer
-(`-`) , der composite reduziert sich faktisch auf `recall@5 − ttft_sec × 0.5`. **Die
-composite-werte der beiden läufe sind daher NICHT direkt vergleichbar** (A: ~0.19–0.51
-ohne judge-term ; B: ~2.0–2.24 mit `2·judge`).
+In retrieval-only run A (`llmEnabled` off), the judge column is empty (`-`) and the composite effectively becomes `recall@5 − ttft_sec × 0.5`. **Composite scores cannot be compared directly across runs** (A ~0.19–0.51 without a judge term, B ~2.0–2.24 with `2·judge`).
 
-### 2.5 Pipeline-Configs und Namensschema
+### 2.5 Pipeline configurations and naming
 
-Die grid-configs heißen `grid_k<topK>_rr<pool>` — `k` = an den LLM gereichte chunks ,
-`rr` = rerank-pool-tiefe (`rr0` = rerank aus). Configs unterscheiden sich nur in diesen
-zwei achsen ; embedder (`bge-m3`) und reranker (`bge-reranker-v2-m3`) sind fix. Der
-under-test-LLM in Lauf B ist Qwen3-8B Instruct (GPU/CUDA , Q4_K_M , ~5 GB VRAM). Das
-LLM ist auf `'full'` gepinnt , nie `'auto'` , damit `resolveLlmPath` nicht das
-XL-judge-modell als under-test mountet.
+In `grid_k<topK>_rr<pool>`, `k` counts chunks passed to the LLM and `rr` gives reranking depth (`rr0` disables reranking). Only these vary. The embedder (`bge-m3`) and reranker (`bge-reranker-v2-m3`) are fixed. Run B tests Qwen3-8B Instruct (GPU/CUDA, Q4_K_M, ~5 GB VRAM). Pinning to `'full'` and avoiding `'auto'` prevents `resolveLlmPath` from loading the XL judge as the model under test.
 
-TTFT setzt sich aus sechs phasen zusammen (`ttftMs = sum(queryEmbed, retrieve, rerank,
-promptAssemble, prefill, firstDecode)`). Relevant für rerank-kosten ist die
-`rerank`-phase (cross-encoder ; 0 wenn `topKToRerank=0`).
+TTFT comprises six phases (`ttftMs = sum(queryEmbed, retrieve, rerank, promptAssemble, prefill, firstDecode)`). The `rerank` phase captures cross-encoder cost (0 when `topKToRerank=0`).
 
-## 3 Datensatz
+## 3 Datasets
 
-Drei datensätze sind beteiligt ; alle tragen denselben chunker `fixed-512-64`.
+All three datasets use `fixed-512-64`.
 
-| Dataset (Datei)                                        | Fragen | Chunks | Generator                                     | Lizenz / Quelle                                                                                                   |
-| ------------------------------------------------------ | -----: | -----: | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `agent-batch-claude-opus-4-7-2026-05-17T20-43-09.json` |    260 |     52 | `agent-batch:claude-opus-4-7`                 | quell-batch des grid-sweeps ; sha256 `43207410dc46debe` , `generatedAt 2026-05-17T20:43:09.742Z` , `library null` |
-| `focused-260q-2026-05-24T16-59-04.json`                |    260 |     52 | `salvage-focused:agent-batch:claude-opus-4-7` | salvage des agent-batch ; alle 260 `intent=focused` , `requiredChunkIds=[chunkId]` , single-relevant              |
-| `wikipedia-survival-1255q-2026-06-13T11-42-44.json`    |   1255 |   2939 | `wikipedia-survival:agent-verified`           | **CC BY-SA 4.0** ; EN-Wikipedia `prop=extracts` , fetched 2026-06-13                                              |
+| Dataset (file)                                         | Questions | Chunks | Generator                                     | License / source                                                                                               |
+| ------------------------------------------------------ | --------: | -----: | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `agent-batch-claude-opus-4-7-2026-05-17T20-43-09.json` |       260 |     52 | `agent-batch:claude-opus-4-7`                 | source batch for grid sweep, sha256 `43207410dc46debe`, `generatedAt 2026-05-17T20:43:09.742Z`, `library null` |
+| `focused-260q-2026-05-24T16-59-04.json`                |       260 |     52 | `salvage-focused:agent-batch:claude-opus-4-7` | recovered from agent-batch, all 260 `intent=focused`, `requiredChunkIds=[chunkId]`, single-relevant            |
+| `wikipedia-survival-1255q-2026-06-13T11-42-44.json`    |      1255 |   2939 | `wikipedia-survival:agent-verified`           | **CC BY-SA 4.0**, English Wikipedia `prop=extracts`, fetched 2026-06-13                                        |
 
-**Grid-sweep-datensatz.** Beide grid-läufe (A und B) teilen den `agent-batch`-datensatz
-(260 fragen , 52 chunks). Pro config wurden nur stichproben gewertet: **n=10** in Lauf A
-, **n=30** in Lauf B — nicht alle 260 fragen.
+**Grid sweep.** Runs A and B share `agent-batch` (260 questions, 52 chunks). Each configuration used a sample of the 260 questions, **n=10** for A and **n=30** for B.
 
-**Wikipedia-survival-haystack.** EN-Wikipedia-plaintext über `prop=extracts` (kein OCR ,
-kein PDF/HTML-parsing) , 50 artikel in 5 survival/referenz-themen (je 10 artikel:
-`first-aid` , `water-food` , `disease-sanitation` , `wilderness-navigation` ,
-`rebuild-tech`). End-sektionen (References/External links/…) abgeschnitten , whitespace
-normalisiert , dann `fixed-512-64`-chunking → **2939 chunks**. Davon **869 referenziert**
-(tragen eine frage) + **2070 distractors** (bleiben im haystack). Die fragen sind
-agent-generiert (Opus) + adversarial verifiziert durch einen unabhängigen verifier-agent:
-**1322 kandidaten generiert → 1255 behalten** (~5 % verworfen) , über 112
-verifier-/generator-agenten. Pro-thema (behalten): first-aid 192 , water-food 258 ,
-disease-sanitation 267 , wilderness-navigation 251 , rebuild-tech 287. Assemble-validierung:
-0 bad lines , 0 unknown-id , 0 dupes , 0 dangling required-refs.
+**Wikipedia survival haystack.** English Wikipedia plain text via `prop=extracts` (no OCR or PDF/HTML parsing) covers 50 articles in 5 survival/reference topics (10 each for `first-aid`, `water-food`, `disease-sanitation`, `wilderness-navigation`, `rebuild-tech`). Removing trailing sections (References/External links/…), normalizing whitespace and applying `fixed-512-64` yielded **2939 chunks**, including **869 referenced** by questions and **2070 distractors** retained in the haystack. Opus agents generated questions and independent verifier agents checked them adversarially. Across 112 generators and verifiers, **1322 candidates yielded 1255 retained questions** (~5% rejected). Counts by topic were first-aid 192, water-food 258, disease-sanitation 267, wilderness-navigation 251 and rebuild-tech 287. Assembly validation found 0 bad lines, 0 unknown IDs, 0 duplicates and 0 dangling required references.
 
-Reproduzierbarkeits-konvention: datensätze werden **einmal generiert und committed** ,
-nur regeneriert wenn sample-docs oder generator-prompts sich ändern.
+For reproducibility, datasets are **generated once and committed**. Regenerate only when sample documents or generator prompts change.
 
-## 4 Ergebnisse
+## 4 Results
 
-> Alle zahlen wörtlich aus committeten run-reports bzw. den evidence-dateien.
-> `per-question.jsonl` wurde nicht gelesen (zu groß) — nur summary/ranking/result.
+> All figures come directly from committed run reports or evidence files. We read only summary/ranking/result because `per-question.jsonl` was too large.
 
-### 4.1 Lauf A — reines Retrieval (kein LLM/Judge) , n=10
+### 4.1 Run A — retrieval only (no LLM or judge), n=10
 
-Breiterer pool-fächer (rr0/10/20/40) und höhere k (k3/5/8). `judge` = `-`. Composite
-ohne judge = `recall@5 − ttft_sec × 0.5`.
-Quelle: `report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md` + `summary.json` +
-`ranking.md` (git `9498853` , dirty , branch `feat/settings-ollama-connector`).
+Wider pool range (rr0/10/20/40), higher k (k3/5/8). `judge` = `-`. Composite without judge = `recall@5 − ttft_sec × 0.5`. Sources include `report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md`, `summary.json` and `ranking.md` (git `9498853`, dirty, branch `feat/settings-ollama-connector`).
 
 | Config       |   n | r@1 |   r@5 |  r@10 |    MRR | nDCG@10 | TTFT p50 (ms) | rerank (ms) | composite |
 | ------------ | --: | --: | ----: | ----: | -----: | ------: | ------------: | ----------: | --------: |
@@ -174,19 +91,11 @@ Quelle: `report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md` + `summary.js
 | grid_k8_rr20 |  10 | 0.6 | 0.900 | 0.900 | 0.7250 |  0.7693 |          1033 |       312.9 |     0.384 |
 | grid_k3_rr40 |  10 | 0.6 | 0.800 | 0.800 | 0.7000 |  0.7262 |          1216 |       628.1 |     0.192 |
 
-Befund: rerank hebt recall/MRR moderat — bei rr10 steigen r@5/r@10 von 0.800 auf 0.900 ,
-MRR von 0.633 auf 0.800 , nDCG@10 von 0.6762 auf 0.8262. Aber rr20/rr40 verschlechtern
-wieder (MRR fällt auf 0.700–0.725 ; rr40 r@5 zurück auf 0.800). **Das optimum liegt bei
-rr10 , nicht am tiefsten pool.** Composite-sieger ist `grid_k5_rr10` (0.505) , knapp vor
-`grid_k3_rr10` (0.504). Die TTFT-rerank-phase wächst monoton mit pool-tiefe: bei k=3
-0.0 → 211.9 → 330.4 → 628.1 ms (rr0 → rr10 → rr20 → rr40).
+Reranking moderately improves recall and MRR. At rr10, r@5/r@10 rise from 0.800 to 0.900, MRR from 0.633 to 0.800 and nDCG@10 from 0.6762 to 0.8262. At rr20/rr40, MRR falls to 0.700–0.725 and rr40 returns r@5 to 0.800. **The optimum is rr10.** Composite winner `grid_k5_rr10` (0.505) narrowly beats `grid_k3_rr10` (0.504). Reranking time within TTFT increases monotonically with depth at k=3, from 0.0 → 211.9 → 330.4 → 628.1 ms (rr0 → rr10 → rr20 → rr40).
 
-### 4.2 Lauf B — Retrieval + LLM (Qwen3-8B) + Judge , n=30
+### 4.2 Run B — retrieval + LLM (Qwen3-8B) + judge, n=30
 
-Engerer pool-fächer (rr0/3/5/10) , niedrigere k (k2/3/5). Dies ist der
-Qwen3-8B-quell-lauf der 3-modell-vergleichstabelle.
-Quelle: `report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md` + `summary.json` +
-`ranking.md` (git `45bf322` , dirty). Composite = 2·judge + recall@5 − 0.5·TTFT_sec.
+Narrower pool range (rr0/3/5/10), lower k (k2/3/5). This run supplies the Qwen3-8B results for the three-model comparison. Sources include `report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md`, `summary.json` and `ranking.md` (git `45bf322`, dirty). Composite = 2·judge + recall@5 − 0.5·TTFT_sec.
 
 | Config       |   n |    r@1 |   r@5 |  r@10 |   MRR | nDCG@10 |  judge |  corr | ground |  help | TTFT p50 (ms) | rerank (ms) | composite |
 | ------------ | --: | -----: | ----: | ----: | ----: | ------: | -----: | ----: | -----: | ----: | ------------: | ----------: | --------: |
@@ -203,44 +112,29 @@ Quelle: `report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md` + `summary.js
 | grid_k3_rr5  |  30 |    0.7 | 0.700 | 0.700 | 0.700 |  0.7000 | 0.8600 | 0.887 |  0.900 | 0.793 |           679 |        81.5 |     2.081 |
 | grid_k2_rr0  |  30 |    0.5 | 0.633 | 0.633 | 0.567 |  0.5841 | 0.8311 | 0.860 |  0.867 | 0.767 |           581 |         0.0 |     2.005 |
 
-Befund: die top-2 plätze sind **rerank-off** (`grid_k3_rr0` 2.243 , `grid_k5_rr0` 2.227 ,
-beide judge 0.923). Erst platz 3 ist eine rerank-config (`grid_k2_rr5` 2.221 , judge
-0.922). Der judge-effekt von rerank ist **achsen-abhängig**: bei k=2 hebt rr5 den judge
-von 0.831 (rr0) auf 0.922 (sonst recall-collapse — `grid_k2_rr0` ist mit composite 2.005
-/ r@5 0.633 schlusslicht) ; bei k=3 senkt rr5 ihn von 0.923 auf 0.860 ; bei k=5 von
-0.923 auf 0.912. Beachte: das reine recall@1 ist bei den rerank-configs höher (0.7 vs.
-0.5 bei `grid_k3_rr0`) , aber die judge-bewertete antwort-qualität folgt dem nicht.
+Both leaders have **reranking off** (`grid_k3_rr0` 2.243, `grid_k5_rr0` 2.227, both judge 0.923). The first reranked configuration ranks third (`grid_k2_rr5` 2.221, judge 0.922). The effect on judge scores **depends on k**. At k=2, rr5 raises the score from 0.831 (rr0) to 0.922, averting a recall collapse (`grid_k2_rr0` ranks last at composite 2.005 / r@5 0.633). At k=3, rr5 lowers it from 0.923 to 0.860 and at k=5 from 0.923 to 0.912. Higher recall@1 with reranking (0.7 vs. 0.5 for `grid_k3_rr0`) does not translate into better judged answer quality.
 
-### 4.3 Per-Phase-Latenz und Cross-Model-Kontext (Lauf B)
+### 4.3 Latency by phase across models (run B)
 
-Der 3-modell-vergleich zitiert dieselben Lauf-B-zahlen plus die per-phase-latenz quer
-über drei modelle. Hier nur die retrieval/rerank/latenz-relevanten teile.
-Quelle: `report/3-model-comparison-2026-05-20.md` (Per-Phase Latency , Composite
-Ranking).
+The three-model comparison uses the same run B figures and adds latency by phase across three models. We extract only retrieval, reranking and latency data from `report/3-model-comparison-2026-05-20.md` (Per-Phase Latency, Composite Ranking).
 
-| Modell       | Config      | qEmb (CPU , ms) | retrieve (ms) | rerank (GPU , ms) | prefill (GPU , ms) | fullResp p50 (ms) |
-| ------------ | ----------- | --------------: | ------------: | ----------------: | -----------------: | ----------------: |
-| Qwen3-8B     | grid_k3_rr0 |             503 |           0.3 |                 0 |                190 |               809 |
-| Qwen3-8B     | grid_k5_rr0 |             514 |           0.3 |                 0 |                138 |               920 |
-| Qwen3-8B     | grid_k2_rr5 |             513 |           0.3 |                79 |                 54 |               786 |
-| Granite      | grid_k3_rr0 |             505 |           0.3 |                 0 |                123 |               800 |
-| Granite      | grid_k2_rr5 |             511 |           0.3 |                84 |                 61 |               691 |
-| Mistral-Nemo | grid_k3_rr0 |             518 |           0.4 |                 0 |                112 |               613 |
-| Mistral-Nemo | grid_k2_rr5 |             523 |           0.3 |                84 |                 64 |               578 |
+| Model        | Config      | qEmb (CPU, ms) | retrieve (ms) | rerank (GPU, ms) | prefill (GPU, ms) | fullResp p50 (ms) |
+| ------------ | ----------- | -------------: | ------------: | ---------------: | ----------------: | ----------------: |
+| Qwen3-8B     | grid_k3_rr0 |            503 |           0.3 |                0 |               190 |               809 |
+| Qwen3-8B     | grid_k5_rr0 |            514 |           0.3 |                0 |               138 |               920 |
+| Qwen3-8B     | grid_k2_rr5 |            513 |           0.3 |               79 |                54 |               786 |
+| Granite      | grid_k3_rr0 |            505 |           0.3 |                0 |               123 |               800 |
+| Granite      | grid_k2_rr5 |            511 |           0.3 |               84 |                61 |               691 |
+| Mistral-Nemo | grid_k3_rr0 |            518 |           0.4 |                0 |               112 |               613 |
+| Mistral-Nemo | grid_k2_rr5 |            523 |           0.3 |               84 |                64 |               578 |
 
-Der `qEmb`-anteil (CPU-embedder) dominiert die TTFT-vorderkante (~500 ms) ; `retrieve`
-(BM25+dense+sort) ist <0.5 ms ; `rerank` auf GPU kostet ~79–84 ms im k2_rr5-fall. Die
-GPU-TTFT-spannen sind über alle drei modelle klein (606–693 ms ; siehe
-3-modell-vergleich).
+CPU embedding (`qEmb`) dominates early TTFT (~500 ms). `retrieve` (BM25+dense+sort) takes <0.5 ms and GPU `rerank` costs ~79–84 ms for k2_rr5. GPU TTFT spans a narrow range across all three models (606–693 ms, see three-model comparison).
 
-### 4.4 Tabelle C — Wikipedia-Survival Retrieval (n=1255 , voller 2939-Chunk-Haystack)
+### 4.4 Table C — Wikipedia survival retrieval (n=1255, full 2939-chunk haystack)
 
-Voller lauf: alle 1255 fragen über den vollen 2939-chunk-haystack. **GPU placement** ,
-embedder `bge-m3` (Q4_K_M) , reranker `bge-reranker-v2-m3` (Q4_K_M , **pool=50
-dense-kandidaten**) , single-relevant.
-Quelle: `papers/_evidence/wikipedia-survival.md` (Retrieval-Ergebnisse).
+The full run covers all 1255 questions and 2939 chunks with **GPU placement**, `bge-m3` (Q4_K_M) and `bge-reranker-v2-m3` (Q4_K_M, **pool=50 dense candidates**), one relevant result each. See `papers/_evidence/wikipedia-survival.md` (retrieval results).
 
-| Metrik    | dense (bge-m3 , kein rerank) | dense + rerank (bge-reranker-v2-m3) |
+| Metric    | dense (bge-m3, no reranking) | dense + rerank (bge-reranker-v2-m3) |
 | --------- | ---------------------------: | ----------------------------------: |
 | recall@1  |                        0.552 |                           **0.844** |
 | recall@5  |                        0.714 |                           **0.894** |
@@ -248,113 +142,45 @@ Quelle: `papers/_evidence/wikipedia-survival.md` (Retrieval-Ergebnisse).
 | MRR       |                        0.623 |                           **0.867** |
 | nDCG@10   |                        0.656 |                           **0.874** |
 
-Validierungs-stichprobe vorab (250 stride-gesampelte fragen , dense , kein rerank):
-recall@1 0.544 , recall@5 0.688 , recall@10 0.744 , MRR 0.615 , nDCG@10 0.646 —
-konsistent mit dem vollen lauf.
+Preliminary validation (250 stride-sampled questions, dense only, no reranking) agreed with the full run at recall@1 0.544, recall@5 0.688, recall@10 0.744, MRR 0.615 and nDCG@10 0.646.
 
-**Timing (GPU).** Embedder warm 3.6 s ; korpus-embed (2939 chunks) **48.7 s** ;
-query+rerank-loop (1255 fragen) **1052 s (~17.5 min , seriell)** — 1255 query-embeds +
-1255 rerank-calls. `EmbedderBridge.embedBatch` embeddet seriell (keine batch-API in
-node-llama-cpp). Zum vergleich: CPU `bge-m3` ≈ 1.5 s/chunk → 2939 chunks > 70 min , unter
-dauerlast thermisch gedrosselt (i9-9900K).
+**GPU timing.** Embedder warm-up took 3.6 s, corpus embedding (2939 chunks) **48.7 s** and the query and reranking loop (1255 questions) **1052 s (~17.5 min, serial)** for 1255 query embeddings and 1255 reranking calls. `EmbedderBridge.embedBatch` embeds serially (node-llama-cpp lacks a batch API). By comparison, CPU `bge-m3` takes ≈ 1.5 s/chunk, exceeding 70 min for 2939 chunks with thermal throttling under sustained load (i9-9900K).
 
-## 5 Diskussion / Befunde
+## 5 Discussion and findings
 
-**1) Rerank hilft inkonsistent auf dem sauberen cosine-pool — aber stark auf dem
-realen haystack.** Das ist der zentrale befund , und er ist datensatz-abhängig. Auf dem
-kleinen 52-chunk-`agent-batch`-pool ist der dense-kandidatensatz bereits sauber
-vor-sortiert ; ein cross-encoder findet dort wenig zu korrigieren. Im LLM-judge-lauf B
-gewinnen die rerank-off-configs , und auch im reinen retrieval-lauf A überschreitet der
-nutzen bei rr20/rr40 sein optimum (rr10) und kehrt sich um. **Auf dem realen
-2939-chunk-haystack dreht sich das bild:** der reranker hebt recall@1 von 0.552 auf
-0.844 (+0.292) und MRR von 0.623 auf 0.867. Der unterschied ist die pool-noisigkeit —
-ein großer haystack mit 2070 distractors liefert dem dense-retriever genug
-fehl-treffer in den vorderen rängen , dass der cross-encoder echten reordering-wert
-schafft.
+**1) Reranking helps inconsistently on the clean cosine pool and substantially on a realistic haystack.** This central finding depends on the dataset. Dense retrieval already orders the 52-chunk `agent-batch` pool well, leaving little for the cross-encoder to correct. Configurations without reranking win judged run B. Even in retrieval-only run A, gains peak at rr10 and reverse at rr20/rr40. **On the realistic 2939-chunk haystack**, reranking raises recall@1 from 0.552 to 0.844 (+0.292) and MRR from 0.623 to 0.867. Noise explains the difference. With 2070 distractors, dense retrieval ranks enough false positives highly for cross-encoder reordering to matter.
 
-**2) Recall-ceiling-analyse.** Im wikipedia-lauf gilt recall@5 = recall@10 = 0.894
-**identisch** für den reranker. Das ist kein zufall: der reranker re-ordnet nur , was
-der dense-retriever in seine top-50 gehoben hat (pool=50). 0.894 ist also das **ceiling
-des dense-top-50-pools** — dense bringt das gold-chunk in 89.4 % der fälle in die
-top-50 , und der reranker promotet davon 84.4 % aller fragen auf rang 1. Die restlichen
-~11 % misses sind überwiegend genuin schwer: bei 512-zeichen-overlap teilen benachbarte
-chunks den antwort-text , sodass der „gold"-chunk mit seinen nachbarn konkurriert — ein
-artefakt des single-relevant-scorings , kein qualitäts-defekt. Eine erhöhung des
-rerank-pools über 50 würde dieses ceiling weiter heben (offene erweiterung).
+**2) Recall ceiling.** Reranked Wikipedia recall@5 and recall@10 are **identical** at 0.894. The reranker can only reorder the dense top 50 (pool=50). We interpret 0.894 as the **dense top-50 ceiling**. Dense retrieval places the gold chunk in the top 50 for 89.4% of questions and reranking brings it to first place for 84.4% of all questions. Most remaining misses (~11%) are genuinely difficult. Overlapping 512-character chunks share answer text, so the gold chunk competes with neighbors, an artifact of single-relevant scoring. Increasing the pool beyond 50 should raise this ceiling further (open extension).
 
-**3) k=3 maxt qualität , ist der lande-default.** Über den grid-sweep (und im
-3-modell-vergleich über alle drei modelle) maximiert `k=3` die judge-qualität bei
-gleichzeitig kleinerem prompt → schnellere TTFT. Die produktions-empfehlung
-`QAService.DEFAULT_TOP_K` 8 → 3 ist entsprechend „gelandet".
+**3) k=3 maximizes quality and became the default.** Across the grid and all three models in the comparison, `k=3` maximizes judged quality with a smaller prompt and faster TTFT. Production adopted the recommended `QAService.DEFAULT_TOP_K` change from 8 to 3.
 
-**4) GPU-TTFT-spannen sind klein** (606–693 ms quer über alle modelle/configs) ; auf
-CPU würden sowohl embedder (qEmb heute ~500 ms) als auch LLM-prefill viel stärker
-streuen. Random-baseline-kontext: recall@1 ≈ 1/2939 ≈ 0.0003 , gegen die dense-bge-m3 ,
-die 0.552 erreicht — die fragen sind also präzise , geerdete retrieval-targets , kein
-trivial-leichtes set.
+**4) GPU TTFT varies little** (606–693 ms across models/configurations). On CPU, embedding (qEmb currently ~500 ms) and LLM prefill would vary much more. Random recall@1 ≈ 1/2939 ≈ 0.0003 compared with 0.552 for dense bge-m3. The questions provide precise, grounded retrieval targets with meaningful difficulty.
 
-**5) Reranker bleibt produktions-default opt-in.** Die data ist ambivalent: auf dem
-sauberen pool hilft er kaum/inkonsistent , auf dem noisigeren produktions-fusion-pool
-(BM25+dense) hilft er wahrscheinlich — was die wikipedia-validierung stützt. Da der
-CPU-only-end-user-pfad ihn nicht bezahlen will (1–2 s) , bleibt er opt-in
-(`cpuOptimized` schaltet aus).
+**5) Reranking remains opt-in in production.** It helps little and inconsistently on a clean pool. Wikipedia validation suggests likely gains on the noisier production fusion pool (BM25+dense). CPU-only users would pay 1–2 s, so `cpuOptimized` disables it.
 
-## 6 Limitationen & Threats to Validity
+## 6 Limitations and threats to validity
 
-- **Kleine stichprobe in den grid-läufen.** Lauf A n=10/config , Lauf B n=30/config
-  (nicht alle 260 fragen). Die margins (~0.01–0.03 composite) liegen knapp über
-  statistischem rauschen ; vor finalen entscheidungen bei knappen rangfolgen mit n=100
-  wiederholen. Der wikipedia-lauf (n=1255) ist demgegenüber statistisch deutlich
-  robuster.
-- **Eval umgeht die produktions-RAG-pipeline.** Übersprungen: BM25+dense-fusion ,
-  multi-query expansion , heuristiken (title boost / short-chunk penalty / recency) ,
-  doc diversification , whole-doc fallback , neighbour expansion , database-I/O ,
-  worker-IPC. Gemessen wird isoliert embedder + reranker + LLM auf vorgefertigten
-  chunks. Genau hier kommt der rerank-befund her: der cosine-pool ist sauber
-  vor-sortiert ; der noisigere produktions-fusion-pool ist nicht direkt gemessen. Die
-  produktions-TTFT von ~60 s muss separat debuggt werden (vermutlich auto-pick XL +
-  cold-load + multi-query).
-- **GPU-vs-CPU-timing.** Sämtliche timing-zahlen oben sind GPU-läufe und sind ein
-  **korrektheits-/qualitäts-check , NICHT der produktions-CPU-timing-benchmark.** Der
-  prod-default ist embedder auf CPU. Faithful-CPU-timings sind separate
-  `evals:sweep --no-llm`-läufe — **TODO: Lauf nötig** für end-to-end-CPU-TTFT der
-  retrieval-stufe.
-- **Reranker nicht auf CPU getestet.** Auf GPU ist rerank ~80–160 ms ; auf CPU würde es
-  1–2 s kosten und die qualität noch weniger rechtfertigen → CPU-only-pfad sollte
-  rerank=off lassen. Konsistent mit den gemessenen rerank-mean-zeiten 47–159 ms (Lauf B)
-  bzw. 156–628 ms (Lauf A , tiefere pools).
-- **Dirty git-state.** Beide grid-läufe sind `dirty` (uncommitted working tree): Lauf A
-  git `9498853` , Lauf B git `45bf322` , beide branch `feat/settings-ollama-connector`.
-  Sie gelten daher nicht als clean-baseline.
-- **Spannung zwischen den beiden grid-läufen.** Der retrieval-only-befund (Lauf A:
-  „rr10 hilft") steht in spannung zum LLM-judge-befund (Lauf B: „rr0 gewinnt"). Reines
-  recall/MRR zeigt rerank-nutzen , die judge-bewertete antwort-qualität nicht. Beide
-  läufe nutzen unterschiedliche k/rr-fächer (A: k3/5/8 × rr0/10/20/40 @ n=10 ; B:
-  k2/3/5 × rr0/3/5/10 @ n=30) und sind nicht 1:1 vergleichbar.
-- **Composite-werte der läufe sind nicht vergleichbar.** Lauf A hat eine leere
-  judge-spalte ; sein composite (~0.19–0.51) ist nicht mit dem von Lauf B (~2.0–2.24 ,
-  mit `2·judge`) komparabel.
-- **Free-VRAM-werte unterscheiden sich zwischen den läufen** (Lauf A ~21.3–21.6 GB ,
-  Lauf B ~19.2–25.2 GB) — gemessen während laufender judge/LLM-belegung , nicht als
-  reiner retrieval-footprint interpretierbar.
-- **Mehrheitlich-DE grid-datensatz , judge ist Nemotron 30B-A3B.** DE-nuancen sind evtl.
-  nicht trennscharf bewertbar (oder dataset zu klein) ; der wikipedia-haystack ist
-  hingegen EN.
-- **single-relevant-artefakt.** Die ~11 % wikipedia-misses sind teils durch
-  512-zeichen-overlap bedingt (nachbar-chunks teilen den antwort-text) — kein
-  retrieval-qualitäts-defekt.
-- **chunk-`size` = zeichen , nicht tokens** im eval-chunker — bei token-aussagen zu
-  beachten.
+- **Small grid samples.** Run A used n=10/configuration and B n=30 of 260 questions. Composite margins (~0.01–0.03) barely exceed statistical noise. Repeat close rankings at n=100 before final decisions. Wikipedia (n=1255) is considerably more robust.
+- **Production RAG bypassed.** The evaluation skips BM25+dense fusion, multi-query expansion, heuristics (title boost, short-chunk penalty, recency), document diversification, whole-document fallback, neighbor expansion, database I/O and worker IPC. It isolates embedder, reranker and LLM on prepared chunks. The reranking finding applies to the clean cosine ordering. The noisier production fusion pool remains unmeasured. Production TTFT of ~60 s needs separate debugging (likely automatic XL selection, cold load and multi-query).
+- **GPU versus CPU timing.** All timings above come from GPU runs for **correctness and quality checks**. Production defaults to CPU embedding. Representative CPU timings require separate `evals:sweep --no-llm` runs. **TODO: run needed** for end-to-end CPU retrieval TTFT.
+- **CPU reranking untested.** GPU reranking takes ~80–160 ms. An estimated 1–2 s on CPU makes the quality tradeoff less favorable. Keep rerank=off on CPU only. Measured means are consistent at 47–159 ms (B) and 156–628 ms (A, deeper pools).
+- **Dirty Git state.** Both grid runs used `dirty` working trees with uncommitted changes (A `9498853`, B `45bf322`, both on `feat/settings-ollama-connector`). Neither qualifies as a clean baseline.
+- **Divergent grid results.** Retrieval alone favors rr10 (A), while judged results favor rr0 (B). Recall/MRR gains do not carry over to judged answer quality. Different grids and samples preclude direct comparison (A k3/5/8 × rr0/10/20/40 @ n=10, B k2/3/5 × rr0/3/5/10 @ n=30).
+- **Incomparable composite scores.** A has an empty judge column (~0.19–0.51 composite), B includes `2·judge` (~2.0–2.24).
+- **Free VRAM differs** (A ~21.3–21.6 GB, B ~19.2–25.2 GB). Measurements include judge/LLM occupancy and cannot isolate retrieval memory.
+- **Mostly German grid dataset and Nemotron 30B-A3B judge.** German nuances may be hard to distinguish or the dataset too small. Wikipedia uses English.
+- **Single-relevant artifact.** Some of the ~11% Wikipedia misses reflect shared answer text in adjacent overlapping 512-character chunks, obscuring retrieval quality.
+- **Chunk `size` counts characters** in the evaluation chunker. Account for this when discussing tokens.
 
-## 7 Reproduzierbarkeit
+## 7 Reproducibility
 
-Modelle holen (embedder/reranker/judge/under-test-LLM):
+Download models (embedder, reranker, judge and LLM under test).
 
 ```bash
 pnpm models:evals          # node scripts/download-models.mjs evals
 ```
 
-**Lauf A — reines Retrieval-Grid (kein LLM/Judge) , n=10:**
+**Run A — retrieval grid only (no LLM or judge), n=10**
 
 ```bash
 pnpm evals:sweep \
@@ -365,10 +191,9 @@ pnpm evals:sweep \
 # = tsx tests/evals/sweep.ts --dataset <…> --configs grid --no-llm --limit 10
 ```
 
-`--configs grid` baut den cartesian rerank × k ; `--no-llm` überschreibt alle
-`config.llm` auf `null` (skip TTFT/judge) ; `--limit 10` cappt auf 10 fragen/config.
+`--configs grid` builds the Cartesian product of reranking depth and k. `--no-llm` sets every `config.llm` to `null` (skip TTFT/judge). `--limit 10` caps each configuration at 10 questions.
 
-**Lauf B — Retrieval + LLM (Qwen3-8B) + Judge , n=30:**
+**Run B — retrieval + LLM (Qwen3-8B) + judge, n=30**
 
 ```bash
 pnpm evals:sweep \
@@ -376,69 +201,63 @@ pnpm evals:sweep \
   --configs grid \
   --judge \
   --limit 30
-# judge-modell via --judge-path <gguf> oder LOKLM_JUDGE_PATH (sonst profile='xl' = Nemotron 30B-A3B)
+# judge model via --judge-path <gguf> or LOKLM_JUDGE_PATH (otherwise profile='xl' = Nemotron 30B-A3B)
 ```
 
-`--judge` aktiviert den 2-pass-judge (braucht configs mit LLM) ; das under-test-LLM
-ist auf `'full'` (Qwen3-8B) gepinnt , der judge separat auf das XL-profil.
+`--judge` enables two-pass judging (requires LLM configurations). The model under test is pinned to `'full'` (Qwen3-8B), the judge separately to XL.
 
-**Wikipedia-Survival — voller Retrieval-Lauf (n=1255 , GPU):**
+**Wikipedia survival — full retrieval run (n=1255, GPU)**
 
 ```bash
 pnpm evals:run \
   --dataset tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json
-# = tsx tests/evals/run.ts --dataset <…>  (single-config retrieval scoring über den vollen haystack)
+# = tsx tests/evals/run.ts --dataset <…>  (single-config retrieval scoring over the full haystack)
 ```
 
-Korpus-(re)build (nur falls sample-docs/prompts sich ändern):
-`tsx tests/evals/synth/fetch-wikipedia-corpus.ts` → `prep-gen-batches.ts` →
-`assemble-wiki-dataset.ts` → `inspect-dataset.ts` (provenienz in
-`tests/evals/data/corpora/wikipedia-survival/manifest.json`).
+Rebuild the corpus only when sample documents or prompts change. Run `tsx tests/evals/synth/fetch-wikipedia-corpus.ts` → `prep-gen-batches.ts` → `assemble-wiki-dataset.ts` → `inspect-dataset.ts` (provenance in `tests/evals/data/corpora/wikipedia-survival/manifest.json`).
 
-**Paper-aggregation über alle run-dirs:**
+**Aggregate all run directories for the paper**
 
 ```bash
-pnpm evals:paper --clean-only   # tsx tests/evals/aggregate-paper.ts ; --clean-only filtert dirty-runs
+pnpm evals:paper --clean-only   # tsx tests/evals/aggregate-paper.ts ; --clean-only filters out dirty runs
 ```
 
-Hinweis: die zwei committeten grid-läufe sind `dirty` und würden von `--clean-only`
-gefiltert ; ein clean re-run ist **TODO: Lauf nötig** für eine zitierfähige
-clean-baseline.
+Both committed grid runs are `dirty` and `--clean-only` would exclude them. **TODO: run needed** for a clean baseline suitable for citation.
 
-## Referenzen
+## References
 
-**Quell-Läufe und Reports (LokLM-repo):**
+**Source runs and reports (LokLM repository)**
 
-- `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/` — Lauf A (retrieval-only ,
-  n=10): `summary.md` , `summary.json` , `ranking.md` , `dataset.json` , `env.json` ,
+- `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/` — Run A (retrieval-only,
+  n=10): `summary.md`, `summary.json`, `ranking.md`, `dataset.json`, `env.json`,
   `configs/<name>/result.json`.
-- `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/` — Lauf B (Qwen3-8B +
-  judge , n=30): `summary.md` , `summary.json` , `ranking.md` , `dataset.json` ,
-  `env.json` , `configs/<name>/result.json`.
-- `tests/evals/report/3-model-comparison-2026-05-20.md` — per-phase-latenz ,
-  cross-model-cell , findings , production-recommendations , caveats.
-- `papers/_evidence/methodology.md` — gemeinsame methodik (hardware , metriken , judge ,
-  chunker , provenienz).
-- `papers/_evidence/retrieval-grid.md` — Tabellen A/B + cross-model-latenz.
-- `papers/_evidence/wikipedia-survival.md` — Tabelle C + GPU-timings + korpus-konstruktion.
+- `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/` — Run B (Qwen3-8B +
+  judge, n=30): `summary.md`, `summary.json`, `ranking.md`, `dataset.json`,
+  `env.json`, `configs/<name>/result.json`.
+- `tests/evals/report/3-model-comparison-2026-05-20.md` — per-phase latency,
+  cross-model cells, findings, production recommendations, caveats.
+- `papers/_evidence/methodology.md` — shared methods (hardware, metrics, judge,
+  chunker, provenance).
+- `papers/_evidence/retrieval-grid.md` — Tables A/B and cross-model latency.
+- `papers/_evidence/wikipedia-survival.md` — Table C, GPU timings and corpus construction.
 
-**Harness-Code:**
+**Harness code**
 
 - `tests/evals/metrics.ts` — recall@k / recall_req@k / MRR / nDCG@k.
-- `tests/evals/judge/Judge.ts` — 3-dim-judge , composite-score.
-- `tests/evals/pipeline/configs.ts` — config-quellen , grid , LLM-pin.
+- `tests/evals/judge/Judge.ts` — three-dimensional judge, composite score.
+- `tests/evals/pipeline/configs.ts` — configuration sources, grid, LLM pinning.
 - `tests/evals/pipeline/Chunker.ts` — `FixedSizeChunker` (512/64).
-- `tests/evals/runDir.ts` — run-dir-layout , env/git/dataset-provenienz , sha256.
-- `tests/evals/sweep.ts` , `tests/evals/run.ts` , `tests/evals/aggregate-paper.ts` —
-  CLI-entrypoints.
+- `tests/evals/runDir.ts` — run directory layout, environment/git/dataset provenance, sha256.
+- `tests/evals/sweep.ts`, `tests/evals/run.ts`, `tests/evals/aggregate-paper.ts` —
+  CLI entry points.
 
-**Externe Datensätze / Modelle (Lizenz):**
+**External datasets and models (license)**
 
-- EN-Wikipedia (`prop=extracts`) — **CC BY-SA 4.0** ; korpus des
-  `wikipedia-survival`-haystacks.
-- `bge-m3` — dense embedder (prod-default CPU).
-- `bge-reranker-v2-m3` — cross-encoder-reranker (prod-default opt-in).
-- Qwen3-8B Instruct (Q4_K_M) — under-test-LLM in Lauf B.
-- Nemotron 3 Nano 30B-A3B — LLM-as-judge (XL-profil , gepinnt).
-- IBM Granite 3.3-8B Instruct , Mistral-Nemo-Instruct-2407 (12B) — vergleichsmodelle
-  (per-phase-latenz-kontext , abschnitt 4.3).
+- EN-Wikipedia (`prop=extracts`) — **CC BY-SA 4.0**, corpus for the
+  `wikipedia-survival` haystack.
+- `bge-m3` — dense embedder (CPU by default in production).
+- `bge-reranker-v2-m3` — cross-encoder reranker (opt-in in production).
+- Qwen3-8B Instruct (Q4_K_M) — LLM under test in run B.
+- Nemotron 3 Nano 30B-A3B — LLM-as-judge (XL profile, pinned).
+- IBM Granite 3.3-8B Instruct, Mistral-Nemo-Instruct-2407 (12B) — comparison models
+  (per-phase latency context, section 4.3).

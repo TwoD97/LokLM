@@ -23,7 +23,7 @@ Implemented behind **`LOKLM_SOURCE_MARKER_FOOTERS=1`**, default **off**. The sam
 End of passage: [doc:1, chunk:11]
 ```
 
-German uses `Ende der Passage`. When the separate citation-alias experiment is explicitly active, both boundaries use that passage's existing alias; no alias is invented and the alias default remains off. Headers retain their title, section/page location, and language tag. Pinned sources, history, retrieved-source order, question text, literal source markers, table bytes, code, and whitespace are preserved.
+German uses `Ende der Passage` (“end of passage”). When the separate citation-alias experiment is explicitly active, both boundaries use that passage's existing alias; no alias is invented and the alias default remains off. Headers retain their title, section/page location, and language tag. Pinned sources, history, retrieved-source order, question text, literal source markers, table bytes, code, and whitespace are preserved.
 
 The hypothesis is that repeating the source identity beside the completed evidence reduces accidental association with a sibling paragraph or the next source. It is a presentation experiment, not a proven method from the papers. It requires no extra model, embedding, or generation call and performs no output citation rewriting. Additional framing consumes input tokens and can displace a lower-ranked passage in a full context; record supplied IDs and prompt size in every comparison. Matching IDs still do not establish claim support, and the footer cannot detect or fully explain a conflict by itself.
 

@@ -1,131 +1,131 @@
-# Agent-generierte, verifizierte RAG-Evaluierungsdaten: der Wikipedia-Survival-Korpus
+# Agent-generated, verified RAG evaluation data — the Wikipedia survival corpus
 
-**Kurzfassung.** Dieses Paper beschreibt eine Methode zur Konstruktion eines geerdeten , verifizierten RAG-Evaluierungs-Datensatzes aus Wikipedia-Plaintext-extracts. Aus 50 EN-Wikipedia-Artikeln über 5 Survival-/Referenz-Themen entsteht via `fixed-512-64`-chunking ein Haystack aus **2939 chunks** ; ein multi-agent-Verfahren (generator-agent + unabhängiger adversarial-verifier) erzeugt **1255 focused-factoid-Fragen** (aus 1322 Kandidaten , ~5 % verworfen). Der entstandene Datensatz hält das Schema der bereits committeten `xquad-de`- und `focused-260q`-Datensätze ein und ist damit drop-in-kompatibel zur bestehenden Eval-Säule. Reale Retrieval-Läufe (bge-m3 dense + bge-reranker-v2-m3 , GPU) zeigen recall@1 = 0.552 (dense) bzw. 0.844 (dense + rerank) über den vollen 2939-chunk-Haystack — gegen eine random-baseline von ≈ 0.0003 ein Beleg , dass die Fragen präzise , diskriminierende retrieval-targets sind. Der Beitrag ist die Daten-Konstruktions-Methode ; die recall-Zahlen dienen ausschließlich als Validierung , dass der Korpus diskriminiert , nicht als Modell-Benchmark.
+**Abstract.** We describe how to construct a grounded, verified RAG evaluation dataset from Wikipedia plain-text extracts. Applying `fixed-512-64` to 50 English Wikipedia articles across 5 survival/reference topics yields **2939 chunks**. Generator agents and independent adversarial verifiers produce **1255 focused factual questions** from 1322 candidates (~5% rejected). The dataset follows the committed `xquad-de` and `focused-260q` schemas and works directly with the existing evaluation framework. Real GPU retrieval runs (dense bge-m3 + bge-reranker-v2-m3) achieve recall@1 = 0.552 (dense) and 0.844 (dense + reranking) across all 2939 chunks. Against a random baseline of ≈ 0.0003, these results indicate precise targets that distinguish retrieval methods. The contribution is the construction method. Recall figures validate the corpus’s discriminatory power without benchmarking models.
 
-## 1 Einleitung / Motivation
+## 1 Introduction and motivation
 
-Die LokLM-Eval-Säule misst nicht Korrektheit (passiert vs. passiert nicht) , sondern die Qualität einer probabilistischen Retrieval-Pipeline: wie gut findet ein Embedder-/Reranker-/Chunking-Setup die richtige Stelle in einem Dokument für eine gegebene Frage (`tests/evals/README.md` Z. 3–6). Solche Evals brauchen geerdete Datensätze: jede Frage muss einen ground-truth-`chunkId` tragen , gegen den recall@k , MRR und nDCG@k berechenbar sind.
+LokLM evaluations measure probabilistic retrieval quality beyond pass/fail correctness. How well does a combination of embedding, reranking and chunking locate the right passage for a question (`tests/evals/README.md` lines 3–6)? Grounded datasets must supply a ground-truth `chunkId` for each question to compute recall@k, MRR and nDCG@k.
 
-Die bisher committeten Datensätze decken zwei Konventionen ab: `xquad-de` (300 Fragen / 240 chunks , CC BY-SA 4.0 , aus der XQuAD-DE-subset) und `focused-260q` (260 Fragen / 52 chunks , salvaged aus einem agent-batch , alle als `intent=focused` mit `requiredChunkIds=[chunkId]`). Beide sind klein: 52 bzw. 240 chunks bilden keinen realistisch großen Haystack ab , in dem das gold-target gegen viele distractors konkurriert.
+Existing committed datasets follow two conventions, `xquad-de` (300 questions / 240 chunks, CC BY-SA 4.0, XQuAD-DE subset) and `focused-260q` (260 questions / 52 chunks recovered from an agent batch, all `intent=focused` with `requiredChunkIds=[chunkId]`). Neither 52 nor 240 chunks provide realistic competition between the gold target and many distractors.
 
-Motivation für den Wikipedia-Survival-Korpus (`papers/_evidence/wikipedia-survival.md` Z. 10–12): er spiegelt den #1-Tier-1-Datensatz der LokLM-Zielgruppe (Kiwix-Wikipedia-ZIM) als kleinen Plaintext-slice statt als 110-GB-ZIM , bleibt license-konsistent mit dem schon committeten `xquad-de` (beide CC BY-SA 4.0) und liefert mit 2939 chunks erstmals einen Haystack , der groß genug ist , um Retrieval-Diskriminierung sichtbar zu machen. Der Beitrag dieses Papers ist die Konstruktions-Methode (Extract → chunking → multi-agent generate + adversarial verify) ; die Retrieval-Zahlen in Abschnitt 4 validieren , dass der so erzeugte Korpus tatsächlich diskriminiert.
+The Wikipedia survival corpus (`papers/_evidence/wikipedia-survival.md` lines 10–12) represents the target audience’s #1 Tier 1 dataset (Kiwix Wikipedia ZIM) as a small plain-text slice of a 110 GB ZIM. It shares the committed `xquad-de` license (CC BY-SA 4.0) and provides the first haystack large enough at 2939 chunks to reveal differences in retrieval. We contribute a construction method (extraction → chunking → multi-agent generation and adversarial verification). Section 4 validates the corpus’s discriminatory power.
 
-## 2 Aufbau & Methodik
+## 2 Setup and methods
 
-### 2.1 Hardware (Dev-/Mess-Box)
+### 2.1 Hardware (development and measurement machine)
 
-Alle Läufe liefen auf einer einzelnen Box (`tests/evals/runDir.ts` `hardwareInfo()` erfasst CPU/RAM/OS/arch automatisch in `env.json`):
+All runs used one machine. `tests/evals/runDir.ts` `hardwareInfo()` automatically records CPU/RAM/OS/architecture in `env.json`.
 
-- **Intel(R) Core(TM) i9-9900K CPU @ 3.60 GHz × 16 , 31.9 GB RAM** (`report/runs/2026-05-20T19-46-39_45bf322_dirty/env.json`: `cpuCount: 16` , `totalRamGB: 31.9`).
-- **RTX 5090 (32 GB VRAM)** (`papers/_evidence/wikipedia-survival.md` Z. 4).
-- OS `win32` , release `10.0.26200` , arch `x64` , node `v22.15.1` (`env.json` Z. 9–14).
+- **Intel(R) Core(TM) i9-9900K CPU @ 3.60 GHz × 16, 31.9 GB RAM** (`report/runs/2026-05-20T19-46-39_45bf322_dirty/env.json`, `cpuCount: 16`, `totalRamGB: 31.9`).
+- **RTX 5090 (32 GB VRAM)** (`papers/_evidence/wikipedia-survival.md` line 4).
+- OS `win32`, release `10.0.26200`, architecture `x64`, Node `v22.15.1` (`env.json` lines 9–14).
 
-Placement-Konvention (mirror des prod-defaults): Embedder auf CPU , Reranker/LLM auf GPU. Die Wikipedia-Retrieval-Läufe in Abschnitt 4 sind aber explizit **GPU-placement** und damit ein Korrektheits-/Qualitäts-Check , NICHT der Produktions-CPU-Timing-Benchmark (`wikipedia-survival.md` Z. 90–92). Siehe Abschnitt 6.
+Standard placement mirrors production defaults with CPU embedding and GPU reranking/generation. The Wikipedia retrieval runs in section 4 explicitly use **GPU placement** for correctness and quality checks. Production CPU timing requires separate measurement (`wikipedia-survival.md` lines 90–92). See section 6.
 
 ### 2.2 Harness
 
-Datensätze werden **einmal generiert und committed** und nur regeneriert , wenn Sample-Docs oder Generator-Prompts sich ändern (`README.md` Z. 16–17 , 285–286). Jeder Sweep-Run schreibt einen unveränderlichen run-dir mit Provenienz (`runDir.ts` Z. 10–22):
+Datasets are **generated once and committed**. Regenerate only when sample documents or generator prompts change (`README.md` lines 16–17 and 285–286). Each sweep writes an immutable run directory with provenance (`runDir.ts` lines 10–22).
 
 ```
 report/runs/<stamp>_<git-sha>[_dirty]/
-  env.json            CPU / RAM / OS / git / node / maskierte env-flags
-  dataset.json        path + sha256 (erste 16 hex) des verwendeten datasets
-  summary.md / .json  vergleichstabelle aller configs
-  ranking.md          configs nach composite sortiert
+  env.json            CPU / RAM / OS / git / node / masked environment flags
+  dataset.json        path + dataset SHA-256 (first 16 hex digits)
+  summary.md / .json  comparison of all configurations
+  ranking.md          configurations sorted by composite
   configs/<name>/result.json , per-question.jsonl , resource-samples.jsonl
 ```
 
-Folders werden nie überschrieben ; git-sha + `_dirty`-flag im Namen verhindern , dass ein dirty-run heimlich als clean-baseline gilt (`README.md` Z. 141–142 ; `runDir.ts` Z. 22 , 136–138). `dataset.json` trägt einen sha256-hash , damit Reports über Zeit komparabel bleiben.
+Directories are never overwritten. The Git SHA and `_dirty` flag prevent mistaking a dirty run for a clean baseline (`README.md` lines 141–142, `runDir.ts` lines 22 and 136–138). A SHA-256 hash in `dataset.json` supports comparison over time.
 
 ### 2.3 Chunker — `fixed-512-64`
 
-`FixedSizeChunker` (`tests/evals/pipeline/Chunker.ts` Z. 20–38): fixed-size + overlap , `step = size − overlap` , wirft wenn `size <= overlap` , leere/whitespace-Slices werden geskippt , chunk-id-Format `${docId}::${i}`. Der kanonische Default ist **`fixed-512-64`** (512-Zeichen-Fenster , 64 overlap) und in jeder produktiv genutzten Config gesetzt (`configs.ts` Z. 73 , 141 , 193 , 259 , 308). Wichtig: `size` ist „approx tokens pro chunk (hier vereinfacht als Zeichenfenster)" (`Chunker.ts` Z. 9) — also 512 **Zeichen** , nicht Tokens. Der Wikipedia-Korpus verwendet denselben `fixed-512-64`-Chunker wie `focused-260q` und `handcrafted-adaptive-topk` (`methodology.md` Z. 143–144).
+`FixedSizeChunker` (`tests/evals/pipeline/Chunker.ts` lines 20–38) uses fixed-size overlapping windows, `step = size − overlap`, throws when `size <= overlap`, skips empty or whitespace-only slices and assigns IDs in the format `${docId}::${i}`. All production configurations use the canonical **`fixed-512-64`** (512-character windows, overlap 64) (`configs.ts` lines 73, 141, 193, 259, 308). The description of `size` translates as “approximate tokens per chunk (simplified here as a character window)” (`Chunker.ts` line 9). The window spans 512 **characters**. Wikipedia uses the same `fixed-512-64` chunker as `focused-260q` and `handcrafted-adaptive-topk` (`methodology.md` lines 143–144).
 
-### 2.4 Metrik-Definitionen
+### 2.4 Metric definitions
 
-Wörtlich aus `tests/evals/metrics.ts` (zwei Relevanz-Settings , Z. 1–18):
+From `tests/evals/metrics.ts` (two relevance settings, lines 1–18).
 
-| Metrik           | Definition (wörtlich `metrics.ts`)                                                                                          | Formel im Code                                                                               |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------- |
-| **recall@k**     | Anteil der queries , bei denen die richtige Antwort in den ersten k Ergebnissen drin ist (single-relevant , Z. 13–14)       | `hits / results.length` , hit wenn `chunkIds.slice(0,k).includes(expected)` (Z. 30–37)       |
-| **recall_req@k** | mittlerer Anteil der required-chunks in den ersten k (multi-relevant , Z. 15–16) ; reduziert sich exakt auf recall@k wenn ` | required                                                                                     | =1` (Z. 72) | `Σ (\|required ∩ topK\| / \|required\|) / N` (Z. 68–82) |
-| **MRR**          | mean reciprocal rank , 1/rank über alle queries gemittelt (Z. 17)                                                           | `Σ (1/rank) / N` , `rank = indexOf(expected)+1` (Z. 39–47)                                   |
-| **nDCG@k**       | normalized discounted cumulative gain auf k (Z. 18)                                                                         | `Σ (1/log2(rank+1)) / N` ; single-relevant ideal-DCG ist konstant `1/log2(2) = 1` (Z. 49–58) |
+| Metric           | Definition from `metrics.ts`                                                                                                   | Formula in code                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| **recall@k**     | Fraction of queries with the correct answer among the first k results (single relevant, lines 13–14)                           | `hits / results.length`, hit if `chunkIds.slice(0,k).includes(expected)` (lines 30–37)              |
+| **recall_req@k** | Mean fraction of required chunks in the first k (multi-relevant, lines 15–16). Equals recall@k when `\|required\|=1` (line 72) | `Σ (\|required ∩ topK\| / \|required\|) / N` (lines 68–82)                                          |
+| **MRR**          | Mean reciprocal rank, averaging 1/rank over queries (line 17)                                                                  | `Σ (1/rank) / N`, `rank = indexOf(expected)+1` (lines 39–47)                                        |
+| **nDCG@k**       | Normalized discounted cumulative gain at k (line 18)                                                                           | `Σ (1/log2(rank+1)) / N`, ideal DCG for one relevant result is always `1/log2(2) = 1` (lines 49–58) |
 
-Der Wikipedia-Korpus ist **single-relevant** (`requiredChunkIds=[chunkId]`) , daher fallen recall_req@k und recall@k zusammen ; die in Abschnitt 4 berichteten Zahlen sind single-relevant recall@k / MRR / nDCG@10 (`wikipedia-survival.md` Z. 57).
+Wikipedia has **one relevant result per question** (`requiredChunkIds=[chunkId]`), so recall_req@k equals recall@k. Section 4 reports single-relevant recall@k / MRR / nDCG@10 (`wikipedia-survival.md` line 57).
 
-### 2.5 LLM-as-Judge (nur für end-to-end-Läufe)
+### 2.5 LLM-as-Judge (end-to-end runs only)
 
-Das Judge-Protokoll (`tests/evals/judge/Judge.ts`) ist für die hier berichteten Retrieval-Läufe **nicht** aktiv — diese messen reines retrieval (recall/MRR/nDCG) , keine Antwort-Qualität. Der Vollständigkeit halber: ein stärkeres Modell (Default **Nemotron 3 Nano 30B-A3B** , XL-Profil , ~18 GB VRAM , gepinnt) scored Frage + Gold-Chunk + Antwort auf drei Dimensionen (correctness , groundedness , helpfulness , je 0..1) , `score = (c + g + h) / 3` (`Judge.ts` Z. 199–206 ; `README.md` Z. 189–201). Composite-Score (`README.md` Z. 199–201):
+The judge protocol (`tests/evals/judge/Judge.ts`) was **disabled**. These runs measure retrieval alone (recall/MRR/nDCG), leaving answer quality unassessed. For completeness, a stronger model (default **Nemotron 3 Nano 30B-A3B**, pinned XL profile, ~18 GB VRAM) scores question, gold chunk and answer for correctness, groundedness and helpfulness (each 0..1), `score = (c + g + h) / 3` (`Judge.ts` lines 199–206, `README.md` lines 189–201). The composite score follows `README.md` lines 199–201.
 
 ```
 composite = 2 × judge.score + 1 × recall@5 − 0.5 × (TTFT_p50_ms / 1000)
 ```
 
-Der under-test-LLM wird vom Judge getrennt (Pin auf `'full'` = Qwen3-8B) , um Self-Bias zu vermeiden (`configs.ts` Z. 77–82 , 183–191).
+Pinning the tested LLM to `'full'` = Qwen3-8B separates it from the judge to avoid self-bias (`configs.ts` lines 77–82 and 183–191).
 
-## 3 Datensatz
+## 3 Dataset
 
-### 3.1 Korpus-Konstruktion
+### 3.1 Corpus construction
 
-Quelle (`wikipedia-survival.md` Z. 6–20):
+See `wikipedia-survival.md` lines 6–20.
 
-- **Extraction.** EN-Wikipedia über `prop=extracts&explaintext=1` (MediaWiki-action-API) — sauberer Plaintext , kein OCR , kein PDF/HTML-parsing. Lizenz CC BY-SA 4.0.
-- **Auswahl.** 50 Artikel , 5 Survival-/Referenz-Themen mit je 10 Artikeln: `first-aid` , `water-food` , `disease-sanitation` , `wilderness-navigation` , `rebuild-tech`.
-- **Säuberung.** End-Sektionen (References / External links / See also / …) abgeschnitten , whitespace normalisiert.
-- **Chunking.** `fixed-512-64` → **2939 chunks** (Haystack).
-- **Skripte.** `tests/evals/synth/fetch-wikipedia-corpus.ts` , `prep-gen-batches.ts` , `assemble-wiki-dataset.ts` , `inspect-dataset.ts`. Provenienz in `tests/evals/data/corpora/wikipedia-survival/manifest.json`.
+- **Extraction.** English Wikipedia via `prop=extracts&explaintext=1` (MediaWiki action API) provides clean plain text without OCR or PDF/HTML parsing. License CC BY-SA 4.0.
+- **Selection.** 50 articles in 5 survival/reference topics, 10 each for `first-aid`, `water-food`, `disease-sanitation`, `wilderness-navigation` and `rebuild-tech`.
+- **Cleaning.** Remove trailing sections (References / External links / See also / …) and normalize whitespace.
+- **Chunking.** `fixed-512-64` → **2939 chunks** (haystack).
+- **Scripts.** `tests/evals/synth/fetch-wikipedia-corpus.ts`, `prep-gen-batches.ts`, `assemble-wiki-dataset.ts`, `inspect-dataset.ts`. Provenance in `tests/evals/data/corpora/wikipedia-survival/manifest.json`.
 
-### 3.2 Fragen-Generierung (multi-agent)
+### 3.2 Multi-agent question generation
 
-Quelle (`wikipedia-survival.md` Z. 22–36):
+See `wikipedia-survival.md` lines 22–36.
 
-- **Pipeline.** Pro chunk-batch (≈ 15 chunks) schreibt 1 generator-agent (Opus) Kandidaten-Fragen mit exaktem `answerSpan` → 1 **unabhängiger** adversarial-verifier prüft jede Frage gegen ihren Quell-chunk (grounded? self-contained? eindeutig? nicht reine Titel-Trivia?) und verwirft Zweifelhaftes.
-- **Yield.** 1322 Kandidaten generiert → **1255 behalten** (~5 % verworfen). 112 verifier-/generator-agenten gesamt über alle Themen.
-- **Pro-Thema (behalten).** first-aid 192 , water-food 258 , disease-sanitation 267 , wilderness-navigation 251 , rebuild-tech 287. (Summe = 1255.)
-- **Schema.** Identisch zu `xquad-de` / `focused-260q`: `{chunkId, question, intent:'focused', requiredChunkIds:[chunkId], meta:{theme}}`. Kein gold-Antwort-String nötig — der Judge scored gegen den chunk-Text selbst.
-- **Datei.** `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json` (Generator `wikipedia-survival:agent-verified` , chunker `fixed-512-64` , `methodology.md` Z. 236).
+- **Pipeline.** For each batch (≈ 15 chunks), 1 generator agent (Opus) writes candidate questions with exact `answerSpan`. Then 1 **independent** adversarial verifier checks each question against its source chunk for grounding, self-containment, clarity and substance beyond title trivia, rejecting doubtful cases.
+- **Yield.** 1322 candidates → **1255 retained** (~5% rejected). In total 112 verifier/generator agents covered all topics.
+- **Retained per topic.** first-aid 192, water-food 258, disease-sanitation 267, wilderness-navigation 251, rebuild-tech 287 (sum = 1255).
+- **Schema.** Matches `xquad-de` / `focused-260q` with `{chunkId, question, intent:'focused', requiredChunkIds:[chunkId], meta:{theme}}`. The judge scores directly against chunk text, so no gold answer string is required.
+- **File.** `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json` (generator `wikipedia-survival:agent-verified`, chunker `fixed-512-64`, `methodology.md` line 236).
 
-### 3.3 Korpus-Statistik & Integrität
+### 3.3 Corpus statistics and integrity
 
-Quelle (`wikipedia-survival.md` Z. 38–43):
+See `wikipedia-survival.md` lines 38–43.
 
-- 2939 chunks gesamt , davon **869 referenziert** (tragen eine Frage) + **2070 distractors** (bleiben im Haystack , wie bei `xquad-de`).
-- Assemble-Validierung: 0 bad lines , **0 unknown-id** , 0 dupes.
-- Integritäts-Check: 0 dangling required-refs , 0 missing chunkId.
+- 2939 chunks total with **869 referenced** by questions and **2070 distractors** retained in the haystack as in `xquad-de`.
+- Assembly validation found 0 bad lines, **0 unknown IDs** and 0 duplicates.
+- Integrity checks found 0 dangling required references and 0 missing chunkId values.
 
-### 3.4 Einordnung in die Datensatz-Familie
+### 3.4 Comparison with related datasets
 
-| Dataset (Datei)                      |   Fragen |   Chunks | Generator                                                      | Lizenz / Quelle                                                                                               |
-| ------------------------------------ | -------: | -------: | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `xquad-de-300q-…json`                |      300 |      240 | `xquad-de-subset` (chunker `xquad-passage`)                    | CC BY-SA 4.0 ; XQuAD-DE-subset , subsample-limit 300 , seed 42 , von 1190 verfügbar (`methodology.md` Z. 232) |
-| `focused-260q-…json`                 |      260 |       52 | `salvage-focused:agent-batch:claude-opus-4-7` (`fixed-512-64`) | salvage ; alle 260 `intent=focused` , `requiredChunkIds=[chunkId]` (`methodology.md` Z. 233)                  |
-| `agent-batch-claude-opus-4-7-…json`  |      260 |       52 | `agent-batch:claude-opus-4-7`                                  | Quell-batch für focused-260q ; hash `43207410dc46debe` (`methodology.md` Z. 234)                              |
-| `handcrafted-adaptive-topk-…json`    |       25 |      109 | `manual-handcrafted:adaptive-topk-eval` (`fixed-512-64`)       | handgeschrieben ; intent + requiredChunkIds für broad/summary (`methodology.md` Z. 235)                       |
-| **`wikipedia-survival-1255q-…json`** | **1255** | **2939** | `wikipedia-survival:agent-verified` (`fixed-512-64`)           | **CC BY-SA 4.0** ; EN-Wikipedia `prop=extracts` , fetched 2026-06-13 (`methodology.md` Z. 236)                |
+| Dataset (file)                       | Questions |   Chunks | Generator                                                      | License / source                                                                                             |
+| ------------------------------------ | --------: | -------: | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `xquad-de-300q-…json`                |       300 |      240 | `xquad-de-subset` (chunker `xquad-passage`)                    | CC BY-SA 4.0, XQuAD-DE subset, subsample limit 300, seed 42, from 1190 available (`methodology.md` line 232) |
+| `focused-260q-…json`                 |       260 |       52 | `salvage-focused:agent-batch:claude-opus-4-7` (`fixed-512-64`) | Recovered, all 260 `intent=focused`, `requiredChunkIds=[chunkId]` (`methodology.md` line 233)                |
+| `agent-batch-claude-opus-4-7-…json`  |       260 |       52 | `agent-batch:claude-opus-4-7`                                  | Source batch for focused-260q, hash `43207410dc46debe` (`methodology.md` line 234)                           |
+| `handcrafted-adaptive-topk-…json`    |        25 |      109 | `manual-handcrafted:adaptive-topk-eval` (`fixed-512-64`)       | Handwritten, intent and requiredChunkIds for broad/summary (`methodology.md` line 235)                       |
+| **`wikipedia-survival-1255q-…json`** |  **1255** | **2939** | `wikipedia-survival:agent-verified` (`fixed-512-64`)           | **CC BY-SA 4.0**, English Wikipedia `prop=extracts`, fetched 2026-06-13 (`methodology.md` line 236)          |
 
-Der Wikipedia-Korpus ist mit 1255 Fragen / 2939 chunks der mit Abstand größte der Familie (≈ 4.8× so viele Fragen wie `focused-260q` , ≈ 56× so großer Haystack: 2939 vs. 52 chunks) und folgt der `focused-260q`-Konvention (alle `intent=focused` , `requiredChunkIds=[chunkId]`).
+With 1255 questions / 2939 chunks, Wikipedia is by far the largest (≈ 4.8× as many questions as `focused-260q`, ≈ 56× the haystack size at 2939 vs. 52 chunks). It follows the `focused-260q` convention (all `intent=focused`, `requiredChunkIds=[chunkId]`).
 
-## 4 Ergebnisse
+## 4 Results
 
-> Alle Zahlen wörtlich aus den Evidence-Dateien. `per-question.jsonl` wurde nicht gelesen (zu groß).
+> Figures come directly from evidence files. We skipped `per-question.jsonl` because of its size.
 
-### 4.1 Diskriminierungs-Validierung — fake-stub-baseline
+### 4.1 Validating discrimination — fake-stub baseline
 
-Quell-Datei: `tests/evals/report/2026-06-13T11-43-42.md` (Generator `wikipedia-survival:agent-verified` , Dataset-stamp `2026-06-13T11:42:44.742Z` , chunker `fixed-512-64` , n=1255 , Library keine).
+See `tests/evals/report/2026-06-13T11-43-42.md` (generator `wikipedia-survival:agent-verified`, dataset stamp `2026-06-13T11:42:44.742Z`, chunker `fixed-512-64`, n=1255, no library).
 
 | Config        |    n | recall@1 | recall@5 | recall@10 |   MRR | nDCG@10 | query p50 ms | query p95 ms | build ms | mem MiB |
 | ------------- | ---: | -------: | -------: | --------: | ----: | ------: | -----------: | -----------: | -------: | ------: |
 | fake-256-noop | 1255 |    0.049 |    0.127 |     0.180 | 0.084 |   0.107 |          0.8 |          1.2 |       21 |     108 |
 | fake-512-noop | 1255 |    0.049 |    0.127 |     0.180 | 0.084 |   0.107 |          0.8 |          1.1 |        7 |     110 |
 
-Die fake-stub-Embedder (`FakeEmbedder(64)` + `NoopReranker` , CI-smoke , kein LLM-load) erreichen recall@1 = 0.049 über denselben 2939-chunk-Haystack. Sie validieren , dass der Datensatz fehlerfrei durch den echten `evalRunner` lädt und scored — und liefern den unteren Anker für die Diskriminierung (siehe Abschnitt 4.3).
+Fake-stub embedders (`FakeEmbedder(64)` and `NoopReranker`, CI smoke test without loading an LLM) reach recall@1 = 0.049 on the same 2939 chunks. They confirm that the real `evalRunner` loads and scores the dataset successfully and provide a lower reference point for discrimination (see section 4.3).
 
-### 4.2 Wikipedia-Survival Retrieval (real , GPU placement)
+### 4.2 Wikipedia survival retrieval (real models, GPU placement)
 
-Quell-Datei: `papers/_evidence/wikipedia-survival.md` Z. 59–69. Voller Lauf: ALLE 1255 Fragen über den vollen 2939-chunk-Haystack. Embedder bge-m3 (Q4_K_M) , Reranker bge-reranker-v2-m3 (Q4_K_M , pool=50 dense-Kandidaten) , single-relevant (gold = 1 chunk). GPU placement.
+See `papers/_evidence/wikipedia-survival.md` lines 59–69. The full GPU run covers all 1255 questions and 2939 chunks using bge-m3 (Q4_K_M) and bge-reranker-v2-m3 (Q4_K_M, pool=50 dense candidates), single-relevant (gold = 1 chunk).
 
-| Metrik    | dense (bge-m3 , kein rerank) | dense + rerank (bge-reranker-v2-m3) |
+| Metric    | dense (bge-m3, no reranking) | dense + rerank (bge-reranker-v2-m3) |
 | --------- | ---------------------------: | ----------------------------------: |
 | recall@1  |                        0.552 |                           **0.844** |
 | recall@5  |                        0.714 |                           **0.894** |
@@ -133,109 +133,109 @@ Quell-Datei: `papers/_evidence/wikipedia-survival.md` Z. 59–69. Voller Lauf: A
 | MRR       |                        0.623 |                           **0.867** |
 | nDCG@10   |                        0.656 |                           **0.874** |
 
-Validierungs-Stichprobe vorab (250 stride-gesampelte Fragen , dense , kein rerank , `wikipedia-survival.md` Z. 67–69): recall@1 0.544 , recall@5 0.688 , recall@10 0.744 , MRR 0.615 , nDCG@10 0.646 — konsistent mit dem vollen Lauf.
+Preliminary validation (250 stride-sampled questions, dense without reranking, `wikipedia-survival.md` lines 67–69) agrees with the full run at recall@1 0.544, recall@5 0.688, recall@10 0.744, MRR 0.615 and nDCG@10 0.646.
 
 ### 4.3 Timing (GPU)
 
-Quell-Datei: `wikipedia-survival.md` Z. 85–88.
+See `wikipedia-survival.md` lines 85–88.
 
-| Phase                             |                         Zeit |
-| --------------------------------- | ---------------------------: |
-| embedder warm                     |                        3.6 s |
-| korpus-embed (2939 chunks)        |                       48.7 s |
-| query + rerank-loop (1255 Fragen) | 1052 s (~17.5 min , seriell) |
+| Phase                                |                       Time |
+| ------------------------------------ | -------------------------: |
+| embedder warm                        |                      3.6 s |
+| Corpus embedding (2939 chunks)       |                     48.7 s |
+| query + rerank-loop (1255 questions) | 1052 s (~17.5 min, serial) |
 
-`EmbedderBridge.embedBatch` embeddet seriell (keine batch-API in node-llama-cpp). CPU bge-m3 ≈ 1.5 s/chunk → 2939 chunks > 70 min , unter Dauerlast thermisch gedrosselt (i9-9900K). Das ist ein relevanter Datenpunkt für end-user mit großen Libraries auf CPU.
+`EmbedderBridge.embedBatch` embeds serially because node-llama-cpp lacks a batch API. CPU bge-m3 takes ≈ 1.5 s/chunk, exceeding 70 min for 2939 chunks with thermal throttling under sustained load (i9-9900K). This matters for CPU users with large libraries.
 
-## 5 Diskussion / Befunde
+## 5 Discussion and findings
 
-1. **Der Korpus diskriminiert sauber.** Random-baseline recall@1 ≈ 1/2939 ≈ 0.0003 ; die fake-stub-Embedder erreichen 0.049 (4.1) ; dense-bge-m3 erreicht 0.552 (4.2). Der Sprung von 0.0003 → 0.049 → 0.552 zeigt , dass die Fragen präzise , geerdete retrieval-targets sind und ein reales Embedding-Signal belohnen (`wikipedia-survival.md` Z. 73).
+1. **The corpus clearly distinguishes retrieval methods.** Random recall@1 ≈ 1/2939 ≈ 0.0003, fake-stub embedders reach 0.049 (4.1) and dense bge-m3 reaches 0.552 (4.2). The progression 0.0003 → 0.049 → 0.552 indicates precise, grounded questions that reward real embeddings (`wikipedia-survival.md` line 73).
 
-2. **Der Reranker hebt recall@1 von 0.552 → 0.844 (+0.292)** auf dem großen realen Haystack (`wikipedia-survival.md` Z. 75). Das ist ein deutlich größerer Reranker-Gewinn als auf den kleinen , sauber vor-sortierten Eval-Pools (`focused-260q` , 52 chunks) , wo der Reranker bei k≥3 eher schadet (`methodology.md` Kern-Befund 3). Der große Haystack macht den Reranker-Nutzen erst sichtbar.
+2. **Reranking raises recall@1 from 0.552 → 0.844 (+0.292)** on the large realistic haystack (`wikipedia-survival.md` line 75). The gain far exceeds that on small well-ordered evaluation pools (`focused-260q`, 52 chunks), where reranking tends to hurt at k≥3 (`methodology.md` finding 3). The larger haystack reveals the benefit.
 
-3. **recall@5 = recall@10 = 0.894 ist das ceiling des dense-top-50-Pools.** Der Reranker reordnet nur , was dense in die top-50 hebt ; dense bringt das gold in 89.4 % der Fälle in die top-50 , der Reranker promotet 84.4 % aller Fragen auf Rang 1 (`wikipedia-survival.md` Z. 76–78). Ein größerer pool (> 50) würde dieses ceiling weiter heben (`wikipedia-survival.md` Z. 98).
+3. **Recall@5 = recall@10 = 0.894 marks the dense top-50 ceiling.** Reranking only reorders the dense top 50. Dense retrieval includes the gold chunk in 89.4% of cases and reranking promotes it to first for 84.4% of all questions (`wikipedia-survival.md` lines 76–78). A larger pool (> 50) should raise the ceiling (`wikipedia-survival.md` line 98).
 
-4. **Die ~11 % Misses sind überwiegend genuin schwer.** 512-Zeichen-chunk-overlap heißt , benachbarte chunks teilen den Antwort-Text ; der „gold"-chunk konkurriert mit seinen Nachbarn. Das ist ein Artefakt des single-relevant-scorings , kein Qualitäts-Defekt des Korpus (`wikipedia-survival.md` Z. 79–81).
+4. **Most of the ~11% misses are genuinely difficult.** Overlapping 512-character chunks share answer text. The gold chunk competes with neighbors, exposing a single-relevant scoring artifact rather than a corpus defect (`wikipedia-survival.md` lines 79–81).
 
-5. **Cross-theme-Stichprobe (manuell):** alle gesampelten Fragen grounded , spezifisch , self-contained (z.B. typhoid-Impfstamm Ty21a , severe-sepsis-Definition , net-metering , triple bowline , CO₂-leavening) (`wikipedia-survival.md` Z. 49–51). Das stützt qualitativ , dass der adversarial-verifier Titel-Trivia und nicht-self-contained-Fragen tatsächlich aussortiert hat.
+5. **Manual cross-topic sample.** All sampled questions were grounded, specific and self-contained (e.g. typhoid vaccine strain Ty21a, severe sepsis definition, net metering, triple bowline, CO₂ leavening) (`wikipedia-survival.md` lines 49–51). This qualitatively supports the verifier’s effectiveness at filtering out title trivia and questions requiring outside context.
 
-## 6 Limitationen & Threats to Validity
+## 6 Limitations and threats to validity
 
-- **GPU- statt CPU-Timing.** Die Retrieval-Läufe (4.2) liefen mit GPU-placement und sind explizit ein Korrektheits-/Qualitäts-Check , NICHT der Produktions-CPU-Timing-Benchmark. Der Produktions-default ist Embedder auf CPU ; faithful-CPU-Timings sind ein separater `evals:sweep --no-llm`-Lauf (`wikipedia-survival.md` Z. 90–92). **TODO: Lauf nötig** für CPU-faithful-Timings des Wikipedia-Korpus.
+- **GPU timing.** Section 4.2 uses GPU placement to check correctness and quality. Production defaults to CPU embedding. Representative CPU timings need a separate `evals:sweep --no-llm` run (`wikipedia-survival.md` lines 90–92). **TODO: run needed** for Wikipedia CPU timings.
 
-- **Recall-ceiling durch pool=50.** recall@5/@10 sind durch den dense-top-50-Pool gedeckelt (0.894) ; ein größerer pool würde das ceiling heben (`wikipedia-survival.md` Z. 76 , 98). Die berichteten Reranker-Zahlen sind also pool-konditioniert.
+- **Recall ceiling at pool=50.** The top 50 dense results cap recall@5/@10 at 0.894. A larger pool should raise the ceiling (`wikipedia-survival.md` lines 76 and 98). Reported reranking scores depend on pool size.
 
-- **single-relevant-Artefakt.** Durch 512-Zeichen-overlap teilen Nachbar-chunks den Antwort-Text → ein Teil der ~11 % Misses ist scoring-Artefakt , nicht Retrieval-Versagen (`wikipedia-survival.md` Z. 79–81 ; `methodology.md` Caveat Z. 374–376). Eine multi-relevant-Variante (`requiredChunkIds` mit Nachbarn) würde das mildern , ist aber nicht gebaut.
+- **Single-relevant artifact.** Adjacent overlapping 512-character chunks share answer text, so scoring accounts for some of the ~11% misses (`wikipedia-survival.md` lines 79–81, `methodology.md` caveat lines 374–376). A multi-relevant variant (`requiredChunkIds` including neighbors) would help but remains unbuilt.
 
-- **Nur `intent=focused`.** Der Korpus enthält ausschließlich focused-factoid-Fragen. broad/summary-intents werden von Schema und Judge bereits unterstützt (vgl. `handcrafted-adaptive-topk`) , sind hier aber nicht generiert (`wikipedia-survival.md` Z. 97). Aussagen über broad/summary-retrieval lassen sich aus diesem Korpus nicht ableiten. **TODO: Lauf nötig** für broad/summary-Fragen.
+- **Only `intent=focused`.** All questions target focused facts. The schema and judge support broad/summary intents (see `handcrafted-adaptive-topk`), but none were generated here (`wikipedia-survival.md` line 97). The corpus cannot establish broad/summary retrieval performance. **TODO: run needed** for these questions.
 
-- **Eval umgeht die Produktions-RAG-Pipeline.** Die Eval misst isoliert embedder + reranker auf vorgefertigten chunks und skipped BM25+dense-Fusion , multi-query-expansion , Heuristiken (title boost / short-chunk penalty / recency) , doc-diversification , whole-doc-fallback , neighbour-expansion , DB-I/O , worker-IPC (`methodology.md` Caveat Z. 354–357). Produktions-recall kann höher (Fusion , neighbour-expansion) oder niedriger (noisier pool) ausfallen.
+- **Production RAG bypassed.** Evaluation isolates embedding and reranking on prepared chunks, skipping BM25+dense fusion, multi-query expansion, title boost, short-chunk penalty, recency, document diversification, whole-document fallback, neighbor expansion, database I/O and worker IPC (`methodology.md` caveat lines 354–357). Production recall could be higher (fusion, neighbor expansion) or lower (noisier pool).
 
-- **Generator = Anthropic Opus.** Fragen und Verifikation stammen von einem einzigen Modell-Anbieter (Opus als generator + verifier-agent). Ein systematischer generator-bias (bevorzugte Frage-Formen) ist nicht ausgeschlossen ; der unabhängige adversarial-verifier mindert ihn , eliminiert ihn aber nicht. Der ~5 %-Verwurf (1322 → 1255) ist die einzige quantifizierte Verifikations-Härte.
+- **Generator = Anthropic Opus.** One vendor supplied both generation and verification models (Opus). Independent adversarial verification reduces but cannot eliminate systematic preferences for particular question forms. The ~5% rejection rate (1322 → 1255) is the only quantitative measure of verification strictness.
 
-- **Nur die single-relevant-Validierungs-Stichprobe ist quer-geprüft.** Die 250-Fragen-Stichprobe (4.2) ist konsistent mit dem vollen Lauf , aber beide laufen über dieselbe Pipeline ; eine externe ground-truth (menschliche Relevanz-Annotation) existiert nicht.
+- **Only the single-relevant validation sample was cross-checked.** The 250-question sample (4.2) agrees with the full run, but both use the same pipeline. No external ground truth from human relevance annotations exists.
 
-- **git-state der Vergleichs-Läufe (Kontext).** Die in `methodology.md` referenzierten grid-/3-Modell-Läufe stammen aus dirty git-states (z.B. `45bf322_dirty`) und sind n=30/config — knappe Margins (~0.01–0.03) liegen nur knapp über statistischem Rauschen (`methodology.md` Caveat Z. 349–351). Diese betreffen `focused-260q` , nicht den Wikipedia-Lauf direkt , sind aber für jeden Cross-Datensatz-Vergleich relevant.
+- **Git state of comparison runs.** The grid/three-model runs referenced by `methodology.md` used dirty working trees (e.g. `45bf322_dirty`) with n=30/configuration. Narrow margins (~0.01–0.03) barely exceed statistical noise (`methodology.md` caveat lines 349–351). This concerns `focused-260q` directly and matters when comparing datasets with Wikipedia.
 
-## 7 Reproduzierbarkeit
+## 7 Reproducibility
 
-Die Skripte sind als `tsx`-Entrypoints in `package.json` registriert. Korpus + Datensatz sind committed (`tests/evals/data/corpora/wikipedia-survival/` , `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json`) und werden nur regeneriert , wenn Sample-Docs oder Generator-Prompts sich ändern (`README.md` Z. 16–17).
+Scripts are registered as `tsx` entry points in `package.json`. The committed corpus and dataset (`tests/evals/data/corpora/wikipedia-survival/`, `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json`) need regeneration only when sample documents or generator prompts change (`README.md` lines 16–17).
 
-Korpus-Konstruktion (regenerieren nur bei Bedarf , `wikipedia-survival.md` Z. 18–20):
+Corpus construction (regenerate only if needed, `wikipedia-survival.md` lines 18–20)
 
 ```bash
-# 1. Extracts holen (MediaWiki prop=extracts) → corpora/wikipedia-survival/*.txt + chunks.json
+# 1. Fetch extracts (MediaWiki prop=extracts) → corpora/wikipedia-survival/*.txt + chunks.json
 pnpm tsx tests/evals/synth/fetch-wikipedia-corpus.ts
 
-# 2. Gen-batches vorbereiten (≈15 chunks/batch)
+# 2. Prepare generation batches (≈15 chunks/batch)
 pnpm tsx tests/evals/synth/prep-gen-batches.ts
 
-# 3. Verifizierte Kandidaten zum Datensatz zusammensetzen (Schema-/Integritäts-Check)
+# 3. Assemble verified candidates into the dataset (schema and integrity checks)
 pnpm tsx tests/evals/synth/assemble-wiki-dataset.ts
 
-# 4. Datensatz inspizieren (counts, theme-split, dangling-refs)
+# 4. Inspect dataset (counts, theme-split, dangling-refs)
 pnpm tsx tests/evals/synth/inspect-dataset.ts
 ```
 
-Retrieval-Eval über den committeten Datensatz reproduzieren:
+Reproduce retrieval evaluation on the committed dataset.
 
 ```bash
-# fake-stub smoke (Tabelle 4.1) — n=1255, kein LLM-load
+# fake-stub smoke (Table 4.1) — n=1255, no LLM load
 pnpm evals:run        # tsx tests/evals/run.ts
 
-# voller Sweep / matrix (reale bridges, GPU placement → Tabelle 4.2)
+# Full sweep / matrix (real bridges, GPU placement → Table 4.2)
 pnpm evals:sweep      # tsx tests/evals/sweep.ts
 pnpm evals:matrix     # tsx tests/evals/sweep.ts --configs matrix
 
-# Run-dirs zu einer Paper-Tabelle aggregieren (Provenienz: git-sha, dirty, CPU, RAM, dataset-sha256)
-pnpm evals:paper      # tsx tests/evals/aggregate-paper.ts   (--clean-only filtert dirty-runs)
+# Aggregate run directories into a paper table (provenance includes git-sha, dirty, CPU, RAM, dataset-sha256)
+pnpm evals:paper      # tsx tests/evals/aggregate-paper.ts   (--clean-only filters out dirty runs)
 ```
 
-Jeder Sweep schreibt einen unveränderlichen run-dir `report/runs/<stamp>_<git-sha>[_dirty]/` mit `env.json` (Hardware) und `dataset.json` (sha256) , womit Läufe nachträglich auf Hardware + exakten Datensatz zurückführbar sind (`runDir.ts` Z. 10–22).
+Each sweep writes an immutable run directory `report/runs/<stamp>_<git-sha>[_dirty]/` with `env.json` (hardware) and `dataset.json` (SHA-256), preserving hardware and exact dataset provenance (`runDir.ts` lines 10–22).
 
-## Referenzen
+## References
 
-**Interne Quell-Dateien (Evidence + Code).**
+**Internal sources (evidence and code)**
 
-- `papers/_evidence/methodology.md` — geteilte Methodik , Metrik-Definitionen , Datensatz-Übersicht , Caveats.
-- `papers/_evidence/wikipedia-survival.md` — Korpus-Konstruktion , multi-agent-Generierung , Retrieval-Tabelle , GPU-Timings.
-- `tests/evals/report/2026-06-13T11-43-42.md` — fake-stub-baseline (Tabelle 4.1).
-- `tests/evals/README.md` — Eval-Philosophie , Workflow , Composite-Formel , TTFT-Phasen.
-- `tests/evals/metrics.ts` — recall@k / recall_req@k / MRR / nDCG@k Definitionen + Code.
-- `tests/evals/judge/Judge.ts` — 3-Dim-Judge , Prompts , parse , compositeScore.
-- `tests/evals/pipeline/configs.ts` — Config-Quellen , LLM-Pin , Cache-Falle.
+- `papers/_evidence/methodology.md` — shared methods, metric definitions, dataset overview and caveats.
+- `papers/_evidence/wikipedia-survival.md` — corpus construction, multi-agent generation, retrieval table and GPU timing.
+- `tests/evals/report/2026-06-13T11-43-42.md` — fake-stub baseline (table 4.1).
+- `tests/evals/README.md` — evaluation principles, workflow, composite formula and TTFT phases.
+- `tests/evals/metrics.ts` — recall@k / recall_req@k / MRR / nDCG@k definitions and code.
+- `tests/evals/judge/Judge.ts` — three-dimensional judge, prompts, parsing and compositeScore.
+- `tests/evals/pipeline/configs.ts` — configuration sources, LLM pinning and cache pitfall.
 - `tests/evals/pipeline/Chunker.ts` — `FixedSizeChunker` (512/64).
-- `tests/evals/runDir.ts` — run-dir-Layout , env/git/dataset-Provenienz , sha256.
-- `tests/evals/synth/{fetch-wikipedia-corpus,prep-gen-batches,assemble-wiki-dataset,inspect-dataset}.ts` — Korpus-/Datensatz-Pipeline.
-- `tests/evals/data/corpora/wikipedia-survival/manifest.json` — Korpus-Provenienz.
-- `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json` — Datensatz.
+- `tests/evals/runDir.ts` — run directory layout, environment/git/dataset provenance and SHA-256.
+- `tests/evals/synth/{fetch-wikipedia-corpus,prep-gen-batches,assemble-wiki-dataset,inspect-dataset}.ts` — corpus/dataset pipeline.
+- `tests/evals/data/corpora/wikipedia-survival/manifest.json` — corpus provenance.
+- `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json` — dataset.
 
-**Externe Datensätze , Modelle & Lizenzen.**
+**External datasets, models and licenses**
 
-- EN-Wikipedia (`prop=extracts&explaintext=1`) , fetched 2026-06-13 — Lizenz **CC BY-SA 4.0**.
-- XQuAD (Vergleichs-Datensatz , `google-deepmind/xquad`) — **CC BY-SA 4.0** ; cite Artetxe et al. 2020 , arXiv:1910.11856.
-- Embedder **bge-m3** (Q4_K_M) — Korpus-/Query-Embeddings.
-- Reranker **bge-reranker-v2-m3** (Q4_K_M) — cross-encoder rerank , pool=50.
-- under-test-LLM **Qwen3-8B** (`'full'`-Profil) — gepinnt für end-to-end-Läufe (hier nicht aktiv).
-- Judge **Nemotron 3 Nano 30B-A3B** (XL-Profil , ~18 GB VRAM) — gepinnt , nur pass-2 (hier nicht aktiv).
-- Frage-Generator / adversarial-verifier: **Anthropic Opus** (agent-basiert).
+- English Wikipedia (`prop=extracts&explaintext=1`), fetched 2026-06-13 — **CC BY-SA 4.0**.
+- XQuAD (comparison dataset, `google-deepmind/xquad`) — **CC BY-SA 4.0**, cite Artetxe et al. 2020, arXiv:1910.11856.
+- Embedder **bge-m3** (Q4_K_M) — corpus/query embeddings.
+- Reranker **bge-reranker-v2-m3** (Q4_K_M) — cross-encoder reranking, pool=50.
+- LLM under test **Qwen3-8B** (`'full'` profile) — pinned for end-to-end runs (inactive here).
+- Judge **Nemotron 3 Nano 30B-A3B** (XL profile, ~18 GB VRAM) — pinned for pass 2 only (inactive here).
+- Question generator and adversarial verifier **Anthropic Opus** (agent-based).
