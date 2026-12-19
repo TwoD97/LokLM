@@ -1,4 +1,8 @@
+<a id="m8---workspace-löschen--kaskadierendes-löschen-aller-zugehörigen-daten"></a>
+
 # M8 - Cascading deletion of a workspace and all associated data
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that deleting a workspace **cascades to all its data**, removing documents, chunks, conversations and messages (`ON DELETE CASCADE`) and the associated files in local storage (`%APPDATA%/LokLM/files/`).
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -27,6 +35,8 @@ Verify that deleting a workspace **cascades to all its data**, removing document
 - It contains at least one conversation with messages.
 - At least one **second** workspace must remain intact as a control to confirm that deletion affects only the selected workspace.
 
+<a id="testdaten"></a>
+
 ## Test data
 
 | Field               | Value                                         |
@@ -35,6 +45,8 @@ Verify that deleting a workspace **cascades to all its data**, removing document
 | Contents            | ≥ 1 document, ≥ 1 conversation with messages  |
 | Control workspace   | `Behalten-Workspace` (must remain unaffected) |
 | File storage path   | `%APPDATA%/LokLM/files/`                      |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -48,6 +60,8 @@ Verify that deleting a workspace **cascades to all its data**, removing document
 8. Switch to the control workspace and check its contents.
 9. Check `%APPDATA%/LokLM/files/` again.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The test workspace is selectable.
@@ -60,6 +74,8 @@ Verify that deleting a workspace **cascades to all its data**, removing document
 8. The control workspace and its data remain **unchanged**.
 9. The deleted workspace's files are gone from `%APPDATA%/LokLM/files/`.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                           | Result  |
@@ -71,6 +87,8 @@ Verify that deleting a workspace **cascades to all its data**, removing document
 | Files removed from `files/`?    | Pending |
 | Control workspace unchanged?    | Pending |
 | Any error messages?             | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

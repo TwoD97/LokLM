@@ -1,4 +1,8 @@
+<a id="01---suche-und-filter-library"></a>
+
 # 01 - Library search and filters
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,17 +18,23 @@
 | Operating system    | Windows 11 Home (10.0.26200) |
 | App version / Build | 0.3.1                        |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that Library search (AP-6) returns results with the document name, page number or heading and a highlighted excerpt. Check the type, date and size filters, sorting by relevance, filename or import date, and whether clicking a result opens the source at the correct location in SourceViewer (AP-8).
 
 This manual scenario covers the full end-to-end flow because the project-wide Playwright E2E harness was broken at the time of the test. Electron 42 rejected Playwright's injected `--remote-debugging-port=0` (separate infrastructure ticket, see spec §7). Transactional, integration and component tests automate coverage of the logic.
 
+<a id="vorbedingung"></a>
+
 ## Prerequisites
 
 - The app is built and running. The user is logged in and the vault is unlocked.
 - The active workspace contains an M2/M3 test corpus with at least one **PDF** with page numbers and one **Markdown** file with headings. Optionally include **text**, **code** and **DOCX** files to test the type filter.
 - All documents are fully indexed (status “ready”).
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -34,6 +44,8 @@ This manual scenario covers the full end-to-end flow because the project-wide Pl
 | Search term (German)  | A German word from the Markdown file                                  |
 | Expected result       | At least one document with the term highlighted in the excerpt        |
 | Location              | PDF results show a page number, Markdown results a heading breadcrumb |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -49,6 +61,8 @@ This manual scenario covers the full end-to-end flow because the project-wide Pl
 10. Close SourceViewer (Esc) and clear the search field.
 11. Verify that the normal document list (browse view) returns with no search term.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The Library opens without an error message.
@@ -62,6 +76,8 @@ This manual scenario covers the full end-to-end flow because the project-wide Pl
 9. SourceViewer opens the correct document at the right location.
 10. SourceViewer closes cleanly.
 11. Clearing the search term restores the normal document list.
+
+<a id="ergebnis-nach-durchführung"></a>
 
 ## Results after execution
 
@@ -79,6 +95,8 @@ This manual scenario covers the full end-to-end flow because the project-wide Pl
 | Click opens SourceViewer at the right location? | OK     |
 | Empty search field restores browse view?        | OK     |
 | Any error messages?                             | No     |
+
+<a id="notizen"></a>
 
 ## Notes
 

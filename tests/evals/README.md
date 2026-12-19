@@ -1,6 +1,10 @@
+<a id="quality-evals"></a>
+
 # Quality evaluations
 
 Quality evaluations complement the test pyramid. They measure how well a probabilistic pipeline finds the right passage in a document for a given question with a particular embedder, reranker and chunking setup.
+
+<a id="warum-getrennt"></a>
 
 ## Why keep evaluations separate?
 
@@ -43,6 +47,8 @@ build-library --size <stufe>     Generate distractor documents (tiny → large)
 
 See [`scripts/scale/README.md`](./scripts/scale/README.md) for details.
 
+<a id="ordner"></a>
+
 ## Directory layout
 
 ```
@@ -66,6 +72,8 @@ tests/evals/
   report/                    Output (gitignored)
 ```
 
+<a id="was-verglichen-wird"></a>
+
 ## What to compare
 
 Compare four dimensions separately or together.
@@ -76,6 +84,8 @@ Compare four dimensions separately or together.
 - **Pipeline bundle** — All three together as a named report entry
 
 Each configuration is an entry in [`pipeline/configs.ts`](./pipeline/configs.ts). The runner iterates over all enabled configurations and writes a comparison table.
+
+<a id="provider-für-synthetische-daten"></a>
 
 ## Synthetic data providers
 
@@ -102,6 +112,8 @@ Select a provider with an environment variable or CLI flag (see `generate-datase
 | `pnpm evals:build-library -- --size tiny`               | Build a distractor library (see `scripts/scale/README.md`).          |
 | `pnpm evals:scale`                                      | Report scaling across all available library sizes.                   |
 
+<a id="sweep--fine-tuning-workflow"></a>
+
 ## Sweep workflow for fine-tuning
 
 Use `evals:sweep` to fine-tune RAG. While `evals:run` measures retrieval quality alone, the sweep splits time to first token (TTFT) into six phases and collects resource time series (RSS / VRAM / CPU).
@@ -124,6 +136,8 @@ report/runs/<stamp>_<git-sha>[_dirty]/
 
 The runner never overwrites directories. The Git SHA and dirty flag in the name distinguish a dirty run from a clean baseline.
 
+<a id="ttft-phasen"></a>
+
 ### TTFT phases
 
 `PhasedTimer` (perf.ts) measures six phases.
@@ -140,6 +154,8 @@ The runner never overwrites directories. The Git SHA and dirty flag in the name 
 `ttftMs = sum(queryEmbed, retrieve, rerank, promptAssemble, prefill, firstDecode)`.
 `fullResponseMs` is the wall time until `ask()` resolves.
 
+<a id="configs-editieren"></a>
+
 ### Editing configurations
 
 `pipeline/configs.ts` provides four sources of configurations.
@@ -150,6 +166,8 @@ The runner never overwrites directories. The Git SHA and dirty flag in the name 
 - `matrixConfigs()` takes the Cartesian product of embedder × chunker × reranker with the answer LLM pinned to 'full'. Use `pnpm evals:sweep --configs matrix` (= `evals:matrix`). The default two configurations (skip vs. bge-reranker) need no extra downloads. Additional embedder/chunker candidates are commented out. Use unique labels because the label forms part of the embedding cache key.
 
 Append a configuration at the bottom. For entire dimensions use the `cartesian()` helper at the end of the file. Bridges are expensive to load (about 10–60 s for an LLM). Reuse the same `LlmBridge` instance across configurations so the runner can deduplicate warm() calls by instance identity.
+
+<a id="grid-search--llm-as-judge--iterations-workflow"></a>
 
 ### Iterating with grid search and an LLM judge
 
@@ -182,6 +200,8 @@ pnpm evals:sweep -- --configs sweep --judge
 
 **CPU-only warning** — The XL judge takes about 5–30 s per question on CPU. For 100 questions × 12 grid points, budget about 3–12 hours of judging. For faster iterations use `--limit 10` or omit `--judge` so the composite falls back to recall and TTFT.
 
+<a id="matrix-sweep--multi-datensatz--paper-tabelle"></a>
+
 ## Matrix sweeps, multiple datasets and publication tables
 
 Three scripts automate the progression from a single configuration to a publication-ready table across multiple datasets.
@@ -212,6 +232,8 @@ Follow the paper guidelines. Commit first to avoid `_dirty`, run `evals:datasets
 The initial scaffold uses stubs. The first embedder or reranker integrated into the app determines which implementation comes next. Add the real evaluation code at the same time to keep the scaffold current.
 
 **Evaluation automation update** — The A/B/C components for matrix configurations (`matrixConfigs`), the multi-dataset loop (`run-datasets.ts`) and paper aggregation (`aggregate-paper.ts`) are implemented, unit-tested and available via `evals:matrix`, `evals:datasets` and `evals:paper` (see “Matrix sweeps” above).
+
+<a id="zuständigkeit"></a>
 
 ## Ownership
 

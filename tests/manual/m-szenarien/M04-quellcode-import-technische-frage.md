@@ -1,4 +1,8 @@
+<a id="m4---quellcode-datei-importieren--technische-frage-zur-codebase"></a>
+
 # M4 - Import source code and ask a technical question about the codebase
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that the app imports and indexes a **source file** and correctly answers a **technical question about the codebase** with a citation. This tests text ingestion with encoding detection and the use of code as a knowledge source.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -25,6 +33,8 @@ Verify that the app imports and indexes a **source file** and correctly answers 
 - A workspace exists and is active.
 - A source file contains clearly identifiable code, such as a `.ts` or `.py` file with a clearly named function.
 - The language model is loaded.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -37,6 +47,8 @@ The German question asks what the function does and which parameters it expects.
 | Test question   | “Was macht die Funktion `<name>` und welche Parameter erwartet sie?” |
 | Expected source | `beispiel.ts`                                                        |
 | Requirement     | The answer should reflect the actual code.                           |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -51,6 +63,8 @@ The German question asks what the function does and which parameters it expects.
 9. Check whether the citation points to the imported source file.
 10. Click the citation and verify the location.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The workspace opens without errors.
@@ -64,6 +78,8 @@ The German question asks what the function does and which parameters it expects.
 9. At least one citation references the source file.
 10. Clicking the citation opens or highlights the relevant passage.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                                 | Result  |
@@ -74,6 +90,8 @@ The German question asks what the function does and which parameters it expects.
 | Citation references the right file?   | Pending |
 | Citation clickable and passage opens? | Pending |
 | Any error messages?                   | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

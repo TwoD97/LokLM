@@ -4,6 +4,8 @@ All papers use this shared source for evaluation principles, hardware, metric de
 
 ---
 
+<a id="1-eval-als-säule-philosophie"></a>
+
 ## 1. Evaluation alongside testing
 
 See `tests/evals/README.md`.
@@ -15,6 +17,8 @@ See `tests/evals/README.md`.
 - **Denys owns testing** and independently manages generator implementation, pipeline bridges, dataset maintenance and pre-release comparisons (`README.md` lines 276–289).
 
 ---
+
+<a id="2-hardware-dev-mess-box"></a>
 
 ## 2. Hardware (development and measurement machine)
 
@@ -28,6 +32,8 @@ See `tests/evals/runDir.ts` (`hardwareInfo()` automatically records CPU/RAM/OS/a
 'auto' })`). GPU runs **check correctness and quality**. Production CPU benchmarks require separate timing runs (`wikipedia-survival.md` lines 90–92).
 
 ---
+
+<a id="3-metrik-definitionen-wörtlich-aus-testsevalsmetricsts"></a>
 
 ## 3. Metric definitions from `tests/evals/metrics.ts`
 
@@ -50,6 +56,8 @@ The recall_req@k example in `metrics.ts` line 67 gives `required=[A,B,C,D] , top
 The reporting schema (`EvalReport`, `metrics.ts` lines 84–112) lists `recallAt1`, `recallAt5`, `recallAt10`, `recallRequiredAt5`, `recallRequiredAt10`, `recallRequiredAt12`, `mrr`, `ndcgAt10` and `numQueries` per configuration.
 
 ---
+
+<a id="4-llm-as-judge-3-dimensionen--composite"></a>
 
 ## 4. LLM-as-Judge (3 dimensions and composite)
 
@@ -91,6 +99,8 @@ See `tests/evals/pipeline/Chunker.ts` + `configs.ts`.
 
 ---
 
+<a id="6-pipeline-configs"></a>
+
 ## 6. Pipeline configurations
 
 See `tests/evals/pipeline/configs.ts`.
@@ -110,11 +120,15 @@ See `tests/evals/pipeline/configs.ts`.
 - **Cache pitfall.** The label/name contributes to embedding cache key `${embedder.name}::${chunker.name}::${corpus.length}`. Two embedders with the same label silently share embeddings (`configs.ts` lines 301–305, 322–324).
 - Bridges are expensive (~10–60 s LLM load). Configurations reuse a single `LlmBridge` instance and deduplicate warm() by instance identity (`README.md` lines 175–179).
 
+<a id="ttft-phasen-6-aus-phasedtimerperfts-readmemd-z-144157"></a>
+
 ### Six TTFT phases (from `PhasedTimer`/perf.ts, `README.md` lines 144–157)
 
 `ttftMs = sum(queryEmbed, retrieve, rerank, promptAssemble, prefill, firstDecode)` includes `queryEmbed` (CPU embedding ~50–100 ms), `retrieve` (BM25+dense+sort, <5 ms), `rerank` (cross-encoder, 0 when `topKToRerank=0`, CPU 0.5–2 s), `promptAssemble` (trivial), `prefill` (LLM prompt processing until first onChunk, **dominates TTFT and is expensive on CPU**) and `firstDecode` (reserved, currently 0). `fullResponseMs` measures wall time until `ask()` resolves.
 
 ---
+
+<a id="7-run-dir--provenienz-konvention"></a>
 
 ## 7. Run directory and provenance conventions
 
@@ -143,6 +157,8 @@ report/runs/<stamp>_<git-sha>[_dirty]/
 
 ---
 
+<a id="8-datensatz-übersicht--lizenzen"></a>
+
 ## 8. Datasets and licenses
 
 See dataset headers (`tests/evals/data/datasets/*.json`), counts verified by JSON parsing and `wikipedia-survival.md`.
@@ -159,9 +175,13 @@ For reproducibility, **generate and commit datasets once**. Regenerate only when
 
 ---
 
+<a id="9-ergebnis-tabellen-reale-zahlen"></a>
+
 ## 9. Results from actual runs
 
 > All figures come directly from committed run reports. We skipped per-question.jsonl due to size, reading only summary.md / ranking.md / result.json / \*-comparison.md.
+
+<a id="tabelle-a--grid-sweep-qwen3-8b-focused-dataset-n30config"></a>
 
 ### Table A — Qwen3-8B grid sweep (focused dataset, n=30/configuration)
 
@@ -184,6 +204,8 @@ See `report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md`, `ranking.md` and
 
 The report identifies `grid_k3_rr0` as winner (composite 2.243). Quality peaks at k=3 and disabling reranking usually helps here.
 
+<a id="tabelle-b--3-modell-vergleich-qwen3-8b-vs-granite-33-8b-vs-mistral-nemo-12b"></a>
+
 ### Table B — three-model comparison (Qwen3-8B vs Granite-3.3-8B vs Mistral-Nemo-12B)
 
 See `report/3-model-comparison-2026-05-20.md`. n=30 questions/configuration, top 3 configurations/model, pinned Nemotron 3 Nano 30B-A3B judge. Composite ranks combine all cells (lines 34–44).
@@ -204,6 +226,8 @@ Model footprints (Q4_K_M, GPU/CUDA, `3-model-comparison` lines 11–18) are Qwen
 
 Lines 60–67 show Qwen3-8B winning all 3 configurations (small but consistent judge margin 0.007–0.033). Larger Mistral-Nemo-12B trails the 8B incumbent. Granite is most robust (0.909/0.913/0.911). GPU TTFT spans only 606–693 ms across models.
 
+<a id="tabelle-c--wikipedia-survival-retrieval-n1255-voller-2939-chunk-haystack"></a>
+
 ### Table C — Wikipedia survival retrieval (n=1255, full 2939-chunk haystack)
 
 See `papers/_evidence/wikipedia-survival.md` lines 59–69. GPU placement, bge-m3 (Q4_K_M), bge-reranker-v2-m3 (pool=50 dense candidates), one relevant result.
@@ -222,6 +246,8 @@ GPU timings (lines 85–88) include 3.6 s warm-up, **48.7 s** embedding 2939 chu
 
 ---
 
+<a id="10-kern-befunde-methodisch-übergreifend"></a>
+
 ## 10. Findings across methods
 
 1. **Incumbent Qwen3-8B (full profile) wins** the grid and three-model comparison. XL adds no quality and costs 18 GB to load (`3-model-comparison` findings and production recommendations, lines 60–77).
@@ -231,6 +257,8 @@ GPU timings (lines 85–88) include 3.6 s warm-up, **48.7 s** embedding 2939 chu
 5. **GPU TTFT varies little** (606–693 ms). CPU embedding and prefill would vary much more (`3-model-comparison` finding 4).
 
 ---
+
+<a id="11-caveats--limitationen"></a>
 
 ## 11. Caveats and limitations
 
@@ -245,6 +273,8 @@ GPU timings (lines 85–88) include 3.6 s warm-up, **48.7 s** embedding 2939 chu
 - **Single-relevant artifact.** Wikipedia misses (~11%) are genuinely difficult because adjacent overlapping 512-character chunks share answer text and compete with the gold chunk (`wikipedia-survival.md` lines 79–81).
 
 ---
+
+<a id="quell-dateien-referenz"></a>
 
 ## Source files
 

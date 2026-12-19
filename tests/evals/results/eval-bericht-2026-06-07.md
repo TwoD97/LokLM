@@ -1,3 +1,5 @@
+<a id="loklm--eval-bericht-antwort-llm-vergleich-15-modell-pack"></a>
+
 # LokLM evaluation report — Comparing answer LLMs (15-model pack)
 
 **Date** 2026-06-07 · **git-sha** `af20084` (dirty=false)
@@ -5,9 +7,13 @@
 
 ---
 
+<a id="1-fragestellung"></a>
+
 ## 1. Research question
 
 Which **answer LLM** produces the best answers at acceptable latency in LokLM's RAG pipeline? The embedder, reranker and chunking remain **fixed**. Only the answer model varies. A separate large model (Mistral-Small-24B) **judges** each answer for correctness, groundedness and helpfulness.
+
+<a id="2-methode-reproduzierbarkeit"></a>
 
 ## 2. Reproducible method
 
@@ -16,6 +22,8 @@ Which **answer LLM** produces the best answers at acceptable latency in LokLM's 
 - **Composite score** = `judge·2 + recall@5 − TTFT_sek·0.5` (TTFT in seconds, higher score is better).
 - **Judge** — Mistral-Small-3.2-24B-Instruct-2506 (Q5_K_M) is separate from the model under test to avoid self-evaluation bias.
 - **Embedder** bge-m3 (Q4_K_M, CPU) · **Reranker** bge-reranker-v2-m3 (Q4_K_M).
+
+<a id="provenienz-für-die-paper-zitierfähigkeit"></a>
 
 ### Provenance for citation in papers
 
@@ -29,7 +37,11 @@ Which **answer LLM** produces the best answers at acceptable latency in LokLM's 
 
 ---
 
+<a id="3-ergebnisse"></a>
+
 ## 3. Results
+
+<a id="31-datensatz-a--xquad-de-300q-300-fragen-recall5--0973-für-alle"></a>
 
 ### 3.1 Dataset A — xquad-de-300q (300 questions, recall@5 = 0.973 for all models)
 
@@ -50,6 +62,8 @@ Which **answer LLM** produces the best answers at acceptable latency in LokLM's 
 |   13 | granite-3.3-8b        |     2.570 |     0.936 |    0.973 |           551 |              1349 |
 |   14 | llama-3.2-3b          |     2.531 |     0.860 |    0.973 |           323 |               590 |
 |   15 | qwen3.5-27b           |     2.333 |     0.956 |    0.973 |          1107 |             55167 |
+
+<a id="32-datensatz-b--focused-260q-260-fragen-recall5--0804-für-alle"></a>
 
 ### 3.2 Dataset B — focused-260q (260 questions, recall@5 = 0.804 for all models)
 
@@ -73,12 +87,16 @@ Which **answer LLM** produces the best answers at acceptable latency in LokLM's 
 
 ---
 
+<a id="4-erkenntnisse"></a>
+
 ## 4. Findings
 
 1. **Retrieval dominates.** All 15 models have **identical** `recall@5` (0.973 and 0.804 respectively). The embedder and reranker find the relevant passage independently of the answer model. Only the **judge score** distinguishes answer quality, and it varies moderately.
 2. **A 4B model wins on both datasets.** `qwen3-4b-instruct` ranks first on xquad _and_ focused, combining good answer quality with low latency. For the 14B/27B models, latency outweighs small gains in judge scores in the composite ranking.
 3. **The results support the app's tier selection.** `qwen3.5-4b` (standard tier) ranks second and third, making the shipped model a good choice.
 4. **The 27B model offers poor value.** It has the slowest response time (FullResp up to about 55 s) and crashed on focused (node-llama-cpp exit 134).
+
+<a id="5-einschränkungen"></a>
 
 ## 5. Limitations
 

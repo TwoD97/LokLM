@@ -1,4 +1,8 @@
+<a id="04---chat-mit-zitaten"></a>
+
 # 04 - Chat with citations
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that a user can send a chat message, receive a response and follow the displayed citations or sources.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -26,6 +34,8 @@ Verify that a user can send a chat message, receive a response and follow the di
 - The chat area is accessible.
 - Relevant sources or documents are available for the test question.
 - Internet access is available if external sources are used.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -37,6 +47,8 @@ The German question asks what the test documentation says about manual test scen
 | Expected source | Testdokumentation                                                    |
 | User account    | testuser@example.com                                                 |
 | Requirement     | The answer should include at least one citation or source reference. |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -51,6 +63,8 @@ The German question asks what the test documentation says about manual test scen
 9. Return to the chat.
 10. Check whether the chat remains usable.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The chat area opens without errors.
@@ -63,6 +77,8 @@ The German question asks what the test documentation says about manual test scen
 8. The relevant source opens, appears or is highlighted.
 9. The user can return to the chat.
 10. The chat remains functional.
+
+<a id="ergebnis-nach-durchführung"></a>
 
 ## Results after execution
 
@@ -77,6 +93,8 @@ The German question asks what the test documentation says about manual test scen
 | Correct source opens?          | Pending |
 | Can return to chat?            | Pending |
 | Any error messages?            | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

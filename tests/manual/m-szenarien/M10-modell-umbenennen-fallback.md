@@ -1,4 +1,8 @@
+<a id="m10---modell-datei-umbenennen--fallback-synthese"></a>
+
 # M10 - Rename the model file to trigger fallback synthesis
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that a **missing model file** (simulated by renaming the GGUF file in the model directory) triggers **deterministic fallback synthesis** without crashing. The model badge should show “nicht geladen” (not loaded). Answers should display the top chunks formatted with `[doc:X, chunk:Y]` markers without natural-language generation.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -24,6 +32,8 @@ Verify that a **missing model file** (simulated by renaming the GGUF file in the
 - A workspace contains at least one indexed document for retrieval.
 - The model directory `%APPDATA%/LokLM/models/` (userData/models/) is known and contains the LLM GGUF file.
 - The original filename is recorded for restoration.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -33,6 +43,8 @@ Verify that a **missing model file** (simulated by renaming the GGUF file in the
 | Original filename | `<llm-modell>.gguf`                         |
 | Renamed to        | `<llm-modell>.gguf.bak`                     |
 | Test question     | A question answered in the indexed document |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -47,6 +59,8 @@ Verify that a **missing model file** (simulated by renaming the GGUF file in the
 9. Verify that the app **does not crash** and remains usable.
 10. **Clean up** by closing the app, restoring the original model filename, restarting and checking for “geladen” (loaded).
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The app is closed and the file is unlocked.
@@ -60,6 +74,8 @@ Verify that a **missing model file** (simulated by renaming the GGUF file in the
 9. The app remains stable and usable.
 10. After restoring the name and restarting, the badge shows “geladen” (loaded) again and chat resumes natural-language answers.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                                                 | Result  |
@@ -71,6 +87,8 @@ Verify that a **missing model file** (simulated by renaming the GGUF file in the
 | App usable without crashing?                          | Pending |
 | Status returns to “geladen” after restoring the name? | Pending |
 | Any error messages?                                   | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

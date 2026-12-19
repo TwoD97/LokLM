@@ -1,6 +1,10 @@
+<a id="evidence--wikipedia-survival-rag-eval-session-2026-06-13"></a>
+
 # Evidence — Wikipedia survival RAG evaluation (session 2026-06-13)
 
 We built and measured the corpus during this session. All figures come from actual runs on Intel i9-9900K + RTX 5090 (32 GB VRAM).
+
+<a id="korpus-konstruktion"></a>
 
 ## Corpus construction
 
@@ -10,6 +14,8 @@ We built and measured the corpus during this session. All figures come from actu
 - We removed trailing sections (References/External links/See also/…) and normalized whitespace.
 - `fixed-512-64` (512-character windows, overlap 64) yielded **2939 chunks** (haystack).
 - Scripts include `tests/evals/synth/fetch-wikipedia-corpus.ts`, `prep-gen-batches.ts`, `assemble-wiki-dataset.ts` and `inspect-dataset.ts`. Provenance in `tests/evals/data/corpora/wikipedia-survival/manifest.json`.
+
+<a id="fragen-generierung-multi-agent"></a>
 
 ## Multi-agent question generation
 
@@ -21,15 +27,21 @@ We built and measured the corpus during this session. All figures come from actu
 requiredChunkIds:[chunkId], meta:{theme}}`. The judge scores directly against chunk text, so no gold answer string is needed.
 - Dataset `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json`.
 
+<a id="korpus-statistik"></a>
+
 ## Corpus statistics
 
 - 2939 chunks total with **869 referenced** by questions and **2070 distractors** retained in the haystack as in xquad-de.
 - Assembly validation found 0 bad lines, **0 unknown IDs** and 0 duplicates. Integrity checks found 0 dangling required references and 0 missing chunkId values.
 
+<a id="validierung"></a>
+
 ## Validation
 
 - The real `evalRunner` loaded and scored the dataset without errors (fake-stub smoke test, `evals:run`, n=1255).
 - Manual cross-topic sampling found all sampled questions grounded, specific and self-contained (e.g. typhoid vaccine strain Ty21a, severe sepsis definition, net metering, triple bowline, CO₂ leavening).
+
+<a id="retrieval-ergebnisse-real--gpu-placement"></a>
 
 ## Retrieval results (real models, GPU placement)
 
@@ -56,6 +68,8 @@ Preliminary validation (250 stride-sampled questions, dense without reranking) a
 - GPU warm-up took 3.6 s, embedding 2939 chunks **48.7 s**, querying and reranking 1255 questions **1052 s** (~17.5 min serially, 1255 query embeddings and 1255 reranking calls).
 - `EmbedderBridge.embedBatch` embeds **serially** because node-llama-cpp lacks a batch API. CPU bge-m3 takes ≈ 1.5 s/chunk, exceeding 70 min for 2939 chunks with thermal throttling under sustained load (i9-9900K). This matters for users with large CPU libraries.
 - **GPU placement checks correctness and quality.** Production defaults to CPU embedding. Representative CPU timings need a separate `evals:sweep --no-llm` run.
+
+<a id="offene-erweiterungen"></a>
 
 ## Open extensions
 

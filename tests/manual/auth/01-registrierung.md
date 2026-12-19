@@ -1,4 +1,8 @@
+<a id="01---registrierung"></a>
+
 # 01 - Registration
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                |
 | App version / Build |                |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that a new user can register successfully.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -24,6 +32,8 @@ Verify that a new user can register successfully.
 - The database is reachable.
 - No account uses the test email address yet.
 - The tester is on the home page.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -34,6 +44,8 @@ Verify that a new user can register successfully.
 | Password         | Test12345!                 |
 | Confirm password | Test12345!                 |
 
+<a id="schritte"></a>
+
 ## Steps
 
 1. Click “Registrieren” (Register).
@@ -42,6 +54,8 @@ Verify that a new user can register successfully.
 4. Enter a valid password.
 5. Enter the password again to confirm.
 6. Submit the registration.
+
+<a id="erwartet"></a>
 
 ## Expected results
 
@@ -52,6 +66,8 @@ Verify that a new user can register successfully.
 5. Both passwords match.
 6. The app creates the account and displays a success message.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                       | Result  |
@@ -61,6 +77,8 @@ Verify that a new user can register successfully.
 | User saved in the database? | Pending |
 | Correct redirect?           | Pending |
 | Any error messages?         | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

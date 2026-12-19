@@ -16,7 +16,7 @@ This file lists **all direct dependencies** of LokLM (production and development
 2. **License compatibility** — Documents compatibility with the project's MIT license (all listed licenses are permissive, GPL-compatible and compatible with MIT distribution).
 3. **Project documentation** — The project requires an overview of third-party component licenses.
 
-Transitive dependencies (maintained by the npm/pnpm resolver in `pnpm-lock.yaml`) are **not individually listed** here. Retrieve them reproducibly via `pnpm licenses list` as described in [§ Reproducibility](#reproduzierbarkeit). More than 95% of ~700 transitive packages use MIT/ISC/BSD/Apache-2.0 (compatible). Neither the `dependencies` nor `devDependencies` dependency tree contains copyleft licenses (GPL/AGPL/LGPL/MPL).
+Transitive dependencies (maintained by the npm/pnpm resolver in `pnpm-lock.yaml`) are **not individually listed** here. Retrieve them reproducibly via `pnpm licenses list` as described in [§ Reproducibility](#reproducibility). More than 95% of ~700 transitive packages use MIT/ISC/BSD/Apache-2.0 (compatible). Neither the `dependencies` nor `devDependencies` dependency tree contains copyleft licenses (GPL/AGPL/LGPL/MPL).
 
 <a id="produktions-abhängigkeiten"></a>
 
@@ -141,7 +141,7 @@ pnpm licenses list --prod --long > docs/.licenses-prod.txt
 pnpm licenses list --long > docs/.licenses-all.txt
 ```
 
-The `.txt` dumps are authoritative. This Markdown file summarizes **direct** packages. If a version bump changes a license (e.g. MIT to Apache-2.0), update the table and review [License groups](#lizenz-cluster-und-pflichten) for new obligations.
+The `.txt` dumps are authoritative. This Markdown file summarizes **direct** packages. If a version bump changes a license (e.g. MIT to Apache-2.0), update the table and review [License groups](#license-groups-and-obligations) for new obligations.
 
 ## Distribution bundle
 

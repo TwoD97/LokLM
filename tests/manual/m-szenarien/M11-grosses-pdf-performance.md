@@ -1,4 +1,8 @@
+<a id="m11---100-seiten-pdf--indexierung--performance-dokumentiert"></a>
+
 # M11 - Document indexing and performance for a PDF of 100+ pages
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that the app imports and indexes a **large PDF (100+ pages)** while remaining stable and usable. Record **performance** including import duration, indexing duration and time to the first response.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -25,6 +33,8 @@ Verify that the app imports and indexes a **large PDF (100+ pages)** while remai
 - A workspace exists and is active.
 - A PDF of **at least 100 pages** is ready.
 - The device specifications (RAM, CPU, GPU/VRAM) are available to record because performance depends on hardware.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -36,6 +46,8 @@ Verify that the app imports and indexes a **large PDF (100+ pages)** while remai
 | Chunk configuration | Default (size 2000 / overlap 200) unless changed |
 | Test question       | A question answered in the PDF                   |
 | Hardware profile    | (HW-1 / HW-2 / …)                                |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -50,6 +62,8 @@ Verify that the app imports and indexes a **large PDF (100+ pages)** while remai
 9. Optionally monitor approximate memory and CPU usage during import in Task Manager.
 10. Record all measurements under Notes.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The workspace opens without errors.
@@ -63,6 +77,8 @@ Verify that the app imports and indexes a **large PDF (100+ pages)** while remai
 9. There is no crash, “Out of Memory” error or data corruption.
 10. Import duration, indexing duration and response time are documented.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                                | Result  |
@@ -74,6 +90,8 @@ Verify that the app imports and indexes a **large PDF (100+ pages)** while remai
 | Answer correct and PDF cited?        | Pending |
 | No crash or out-of-memory error?     | Pending |
 | Performance documented?              | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

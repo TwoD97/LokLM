@@ -1,6 +1,10 @@
+<a id="adaptive-top-k-nach-query-intent-coverage-gewinn-für-broad--und-summary-anfragen"></a>
+
 # Adaptive top-k by query intent — coverage gains for broad and summary queries
 
 **Abstract.** We test whether the `classifyQueryBreadth` heuristic in `QAService`, which maps query intent to retrieval depth (`focused → topK=3`, `broad → topK=8`, `summary → topK=12`), delivers more relevant chunks to the LLM than the previous fixed `topK=3` on a dataset dominated by broad and summary questions. We measure multi-relevant recall (`recall_req@K`) on 25 hand-curated questions (6 focused, 13 broad, 6 summary) against 109 chunks from 5 sample documents. Raising `topK=3` to `topK=12` increases aggregate coverage from `0.427` to `0.592` (+39%). The breakdown by intent reveals the main effect. Summary coverage rises from `0.236` to `0.468` (+98%), broad from `0.481` to `0.615` (+28%), and focused plateaus at k=8 (`0.500 → 0.667`). Even `topK=12` reaches only ~47% of required summary chunks, the observed limit of increasing top-k alone. This small, dirty run (LLM/judge disabled, small `n`) measures retrieval recall only. It establishes coverage gains without measuring answer quality.
+
+<a id="1-einleitung--motivation"></a>
 
 ## 1 Introduction and motivation
 
@@ -12,7 +16,11 @@ Whether extra chunks improve final answers **remains open**. Coverage ≠ answer
 
 The question comes from `tests/evals/report/adaptive-topk-2026-05-21.md` (introduction) and `papers/_evidence/adaptive-topk.md` (“What was tested”).
 
+<a id="2-aufbau--methodik"></a>
+
 ## 2 Setup and methods
+
+<a id="21-hardware-dev-mess-box"></a>
 
 ### 2.1 Hardware (development and measurement machine)
 
@@ -34,6 +42,8 @@ Placement mirrors production defaults with **BGE-M3 embedding on CPU** and **bge
 - **Run directory and provenance.** A sweep writes `report/runs/<stamp>_<git-sha>[_dirty]/` containing `env.json` (CPU/RAM/OS/git/node), `dataset.json` (path and SHA-256), `summary.md`/`.json` (comparison table) and `ranking.md` (sorted by composite), plus `result.json` and `per-question.jsonl` per configuration. Directories are never overwritten. The `_dirty` flag prevents mistaking a dirty run for a clean baseline. See `tests/evals/runDir.ts` and `tests/evals/README.md` lines 127–142 via `papers/_evidence/methodology.md` section 7.
 - **Chunker.** `fixed-512-64` uses 512-character windows with overlap 64 (`step = size − overlap`). `size` counts characters rather than tokens. See `tests/evals/pipeline/Chunker.ts` via `papers/_evidence/methodology.md` section 5.
 - **Configuration set.** `adaptiveTopKConfigs()` provides 3 settings k3/k8/k12, all with `topKToRerank=20` and differing only in `topKToLLM`. See `tests/evals/pipeline/configs.ts` via `papers/_evidence/methodology.md` section 6.
+
+<a id="23-metrik-definitionen"></a>
 
 ### 2.3 Metric definitions
 
@@ -61,6 +71,8 @@ composite = 2 × judge.score + 1 × recall@5 − 0.5 × (TTFT_p50_ms / 1000)
 ```
 
 Here `judge` is empty (`llmEnabled:false`, `judgeAvg:null`), effectively reducing the composite to `recall@5 − 0.5 × ttft_sec`. See `tests/evals/judge/Judge.ts` lines 226–255 via `papers/_evidence/methodology.md` section 4 and `papers/_evidence/adaptive-topk.md` (methods, ranking composite).
+
+<a id="3-datensatz"></a>
 
 ## 3 Dataset
 
@@ -95,9 +107,13 @@ The 3 existing documents (eval-metriken, loklm-architektur, rag-grundlagen) rema
 
 Each question has a manually curated `requiredChunkIds` set listing all chunks needed for a complete answer. See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, corpus and questions) and `papers/_evidence/adaptive-topk.md` (corpus and question distribution).
 
+<a id="4-ergebnisse"></a>
+
 ## 4 Results
 
 Figures come from `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/` (git `2208911`, dirty, branch `feat/settings-ollama-connector`) and the narrative report `tests/evals/report/adaptive-topk-2026-05-21.md`. Each table identifies its source.
+
+<a id="41-tabelle-a--headline"></a>
 
 ### 4.1 Table A — Headline
 
@@ -111,6 +127,8 @@ See `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
 
 Aggregate finding (translated from the report) “Increasing topK=3 → topK=12 raises multi-relevant coverage from 0.427 to 0.592 (+39%).”
 
+<a id="42-tabelle-b--per-intent-breakdown-das-eigentliche-signal"></a>
+
 ### 4.2 Table B — breakdown by intent (the main signal)
 
 See `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdown).
@@ -120,6 +138,8 @@ See `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdown).
 | focused |   6 |        0.500 |        0.667 |         0.667 |        +33 % |
 | broad   |  13 |        0.481 |        0.558 |         0.615 |        +28 % |
 | summary |   6 |        0.236 |        0.319 |     **0.468** |    **+98 %** |
+
+<a id="43-tabelle-c--quality--ttft-per-config"></a>
 
 ### 4.3 Table C — quality and TTFT by configuration
 
@@ -131,6 +151,8 @@ See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` (## Q
 | adaptive_k8_rr20  |  25 | 0.520 | 0.520 |   0.507 |    0.527 | 0.388 |     - | 408.0 |  0.5 |  323.8 |       0 |    1352 |    95 |     0.156 |
 | adaptive_k12_rr20 |  25 | 0.520 | 0.600 |   0.507 |    0.592 | 0.400 |     - | 405.0 |  0.5 |  323.4 |       0 |    1479 |    96 |     0.159 |
 
+<a id="44-tabelle-d--ranking-nach-composite"></a>
+
 ### 4.4 Table D — ranking by composite
 
 See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md`. `judge` and `TTFT`/`FullResp` show `-` as above.
@@ -141,6 +163,8 @@ See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md`. `jud
 |    2 | adaptive_k8_rr20  |     0.156 |    0.520 |
 |    3 | adaptive_k3_rr20  |     0.114 |    0.480 |
 
+<a id="45-tabelle-e--full-precision-per-config-metriken"></a>
+
 ### 4.5 Table E — full-precision metrics by configuration
 
 These unrounded figures underlie tables A, C and D. See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`results[]`).
@@ -150,6 +174,8 @@ These unrounded figures underlie tables A, C and D. See `tests/evals/report/runs
 | adaptive_k3_rr20  |  25 |     0.28 |     0.48 |      0.48 | 0.42666666666666664 | 0.42666666666666664 | 0.42666666666666664 |                0.38 | 0.40618595071429153 | 0.11394560000003545 | false      |
 | adaptive_k8_rr20  |  25 |     0.28 |     0.52 |      0.52 |  0.5066666666666666 |  0.5266666666666666 |  0.5266666666666666 | 0.38799999999999996 |  0.4216600630036732 | 0.15636754999999541 | false      |
 | adaptive_k12_rr20 |  25 |     0.28 |     0.52 |       0.6 |  0.5066666666666666 |                0.56 |  0.5923809523809525 | 0.39977777777777773 |  0.4452638558829479 |   0.158799399999989 | false      |
+
+<a id="46-tabelle-f--phase-timings--ressourcen"></a>
 
 ### 4.6 Table F — phase timings and resources
 
@@ -162,6 +188,8 @@ See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`r
 | adaptive_k12_rr20 |    401.202 |    689.638 |        0.459 |    323.119 |    337.620 |         722.401 |        1018.732 |      1479 |       1329 |       0.963 |
 
 Only the first configuration incurs corpus embedding cost in `buildMs` (`adaptive_k3_rr20` took 271597.5674 ms ≈ 4.5 min). Both subsequent configurations hit the embedding cache (`adaptive_k8` took 0.0041 ms and `adaptive_k12` took 0.0027 ms). See `summary.json` (`results[].buildMs`).
+
+<a id="5-diskussion--befunde"></a>
 
 ## 5 Discussion and findings
 
@@ -176,6 +204,8 @@ Only the first configuration incurs corpus embedding cost in `buildMs` (`adaptiv
 5. **Summary coverage ceiling.** Even `topK=12` reaches only ~47% of required summary chunks. This appears to limit depth scaling on this corpus. Further increasing `topK` would increasingly collect distractors in place of missing required chunks. Higher coverage calls for another mechanism such as whole-document MapReduce. See `papers/_evidence/adaptive-topk.md` (summary ceiling caveat).
 
 6. **`FOCUSED_TOP_K=3` may be too conservative.** A +33% focused gain from k=3 → k=8 is surprising for a supposed single-chunk control. Some facts likely rank 4–7 after reranking, outside positions 1–3, so `topK=3` misses them. If confirmed, `FOCUSED_TOP_K=3` may be too conservative and a wider baseline (k=5) could help all three intents. This needs a dedicated focused evaluation. See `papers/_evidence/adaptive-topk.md` (FOCUSED_TOP_K=3 caveat).
+
+<a id="6-limitationen--threats-to-validity"></a>
 
 ## 6 Limitations and threats to validity
 
@@ -192,6 +222,8 @@ Only the first configuration incurs corpus embedding cost in `buildMs` (`adaptiv
 - **Evaluation bypasses production RAG.** It isolates embedding and reranking on prepared chunks, skipping BM25+dense fusion, multi-query expansion, title boost, short-chunk penalty, recency heuristics, document diversification, whole-document fallback, neighbor expansion, database I/O and worker IPC. These can change production coverage. See `papers/_evidence/methodology.md` section 11.
 
 - **`chunk-size` counts characters** in the evaluation chunker (`fixed-512-64` = 512 characters). Account for this when estimating tokens. See `tests/evals/pipeline/Chunker.ts` line 9 via `papers/_evidence/methodology.md` section 5.
+
+<a id="7-reproduzierbarkeit"></a>
 
 ## 7 Reproducibility
 
@@ -223,6 +255,8 @@ Notes
 - **Test whether coverage improves quality** after freeing VRAM. Repeat with `--judge` and a pinned XL judge, e.g. `pnpm evals:sweep -- --dataset <…> --configs adaptive --judge --judge-context 8192`. See `tests/evals/sweep.ts` lines 17, 26–27 and 840.
 
 To check dataset integrity, compare the SHA-256 prefix (first 16 hex digits) in `dataset.json` against `7309d51bec624f6d`. A different hash on rerun indicates a dataset change. See `tests/evals/runDir.ts` and `papers/_evidence/adaptive-topk.md` (dataset provenance).
+
+<a id="referenzen"></a>
 
 ## References
 

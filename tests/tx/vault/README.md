@@ -1,8 +1,12 @@
+<a id="transaktionale-vault-tests"></a>
+
 # Transactional vault tests
 
 This level tests the full vault round trip. Register and populate the in-memory DB. Then `lock()` writes the encrypted snapshot file, a new `AuthService` reads it, and `login()` decrypts the DEK. The database contents should be available again.
 
 “Transactional” means each test completes a self-contained round trip and guarantees that it leaves no state on the filesystem.
+
+<a id="warum-getrennt-vom-integration-layer"></a>
 
 ## Why these tests run separately
 
@@ -14,11 +18,15 @@ Integration tests exercise logic and ideally keep the vault off disk. Here we de
 
 Several Argon2 derivations per test and heavy I/O make these tests too slow for the fast integration suite.
 
+<a id="konventionen"></a>
+
 ## Conventions
 
 - Give each test its own temporary userData directory and remove it in `afterEach`.
 - Never share state between tests.
 - Keep the production Argon2 cost (64 MiB, 3 iterations) to match the real app.
+
+<a id="beispiel"></a>
 
 ## Examples
 

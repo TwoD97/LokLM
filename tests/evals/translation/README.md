@@ -1,3 +1,5 @@
+<a id="translation-eval--wo-ist-der-sprach-cliff-der-ship-modelle"></a>
+
 # translation-eval — Where does language quality drop for the shipped models?
 
 Does quantized Qwen3.5 perform poorly enough in language X to justify downloading a second model (Gemma-3-4B as a fallback)? For which tier (lite/standard/pro)?
@@ -8,6 +10,8 @@ The evaluation tests translation in both directions on FLORES-200 devtest across
 - **xx→en** tests whether the model _understands_ X when the corpus contains documents in X.
 
 Models run exactly as shipped, with the same GGUF files (Q4_K_M, identical to the installer buckets), node-llama-cpp and noThink via the production chat path's thought budget. Translation serves as a proxy. A model that cannot translate FLORES sentences into Hungarian is unlikely to produce a RAG answer in Hungarian.
+
+<a id="ablauf"></a>
 
 ## Workflow
 
@@ -27,6 +31,8 @@ Run a smoke test before a long evaluation.
 pnpm evals:translation -- --limit 3 --langs de,tr
 ```
 
+<a id="scoring--zwei-stufen"></a>
+
 ## Two stages of scoring
 
 1. **chrF++** (built into TypeScript, immediate) is a character n-gram F-score. Use it to rank models within a run and spot outright failures. As a rule of thumb, < 30 indicates failure, 45+ is solid and differences of about 3 points or more are meaningful.
@@ -42,9 +48,13 @@ pnpm evals:translation:report -- --run-dir <run-dir>     # Rebuild the summary w
 
 The cu128 build of torch supports the 5090/Blackwell. `--cpu` also works but takes longer.
 
+<a id="verdicts-lesen"></a>
+
 ## Reading verdicts
 
 In `summary.md`, each shipped tier has a “vs gemma-baseline” block. A fallback is worthwhile for languages where Gemma leads by more than the threshold (COMET 0.03 / chrF 3, with constants and rationale in `report.ts`). Languages below the absolute floor are unusable regardless of the comparison. Gemma runs in both Q4 (already in the evaluation pool) and Q6 (the download candidate). If Q6≈Q4, the model itself accounts for the drop more than quantization.
+
+<a id="grenzen--bewusste-entscheidungen"></a>
 
 ## Limitations and design decisions
 

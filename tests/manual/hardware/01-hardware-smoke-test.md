@@ -1,5 +1,7 @@
 # 05 - Hardware smoke test
 
+<a id="test-info"></a>
+
 ## Test information
 
 | Field               | Value                      |
@@ -15,9 +17,13 @@
 | App version / Build |                            |
 | Device / Hardware   |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that the app starts on the target hardware and its main features are accessible without obvious errors.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -27,6 +33,8 @@ Verify that the app starts on the target hardware and its main features are acce
 - There is enough free storage.
 - Internet access is available if required.
 - The tester has access to the device.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -40,6 +48,8 @@ Verify that the app starts on the target hardware and its main features are acce
 | Operating system    |                                  |
 | App version / Build |                                  |
 | Test user           | testuser@example.com             |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -55,6 +65,8 @@ Verify that the app starts on the target hardware and its main features are acce
 10. Close the app.
 11. Restart the app.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The device starts without obvious hardware or system errors.
@@ -68,6 +80,8 @@ Verify that the app starts on the target hardware and its main features are acce
 9. The additional feature is accessible without crashing.
 10. The app closes cleanly.
 11. The app starts again.
+
+<a id="ergebnis-nach-durchführung"></a>
 
 ## Results after execution
 
@@ -85,6 +99,8 @@ Verify that the app starts on the target hardware and its main features are acce
 | App restarts?                      | Pending |
 | Any noticeable performance issues? | Pending |
 | Any error messages?                | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

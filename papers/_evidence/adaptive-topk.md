@@ -15,6 +15,8 @@ previous fixed `topK=3`.
 
 Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (intro paragraph).
 
+<a id="methodik"></a>
+
 ## Methods
 
 - **Metric.** `recall_req@K = mean_q( |required(q) ∩ retrieved_top-K(q)| / |required(q)| )` measures multi-relevant recall. It reduces to classical `recall@K` when `|required| = 1`. See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, metric).
@@ -22,6 +24,8 @@ Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (intro paragraph).
 - Three configurations differ only in `topKToLLM`, namely `adaptive_k3_rr20` (baseline, current default), `adaptive_k8_rr20` (broad target) and `adaptive_k12_rr20` (summary target). All use `topKToRerank = 20`. See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, configurations).
 - BGE-M3 embeds on CPU and bge-reranker-v2-m3 reranks on GPU. See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, configurations).
 - **Ranking composite** (sort key in ranking.md) is `judge*2 + recall@5 - ttft_sec*0.5`, higher is better. Here `judge` is empty (`llmEnabled:false`, `judgeAvg:null`), effectively reducing the composite to `recall@5 - ttft_sec*0.5`. See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md` (header) and `.../summary.json` (`llmEnabled`, `judgeAvg`).
+
+<a id="datensatz--provenienz"></a>
 
 ## Dataset and provenance
 
@@ -38,6 +42,8 @@ Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (intro paragraph).
 
 See `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json` (header, lines 1–4), `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/dataset.json` and `.../summary.json` (`dataset` block).
 
+<a id="korpus--fragen-verteilung"></a>
+
 ### Corpus and question distribution
 
 - **Corpus.** The 5 sample documents yield 109 chunks (fixed-512-64).
@@ -49,6 +55,8 @@ See `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.jso
   - **6 summary** — whole-document summaries.
 
 See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, corpus and questions).
+
+<a id="lauf-umgebung"></a>
 
 ## Run environment
 
@@ -67,7 +75,11 @@ See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, corpus and question
 
 See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/env.json` and `.../summary.md` (header).
 
+<a id="ergebnis-tabellen"></a>
+
 ## Results
+
+<a id="tabelle-1--headline-exakt-aus-report-md"></a>
 
 ### Table 1 — headline (exact figures from the Markdown report)
 
@@ -81,6 +93,8 @@ Aggregate finding (translated from the report) “Increasing topK=3 → topK=12 
 
 Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
 
+<a id="tabelle-2--per-intent-breakdown-das-eigentliche-signal-exakt-aus-report-md"></a>
+
 ### Table 2 — breakdown by intent (main signal, exact figures from the Markdown report)
 
 | Intent  |   n | k=3 r_req@12 | k=8 r_req@12 | k=12 r_req@12 | Δ (k=3→k=12) |
@@ -90,6 +104,8 @@ Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
 | summary |   6 |        0.236 |        0.319 |     **0.468** |     **+98%** |
 
 Source: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdown).
+
+<a id="tabelle-3--quality--ttft-exakt-aus-summarymd"></a>
 
 ### Table 3 — Quality + TTFT (directly from summary.md)
 
@@ -105,6 +121,8 @@ not run (`llmEnabled:false`). qEmb/retr/rerank are phase means in ms.
 Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md`
 (## Quality + TTFT).
 
+<a id="tabelle-4--ranking-by-composite-exakt-aus-rankingmd"></a>
+
 ### Table 4 — Ranking by composite (directly from ranking.md)
 
 | Rank | Config            | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
@@ -114,6 +132,8 @@ Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md`
 |    3 | adaptive_k3_rr20  |     0.114 |    0.480 |     - |             - |                 - |
 
 Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md`.
+
+<a id="tabelle-5--full-precision-per-config-metrics-exakt-aus-summaryjson"></a>
 
 ### Table 5 — Full-precision per-config metrics (directly from summary.json)
 
@@ -128,6 +148,8 @@ These unrounded values underlie tables 1, 3 and 4.
 Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 (`results[]`).
 
+<a id="tabelle-6--phase-timings--ressourcen-exakt-aus-summaryjson-ms--mib"></a>
+
 ### Table 6 — Phase timings and resources (directly from summary.json, ms / MiB)
 
 | Config            |         qEmbed p50 |        qEmbed p95 |        qEmbed mean |        retrieve p50 |       retrieve mean |         rerank p50 |         rerank p95 |        rerank mean |          ttft p50 |           ttft p95 | rssMiBMax | rssMiBMean | cpuLoadMean | freeVramGBMin |               buildMs |
@@ -141,6 +163,8 @@ Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 (`results[].phased`, `results[].resourcePeak`, `results[].buildMs`).
 
+<a id="kern-befunde"></a>
+
 ## Key findings
 
 1. **Summary coverage nearly doubles** from topK=3 (0.236) to topK=12 (0.468), Δ +98%. With 3 chunks the model sees less than a quarter of required chunks on average (24%), with 12 nearly half (47%). See the report’s breakdown by intent, interpretation and conclusion.
@@ -148,6 +172,8 @@ Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 3. **Focused coverage plateaus at k=8** (0.500 → 0.667 → 0.667). Raising k to 12 neither hurts nor helps, the desired pattern for directing extra chunks where useful. See the report’s interpretation.
 4. **Aggregate** r_req rises from 0.427 (k3) to 0.592 (k12), +39%. See the report headline.
 5. **Ranking.** adaptive_k12_rr20 leads with composite 0.159 ahead of k8 (0.156) and k3 (0.114). See ranking.md / summary.json.
+
+<a id="caveats--limitationen"></a>
 
 ## Caveats and limitations
 
@@ -157,6 +183,8 @@ Source: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 - **Run marked `dirty`** (uncommitted working tree, git 2208911, branch feat/settings-ollama-connector), measured with CPU embedding. See env.json / summary.md.
 - **Small samples per intent** (focused 6, broad 13, summary 6). The +98% summary effect rests on 6 questions. See the report setup (questions).
 - **VRAM was not sampled** (`freeVramGBMin = null` for all configurations). See summary.json (`resourcePeak.freeVramGBMin`).
+
+<a id="verwendete-quell-dateien-alle-workspace-relativ"></a>
 
 ## Source files relative to the workspace
 

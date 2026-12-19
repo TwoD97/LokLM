@@ -1,4 +1,8 @@
+<a id="m3---markdown-datei-importieren--englische-frage-bilingual"></a>
+
 # M3 - Import Markdown and ask a question in English (bilingual)
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that the app imports and indexes a **German** Markdown file and retrieves relevant content with citations for an **English** question. This checks **bilingual retrieval** using German-English full-text and vector search.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -25,6 +33,8 @@ Verify that the app imports and indexes a **German** Markdown file and retrieves
 - A workspace exists and is active.
 - A Markdown test file contains clearly identifiable **German** content, such as a short passage on a specific topic.
 - The language model is loaded (status badge “geladen”) so it produces a natural-language answer instead of fallback synthesis.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -35,6 +45,8 @@ Verify that the app imports and indexes a **German** Markdown file and retrieves
 | Test question (EN) | An English question answered only in the German `.md` file              |
 | Expected source    | `test-bilingual.md`                                                     |
 | Requirement        | The answer must be correct across languages (EN question, DE document). |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -49,6 +61,8 @@ Verify that the app imports and indexes a **German** Markdown file and retrieves
 9. Check that at least one citation references `test-bilingual.md`.
 10. Click the citation and check that the correct passage opens.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The workspace opens without errors.
@@ -62,6 +76,8 @@ Verify that the app imports and indexes a **German** Markdown file and retrieves
 9. At least one citation references `test-bilingual.md`.
 10. Clicking the citation opens or highlights the relevant passage.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                                  | Result  |
@@ -72,6 +88,8 @@ Verify that the app imports and indexes a **German** Markdown file and retrieves
 | Source points to the right `.md` file? | Pending |
 | Citation clickable and passage opens?  | Pending |
 | Any error messages?                    | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

@@ -1,6 +1,10 @@
+<a id="scale-evals"></a>
+
 # Scale evaluations
 
 This second branch of evaluation looks for the system's limits. How many documents cause retrieval quality to decline? When does query latency become unacceptable? At what corpus size does the embedding matrix exceed available memory?
+
+<a id="wie-es-funktioniert"></a>
 
 ## How it works
 
@@ -17,6 +21,8 @@ Surround these chunks with a _library_ of synthetic distractor documents. Librar
 
 Build each library _once_ and commit or cache it for reproducible comparisons. Regenerate only when the document generator or the design of the sample documents changes.
 
+<a id="ordner"></a>
+
 ## Directory layout
 
 ```
@@ -32,6 +38,8 @@ tests/evals/scripts/scale/
 ```
 
 Libraries go in [`../../data/libraries/`](../../data/libraries/) as `<stufe>.json` (one file per size). Tiny is small enough to commit. The convention is to ignore small and larger libraries in Git.
+
+<a id="was-gemessen-wird"></a>
 
 ## Measurements
 
@@ -54,6 +62,8 @@ The Markdown report has one row per library/configuration pair, sorted by librar
 | `pnpm evals:scale`                           | Run all available libraries and write a scaling report.    |
 | `pnpm evals:scale -- --libraries tiny,small` | Run selected sizes only.                                   |
 
+<a id="was-die-limits-typischerweise-aufzeigen"></a>
+
 ## Typical limits
 
 As the library grows, problems usually appear in this order.
@@ -65,11 +75,15 @@ As the library grows, problems usually appear in this order.
 
 Brute force suffices until this point. Beyond it, use an ANN index (HNSW, IVF) or a vector database.
 
+<a id="storage-scale--der-echte-file-based-stack-lancedb--at-rest-crypto"></a>
+
 ## Storage scaling with file-based LanceDB and encryption at rest
 
 `run-scale.ts` measures **retrieval quality** in memory (brute-force cosine + JS-BM25) without writing to the actual storage layer. Its companion `run-storage-scale.ts` tests workspace limits on disk. It runs the **real** `LanceWorkspaceStore` via `@lancedb/lancedb` with production block encryption at rest (`EncryptedWorkspaceDir` / `blockCipher`, decrypt on open, encrypt on close, ADR-0005).
 
 The test deliberately separates storage from embedding. Synthetic 1024-dimensional unit vectors fill the store quickly because dimensions and row count determine storage limits regardless of content. A separate probe embeds a real Wikipedia sample with bge-m3 to measure chunks/s. The 100 GB projection combines both measurements.
+
+<a id="befehl"></a>
 
 ### Command
 
@@ -84,6 +98,8 @@ tsx tests/evals/scale/run-storage-scale.ts \
 
 Embedding defaults to `cpu` to match production (the `feedback` principle that evaluations mirror production defaults). The size stress test deliberately uses `gpu` because it examines **workspace size alone**, excluding user-facing embedding latency.
 
+<a id="was-gemessen-wird-pro-checkpoint"></a>
+
 ### Measurements at each checkpoint
 
 - **Ingest** — Throughput (vec/s) and production ingest latency (LanceDB `mergeInsert`, batches of 32 rows as in `EMBED_BATCH`).
@@ -91,6 +107,8 @@ Embedding defaults to `cpu` to match production (the `feedback` principle that e
 - **Query** — p50/p95 latency (production settings of topK 10 and perDocK 6).
 - **Disk** — Bytes/vector (work/), encryption on persist and enc/ size.
 - **RSS** plus a final cold-open round trip to decrypt the _whole_ encrypted store on open (the wait when switching workspaces).
+
+<a id="ergebnis-lauf-2026-06-23--i9-9900k--32-gb--rtx-5090--bis-5-mio-vektoren"></a>
 
 ### Results (2026-06-23, i9-9900K / 32 GB / RTX 5090, up to 5 million vectors)
 
@@ -108,6 +126,8 @@ This excerpt comes from the [full table in `report/storage-2026-06-23T12-53-46.m
 2. **Decryption on open** — Each unlock or switch decrypts the entire store to plaintext at about 163 MB/s, taking 2.3 min for 22 GB.
 3. **Slower ingest** — The production path (`mergeInsert`) scans the whole table, so batch latency grew linearly from 14 to 176 ms (10k to 5 million vectors).
 
+<a id="100-gb-hochrechnung-chunk-größen-abhängig"></a>
+
 ### Projection for 100 GB by chunk size
 
 With production chunking (about 2000 characters), 100 GB of text corresponds to **50 million vectors**, about **222 GB at rest**, **444 GB open**, **23 min of decryption per unlock** and **9.5 days** for one sequential GPU embedding pass. RAM stays around 2–4 GB, independent of corpus size. The probe corpus had tiny 508-byte chunks, so the raw projection in the report overestimates vector count by about 4×. Bytes/vector and the encryption and query curves remain valid.
@@ -118,6 +138,8 @@ With production chunking (about 2000 characters), 100 GB of text corresponds to 
 - The evaluation bridge embeds **sequentially**, one chunk at a time without GPU batching. Treat the time as an upper bound because production worker batching may be faster.
 - Measurements extend to 5 million vectors / 22 GB. Larger sizes are unverified projections based on the sublinear index and mmap design.
 - **SQLite/FTS5 (meta.db) remains untested.** `better-sqlite3-multiple-ciphers` targets Electron's ABI (NODE_MODULE_VERSION 146), which differs from Node's (137). It cannot load in the headless tsx harness and requires an Electron run.
+
+<a id="zuständigkeit"></a>
 
 ## Responsibility
 

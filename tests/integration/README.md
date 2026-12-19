@@ -1,6 +1,10 @@
+<a id="integrationstests"></a>
+
 # Integration tests
 
 Integration tests connect multiple modules and verify that they work together as expected. Everything runs in-process under Vitest without an Electron window or Playwright browser.
+
+<a id="wann-ein-test-hier-reingehört"></a>
 
 ## When a test belongs here
 
@@ -10,11 +14,15 @@ Integration tests connect multiple modules and verify that they work together as
 
 Tests of the full vault round trip on disk belong in `tests/tx/vault/`. Tests that exercise Electron IPC belong in `tests/e2e/`.
 
+<a id="konventionen"></a>
+
 ## Conventions
 
 - Use `*.test.ts` filenames. The `integration` project in `vitest.config.ts` picks them up.
 - Remove temporary paths in `afterEach`.
 - Avoid global singletons. Give each test a fresh `AuthService` and its own temporary directory.
+
+<a id="native-modelle-ausdrücklich-aktivieren"></a>
 
 ## Opting in to native models
 
@@ -29,6 +37,8 @@ Remove-Item Env:LOKLM_NATIVE_INTEGRATION
 ```
 
 These older tests use an in-process model adapter. The separate native Electron suite under `tests/e2e/` checks the app's GPU resource management. Model runs require exclusive access to the hardware. The default run leaves these model tests disabled.
+
+<a id="beispiel"></a>
 
 ## Example
 

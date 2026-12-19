@@ -1,3 +1,5 @@
+<a id="evidence--domäne-translation-offline-übersetzungs-eval"></a>
+
 # Evidence — offline translation evaluation
 
 Where does performance fall sharply for the shipped models (Qwen3.5 2B/4B/9B, Q4_K_M), and which tiers (lite/standard/pro) warrant downloading a second model (Gemma-3-4B) for fallback? Translation serves as a proxy for LokLM’s ability to answer in the user’s language and understand documents in language X.
@@ -5,6 +7,8 @@ Where does performance fall sharply for the shipped models (Qwen3.5 2B/4B/9B, Q4
 All figures come **directly** from the files below without rounding or derivation except explicitly labeled deltas.
 
 ---
+
+<a id="1-methodik"></a>
 
 ## 1. Methods
 
@@ -14,6 +18,8 @@ All figures come **directly** from the files below without rounding or derivatio
 - **Languages.** Of 35 defined in `languages.ts`, **only 17 were tested** (see caveats).
 - **Model execution.** Shipped GGUF (Q4_K_M matching installer tiers), node-llama-cpp, noThink via thought budget (`noThink: true`), default greedy sampling, `contextSize: 4096` and `placement: "auto"` (GPU). See README lines 15–18 and each configuration’s `result.json` header.
 - **Serbian prompt.** The explicit “(Cyrillic script)” matches FLORES reference `srp_Cyrl`. Otherwise a small model may write Serbian in Latin script and the metric may score a correct translation as a complete failure. See README lines 84–86 and `languages.ts` lines 16–20 and 57.
+
+<a id="metriken--schwellen-quelle-testsevalstranslationreportts-z-28-35"></a>
 
 ### Metrics and thresholds (`tests/evals/translation/report.ts` lines 28–35)
 
@@ -32,6 +38,8 @@ All figures come **directly** from the files below without rounding or derivatio
 
 ---
 
+<a id="2-run-metadaten"></a>
+
 ## 2. Run metadata
 
 See run directory `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b318d_dirty/` (`env.json`, `summary.md`, `pack.json`, `dataset.json`).
@@ -40,6 +48,8 @@ See run directory `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b31
 - Intel i9-9900K, 16 CPUs, 31.9 GB RAM, win32 10.0.26200, Node v22.15.1. See `env.json`.
 - Dataset slice `flores200-slice.json`, generator `haoranxu/FLORES-200`, generatedAt `2026-06-12T19:43:41Z`, **numQuestions 3400** (= 17 languages × 100 × 2 directions), numChunks 17. See `dataset.json`.
 - Sample of 100 sentences/direction, noThink, default greedy sampling. See `summary.md` line 4.
+
+<a id="konfigurationen--modelle-quelle-packjson--summarymd-z-9-15"></a>
 
 ### Configurations and models (`pack.json` and `summary.md` lines 9–15)
 
@@ -55,9 +65,13 @@ See run directory `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b31
 
 ---
 
+<a id="3-ergebnis-tabellen--chrf-exakt"></a>
+
 ## 3. Exact chrF++ results
 
 **Bold** marks the best score per row as in the summary. Figures come from each `configs/<label>/result.json`, with matrix layout from `summary.md`. For en→xx use `result.json` keys `en-<code>` and for xx→en use `<code>-en`.
+
+<a id="3a-chrf--enxx-antwort-sprache-des-users-loklm-fall"></a>
 
 ### 3a. chrF++ — en→xx (answering in the user’s language in LokLM)
 
@@ -84,6 +98,8 @@ See `summary.md` lines 17–37, cross-checked against `configs/*/result.json`.
 | Arabic (ar)     |              39.5 |             48.7 |         **48.7** |          46.2 |          47.6 |
 
 Full precision examples from `result.json` include en-de 9B=59.74 / 2b=52.13 / 4b=57.84 / q4=56.06 / q6=57.06, en-sr 2b=24.0 / 4b=45.59 / 9B=31.61 / q4=42.79 / q6=44.13 and en-ar 4b=48.69 / 9B=48.72.
+
+<a id="3b-chrf--xxen-verständnis"></a>
 
 ### 3b. chrF++ — xx→en (comprehension)
 
@@ -117,6 +133,8 @@ Where the summary rounds values, `result.json` gives pt-en 9B=67.85 / 4b=66.97, 
 
 Translated from `summary.md` lines 61–97. Threshold `CHRF_DELTA = 3`, floor `CHRF_FLOOR = 30`.
 
+<a id="lite-qwen35-2b--fallback-lohnt-sich-baseline--3-vorne-bei-15-sprachen-alle-gelaufenen-außer-cs"></a>
+
 ### Lite (qwen3.5-2b) — fallback warranted, baseline leads by > 3 in **15 languages**
 
 The original heading says “all tested languages except cs” (translated). See the conflicting note below.
@@ -141,15 +159,21 @@ The original heading says “all tested languages except cs” (translated). See
 
 \* The summary lists cs for lite fallback (line 72). We calculated deltas from table values and marked them as derived. **Serbian (sr) scores 24.0 on lite, below the floor (30) and effectively unusable** (`summary.md` lines 83–85).
 
+<a id="standard-qwen35-4b--summarymd-z-87-89-wörtlich"></a>
+
 ### Standard (qwen3.5-4b) — translated from `summary.md` lines 87–89
 
 > No fallback needed. No language has a delta > 3 or falls below the floor.
+
+<a id="pro-qwen35-9b--summarymd-z-91-96"></a>
 
 ### Pro (qwen3.5-9b) — `summary.md` lines 91–96
 
 Fallback is worthwhile only for **Serbian (sr), 31.6 vs 44.1 (baseline)**. It stays above the floor (31.6 > 30). This known 9B outlier (script/Cyrillic effect, `languages.ts` lines 16–20) leaves 9B at 31.6 well behind 4B at 45.6.
 
 ---
+
+<a id="5-kern-befunde"></a>
 
 ## 5. Key findings
 
@@ -160,6 +184,8 @@ Fallback is worthwhile only for **Serbian (sr), 31.6 vs 44.1 (baseline)**. It st
 5. **Gemma Q6 ≈ Q4.** The lite drop appears model-specific and independent of quantization. Examples include en-pl Q4=45.03 / Q6=45.03 (identical), en-de Q4=56.06 / Q6=57.06, en-bg Q4=56.34 / Q6=57.83 and en-sr Q4=42.79 / Q6=44.13. Differences are usually < 1.5 chrF and Q4 sometimes leads slightly (de-en Q4=63.65 / Q6=62.24). The **existing evaluation Q4 model would work nearly as well for fallback**. Q6 offers no decisive tier advantage (`gemma-3-4b-q4/result.json` and `gemma-3-4b-q6/result.json`).
 
 ---
+
+<a id="6-caveats--limitationen"></a>
 
 ## 6. Caveats and limitations
 
@@ -173,6 +199,8 @@ Fallback is worthwhile only for **Serbian (sr), 31.6 vs 44.1 (baseline)**. It st
 - **Mirror gaps.** EU official languages sk/hr/sl/ga/mt are missing from `haoranxu/FLORES-200`, leaving no evidence despite EU relevance. See `README.md` lines 70–74.
 
 ---
+
+<a id="quell-dateien-alle-referenzen"></a>
 
 ## Source files (all references)
 

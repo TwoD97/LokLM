@@ -2,6 +2,8 @@
 
 Domain `retrieval-grid`. All figures come directly from LokLM evaluation artifacts. Each table or figure identifies its source. No values are invented, estimated or recomputed. Where reports round values and JSON retains full precision, both are labeled and shown.
 
+<a id="was-getestet-wurde"></a>
+
 ## What was tested
 
 The retrieval grid fixes **BGE-M3** and **bge-reranker-v2-m3**, varying `topK` (chunks passed to the LLM) × `rerank-pool` (candidates retrieved before reranking). Does cross-encoder reranking help on a clean cosine pool, and which `topK` maximizes quality at lowest TTFT?
@@ -13,6 +15,8 @@ Two runs cover this domain.
 
 See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md` (header and `judge` column `-`), `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md` (header) and `tests/evals/report/3-model-comparison-2026-05-20.md` (Setup, Source Runs).
 
+<a id="methodik"></a>
+
 ## Methods
 
 - **Composite score** for ranking is `judge*2 + recall@5 - ttft_sec*0.5`, higher is better. In run A `judge` is empty (`-`), effectively reducing the composite to `recall@5 - ttft_sec*0.5`. See both `ranking.md` headers and `3-model-comparison-2026-05-20.md` (line 6, “Composite = 2·judge + recall@5 − 0.5·TTFT_sec”).
@@ -21,6 +25,8 @@ See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md` (head
 - **Run B model under test.** Qwen3-8B Instruct on GPU (CUDA), Q4_K_M, ~5 GB VRAM. See `3-model-comparison-2026-05-20.md` (setup table line 13, source runs line 89).
 - **Hardware.** Intel Core i9-9900K @ 3.60GHz × 16, 31.9 GB RAM (+ RTX 5090, 32 GB VRAM per comparison report), win32 release 10.0.26200, Node v22.15.1. See both `summary.md` (line 5), `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/env.json` and `3-model-comparison-2026-05-20.md` (line 3).
 - **Naming.** In `grid_k<topK>_rr<pool>`, `k` counts chunks passed to the LLM and `rr` gives reranking depth (`rr0` disables reranking). Only these vary. Embedding and reranking models stay fixed. See configuration directory names in `.../configs/` for both runs and the summary tables.
+
+<a id="datensatz--provenienz"></a>
 
 ## Dataset and provenance
 
@@ -42,6 +48,8 @@ Of 260 questions, each configuration uses a sample of **n=10** in run A and **n=
 
 ---
 
+<a id="ergebnis-tabelle-1--lauf-a-reines-retrieval-kein-llmjudge-n10"></a>
+
 ## Table 1 — run A, retrieval only (no LLM/judge), n=10
 
 Directly from “Quality + TTFT”. `judge` = `-` (LLM off). Latencies including rerank/retr in ms, rss-max in MiB. Composite without judge = `recall@5 - ttft_sec*0.5`.
@@ -61,6 +69,8 @@ Directly from “Quality + TTFT”. `judge` = `-` (LLM off). Latencies including
 
 See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md`
 (lines 14-23, "Quality + TTFT").
+
+<a id="tabelle-1b--lauf-a-zusätzliche-retrieval-metriken-aus-summaryjson-volle-präzision"></a>
 
 ### Table 1b — run A, additional retrieval metrics from summary.json (full precision)
 
@@ -82,6 +92,8 @@ Only `summary.json` includes r@1 and nDCG@10, omitted in summary.md. We reproduc
 See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.json`
 (`results[].recallAt1/recallAt5/recallAt10/mrr/ndcgAt10`).
 
+<a id="tabelle-1c--lauf-a-ranking-nach-composite"></a>
+
 ### Table 1c — run A, ranking by composite
 
 | Rank | Config       | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
@@ -101,6 +113,8 @@ See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/ranking.md`
 (lines 9-18).
 
 ---
+
+<a id="ergebnis-tabelle-2--lauf-b-retrieval--llm-qwen3-8b--judge-n30"></a>
 
 ## Table 2 — run B, retrieval + LLM (Qwen3-8B) + judge, n=30
 
@@ -124,6 +138,8 @@ Directly from “Quality + TTFT”. Here `judge` is populated. Latencies in ms.
 See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md`
 (lines 14-25, "Quality + TTFT").
 
+<a id="tabelle-2b--lauf-b-r1--ndcg10--judge-sub-scores-aus-summaryjson-volle-präzision"></a>
+
 ### Table 2b — run B, r@1 / nDCG@10 / judge subscores from summary.json (full precision)
 
 The JSON supplies r@1, nDCG@10 and judge subscores (correctness/groundedness/helpfulness) omitted in summary.md. We reproduce them verbatim.
@@ -144,6 +160,8 @@ The JSON supplies r@1, nDCG@10 and judge subscores (correctness/groundedness/hel
 | grid_k5_rr10 | 0.6333 |  0.6964 | 0.8867 | 0.917 |  0.933 | 0.810 |    2.1132 |
 
 See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.json` (`results[].recallAt1/ndcgAt10/judgeAvg.{score,correctness,groundedness,helpfulness}/composite`), individual values verified against `.../configs/grid_k3_rr0/result.json`.
+
+<a id="tabelle-2c--lauf-b-ranking-nach-composite"></a>
 
 ### Table 2c — run B, ranking by composite
 
@@ -167,9 +185,13 @@ See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/ranking.md`
 
 ---
 
+<a id="ergebnis-tabelle-3--retrievalreranklatenz-aus-dem-3-modell-vergleich"></a>
+
 ## Table 3 — retrieval, reranking and latency in the three-model comparison
 
 The comparison report uses the same run B figures (Qwen3-8B) and adds phase latency across three models. We reproduce only retrieval, reranking and latency figures.
+
+<a id="tabelle-3a--per-phase-latenz-mean-ms-alle-3-modelle-top-3-configs"></a>
 
 ### Table 3a — latency by phase, mean ms (all 3 models, top 3 configurations)
 
@@ -188,6 +210,8 @@ The comparison report uses the same run B figures (Qwen3-8B) and adds phase late
 See `tests/evals/report/3-model-comparison-2026-05-20.md`
 (lines 48-58, "Per-Phase Latency , Mean ms").
 
+<a id="tabelle-3b--composite-ranking-alle-zellen-kombiniert-top-3-configs--3-modelle"></a>
+
 ### Table 3b — composite ranking, all cells combined (top 3 configurations × 3 models)
 
 | Rank | Model        | Config      | Composite | recall@5 | judge | corr | ground | help | TTFT p50 |
@@ -204,6 +228,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md`
 
 See `tests/evals/report/3-model-comparison-2026-05-20.md` (lines 36–44, combined composite score ranking).
 
+<a id="tabelle-3c--cross-model-zelle-judge--ttft-p50-ms"></a>
+
 ### Table 3c — cross-model cells (judge / TTFT p50 ms)
 
 | Config      | Qwen3-8B       | Granite-3.3-8B | Mistral-Nemo-12B |
@@ -216,6 +242,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md`
 (lines 24-28, "Cross-Model Cell Comparison").
 
 ---
+
+<a id="kern-befunde"></a>
 
 ## Key findings
 
@@ -235,6 +263,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md`
 
 7. **Reranking remains opt-in in production.** The recommendation reads “Keep opt-in (cpuOptimized disables it). Evidence is mixed. The production fusion pool is noisier and reranking likely helps there” (translated from the same source, line 76).
 
+<a id="caveats--limitationen"></a>
+
 ## Caveats and limitations
 
 - **Small samples.** Run A n=10/configuration and B n=30/configuration out of 260 questions. The report states “n=30 questions per configuration. Margins (~0.01–0.03) barely exceed statistical noise. Repeat close rankings at n=100 before final decisions” (translated from `3-model-comparison-2026-05-20.md`, caveats, line 81).
@@ -250,6 +280,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md`
 - **Free VRAM differs between runs** (A ~21.3–21.6 GB, B ~19.2–25.2 GB). Measurements include judge/LLM occupancy and cannot isolate retrieval memory. See tables 1 and 2.
 
 - **Run A’s judge column is empty** (`-`, `llmEnabled` off). Composite scores cannot be compared directly (A ~0.19–0.51 without judge term, B ~2.0–2.24 with `2·judge`). See run A `summary.md` (judge `-`) / `ranking.md`.
+
+<a id="quell-läufe-komplett"></a>
 
 ## Complete source runs
 

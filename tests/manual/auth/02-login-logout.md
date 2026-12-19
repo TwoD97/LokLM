@@ -1,4 +1,8 @@
+<a id="02---login-und-logout"></a>
+
 # 02 - Login and logout
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that an existing user can log in and out successfully.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -26,12 +34,16 @@ Verify that an existing user can log in and out successfully.
 - The user is logged out.
 - The tester is on the home or login page.
 
+<a id="testdaten"></a>
+
 ## Test data
 
 | Field    | Value                      |
 | -------- | -------------------------- |
 | Email    | max.mustermann@example.com |
 | Password | Test12345!                 |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -42,6 +54,8 @@ Verify that an existing user can log in and out successfully.
 5. Check whether the user area or signed-in home page appears.
 6. Click “Logout”.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The login page appears.
@@ -50,6 +64,8 @@ Verify that an existing user can log in and out successfully.
 4. Login succeeds.
 5. The user area or signed-in home page appears.
 6. The app logs the user out and redirects to the login or home page.
+
+<a id="ergebnis-nach-durchführung"></a>
 
 ## Results after execution
 
@@ -61,6 +77,8 @@ Verify that an existing user can log in and out successfully.
 | Logout successful?                     | Pending |
 | Correct redirect after logout?         | Pending |
 | Any error messages?                    | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

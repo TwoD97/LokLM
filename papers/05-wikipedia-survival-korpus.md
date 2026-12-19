@@ -1,6 +1,10 @@
+<a id="agent-generierte-verifizierte-rag-evaluierungsdaten-der-wikipedia-survival-korpus"></a>
+
 # Agent-generated, verified RAG evaluation data — the Wikipedia survival corpus
 
 **Abstract.** We describe how to construct a grounded, verified RAG evaluation dataset from Wikipedia plain-text extracts. Applying `fixed-512-64` to 50 English Wikipedia articles across 5 survival/reference topics yields **2939 chunks**. Generator agents and independent adversarial verifiers produce **1255 focused factual questions** from 1322 candidates (~5% rejected). The dataset follows the committed `xquad-de` and `focused-260q` schemas and works directly with the existing evaluation framework. Real GPU retrieval runs (dense bge-m3 + bge-reranker-v2-m3) achieve recall@1 = 0.552 (dense) and 0.844 (dense + reranking) across all 2939 chunks. Against a random baseline of ≈ 0.0003, these results indicate precise targets that distinguish retrieval methods. The contribution is the construction method. Recall figures validate the corpus’s discriminatory power without benchmarking models.
+
+<a id="1-einleitung--motivation"></a>
 
 ## 1 Introduction and motivation
 
@@ -10,7 +14,11 @@ Existing committed datasets follow two conventions, `xquad-de` (300 questions / 
 
 The Wikipedia survival corpus (`papers/_evidence/wikipedia-survival.md` lines 10–12) represents the target audience’s #1 Tier 1 dataset (Kiwix Wikipedia ZIM) as a small plain-text slice of a 110 GB ZIM. It shares the committed `xquad-de` license (CC BY-SA 4.0) and provides the first haystack large enough at 2939 chunks to reveal differences in retrieval. We contribute a construction method (extraction → chunking → multi-agent generation and adversarial verification). Section 4 validates the corpus’s discriminatory power.
 
+<a id="2-aufbau--methodik"></a>
+
 ## 2 Setup and methods
+
+<a id="21-hardware-dev-mess-box"></a>
 
 ### 2.1 Hardware (development and measurement machine)
 
@@ -41,6 +49,8 @@ Directories are never overwritten. The Git SHA and `_dirty` flag prevent mistaki
 
 `FixedSizeChunker` (`tests/evals/pipeline/Chunker.ts` lines 20–38) uses fixed-size overlapping windows, `step = size − overlap`, throws when `size <= overlap`, skips empty or whitespace-only slices and assigns IDs in the format `${docId}::${i}`. All production configurations use the canonical **`fixed-512-64`** (512-character windows, overlap 64) (`configs.ts` lines 73, 141, 193, 259, 308). The description of `size` translates as “approximate tokens per chunk (simplified here as a character window)” (`Chunker.ts` line 9). The window spans 512 **characters**. Wikipedia uses the same `fixed-512-64` chunker as `focused-260q` and `handcrafted-adaptive-topk` (`methodology.md` lines 143–144).
 
+<a id="24-metrik-definitionen"></a>
+
 ### 2.4 Metric definitions
 
 From `tests/evals/metrics.ts` (two relevance settings, lines 1–18).
@@ -54,6 +64,8 @@ From `tests/evals/metrics.ts` (two relevance settings, lines 1–18).
 
 Wikipedia has **one relevant result per question** (`requiredChunkIds=[chunkId]`), so recall_req@k equals recall@k. Section 4 reports single-relevant recall@k / MRR / nDCG@10 (`wikipedia-survival.md` line 57).
 
+<a id="25-llm-as-judge-nur-für-end-to-end-läufe"></a>
+
 ### 2.5 LLM-as-Judge (end-to-end runs only)
 
 The judge protocol (`tests/evals/judge/Judge.ts`) was **disabled**. These runs measure retrieval alone (recall/MRR/nDCG), leaving answer quality unassessed. For completeness, a stronger model (default **Nemotron 3 Nano 30B-A3B**, pinned XL profile, ~18 GB VRAM) scores question, gold chunk and answer for correctness, groundedness and helpfulness (each 0..1), `score = (c + g + h) / 3` (`Judge.ts` lines 199–206, `README.md` lines 189–201). The composite score follows `README.md` lines 199–201.
@@ -64,7 +76,11 @@ composite = 2 × judge.score + 1 × recall@5 − 0.5 × (TTFT_p50_ms / 1000)
 
 Pinning the tested LLM to `'full'` = Qwen3-8B separates it from the judge to avoid self-bias (`configs.ts` lines 77–82 and 183–191).
 
+<a id="3-datensatz"></a>
+
 ## 3 Dataset
+
+<a id="31-korpus-konstruktion"></a>
 
 ### 3.1 Corpus construction
 
@@ -76,6 +92,8 @@ See `wikipedia-survival.md` lines 6–20.
 - **Chunking.** `fixed-512-64` → **2939 chunks** (haystack).
 - **Scripts.** `tests/evals/synth/fetch-wikipedia-corpus.ts`, `prep-gen-batches.ts`, `assemble-wiki-dataset.ts`, `inspect-dataset.ts`. Provenance in `tests/evals/data/corpora/wikipedia-survival/manifest.json`.
 
+<a id="32-fragen-generierung-multi-agent"></a>
+
 ### 3.2 Multi-agent question generation
 
 See `wikipedia-survival.md` lines 22–36.
@@ -86,6 +104,8 @@ See `wikipedia-survival.md` lines 22–36.
 - **Schema.** Matches `xquad-de` / `focused-260q` with `{chunkId, question, intent:'focused', requiredChunkIds:[chunkId], meta:{theme}}`. The judge scores directly against chunk text, so no gold answer string is required.
 - **File.** `tests/evals/data/datasets/wikipedia-survival-1255q-2026-06-13T11-42-44.json` (generator `wikipedia-survival:agent-verified`, chunker `fixed-512-64`, `methodology.md` line 236).
 
+<a id="33-korpus-statistik--integrität"></a>
+
 ### 3.3 Corpus statistics and integrity
 
 See `wikipedia-survival.md` lines 38–43.
@@ -93,6 +113,8 @@ See `wikipedia-survival.md` lines 38–43.
 - 2939 chunks total with **869 referenced** by questions and **2070 distractors** retained in the haystack as in `xquad-de`.
 - Assembly validation found 0 bad lines, **0 unknown IDs** and 0 duplicates.
 - Integrity checks found 0 dangling required references and 0 missing chunkId values.
+
+<a id="34-einordnung-in-die-datensatz-familie"></a>
 
 ### 3.4 Comparison with related datasets
 
@@ -106,9 +128,13 @@ See `wikipedia-survival.md` lines 38–43.
 
 With 1255 questions / 2939 chunks, Wikipedia is by far the largest (≈ 4.8× as many questions as `focused-260q`, ≈ 56× the haystack size at 2939 vs. 52 chunks). It follows the `focused-260q` convention (all `intent=focused`, `requiredChunkIds=[chunkId]`).
 
+<a id="4-ergebnisse"></a>
+
 ## 4 Results
 
 > Figures come directly from evidence files. We skipped `per-question.jsonl` because of its size.
+
+<a id="41-diskriminierungs-validierung--fake-stub-baseline"></a>
 
 ### 4.1 Validating discrimination — fake-stub baseline
 
@@ -120,6 +146,8 @@ See `tests/evals/report/2026-06-13T11-43-42.md` (generator `wikipedia-survival:a
 | fake-512-noop | 1255 |    0.049 |    0.127 |     0.180 | 0.084 |   0.107 |          0.8 |          1.1 |        7 |     110 |
 
 Fake-stub embedders (`FakeEmbedder(64)` and `NoopReranker`, CI smoke test without loading an LLM) reach recall@1 = 0.049 on the same 2939 chunks. They confirm that the real `evalRunner` loads and scores the dataset successfully and provide a lower reference point for discrimination (see section 4.3).
+
+<a id="42-wikipedia-survival-retrieval-real--gpu-placement"></a>
 
 ### 4.2 Wikipedia survival retrieval (real models, GPU placement)
 
@@ -147,6 +175,8 @@ See `wikipedia-survival.md` lines 85–88.
 
 `EmbedderBridge.embedBatch` embeds serially because node-llama-cpp lacks a batch API. CPU bge-m3 takes ≈ 1.5 s/chunk, exceeding 70 min for 2939 chunks with thermal throttling under sustained load (i9-9900K). This matters for CPU users with large libraries.
 
+<a id="5-diskussion--befunde"></a>
+
 ## 5 Discussion and findings
 
 1. **The corpus clearly distinguishes retrieval methods.** Random recall@1 ≈ 1/2939 ≈ 0.0003, fake-stub embedders reach 0.049 (4.1) and dense bge-m3 reaches 0.552 (4.2). The progression 0.0003 → 0.049 → 0.552 indicates precise, grounded questions that reward real embeddings (`wikipedia-survival.md` line 73).
@@ -158,6 +188,8 @@ See `wikipedia-survival.md` lines 85–88.
 4. **Most of the ~11% misses are genuinely difficult.** Overlapping 512-character chunks share answer text. The gold chunk competes with neighbors, exposing a single-relevant scoring artifact rather than a corpus defect (`wikipedia-survival.md` lines 79–81).
 
 5. **Manual cross-topic sample.** All sampled questions were grounded, specific and self-contained (e.g. typhoid vaccine strain Ty21a, severe sepsis definition, net metering, triple bowline, CO₂ leavening) (`wikipedia-survival.md` lines 49–51). This qualitatively supports the verifier’s effectiveness at filtering out title trivia and questions requiring outside context.
+
+<a id="6-limitationen--threats-to-validity"></a>
 
 ## 6 Limitations and threats to validity
 
@@ -176,6 +208,8 @@ See `wikipedia-survival.md` lines 85–88.
 - **Only the single-relevant validation sample was cross-checked.** The 250-question sample (4.2) agrees with the full run, but both use the same pipeline. No external ground truth from human relevance annotations exists.
 
 - **Git state of comparison runs.** The grid/three-model runs referenced by `methodology.md` used dirty working trees (e.g. `45bf322_dirty`) with n=30/configuration. Narrow margins (~0.01–0.03) barely exceed statistical noise (`methodology.md` caveat lines 349–351). This concerns `focused-260q` directly and matters when comparing datasets with Wikipedia.
+
+<a id="7-reproduzierbarkeit"></a>
 
 ## 7 Reproducibility
 
@@ -212,6 +246,8 @@ pnpm evals:paper      # tsx tests/evals/aggregate-paper.ts   (--clean-only filte
 ```
 
 Each sweep writes an immutable run directory `report/runs/<stamp>_<git-sha>[_dirty]/` with `env.json` (hardware) and `dataset.json` (SHA-256), preserving hardware and exact dataset provenance (`runDir.ts` lines 10–22).
+
+<a id="referenzen"></a>
 
 ## References
 

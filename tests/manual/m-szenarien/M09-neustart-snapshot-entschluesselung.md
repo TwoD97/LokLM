@@ -1,4 +1,8 @@
+<a id="m9---app-schließen--neu-starten--snapshot-wird-korrekt-entschlüsselt"></a>
+
 # M9 - Close and restart the app to verify snapshot decryption
+
+<a id="test-info"></a>
 
 ## Test information
 
@@ -14,9 +18,13 @@
 | Operating system    |                            |
 | App version / Build |                            |
 
+<a id="ziel"></a>
+
 ## Goal
 
 Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local database on exit and **decrypts it correctly** after login on the next launch, preserving all workspaces, documents and conversations unchanged.
+
+<a id="vorbedingung"></a>
 
 ## Prerequisites
 
@@ -24,6 +32,8 @@ Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local
 - The user is logged in.
 - Verifiable data exists, including at least one workspace with documents and one conversation with messages.
 - The login password is known. The app derives the snapshot key from it.
+
+<a id="testdaten"></a>
 
 ## Test data
 
@@ -33,6 +43,8 @@ Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local
 | Password       | (test account login password)                                |
 | Data to verify | Workspace name, document title and most recent chat response |
 | Snapshot path  | `%APPDATA%/LokLM/pgdata/` (unpacked cluster)                 |
+
+<a id="schritte"></a>
 
 ## Steps
 
@@ -46,6 +58,8 @@ Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local
 8. Open an existing conversation and verify that the history is complete.
 9. Optionally run a negative test. Exit, restart and try an **incorrect** password. Expect a generic login error.
 
+<a id="erwartet"></a>
+
 ## Expected results
 
 1. The data is available to record before exit.
@@ -58,6 +72,8 @@ Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local
 8. The entire conversation history remains intact.
 9. In the negative test, decryption fails and a **generic** login error appears without data loss or disclosure of the cause.
 
+<a id="ergebnis-nach-durchführung"></a>
+
 ## Results after execution
 
 | Check                                      | Result  |
@@ -69,6 +85,8 @@ Verify that the app creates an **encrypted snapshot** (AES-256-GCM) of the local
 | Conversation history complete?             | Pending |
 | Incorrect password produces generic error? | Pending |
 | Any error messages?                        | Pending |
+
+<a id="notizen"></a>
 
 ## Notes
 

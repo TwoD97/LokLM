@@ -57,6 +57,11 @@ interface Verdict {
   brokenLangs: Array<{ lang: string; value: number }>
 }
 
+// Keep the original verdict labels in summary.json. Only Markdown uses English names.
+const markdownLabels = new Map<string, string>(
+  LANGUAGES.map(({ label, promptName, code }) => [`${label} (${code})`, `${promptName} (${code})`]),
+)
+
 export async function buildReport(
   runRootDir: string,
 ): Promise<{ markdown: string; json: unknown }> {
@@ -126,7 +131,7 @@ export async function buildReport(
       lines.push(``)
       for (const f of v.fallbackLangs) {
         lines.push(
-          `- **${f.lang}**: ${fmt(f.model, v.metric)} vs ${fmt(f.baseline, v.metric)} (baseline)`,
+          `- **${markdownLabels.get(f.lang) ?? f.lang}**: ${fmt(f.model, v.metric)} vs ${fmt(f.baseline, v.metric)} (baseline)`,
         )
       }
     }
@@ -136,7 +141,9 @@ export async function buildReport(
         `Languages below the absolute floor (${v.metric === 'comet' ? COMET_FLOOR : CHRF_FLOOR}) are effectively unusable.`,
       )
       lines.push(``)
-      for (const b of v.brokenLangs) lines.push(`- **${b.lang}**: ${fmt(b.value, v.metric)}`)
+      for (const b of v.brokenLangs) {
+        lines.push(`- **${markdownLabels.get(b.lang) ?? b.lang}**: ${fmt(b.value, v.metric)}`)
+      }
     }
     lines.push(``)
   }
@@ -205,7 +212,7 @@ function matrixSection(
     const cells = values.map((v) =>
       v === null ? '-' : v === best ? `**${fmt(v, metric)}**` : fmt(v, metric),
     )
-    out.push(`| ${lang.label} (${code}) | ${cells.join(' | ')} |`)
+    out.push(`| ${lang.promptName} (${code}) | ${cells.join(' | ')} |`)
   }
   out.push(``)
   return out

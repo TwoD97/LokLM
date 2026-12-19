@@ -1,8 +1,12 @@
+<a id="lokale-antwortgenerierung-modellvergleich-mit-llm-as-judge"></a>
+
 # Comparing local answer generation models with an LLM judge
 
 **Abstract.** We select LokLM’s local RAG answer generator using two independent evaluations, a curated three-model comparison (Qwen3-8B vs Granite-3.3-8B vs Mistral-Nemo-12B, top 3 configurations, n=30 questions/configuration) and a broader 15-model answer sweep (n=25 questions/model). A pinned LLM judge (Nemotron 3 Nano 30B-A3B) rates correctness, groundedness and helpfulness. A latency-weighted composite `2·judge + recall@5 − 0.5·TTFT_sec` determines rank. Smaller models win both runs. Incumbent Qwen3-8B (composite 2.243) beats the 50% larger Mistral-Nemo-12B. In the broad sweep qwen3.5-4b (composite 1.798) beats all larger models while latency drops qwen3.5-27b to rank 14 despite the second-best judge score. CPU embedding (qEmb ~500 ms) dominates TTFT over GPU prefill (54–190 ms). The resulting production defaults are `QAService.DEFAULT_TOP_K = 3` and Qwen3-8B (full), with XL opt-in only. Small margins (~0.01–0.03 judge) barely exceed statistical noise at n=25/30. Both runs deliberately bypass full production RAG and measure GPU timings, leaving CPU user latency open.
 
 ---
+
+<a id="1-einleitung--motivation"></a>
 
 ## 1. Introduction and motivation
 
@@ -15,9 +19,13 @@ We seek empirical evidence beyond intuition and vendor claims. Two questions gui
 
 We quantify answers with an **LLM judge** (section 2.3) and rank them using a **latency-weighted composite**. Keeping the model under test separate from the judge avoids self-bias.
 
+<a id="2-aufbau--methodik"></a>
+
 ## 2. Setup and methods
 
 Methods follow `papers/_evidence/methodology.md` and `papers/_evidence/llm-comparison.md`.
+
+<a id="21-hardware-dev-mess-box"></a>
 
 ### 2.1 Hardware (development and measurement machine)
 
@@ -42,6 +50,8 @@ The evaluation harness complements the test pyramid (`tests/evals/`). Evaluation
 - **Run provenance.** Each run writes `report/runs/<stamp>_<git-sha>[_dirty]/` with `env.json` (hardware/git/node), `dataset.json` (path and SHA-256), `summary.md`/`.json`, `ranking.md` and `configs/<name>/result.json`. Directories are never overwritten. The `_dirty` flag prevents treating dirty runs as clean baselines. Both runs are `_dirty` (section 6).
 
 The 15-model sweep also **isolates each model in a subprocess** (`tests/evals/answer/run-pack.ts`). Initial in-process pack runs crashed after model 4–5 with ACCESS_VIOLATION (Windows `0xC0000005`). Apparently node-llama-cpp leaks state across load/unload cycles (CUDA context, listener registry or similar). Child processes cost 10× corpus embedding (~5 min/model on CPU) but resist crashes and support resuming by skipping models with an existing `result.json`.
+
+<a id="23-metrik-definitionen"></a>
 
 ### 2.3 Metric definitions
 
@@ -71,6 +81,8 @@ The chosen weights prioritize quality (judge ×2), use recall@5 ×1 as fallback 
 
 **Six TTFT phases** from `PhasedTimer`/`perf.ts` yield `ttftMs = sum(queryEmbed , retrieve , rerank , promptAssemble , prefill , firstDecode)`. `fullResponseMs` measures wall time until `ask()` resolves.
 
+<a id="3-datensatz"></a>
+
 ## 3. Datasets
 
 Provenance for the three datasets comes from their headers (`tests/evals/data/datasets/*.json`).
@@ -83,9 +95,13 @@ Provenance for the three datasets comes from their headers (`tests/evals/data/da
 
 The three-model comparison uses **30 of 260 questions** per configuration and the 15-model sweep **25 of 300 XQuAD-DE questions** per model. Generate and commit datasets once. Regenerate only when sample documents or generator prompts change.
 
+<a id="4-ergebnisse"></a>
+
 ## 4. Results
 
 > All figures come directly from committed run reports. We skipped `per-question.jsonl` because of its size, reading only `summary.md` / `ranking.md` / `summary.json` / `*-comparison.md`.
+
+<a id="41-3-modell-vergleich--setup"></a>
 
 ### 4.1 Three-model comparison — setup
 
@@ -99,6 +115,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md`. Run date 2026-05-20. 
 | Embedder      | bge-m3                           | CPU (mirrors prod default) | ~440 MB                    |
 | Reranker      | bge-reranker-v2-m3               | GPU (auto)                 | ~440 MB VRAM               |
 | Judge         | Nemotron 3 Nano 30B-A3B          | GPU (CUDA), pass-2 only    | ~18 GB VRAM                |
+
+<a id="42-3-modell-vergleich--composite-ranking"></a>
 
 ### 4.2 Three-model comparison — composite ranking
 
@@ -124,6 +142,8 @@ Cross-model cells show judge score / TTFT p50 (same judge and source).
 | grid_k5_rr0 | 0.923 / 640 ms | 0.913 / 693 ms | 0.912 / 674 ms   |
 | grid_k2_rr5 | 0.922 / 648 ms | 0.911 / 634 ms | 0.889 / 657 ms   |
 
+<a id="43-3-modell-vergleich--per-phase-latenz"></a>
+
 ### 4.3 Three-model comparison — latency by phase
 
 See `tests/evals/report/3-model-comparison-2026-05-20.md` lines 76–86 (mean ms).
@@ -141,6 +161,8 @@ See `tests/evals/report/3-model-comparison-2026-05-20.md` lines 76–86 (mean ms
 | Mistral-Nemo | grid_k2_rr5 |        523 |      0.3 |           84 |           0.01 |            64 |          578 |
 
 CPU embedding (qEmb ~503–523 ms) dominates TTFT over GPU LLM prefill (54–190 ms). `retrieve` and `promptAssemble` are negligible (< 0.5 ms). `rerank` costs 0 when `topKToRerank=0` and otherwise 79–84 ms on GPU.
+
+<a id="44-15-modell-sweep--ranking"></a>
 
 ### 4.4 15-model sweep — ranking
 
@@ -166,6 +188,8 @@ See `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/ranking.md` and `
 
 Pack `tests/evals/answer/model-pack.json` (`loklm-rag-eval-15`, summary uses run tag `loklm-rag-eval-10`, see section 6). Of 15 models, 15 succeeded and 0 failed. All used Q4_K_M, contextSize 8192 (imposed cap below or at native capacity) and language `de`.
 
+<a id="45-15-modell-sweep--judge-subscores--ressourcen"></a>
+
 ### 4.5 15-model sweep — judge subscores and resources
 
 See `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/summary.json` (`judgeAvg` and `resourcePeak`, full-precision composite). `parsedFraction` was 1.0 throughout. All 15 models shared recall@1=0.28, recall@5=recall@10=0.52, MRR=0.388 and nDCG@10=0.42166.
@@ -188,6 +212,8 @@ See `tests/evals/report/runs/2026-05-22T12-29-08_961e6d4_dirty/summary.json` (`j
 | qwen3.5-27b       |      0.8307 | 0.700 |  0.952 | 0.840 |         15375 |          12431 |             14.21 |         1.500645 |
 | llama-3.2-3b      |      0.5787 | 0.472 |  0.688 | 0.576 |          4122 |           3471 |             27.60 |         1.243399 |
 
+<a id="46-retrieval-kontext-wikipedia-survival--n1255"></a>
+
 ### 4.6 Retrieval context (Wikipedia survival, n=1255)
 
 See `papers/_evidence/wikipedia-survival.md` lines 59–69. GPU placement, bge-m3 (Q4_K_M), bge-reranker-v2-m3 (pool=50 dense candidates), one relevant result. This run isolates retrieval (no LLM) and indicates that recall@5 does not constrain the model comparisons.
@@ -201,6 +227,8 @@ See `papers/_evidence/wikipedia-survival.md` lines 59–69. GPU placement, bge-m
 | nDCG@10   |                        0.656 |                           **0.874** |
 
 GPU timings (same source, lines 85–88) include 3.6 s warm-up, **48.7 s** embedding 2939 chunks and **1052 s (~17.5 min, serial)** querying and reranking 1255 questions. CPU bge-m3 takes ≈ 1.5 s/chunk, exceeding 70 min for 2939 chunks (thermal throttling).
+
+<a id="5-diskussion--befunde"></a>
 
 ## 5. Discussion and findings
 
@@ -226,6 +254,8 @@ GPU timings (same source, lines 85–88) include 3.6 s warm-up, **48.7 s** embed
 | Rerank default                | Opt-in via UI          | Keep opt-in (cpuOptimized disables it) | Mixed evidence, noisier production fusion pool                             |
 | Bundle Mistral-Nemo / Granite | —                      | Omit both                              | Both trail Qwen3-8B and offer too little benefit for ~5 GB extra download  |
 
+<a id="6-limitationen--threats-to-validity"></a>
+
 ## 6. Limitations and threats to validity
 
 - **Small samples.** The three-model comparison uses n=30 questions/configuration and the 15-model sweep n=25 questions/model. Judge margins (~0.01–0.03) barely exceed statistical noise. Repeat close rankings at n=100 before final decisions. Midfield composite scores cluster tightly (ranks 6–13, ~1.54–1.63).
@@ -245,6 +275,8 @@ GPU timings (same source, lines 85–88) include 3.6 s warm-up, **48.7 s** embed
 - **per-question.jsonl skipped.** Aggregates come exclusively from `summary.md`/`ranking.md`/`summary.json`/`result.json`. We did no per-question error analysis.
 
 - **TODO: run needed.** Representative CPU timings (`evals:sweep --no-llm`) remain outstanding for both the 3- and 15-model comparisons, as do n=100 repeats of close rankings.
+
+<a id="7-reproduzierbarkeit"></a>
 
 ## 7. Reproducibility
 
@@ -291,6 +323,8 @@ pnpm exec tsx tests/evals/sweep.ts \
 pnpm evals:paper            # tsx tests/evals/aggregate-paper.ts
 pnpm evals:paper --clean-only
 ```
+
+<a id="referenzen"></a>
 
 ## References
 

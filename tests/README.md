@@ -36,6 +36,8 @@ Quality evaluations run separately.
 
 Manual tests have no runner. Follow the Markdown instructions in `tests/manual/` step by step in the running app.
 
+<a id="konventionen"></a>
+
 ## Conventions
 
 - The workspace configuration depends on the filenames `*.test.ts` for Vitest and `*.spec.ts` for Playwright end-to-end tests.
@@ -43,6 +45,8 @@ Manual tests have no runner. Follow the Markdown instructions in `tests/manual/`
 - Integration and transactional tests live under `tests/` to indicate that they combine multiple modules.
 - End-to-end tests use the `out/` build. Without `pnpm build`, they may fail or test an outdated version.
 - Each test should clean up its temporary directories, close PGlite instances and terminate the Electron app.
+
+<a id="was-wo-getestet-wird"></a>
 
 ## Coverage by level
 
@@ -60,6 +64,8 @@ The following matrix maps each area of the code to its intended test levels.
 
 A ✓ means at least one test at that level touches the area. The matrix need not be exhaustive. Overlap across levels is intentional.
 
+<a id="zuständigkeit"></a>
+
 ## Ownership
 
 Denys owns the test strategy, coverage, test writing and maintenance, and manual execution. Add small unit tests alongside new modules as you implement them.
@@ -71,6 +77,8 @@ The responsibilities include the following.
 - **End-to-end tests** — Write one spec per new user flow.
 - **Manual tests** — Run at least before every release and record results in the corresponding Markdown files.
 - **Quality evaluations** — Build datasets, maintain configurations and run comparisons.
+
+<a id="test-ebenen-im-überblick"></a>
 
 ## Test locations at a glance
 
