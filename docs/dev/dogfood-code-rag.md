@@ -1,96 +1,104 @@
-# Dogfood: LokLM-Codebase als Code-RAG-Testkorpus (Standard + Pro)
+<a id="dogfood-loklm-codebase-als-code-rag-testkorpus-standard--pro"></a>
 
-Ziel: die eigene Codebase als Codebase-Workspace indexieren und die Code-RAG-Pipeline
-mit realen Fragen prüfen. Lite ist außen vor (kein Codebase-Indexing,
-`isCodebaseIndexingEnabled()` in `src/main/services/tier/TierMarker.ts`); die
-Retrieval-Fixes (BM25-Brücke, Floor, Trace) wirken aber in der gemeinsamen Pipeline.
+# Dogfooding: LokLM as a code RAG test corpus (Standard + Pro)
+
+Index our repository as a Codebase workspace and test the code RAG pipeline
+with real questions. Lite lacks codebase indexing
+(`isCodebaseIndexingEnabled()` in `src/main/services/tier/TierMarker.ts`), but the retrieval
+fixes (BM25 bridge, floor, trace) apply to the shared pipeline.
 
 ## Setup
 
-1. **Tier emulieren:** `pnpm dev --standard` bzw. `pnpm dev --pro` (setzt `LOKLM_TIER`).
-   Die EN-Übersetzungs-Variante im Retrieval läuft seit 0.6.5 über das **residente LLM**
-   (Standard + Pro, kein MADLAD-VRAM mehr); sie erscheint im Trace unter `variants`.
-   Ausnahmen: Lite (iGPU-Latenz), CPU-Preset (kein Extra-LLM-Pass) und Codebase-
-   Workspaces mit aktiver Multi-Query-Expansion (deren Zeile 1 ist bereits die Übersetzung).
-2. **Trace einschalten:** `LOKLM_RETRIEVAL_TRACE=1` in der Umgebung → schreibt pro
-   Retrieval eine JSON-Zeile nach `<logs>/retrieval.log` (Queries, Varianten,
-   Kandidaten-IDs, Scores, Floor-Drops, finale Top-K — nie Chunk-Text).
-3. **Workspace anlegen:** neuen Workspace vom Typ Codebase, das LokLM-Repo als
-   Sync-Ordner hinzufügen. **Wichtig:** Bestandsindizes vor dem Test neu aufbauen
-   (Reindex/Neu-Sync) — der Breadcrumb enthält erst nach dem Fix den repo-relativen
-   Pfad, alte Indizes haben nur den Dateinamen (Rollen-Malus bleibt dort defekt).
-4. Nach jeder Frage: `retrieval.log` prüfen — welche Dateien im Top-K, welche Rolle,
-   ob der Floor Kandidaten verworfen hat.
+1. **Emulate a tier:** `pnpm dev --standard` or `pnpm dev --pro` (sets `LOKLM_TIER`).
+   Since 0.6.5 the English translation variant uses the **resident LLM**
+   (Standard + Pro, no MADLAD VRAM) and appears in the trace under `variants`.
+   Exceptions include Lite (iGPU latency), CPU preset (no extra LLM pass) and Codebase
+   workspaces with multi-query expansion enabled (line 1 already contains the translation).
+2. **Enable tracing:** Set `LOKLM_RETRIEVAL_TRACE=1` in the environment to write one
+   JSON line per retrieval to `<logs>/retrieval.log` (queries, variants,
+   candidate IDs, scores, floor drops, final top K, never chunk text).
+3. **Create a workspace:** Choose Codebase and add the LokLM repository
+   as a sync folder. **Important:** Rebuild existing indexes before testing
+   (reindex/resync). Only post-fix breadcrumbs contain repository-relative
+   paths. Older indexes contain filenames alone, breaking role penalties.
+4. After each question check `retrieval.log` for top-K files, their roles and
+   whether the floor discarded candidates.
 
-## Erwartung pro Frage
+<a id="erwartung-pro-frage"></a>
 
-Bewertet wird: **Zieldatei im Top-K** (Retrieval) und **Antwort benennt Datei/Klasse
-korrekt** (Antwortseite). Selbstreferenz-Falle beachten: die Eval-/Testdateien
-(`tests/evals/code/debugQuery.ts`, Fixtures) enthalten viele der Fragen wörtlich —
-nach dem Rollen-Fix müssen sie als `eval`/`test` demotiert werden; gewinnen sie
-trotzdem, in `retrieval.log` prüfen, ob `heading_path[0]` wirklich der relative Pfad ist.
+## Expected results per question
 
-## Fragenkatalog (Chat, Deutsch — der Produktions-Normalfall)
+Score whether the **target file reaches top K** (retrieval) and the **answer correctly
+names the file/class** (generation). Beware self-reference. Evaluation/test files
+(`tests/evals/code/debugQuery.ts`, fixtures) contain many questions verbatim.
+The role fix should demote them as `eval`/`test`. If they
+still win, check in `retrieval.log` that `heading_path[0]` is actually the relative path.
 
-Laienfragen (kein Identifier — testen Brücke + Lay-Boost + Code-Quote):
+<a id="fragenkatalog-chat-deutsch--der-produktions-normalfall"></a>
 
-| # | Frage | Erwartete Datei |
-|---|---|---|
-| 1 | Was macht die auth klasse? | `src/main/services/auth/AuthService.ts` |
-| 2 | Wie kommen Benutzer in die App und was passiert bei Inaktivität? | `AuthService.ts` |
-| 3 | Wie findet die App die richtigen Stellen in meinen Dateien? | `retrieval/RetrievalService.ts` |
-| 4 | Welche Klasse zerlegt Dokumente in Chunks? | `documents/DocumentService.ts` (+ `chunker.ts`) |
-| 5 | Wo sind Datenbankschema und Migrationen definiert? | `db/sqlite/schema.sql.ts` / `WorkspaceDb.ts` |
-| 6 | Wie funktioniert die Volltextsuche? | `db/sqlite/WorkspaceDb.ts` |
-| 7 | Welche Klasse speichert die Einstellungen? | `settings/SettingsService.ts` |
-| 8 | Woher weiß die App, welche Edition installiert ist? | `tier/TierMarker.ts` |
-| 9 | Wie wird ein Ordner synchron gehalten? | `documents/FolderSyncService.ts` |
-| 10 | Wie übersetzt die App offline? | `translation/TranslationService.ts` |
+## Chat questions (German, typical production usage)
 
-Identifier-Fragen (testen Symbol-Boost + Identifier-Erhalt in der Expansion):
+Submit the German text exactly. Plain-language questions without identifiers test the bridge, lay boost and code quota.
 
-| # | Frage | Erwartete Datei |
-|---|---|---|
-| 11 | Was macht RetrievalService.search Schritt für Schritt? | `RetrievalService.ts` |
-| 12 | Wie funktioniert readTierMarker? | `TierMarker.ts` |
-| 13 | Wo wird isCodebaseIndexingEnabled konsumiert? | `TierMarker.ts` + Aufrufer |
-| 14 | Was macht fuseRrf mit den beiden Trefferlisten? | `retrieval/rrf.ts` |
-| 15 | Warum ist effectiveRerank in Codebase-Workspaces false? | `RetrievalService.ts` (Fix-A-Kommentar) |
+| #   | German prompt                                                    | English meaning                                                | Expected file                                   |
+| --- | ---------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| 1   | Was macht die auth klasse?                                       | What does the auth class do?                                   | `src/main/services/auth/AuthService.ts`         |
+| 2   | Wie kommen Benutzer in die App und was passiert bei Inaktivität? | How do users enter the app and what happens during inactivity? | `AuthService.ts`                                |
+| 3   | Wie findet die App die richtigen Stellen in meinen Dateien?      | How does the app find relevant passages in my files?           | `retrieval/RetrievalService.ts`                 |
+| 4   | Welche Klasse zerlegt Dokumente in Chunks?                       | Which class splits documents into chunks?                      | `documents/DocumentService.ts` (+ `chunker.ts`) |
+| 5   | Wo sind Datenbankschema und Migrationen definiert?               | Where are the database schema and migrations defined?          | `db/sqlite/schema.sql.ts` / `WorkspaceDb.ts`    |
+| 6   | Wie funktioniert die Volltextsuche?                              | How does full-text search work?                                | `db/sqlite/WorkspaceDb.ts`                      |
+| 7   | Welche Klasse speichert die Einstellungen?                       | Which class saves settings?                                    | `settings/SettingsService.ts`                   |
+| 8   | Woher weiß die App, welche Edition installiert ist?              | How does the app know which edition is installed?              | `tier/TierMarker.ts`                            |
+| 9   | Wie wird ein Ordner synchron gehalten?                           | How is a folder kept in sync?                                  | `documents/FolderSyncService.ts`                |
+| 10  | Wie übersetzt die App offline?                                   | How does the app translate offline?                            | `translation/TranslationService.ts`             |
 
-Rollen-/Routing-Fragen (testen fileRole-Demotion + Test-Intent):
+Identifier questions test symbol boosting and identifier preservation during expansion.
 
-| # | Frage | Erwartung |
-|---|---|---|
-| 16 | Wie wird die Retrieval-Heuristik getestet? | Test-Intent → `heuristics`-Tests, nicht die Implementierung |
-| 17 | Wie funktioniert die auth klasse? (wörtlich der Eval-String!) | `AuthService.ts` — NICHT `debugQuery.ts` |
-| 18 | Zeig mir die Architektur der Retrieval-Pipeline | Docs-Intent → ADR/Docs dürfen gewinnen |
+| #   | German prompt                                           | English meaning                                      | Expected file                         |
+| --- | ------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------- |
+| 11  | Was macht RetrievalService.search Schritt für Schritt?  | What does RetrievalService.search do step by step?   | `RetrievalService.ts`                 |
+| 12  | Wie funktioniert readTierMarker?                        | How does readTierMarker work?                        | `TierMarker.ts`                       |
+| 13  | Wo wird isCodebaseIndexingEnabled konsumiert?           | Where is isCodebaseIndexingEnabled used?             | `TierMarker.ts` + callers             |
+| 14  | Was macht fuseRrf mit den beiden Trefferlisten?         | What does fuseRrf do with the two hit lists?         | `retrieval/rrf.ts`                    |
+| 15  | Warum ist effectiveRerank in Codebase-Workspaces false? | Why is effectiveRerank false in Codebase workspaces? | `RetrievalService.ts` (Fix A comment) |
 
-Datenbank-Kompositum-Fragen (testen die robuste Brücke):
+Role/routing questions test fileRole demotion and test intent.
 
-| # | Frage | Erwartete Datei |
-|---|---|---|
-| 19 | Wo wird das Datenbankschema angelegt? | `schema.sql.ts` |
-| 20 | Gibt es eine Schemamigration für alte Datenbanken? | `WorkspaceDb.ts` (guarded ALTERs) |
-| 21 | Welche Tabelle speichert die Sync-Ordner? | `schema.sql.ts` (`sync_folders`) |
+| #   | German prompt                                   | English meaning                                          | Expected result                                      |
+| --- | ----------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------- |
+| 16  | Wie wird die Retrieval-Heuristik getestet?      | How is the retrieval heuristic tested?                   | Test intent → `heuristics` tests over implementation |
+| 17  | Wie funktioniert die auth klasse?               | How does the auth class work? (Exact evaluation string!) | `AuthService.ts` must beat `debugQuery.ts`           |
+| 18  | Zeig mir die Architektur der Retrieval-Pipeline | Show me the retrieval pipeline architecture              | Documentation intent → ADRs/docs may win             |
 
-## Messbarer Regressionstest (ohne App)
+Database compound nouns test bridge robustness.
+
+| #   | German prompt                                      | English meaning                                | Expected file                     |
+| --- | -------------------------------------------------- | ---------------------------------------------- | --------------------------------- |
+| 19  | Wo wird das Datenbankschema angelegt?              | Where is the database schema created?          | `schema.sql.ts`                   |
+| 20  | Gibt es eine Schemamigration für alte Datenbanken? | Is there a schema migration for old databases? | `WorkspaceDb.ts` (guarded ALTERs) |
+| 21  | Welche Tabelle speichert die Sync-Ordner?          | Which table stores sync folders?               | `schema.sql.ts` (`sync_folders`)  |
+
+<a id="messbarer-regressionstest-ohne-app"></a>
+
+## Measurable regression test (without the app)
 
 ```powershell
-# 1. Korpus bauen (pure Datei-Walk, kein Modell). tests/ mitnehmen, damit die
-#    Selbstreferenz-Falle (debugQuery.ts-Fixtures) im Korpus liegt:
+# 1. Build the corpus (file traversal only, no model). Include tests/ to capture
+# the self-reference trap (debugQuery.ts fixtures):
 pnpm exec tsx tests/evals/code/buildCorpus.ts --roots src,tests,docs
 
-# 2. EN-Baseline + DE-Set (lädt den Qwen3-Embedder, erster Lauf baut den Vec-Cache):
+# 2. EN baseline + DE set (loads Qwen3 embedder, first run builds vector cache):
 pnpm exec tsx tests/evals/code/run.ts --embedder-path models/Qwen3-Embedding-0.6B-Q8_0.gguf
 pnpm exec tsx tests/evals/code/run.ts --embedder-path models/Qwen3-Embedding-0.6B-Q8_0.gguf --queries loklm-de.json
 
-# 3. Einzel-Query-Trace (braucht den Vec-Cache aus Schritt 2):
+# 3. Single-query trace (requires the vector cache from step 2):
 pnpm exec tsx tests/evals/code/debugQuery.ts "was macht die auth klasse"
 
-# Schnelle Wiring-Validierung ohne Modell: --fake
+# Quick wiring check without a model: --fake
 pnpm exec tsx tests/evals/code/run.ts --fake --queries loklm-de.json
 ```
 
-Das deutsche Set (`tests/evals/data/code-queries/loklm-de.json`, 16 Ziele × 5
-Phrasierungen) misst erstmals Deutsch→Code-Recall — vor den Fixes gab es dafür
-keine einzige Messung.
+The German set (`tests/evals/data/code-queries/loklm-de.json`, 16 targets × 5
+phrasings) provides the first German-to-code recall measurement.
+None existed before these fixes.

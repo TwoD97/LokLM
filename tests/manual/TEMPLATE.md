@@ -1,52 +1,67 @@
-# NN - Titel des Tests
+<a id="nn---titel-des-tests"></a>
 
-## Ziel
+# NN - Test title
 
-Kurz beschreiben, was mit diesem Test überprüft wird.
+<a id="ziel"></a>
 
-Beispiel:
-Es wird geprüft, ob ein Benutzer sich erfolgreich registrieren kann.
+## Goal
 
-## Vorbedingung
+Briefly describe what this test checks.
 
-- Die Anwendung ist gebaut und gestartet.
-- Die benötigten Dienste sind erreichbar.
-- Der Tester befindet sich an der richtigen Ausgangsstelle.
-- Benötigte Testdaten sind vorbereitet.
+For example, verify that a user can register successfully.
 
-## Testdaten
+<a id="vorbedingung"></a>
 
-| Feld         | Wert                 |
-| ------------ | -------------------- |
-| E-Mail       | testuser@example.com |
-| Benutzername | testuser01           |
-| Passwort     | Test1234!            |
-| Sonstiges    | -                    |
+## Prerequisites
 
-## Schritte
+- The app is built and running.
+- Required services are reachable.
+- The tester is at the correct starting point.
+- Required test data is ready.
 
-1. Ersten Schritt ausführen.
-2. Zweiten Schritt ausführen.
-3. Dritten Schritt ausführen.
+<a id="testdaten"></a>
 
-## Erwartet
+## Test data
 
-1. Erwartetes Ergebnis zu Schritt 1.
-2. Erwartetes Ergebnis zu Schritt 2.
-3. Erwartetes Ergebnis zu Schritt 3.
+| Field    | Value                |
+| -------- | -------------------- |
+| Email    | testuser@example.com |
+| Username | testuser01           |
+| Password | Test1234!            |
+| Other    | -                    |
 
-## Ergebnis
+<a id="schritte"></a>
 
-- Status: Nicht durchgeführt
-- Datum:
+## Steps
+
+1. Perform the first step.
+2. Perform the second step.
+3. Perform the third step.
+
+<a id="erwartet"></a>
+
+## Expected results
+
+1. Expected result of step 1.
+2. Expected result of step 2.
+3. Expected result of step 3.
+
+<a id="ergebnis"></a>
+
+## Result
+
+- Status: Not run
+- Date:
 - Tester:
-- App-Version/Build:
-- Betriebssystem:
-- Ergebnis: Offen
+- App version/build:
+- Operating system:
+- Result: Pending
 
-## Notizen
+<a id="notizen"></a>
 
-- Auffälligkeiten:
+## Notes
+
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Hardware-/OS-spezifisches Verhalten:
+- Known issues:
+- Hardware/OS-specific behavior:

@@ -1,107 +1,93 @@
-# Scale-Evals
+<a id="scale-evals"></a>
 
-Zweite Säule innerhalb der Eval-Welt. Frage hier ist nicht "welches Modell ist
-besser" sondern "wo bricht das System". Bei wie vielen Dokumenten fällt die
-Retrieval-Qualität ab? Wann wird die Latenz pro Query unzumutbar? Ab welcher
-Korpusgröße sprengt die Embedding-Matrix den Speicher?
+# Scale evaluations
 
-## Wie es funktioniert
+This second branch of evaluation looks for the system's limits. How many documents cause retrieval quality to decline? When does query latency become unacceptable? At what corpus size does the embedding matrix exceed available memory?
 
-Der Q→A-Datensatz aus [`../synth/generate-dataset.ts`](../synth/generate-dataset.ts)
-bleibt unverändert. Er zielt auf Chunks aus den Sample-Docs. Diese Chunks
-sind die _Ground-Truth-Inseln_.
+<a id="wie-es-funktioniert"></a>
 
-Drumherum wird eine _Library_ aus synthetisch erzeugten Distractor-Dokumenten
-gebaut. Library-Größen werden in Stufen geliefert:
+## How it works
 
-| Stufe  | Ziel-Chunk-Anzahl | Wofür                                 |
-| ------ | ----------------- | ------------------------------------- |
-| tiny   | ~50               | Smoke , Iteration während Entwicklung |
-| small  | ~500              | Erster realistischer Stresstest       |
-| medium | ~5 000            | Typische Power-User-Korpora           |
-| large  | ~50 000           | Belastungstest , wo bricht's          |
+The Q→A dataset from [`../../synth/generate-dataset.ts`](../../synth/generate-dataset.ts) stays unchanged. Its target chunks from the sample documents provide the ground truth.
 
-Eine Library wird _einmal_ gebaut und committed (oder gecached), damit
-Scaling-Vergleiche reproduzierbar sind. Neugenerieren nur wenn der Document-
-Generator oder das Konzept der Sample-Docs sich ändert.
+Surround these chunks with a _library_ of synthetic distractor documents. Libraries come in four sizes.
 
-## Ordner
+| Size   | Target chunks | Purpose                                      |
+| ------ | ------------- | -------------------------------------------- |
+| tiny   | ≈50           | Smoke tests and iteration during development |
+| small  | ≈500          | First realistic stress test                  |
+| medium | ≈5,000        | Typical power-user corpora                   |
+| large  | ≈50,000       | Stress test to find the breaking point       |
+
+Build each library _once_ and commit or cache it for reproducible comparisons. Regenerate only when the document generator or the design of the sample documents changes.
+
+<a id="ordner"></a>
+
+## Directory layout
 
 ```
-tests/evals/scale/
+tests/evals/scripts/scale/
   README.md
-  DocumentGenerator.ts        Provider-Interface für Distractor-Docs
-  OllamaDocGenerator.ts       Ollama-Variante , Default
-  AnthropicDocGenerator.ts    Claude-Variante , für höherwertige Distractors
-  build-library.ts            CLI: target-size → libraries/<stufe>.json
-  run-scale.ts                CLI: scaling-report über mehrere libraries (in-memory)
-  run-storage-scale.ts        CLI: echter file-based Stresstest (LanceDB + At-Rest-Crypto)
-  report/                     Report-Snapshots (storage-<stamp>.{md,json})
+  DocumentGenerator.ts        Provider interface for distractor documents
+  OllamaDocGenerator.ts       Ollama implementation (default)
+  AnthropicDocGenerator.ts    Claude implementation for higher-quality distractors
+  build-library.ts            CLI mapping target size to libraries/<stufe>.json
+  run-scale.ts                CLI for in-memory scaling reports across libraries
+  run-storage-scale.ts        CLI for file-based stress tests (LanceDB + encryption at rest)
+  report/                     Report snapshots (storage-<stamp>.{md,json})
 ```
 
-Libraries landen unter [`../data/libraries/`](../data/libraries/) als
-`<stufe>.json`. Tiny ist klein genug zum Committen, alles ab small wird
-gitignored.
+Libraries go in [`../../data/libraries/`](../../data/libraries/) as `<stufe>.json` (one file per size). Tiny is small enough to commit. The convention is to ignore small and larger libraries in Git.
 
-## Was gemessen wird
+<a id="was-gemessen-wird"></a>
 
-Pro Library-Stufe und pro Pipeline-Config:
+## Measurements
 
-- **Quality**: recall@1 , recall@5 , recall@10 , MRR , nDCG@10. Erwartung
-  ist , dass diese Werte mit wachsender Library tendenziell sinken , weil die
-  Anzahl plausibler Distractors steigt.
-- **Latency**: p50 , p95 , max pro Query in Millisekunden. Inklusive
-  embedden , brute-force-cosinus , reranken.
-- **Memory**: Heap-RSS in MiB nach Build des Embedding-Index. Zeigt wann der
-  in-memory-Ansatz an Grenzen kommt.
-- **Build-Zeit**: ms für einmaliges Embedden des gesamten Korpus.
+Collect the following for each library size and pipeline configuration.
 
-Output ist ein Markdown-Report mit einer Zeile pro (Library × Config),
-sortiert nach Library-Stufe. Auf einen Blick sieht man die Degradation und
-wo's bricht.
+- **Quality** — recall@1, recall@5, recall@10, MRR and nDCG@10 should generally decline as larger libraries introduce more plausible distractors.
+- **Latency** — p50, p95 and maximum milliseconds per query, including embedding, brute-force cosine search and reranking.
+- **Memory** — Heap RSS in MiB after building the embedding index shows when the in-memory approach reaches its limits.
+- **Build time** — Milliseconds to embed the entire corpus once.
+
+The Markdown report has one row per library/configuration pair, sorted by library size to show degradation and breaking points.
 
 ## Scripts
 
-| Befehl                                       | Was er tut                                                        |
-| -------------------------------------------- | ----------------------------------------------------------------- |
-| `pnpm evals:build-library -- --size tiny`    | Baut die tiny-library (~50 chunks).                               |
-| `pnpm evals:build-library -- --size small`   | Baut small (~500 chunks). Dauert Minuten mit Ollama.              |
-| `pnpm evals:build-library -- --size medium`  | Baut medium (~5000 chunks). Dauert ~30-60 min.                    |
-| `pnpm evals:scale`                           | Fährt alle vorhandenen libraries durch , schreibt Scaling-Report. |
-| `pnpm evals:scale -- --libraries tiny,small` | Nur ausgewählte Stufen.                                           |
+| Command                                      | Purpose                                                    |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `pnpm evals:build-library -- --size tiny`    | Build tiny (about 50 chunks).                              |
+| `pnpm evals:build-library -- --size small`   | Build small (about 500 chunks). Takes minutes with Ollama. |
+| `pnpm evals:build-library -- --size medium`  | Build medium (about 5000 chunks). Takes about 30–60 min.   |
+| `pnpm evals:scale`                           | Run all available libraries and write a scaling report.    |
+| `pnpm evals:scale -- --libraries tiny,small` | Run selected sizes only.                                   |
 
-## Was die Limits typischerweise aufzeigen
+<a id="was-die-limits-typischerweise-aufzeigen"></a>
 
-Reihenfolge des Brechens , wenn man die Library vergrößert:
+## Typical limits
 
-1. **Recall@1 fällt** zuerst , weil immer mehr Chunks mit der Frage konkurrieren.
-2. **Latency wächst linear** bei Brute-Force-Cosinus , spürbar ab ~10k Chunks.
-3. **Memory** ist erträglich bis ~100k Chunks bei 384-dim float32 (~150 MiB).
-   Größere Dim-Vektoren verschieben das nach unten.
-4. **Reranker dominiert die Latency** wenn man Top-100 vor dem Rerank holt.
-   p95 kann zweistellige Sekunden erreichen.
+As the library grows, problems usually appear in this order.
 
-Das ist der Punkt , an dem ANN-Index (HNSW , IVF) oder eine Vektor-DB
-notwendig werden. Bis dorthin reicht Brute-Force.
+1. **Recall@1 drops** as more chunks compete for each question.
+2. **Latency grows linearly** with brute-force cosine search, noticeably from about 10k chunks.
+3. **Memory use** remains manageable up to about 100k chunks for 384-dimensional float32 vectors (about 150 MiB). Larger vectors lower this limit.
+4. **Reranking dominates latency** when retrieving the top 100 candidates before reranking. The p95 can reach tens of seconds.
 
-## Storage-Scale — der echte file-based Stack (LanceDB + At-Rest-Crypto)
+Brute force suffices until this point. Beyond it, use an ANN index (HNSW, IVF) or a vector database.
 
-`run-scale.ts` (oben) misst **Retrieval-Qualität** in-memory (Brute-Force-Cosinus
+<a id="storage-scale--der-echte-file-based-stack-lancedb--at-rest-crypto"></a>
 
-- JS-BM25) — er schreibt keinen Byte der echten Storage-Schicht. `run-storage-scale.ts`
-  ist die Ergänzung: er fährt den **echten** `LanceWorkspaceStore` über
-  `@lancedb/lancedb` , eingewickelt in die **echte** At-Rest-Block-Crypto
-  (`EncryptedWorkspaceDir` / `blockCipher` , Decrypt-on-Open / Encrypt-on-Close ,
-  ADR-0005) , und beantwortet „wo bricht ein Workspace , wenn er groß wird" auf der
-  Platte statt im Heap.
+## Storage scaling with file-based LanceDB and encryption at rest
 
-Entkoppelt nach Design: synthetische 1024-d-Einheitsvektoren füllen den Store
-schnell (der Inhalt verschiebt die Storage-Grenzen nicht — Dimension und
-Zeilenzahl tun es) , während ein separater Probe-Lauf einen echten
-Wikipedia-Ausschnitt mit bge-m3 embedded , um ehrliche chunks/s zu bekommen.
-Beide kombinieren zur 100-GB-Hochrechnung.
+`run-scale.ts` measures **retrieval quality** in memory (brute-force cosine + JS-BM25) without writing to the actual storage layer. Its companion `run-storage-scale.ts` tests workspace limits on disk. It runs the **real** `LanceWorkspaceStore` via `@lancedb/lancedb` with production block encryption at rest (`EncryptedWorkspaceDir` / `blockCipher`, decrypt on open, encrypt on close, ADR-0005).
 
-### Befehl
+The test deliberately separates storage from embedding. Synthetic 1024-dimensional unit vectors fill the store quickly because dimensions and row count determine storage limits regardless of content. A separate probe embeds a real Wikipedia sample with bge-m3 to measure chunks/s. The 100 GB projection combines both measurements.
+
+<a id="befehl"></a>
+
+### Command
+
+The recorded command uses the former directory layout. The script now lives at `tests/evals/scripts/scale/run-storage-scale.ts`.
 
 ```
 tsx tests/evals/scale/run-storage-scale.ts \
@@ -110,67 +96,51 @@ tsx tests/evals/scale/run-storage-scale.ts \
   --embed-placement gpu --time-budget-min 35 --target-gb 100
 ```
 
-Default-Embed-Placement ist `cpu` (= Produktion , vgl. den `feedback`-Grundsatz
-„Evals spiegeln Produktions-Defaults"); der Size-Stresstest oben nutzt bewusst
-`gpu` , weil hier **nur die Workspace-Größe** interessiert , nicht die
-nutzerseitige Embed-Latenz.
+Embedding defaults to `cpu` to match production (the `feedback` principle that evaluations mirror production defaults). The size stress test deliberately uses `gpu` because it examines **workspace size alone**, excluding user-facing embedding latency.
 
-### Was gemessen wird (pro Checkpoint)
+<a id="was-gemessen-wird-pro-checkpoint"></a>
 
-- **Ingest**: Durchsatz (vec/s) + die **echte** Produktions-Ingest-Latenz
-  (LanceDB `mergeInsert` , 32-Zeilen-Batch wie `EMBED_BATCH`).
-- **Index**: IVF-PQ-Bauzeit über den 50k-Flat→ANN-Übergang.
-- **Query**: p50/p95-Latenz (topK 10 , perDocK 6 = Produktion).
-- **Platte**: Bytes/Vektor (work/) + Encrypt-on-Persist + enc/-Größe.
-- **RSS** , plus am Ende ein Cold-Open-Roundtrip: Decrypt-on-Open des _ganzen_
-  verschlüsselten Stores (die „Switch-in-den-Workspace"-Wartezeit).
+### Measurements at each checkpoint
 
-### Ergebnis (Lauf 2026-06-23 , i9-9900K / 32 GB / RTX 5090 , bis 5 Mio. Vektoren)
+- **Ingest** — Throughput (vec/s) and production ingest latency (LanceDB `mergeInsert`, batches of 32 rows as in `EMBED_BATCH`).
+- **Index** — IVF-PQ build time across the switch from flat search to ANN at 50k.
+- **Query** — p50/p95 latency (production settings of topK 10 and perDocK 6).
+- **Disk** — Bytes/vector (work/), encryption on persist and enc/ size.
+- **RSS** plus a final cold-open round trip to decrypt the _whole_ encrypted store on open (the wait when switching workspaces).
 
-Volle Tabelle: [`report/storage-2026-06-23T12-53-46.md`](report/storage-2026-06-23T12-53-46.md). Auszug:
+<a id="ergebnis-lauf-2026-06-23--i9-9900k--32-gb--rtx-5090--bis-5-mio-vektoren"></a>
 
-| Vektoren |  Platte | B/Vek | q p95 | Ingest (Prod-32er) | IVF-PQ-Bau |     RSS |
-| -------: | ------: | ----: | ----: | -----------------: | ---------: | ------: |
-|      50k |  214 MB |  4288 |  8 ms |              14 ms |       66 s | 662 MiB |
-|   1 Mio. | 4,38 GB |  4378 | 26 ms |              50 ms |      157 s | 1,0 GiB |
-|   5 Mio. | 22,2 GB |  4448 | 43 ms |             176 ms |      264 s | 1,6 GiB |
+### Results (2026-06-23, i9-9900K / 32 GB / RTX 5090, up to 5 million vectors)
 
-**Kernaussage — Query-Latenz und RAM brechen nie.** IVF-PQ greift bei 50k und
-hält q p95 bei ~43 ms bis 5 Mio. (sublinear); RSS bleibt ~1,6 GiB , weil LanceDB
-platten-resident/mmap ist (0 VRAM — die Vektorsuche läuft auf der CPU). Die Wände
-sind alle **Platte + Krypto-Zeit** , in der Reihenfolge , in der man sie trifft:
+This excerpt comes from the [full table in `report/storage-2026-06-23T12-53-46.md`](report/storage-2026-06-23T12-53-46.md).
 
-1. **Platten-Fußabdruck** — ~4,4 GB pro 1 Mio. Vektoren , und er **verdoppelt
-   sich , solange der Workspace offen ist** (enc/ at-rest + Klartext-work/).
-2. **Decrypt-on-Open** — der ganze verschlüsselte Store wird bei jedem
-   Unlock/Switch auf Klartext entschlüsselt , gemessen ~163 MB/s. 22 GB = 2,3 min.
-3. **Ingest-Verlangsamung** — der Produktionspfad (`mergeInsert`) scannt die ganze
-   Tabelle → Batch-Latenz wuchs linear 14 → 176 ms (10k → 5 Mio.).
+| Vectors   | Disk    | B/vec | q p95 | Ingest (prod 32) | IVF-PQ build | RSS     |
+| --------: | ------: | ----: | ----: | ---------------: | -----------: | ------: |
+| 50k       | 214 MB  | 4288  | 8 ms  | 14 ms            | 66 s         | 662 MiB |
+| 1 million | 4.38 GB | 4378  | 26 ms | 50 ms            | 157 s        | 1.0 GiB |
+| 5 million | 22.2 GB | 4448  | 43 ms | 176 ms           | 264 s        | 1.6 GiB |
 
-### 100-GB-Hochrechnung (chunk-größen-abhängig)
+**Query latency and RAM stayed within limits throughout the run.** IVF-PQ activates at 50k and keeps query p95 around 43 ms at 5 million vectors (sublinear growth). RSS stays around 1.6 GiB because LanceDB uses memory-mapped disk storage (0 VRAM, CPU vector search). The limits all involve **disk and encryption time**, in order of appearance.
 
-Bei Produktions-Chunking (~2000 Zeichen): 100 GB Text ≈ **50 Mio. Vektoren** →
-**~222 GB** at-rest / **~444 GB** offen / **~23 min Decrypt pro Unlock** / **~9,5 d**
-einmaliges (sequentielles GPU-)Embedding. RAM bleibt dabei niedrig-einstellig
-(~2–4 GB) — er skaliert _nicht_ mit der Korpusgröße. (Der Probe-Korpus hatte
-winzige 508-B-Chunks → die Roh-Hochrechnung im Report überschätzt die Vektorzahl
-um ~4×; B/Vektor und die Krypto-/Query-Kurven sind davon unberührt.)
+1. **Disk footprint** — About 4.4 GB per million vectors, **doubling while the workspace is open** (enc/ at rest plus plaintext work/).
+2. **Decryption on open** — Each unlock or switch decrypts the entire store to plaintext at about 163 MB/s, taking 2.3 min for 22 GB.
+3. **Slower ingest** — The production path (`mergeInsert`) scans the whole table, so batch latency grew linearly from 14 to 176 ms (10k to 5 million vectors).
+
+<a id="100-gb-hochrechnung-chunk-größen-abhängig"></a>
+
+### Projection for 100 GB by chunk size
+
+With production chunking (about 2000 characters), 100 GB of text corresponds to **50 million vectors**, about **222 GB at rest**, **444 GB open**, **23 min of decryption per unlock** and **9.5 days** for one sequential GPU embedding pass. RAM stays around 2–4 GB, independent of corpus size. The probe corpus had tiny 508-byte chunks, so the raw projection in the report overestimates vector count by about 4×. Bytes/vector and the encryption and query curves remain valid.
 
 ### Caveats
 
-- RSS ist **nur die Storage-Schicht**; die Modelle (LLM/Embedder/Reranker) sind
-  der große , **größen-unabhängige** Speicherposten.
-- Embed-Durchsatz ist **sequentiell** (die Eval-Bridge embedded chunk-für-chunk ,
-  kein GPU-Batching) — Obergrenze; Produktion mit Worker-Batching kann schneller sein.
-- Gemessen bis 5 Mio. / 22 GB; alles darüber ist Hochrechnung per Design
-  (sublinearer Index + mmap) , nicht bewiesen.
-- **SQLite/FTS5 (meta.db) ungetestet** — `better-sqlite3-multiple-ciphers` ist für
-  Electrons ABI (NODE_MODULE_VERSION 146) gebaut , nicht für node (137) , lädt also
-  im headless-tsx-Harness nicht. Braucht einen In-Electron-Lauf.
+- RSS covers **only the storage layer**. Models (LLM/embedder/reranker) account for the major **size-independent** memory cost.
+- The evaluation bridge embeds **sequentially**, one chunk at a time without GPU batching. Treat the time as an upper bound because production worker batching may be faster.
+- Measurements extend to 5 million vectors / 22 GB. Larger sizes are unverified projections based on the sublinear index and mmap design.
+- **SQLite/FTS5 (meta.db) remains untested.** `better-sqlite3-multiple-ciphers` targets Electron's ABI (NODE_MODULE_VERSION 146), which differs from Node's (137). It cannot load in the headless tsx harness and requires an Electron run.
 
-## Zuständigkeit
+<a id="zuständigkeit"></a>
 
-Beim Aufnehmen eines neuen Embedders oder
-Rerankers in [`../pipeline/configs.ts`](../pipeline/configs.ts) gehört ein
-scale-Lauf mit dazu , bevor das Ding live geht. Die kleinen Stufen (tiny ,
-small) reichen für PR-Checks , medium/large fahren wir vor jedem Release einmal.
+## Responsibility
+
+Run a scale evaluation before releasing a new embedder or reranker added to [`../../pipeline/configs.ts`](../../pipeline/configs.ts). Tiny and small suffice for PR checks. Run medium and large once before each release.

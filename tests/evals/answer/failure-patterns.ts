@@ -158,7 +158,7 @@ function tableByIntent(configs: ConfigSummary[]): string {
     rows.sort((a, b) => (b.judgeAvg ?? -1) - (a.judgeAvg ?? -1))
     parts.push(`## Leaderboard — intent = ${it}`)
     parts.push('')
-    parts.push('| Rang | Config | n | hit-rate | judge.score |')
+    parts.push('| Rank | Config | n | hit-rate | judge.score |')
     parts.push('| -: | ------ | -: | -: | -: |')
     rows.forEach((r, i) => {
       parts.push(
@@ -191,11 +191,11 @@ function tableRankBucket(configs: ConfigSummary[]): string {
     }
   }
   const lines = [
-    `## Judge-score vs retrieval-rank-bucket`,
+    `## Judge score by retrieval rank`,
     ``,
-    `Pooled über alle configs , ${total} records , ${scored} gescored.`,
+    `Pooled across all configurations, ${total} records, ${scored} scored.`,
     ``,
-    `| Bucket | n total | n gescored | judge.score mean | judge.score p50 |`,
+    `| Bucket | n total | n scored | judge.score mean | judge.score p50 |`,
     `| ------ | -: | -: | -: | -: |`,
   ]
   for (const b of buckets) {
@@ -228,7 +228,7 @@ function tableMissingJudge(configs: ConfigSummary[]): string {
       any = true
     }
   }
-  if (!any) lines.push(`| — | — | — | alle configs sauber , kein warning |`)
+  if (!any) lines.push(`| — | — | — | No warnings for any configuration |`)
   return lines.join('\n')
 }
 

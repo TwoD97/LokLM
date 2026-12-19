@@ -30,7 +30,7 @@ No new model-loading loop was found in the status UI: it reads/subscribes only. 
 - Indexing retains a real cancellation action, including failure/retry feedback. Generation cancellation remains in each feature; the global registry does not expose reliable cancellation handles.
 - Thirty-one combined startup/status renderer tests pass: residency/policy mappings, external fallback, German text, activity priority, waiting queues, stopping/retrying indexing, stale IPC reads, per-service read-error recovery, optional refinement not blocking entry, warmup acceptance versus loading, lock privacy, module visibility, audio refresh, keyboard dismissal and the System shortcut.
 - ESLint passes for TitleBar, status and startup files. Whole-project typecheck passes after the concurrent fixture correction.
-- Headless Chrome screenshots checked at 1440×960 English/light, 960×720 German/dark and 640×700 German/light. Details stayed within the viewport with no document overflow or page errors. German labels, including `Übersprungen`, display correctly. Chat → Library navigation worked at all three widths.
+- Headless Chrome screenshots checked at 1440×960 English/light, 960×720 German/dark and 640×700 German/light. Details stayed within the viewport with no document overflow or page errors. German labels, including `Übersprungen` (skipped), display correctly. Chat → Library navigation worked at all three widths.
 - Screenshot evidence: `out/ux-review/status/en-light-1440.png`, `de-dark-960.png`, `de-light-640.png` and `indexing.png`. Preview used isolated port 5174 with an injected API fixture; the user's development server and vault were not changed.
 
 ## Limits

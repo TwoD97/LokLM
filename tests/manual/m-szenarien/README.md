@@ -1,33 +1,33 @@
-# M-Szenarien
+<a id="m-szenarien"></a>
 
-Dieser Ordner enthält die manuellen Test-Szenarien aus der M-Liste,
-jeweils als eigene Markdown-Datei nach dem gemeinsamen Format der bestehenden
-Szenarien (siehe [../README.md](../README.md)).
+# M scenarios
 
-## Trennung Anlegen ↔ Ausführen
+This directory contains the manual scenarios from the M list. Each has a separate Markdown file following the shared format of the existing scenarios (see [../README.md](../README.md)).
 
-- **Anlegen der Szenario-Gerüste** (AP-T.3b): in diesem Ordner erledigt.
-  Die Dateien dürfen bewusst `Status: Nicht durchgeführt` / `Ergebnis: Offen`
-  tragen — sie sind die Anleitung, nicht das Protokoll.
-- **Ausführen + Protokollieren** (AP-T.3, Sprint 7): Die Tests werden an einer
-  gebauten Version durchgeführt; dabei werden Status, Datum, Tester, Build,
-  Betriebssystem und die Prüfpunkt-Tabelle in der jeweiligen Datei ausgefüllt.
+<a id="trennung-anlegen--ausführen"></a>
 
-## Übersicht der Szenarien
+## Preparing and running scenarios
 
-| Nr. | Szenario                                                   | Datei                                                                                  | Status             |
-| --- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------ |
-| M3  | Markdown importieren, Frage auf Englisch (bilingual)       | [M03-markdown-import-englische-frage.md](M03-markdown-import-englische-frage.md)       | Nicht durchgeführt |
-| M4  | Quellcode-Datei importieren, technische Frage zur Codebase | [M04-quellcode-import-technische-frage.md](M04-quellcode-import-technische-frage.md)   | Nicht durchgeführt |
-| M8  | Workspace löschen → kaskadierendes Löschen aller Daten     | [M08-workspace-loeschen-kaskade.md](M08-workspace-loeschen-kaskade.md)                 | Nicht durchgeführt |
-| M9  | App neu starten → Snapshot korrekt entschlüsselt           | [M09-neustart-snapshot-entschluesselung.md](M09-neustart-snapshot-entschluesselung.md) | Nicht durchgeführt |
-| M10 | Modell-Datei umbenennen → Fallback-Synthese                | [M10-modell-umbenennen-fallback.md](M10-modell-umbenennen-fallback.md)                 | Nicht durchgeführt |
-| M11 | 100+-Seiten-PDF → Indexierung + Performance                | [M11-grosses-pdf-performance.md](M11-grosses-pdf-performance.md)                       | Nicht durchgeführt |
+- **Scenario outlines** (AP-T.3b) are complete in this directory. The instructions can still show `Status: Not run` / `Result: Pending` until someone records a run.
+- **Execution and logging** (AP-T.3, Sprint 7) use a built version of the app. Fill in the status, date, tester, build, operating system and checklist table in each file.
 
-> Hinweis: Die hier nicht aufgeführten Szenarien (M1, M2, M5, M6, M7) sind in
-> den themenbezogenen Ordnern (`auth/`, `chat/` …) abgedeckt bzw. dort verortet.
+<a id="übersicht-der-szenarien"></a>
 
-## Status-Werte
+## Scenario overview
 
-`Nicht durchgeführt` → `Bestanden` / `Fehlgeschlagen` (bei Ausführung in Sprint 7
-in dieser Tabelle **und** in der jeweiligen Szenario-Datei nachziehen).
+| No. | Scenario                                                           | File                                                                                   | Status  |
+| --- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------- |
+| M3  | Import Markdown and ask in English (bilingual)                     | [M03-markdown-import-englische-frage.md](M03-markdown-import-englische-frage.md)       | Not run |
+| M4  | Import source code and ask a technical question about the codebase | [M04-quellcode-import-technische-frage.md](M04-quellcode-import-technische-frage.md)   | Not run |
+| M8  | Delete a workspace and cascade deletion to all data                | [M08-workspace-loeschen-kaskade.md](M08-workspace-loeschen-kaskade.md)                 | Not run |
+| M9  | Restart the app and verify snapshot decryption                     | [M09-neustart-snapshot-entschluesselung.md](M09-neustart-snapshot-entschluesselung.md) | Not run |
+| M10 | Rename the model file to trigger fallback synthesis                | [M10-modell-umbenennen-fallback.md](M10-modell-umbenennen-fallback.md)                 | Not run |
+| M11 | Index a 100+ page PDF and measure performance                      | [M11-grosses-pdf-performance.md](M11-grosses-pdf-performance.md)                       | Not run |
+
+> The remaining scenarios (M1, M2, M5, M6, M7) belong in the topic directories (`auth/`, `chat/` and others).
+
+<a id="status-werte"></a>
+
+## Status values
+
+Change `Not run` to `Passed` or `Failed` after executing each test in Sprint 7. Update both this table **and** the corresponding scenario file.
