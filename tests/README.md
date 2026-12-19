@@ -1,98 +1,80 @@
 # Tests
 
-Übersicht über alle Test-Ebenen für LokLM. Diese Datei ist die Einstiegsstelle
-für jeden, der herausfinden will _was_ getestet wird, _wo_ es liegt und _wie_
-es ausgeführt wird.
+Start here to find out _what_ LokLM tests cover, _where_ they live and _how_ to run them.
 
-Die Testpyramide gliedert sich in fünf Ebenen, von schnell und isoliert nach
-langsam und realistisch:
+The test pyramid has five automated levels, from fast, isolated checks to slower, more realistic tests. The table also includes manual tests.
 
-| Ebene               | Ordner / Konvention   | Runner     | Was wird getestet                                              |
-| ------------------- | --------------------- | ---------- | -------------------------------------------------------------- |
-| Unit                | `src/**/*.test.ts(x)` | Vitest     | Einzelne Funktionen und Komponenten ohne externe Abhängigkeit. |
-| Integration         | `tests/integration/`  | Vitest     | Mehrere Module zusammen, in-Process, ohne Electron-Fenster.    |
-| Transaktional DB    | `tests/tx/db/`        | Vitest     | Datenbankoperationen mit `BEGIN/ROLLBACK`-Isolation pro Test.  |
-| Transaktional Vault | `tests/tx/vault/`     | Vitest     | Voller Vault-Round-Trip: register → dump → encrypt → load.     |
-| End-to-End          | `tests/e2e/`          | Playwright | Gebaute Electron-App, echte Main↔Renderer-IPC.                 |
-| Manuell             | `tests/manual/`       | Mensch     | Skripte für manuelle Durchführung an einer lauffähigen App.    |
+| Level               | Directory / convention | Runner     | Coverage                                                                      |
+| ------------------- | ---------------------- | ---------- | ----------------------------------------------------------------------------- |
+| Unit                | `src/**/*.test.ts(x)`  | Vitest     | Individual functions and components without external dependencies.            |
+| Integration         | `tests/integration/`   | Vitest     | Multiple modules together in one process without an Electron window.          |
+| Transactional DB    | `tests/tx/db/`         | Vitest     | Database operations with `BEGIN/ROLLBACK` isolation per test.                 |
+| Transactional vault | `tests/tx/vault/`      | Vitest     | Full vault round trip from registration through dump, encryption and loading. |
+| End-to-end          | `tests/e2e/`           | Playwright | Built Electron app with real main↔renderer IPC.                               |
+| Manual              | `tests/manual/`        | Human      | Step-by-step checks in a running app.                                         |
 
-Daneben gibt es noch eine separate Säule für Qualitäts-Evals:
+Quality evaluations run separately.
 
-| Säule         | Ordner         | Runner                 | Was wird bewertet                                                         |
-| ------------- | -------------- | ---------------------- | ------------------------------------------------------------------------- |
-| Quality-Evals | `tests/evals/` | tsx + Ollama/Anthropic | Embedder, Reranker, Chunker im Vergleich gegen synthetische Q→A-Datasets. |
+| Category            | Directory      | Runner                 | Evaluation                                                           |
+| ------------------- | -------------- | ---------------------- | -------------------------------------------------------------------- |
+| Quality evaluations | `tests/evals/` | tsx + Ollama/Anthropic | Compare embedders, rerankers and chunkers on synthetic Q→A datasets. |
 
 ## Scripts
 
-| Befehl                     | Was er tut                                                                |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `pnpm test`                | Vitest run über alle automatisierten Vitest-Layer (unit + int + tx).      |
-| `pnpm test:watch`          | Vitest watch-Modus für lokales Entwickeln.                                |
-| `pnpm test:cov`            | Vitest mit Coverage-Report (v8).                                          |
-| `pnpm test:e2e`            | Playwright e2e gegen die gebaute App. Baut vorher automatisch mit.        |
-| `pnpm test:e2e:headed`     | Wie oben, aber mit sichtbarem Fenster für lokales Debuggen.               |
-| `pnpm test:all`            | Vitest + Playwright nacheinander. Lokaler Komplett-Durchlauf.             |
-| `pnpm evals:generate`      | Synthetisches Dataset für Quality-Evals aus den Sample-Docs erzeugen.     |
-| `pnpm evals:run`           | Pipeline-Configs gegen das jüngste Dataset durchlaufen, Report schreiben. |
-| `pnpm evals:build-library` | Distractor-Library für Scale-Tests bauen (`-- --size tiny/small/...`).    |
-| `pnpm evals:scale`         | Scaling-Report über alle Library-Stufen (Quality + Latency + Memory).     |
+| Command                    | Purpose                                                                     |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `pnpm test`                | Run all automated Vitest levels (unit + integration + transactional).       |
+| `pnpm test:watch`          | Run Vitest in watch mode for local development.                             |
+| `pnpm test:cov`            | Run Vitest with a coverage report (v8).                                     |
+| `pnpm test:e2e`            | Build the app automatically and run Playwright end-to-end tests against it. |
+| `pnpm test:e2e:headed`     | Run the same tests with a visible window for local debugging.               |
+| `pnpm test:all`            | Run the full local suite, Vitest followed by Playwright.                    |
+| `pnpm evals:generate`      | Generate a synthetic quality evaluation dataset from the sample documents.  |
+| `pnpm evals:run`           | Run pipeline configurations against the latest dataset and write a report.  |
+| `pnpm evals:build-library` | Build a distractor library for scale tests (`-- --size tiny/small/...`).    |
+| `pnpm evals:scale`         | Report quality, latency and memory use at every library size.               |
 
-Manuelle Tests werden nicht per Script ausgeführt. Sie liegen als Markdown in
-`tests/manual/` und werden Schritt für Schritt am laufenden Programm
-abgearbeitet.
+Manual tests have no runner. Follow the Markdown instructions in `tests/manual/` step by step in the running app.
 
-## Konventionen
+## Conventions
 
-- Dateinamen automatisierter Tests: `*.test.ts` für Vitest, `*.spec.ts` für
-  Playwright e2e. Daran hängt die Workspace-Konfiguration.
-- Unit-Tests liegen direkt _neben_ dem zu testenden Modul (`Foo.ts` →
-  `Foo.test.ts`). Nicht in einen separaten Ordner verschieben.
-- Integration- und Transaktions-Tests liegen unter `tests/`, damit klar ist,
-  dass sie mehrere Module zusammenziehen.
-- e2e-Tests laufen gegen den `out/`-Build. Ohne `pnpm build` schlagen sie fehl
-  oder testen einen veralteten Stand.
-- Jeder Test sollte sich selbst aufräumen: tmp-Verzeichnisse löschen,
-  PGlite-Instanzen schließen, Electron-App killen.
+- The workspace configuration depends on the filenames `*.test.ts` for Vitest and `*.spec.ts` for Playwright end-to-end tests.
+- Keep unit tests _next to_ their modules (`Foo.ts` → `Foo.test.ts`). Do not move them into a separate directory.
+- Integration and transactional tests live under `tests/` to indicate that they combine multiple modules.
+- End-to-end tests use the `out/` build. Without `pnpm build`, they may fail or test an outdated version.
+- Each test should clean up its temporary directories, close PGlite instances and terminate the Electron app.
 
-## Was wo getestet wird
+## Coverage by level
 
-Konkrete Zuordnung, welcher Codebereich auf welcher Ebene abgedeckt sein soll:
+The following matrix maps each area of the code to its intended test levels.
 
-| Bereich                          | Unit | Integration | Tx-DB | Tx-Vault | e2e | Manuell |
-| -------------------------------- | :--: | :---------: | :---: | :------: | :-: | :-----: |
-| `shared/authHelpers`             |  ✓   |             |       |          |     |         |
-| `main/services/auth/AuthService` |  ✓   |      ✓      |       |    ✓     |     |    ✓    |
-| `main/db/database`               |  ✓   |      ✓      |   ✓   |          |     |         |
-| Renderer-Komponenten             |  ✓   |             |       |          |  ✓  |    ✓    |
-| Main↔Preload↔Renderer IPC        |      |      ✓      |       |          |  ✓  |    ✓    |
-| Vault-Datei auf Disk             |      |             |       |    ✓     |  ✓  |    ✓    |
-| Hardware-/OS-Spezifika           |      |             |       |          |     |    ✓    |
+| Area                             | Unit | Integration | Tx-DB | Tx-Vault | e2e | Manual |
+| -------------------------------- | :--: | :---------: | :---: | :------: | :-: | :----: |
+| `shared/authHelpers`             | ✓    |             |       |          |     |        |
+| `main/services/auth/AuthService` | ✓    | ✓           |       | ✓        |     | ✓      |
+| `main/db/database`               | ✓    | ✓           | ✓     |          |     |        |
+| Renderer components              | ✓    |             |       |          | ✓   | ✓      |
+| Main↔Preload↔Renderer IPC        |      | ✓           |       |          | ✓   | ✓      |
+| Vault file on disk               |      |             |       | ✓        | ✓   | ✓      |
+| Hardware/OS specifics            |      |             |       |          |     | ✓      |
 
-✓ heißt: auf dieser Ebene gibt es mindestens einen Test, der den Bereich
-berührt. Vollständigkeit ist nicht das Ziel — Redundanz quer durch die Pyramide
-ist gewollt.
+A ✓ means at least one test at that level touches the area. The matrix need not be exhaustive. Overlap across levels is intentional.
 
-## Zuständigkeit
+## Ownership
 
-Denys ist Test-Owner. Das heißt: er verantwortet die gesamte Test-Strategie,
-die Abdeckung, das Schreiben und Pflegen der Tests sowie die Durchführung der
-manuellen Szenarien. Neue Module bekommen kleine Co-Located-Unit-Tests direkt
-beim Implementieren.
+Denys owns the test strategy, coverage, test writing and maintenance, and manual execution. Add small unit tests alongside new modules as you implement them.
 
-Konkret:
+The responsibilities include the following.
 
-- **Unit-Tests**: Abdeckung breitflächig aufbauen; punktuell ergänzen, wenn
-  ein Modul geschrieben wird.
-- **Integration- und Transaktions-Tests**: vollständig gepflegt, inklusive
-  Auth-Pfad.
-- **e2e-Tests**: pro neuem User-Flow ein Spec.
-- **Manuelle Tests**: durchführen und in den jeweiligen Markdown-Dateien
-  protokollieren. Mindestens vor jedem Release.
-- **Quality-Evals**: Datasets bauen, Configs pflegen, Vergleiche fahren.
+- **Unit tests** — Build broad coverage and add targeted tests as modules are written.
+- **Integration and transactional tests** — Maintain the full suite, including authentication.
+- **End-to-end tests** — Write one spec per new user flow.
+- **Manual tests** — Run at least before every release and record results in the corresponding Markdown files.
+- **Quality evaluations** — Build datasets, maintain configurations and run comparisons.
 
-## Test-Ebenen im Überblick
+## Test locations at a glance
 
-- Unit-Tests → `src/**/*.test.ts`
-- Integrationstests → `tests/integration/`, `tests/tx/`
-- Manuelle Testszenarien → `tests/manual/`
-- Abnahme-/Systemtests → `tests/e2e/`
+- Unit tests → `src/**/*.test.ts`
+- Integration tests → `tests/integration/`, `tests/tx/`
+- Manual test scenarios → `tests/manual/`
+- Acceptance/system tests → `tests/e2e/`

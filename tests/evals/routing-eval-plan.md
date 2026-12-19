@@ -1,67 +1,36 @@
-# Routing-Eval-Plan (Query-Routing, ADR-0003)
+# Evaluation plan for query routing (ADR-0003)
 
-Scaffold/Handoff für die Eval-Säule. Die Korrektheits-Pyramide (passiert vs.
-passiert nicht) ist bereits abgedeckt — Router-Klassifikation + Auflösung in
-[tests/unit/queryRoute.test.ts](../unit/queryRoute.test.ts), Corpus-Vorlage in
-[tests/unit/corpusAnswer.test.ts](../unit/corpusAnswer.test.ts), die neue SQL in
-[tests/tx/db/search-repo.test.ts](../tx/db/search-repo.test.ts), Doc-Prefilter-
-Wiring in [tests/unit/retrieval-doc-prefilter.test.ts](../unit/retrieval-doc-prefilter.test.ts).
+This outline hands off the quality evaluation work. The correctness tests already check whether each action occurs. They cover router classification and resolution in [tests/unit/queryRoute.test.ts](../unit/queryRoute.test.ts), the corpus template in [tests/unit/corpusAnswer.test.ts](../unit/corpusAnswer.test.ts), the new SQL in `tests/tx/db/search-repo.test.ts` (historical reference, absent from this checkout) and document prefilter integration in [tests/unit/retrieval-doc-prefilter.test.ts](../unit/retrieval-doc-prefilter.test.ts).
 
-Was hier **fehlt** und der Eval-Säule gehört (Zahlen, nicht Pass/Fail —
-[README](README.md) „Warum getrennt"): drei Qualitäts-/Regressions-Vergleiche.
-Owner-Entscheidung, weil es Modelle + Judge braucht und Stunden läuft.
+Three **outstanding** quality and regression comparisons require numerical evaluation (see the [README](README.md) on keeping evaluations separate). The owner decides when to run them because the models and judge take hours.
 
-## Szenario 1 — Long-Doc-Summary-Qualität: Route vs. alte topK-12
+## Scenario 1 — Long-document summary quality with routing vs. the old topK-12 path
 
-**Frage:** Liefert die `doc_summary`-Route (gecachter Whole-Doc-Summary als
-Preamble) bessere Überblicks-Antworten als das alte Verhalten (topK-12
-Fragmente)?
+Does the `doc_summary` route (a cached whole-document summary as a preamble) give better overviews than the old topK-12 fragments?
 
-**Setup:** Ein Datensatz aus „fasse X zusammen"-Fragen über lange Dokumente
-(> 1 Generierungs-Window, damit Map-Reduce greift) mit Referenz-Summaries.
-A = `QAService.answer(..., { routing: true })`, B = `{ routing: false, topK: 12 }`
-(der Escape-Hatch existiert genau dafür). Judge entlang correctness /
-groundedness / helpfulness (siehe [judge/Judge.ts](judge/Judge.ts)). Erwartung:
-A ≥ B auf coverage/helpfulness, gleich auf groundedness.
+Use “fasse X zusammen” (“summarize X”) questions with reference summaries for documents longer than one generation window to trigger map-reduce. Compare A = `QAService.answer(..., { routing: true })` with B = `{ routing: false, topK: 12 }` using the override provided for this purpose. Judge correctness, groundedness and helpfulness (see [judge/Judge.ts](judge/Judge.ts)). Expect A ≥ B for coverage and helpfulness, with equal groundedness.
 
-## Szenario 2 — Corpus-Counting-Genauigkeit (deterministisch, kein Judge)
+## Scenario 2 — Corpus counting accuracy (deterministic, no judge)
 
-**Frage:** Zählt/listet die `corpus`-Route korrekt?
+Does the `corpus` route count and list correctly?
 
-**Setup:** Eine Fixture-Library mit bekannter Themen-Verteilung (z.B. 7 Docs zu
-„Strom", 3 zu „Optik") + DE/EN-Count/List-Fragen mit Ground-Truth-Zahlen.
-Exact-Match-Metrik, **kein** LLM/Judge nötig — schnell und CI-tauglich. Deckt
-zugleich die Embedding-Aboutness ab (mit vs. ohne summary-embeddings backfilled,
-um den Recall-Lift des Phase-3-Index zu messen).
+Use a fixture library with a known topic distribution (e.g. 7 documents on “Strom” or electricity, 3 on “Optik” or optics) and German/English count and list questions with known counts. Exact matching requires **no** LLM or judge, making it fast enough for CI. Also test how well embeddings capture topics by comparing runs with and without backfilled summary embeddings to measure the recall gain from the Phase 3 index.
 
-## Szenario 3 — Keine Regression auf fokussierte QA
+## Scenario 3 — Regression check for focused QA
 
-**Frage:** Verschlechtert das Routing die normalen Faktoid-Fragen?
+Does routing degrade ordinary factual answers?
 
-**Setup:** Den bestehenden Sweep ([sweep.ts](sweep.ts)) einmal mit
-`routing: true` und einmal `false` über das vorhandene fokussierte Frage-Set
-fahren, Delta auf recall@k + Judge-Score berichten. Erwartung: ~0 Delta — eine
-fokussierte Frage trifft keine Routen-Regex und läuft identisch.
+Run the existing sweep ([sweep.ts](sweep.ts)) on the existing focused questions with `routing: true` and again with `false`. Report changes in recall@k and judge score. Expect a delta near zero because focused questions match no route regex and follow the same path.
 
-## Bench — Latenz pro Route
+## Benchmarking latency per route
 
-Pro Route die Wandzeit messen (`perf.ts` / `PhasedTimer`):
+Measure wall time for each route with `perf.ts` / `PhasedTimer`.
 
-- **`doc_summary` Cache-Hit** muss schneller sein als der alte topK-12-Pfad
-  (eine SELECT für das Summary statt 12 Chunk-Prompts) — die zentrale
-  Latenz-Behauptung des Features.
-- **`doc_summary` Cache-Miss** auf CPU ist durch den `CPU_SUMMARY_MAX_WINDOWS`-
-  Guard gedeckelt (fällt auf `retrieval` zurück) — verifizieren, dass kein
-  Multi-Minuten-Stall vor dem ersten Token auftritt.
-- **`corpus`** ist eine DB-Query + optional ein Embedder-Pass (kein LLM) —
-  sollte deutlich unter der Chunk-Pipeline-TTFT liegen.
-- **`docPrefilter`** (default off) separat: ein zusätzlicher Embedder-Pass +
-  Doc-Cosine-Scan vor dem Chunk-Search ; A/B gegen flat retrieval, bevor ein
-  Default-Flip erwogen wird (ADR-0003 Open Question).
+- A **`doc_summary` cache hit** must beat the old topK-12 path (one SELECT for the summary versus 12 chunk prompts). This is the feature's main latency claim.
+- On a **`doc_summary` cache miss** on CPU, `CPU_SUMMARY_MAX_WINDOWS` limits work and falls back to `retrieval`. Verify that the first token never stalls for minutes.
+- **`corpus`** uses a database query and optionally one embedding pass without an LLM. It should come in well below the chunk pipeline's TTFT.
+- Test **`docPrefilter`** (off by default) separately. It adds one embedding pass and a document cosine scan before chunk search. Compare it with flat retrieval before considering a default change (open question in ADR-0003).
 
-## Hinweis
+## Implementation notes
 
-Datensätze werden generiert + committed (klein), nicht zur Laufzeit erzeugt —
-siehe [README](README.md) „Workflow". Die `routing`-Flag-Achse gehört in
-`gridConfigs()`/`sweepConfigs()` ([pipeline/configs.ts](pipeline/configs.ts)),
-damit der Sweep beide Seiten in einem Lauf vergleicht.
+Generate and commit small datasets ahead of time (see “Workflow” in the [README](README.md)). Add `routing` as an axis to `gridConfigs()`/`sweepConfigs()` ([pipeline/configs.ts](pipeline/configs.ts)) so one sweep compares both settings.

@@ -1,92 +1,90 @@
-# M11 - 100+-Seiten-PDF → Indexierung + Performance dokumentiert
+# M11 - Document indexing and performance for a PDF of 100+ pages
 
-## Test-Info
+## Test information
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| Status              | Nicht durchgeführt              |
-| Ergebnis            | Offen                           |
-| Bereich             | Import / Performance            |
-| Arbeitspaket        | AP-T.3 (M11)                    |
-| Priorität           | Hoch                            |
-| Datum               |                                 |
+| Field               | Value                      |
+| ------------------- | -------------------------- |
+| Status              | Not run                    |
+| Result              | Pending                    |
+| Area                | Import / Performance       |
+| Work package        | AP-T.3 (M11)               |
+| Priority            | High                       |
+| Date                |                            |
 | Tester              | max.mustermann@example.com |
-| Betriebssystem      |                                 |
-| App-Version / Build |                                 |
+| Operating system    |                            |
+| App version / Build |                            |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob ein **sehr großes Dokument (PDF mit 100+ Seiten)**
-erfolgreich importiert und indexiert wird und ob die Anwendung dabei stabil
-und bedienbar bleibt. Die **Performance** (Importdauer, Indexierungsdauer,
-erste Antwortzeit) wird dokumentiert.
+Verify that the app imports and indexes a **large PDF (100+ pages)** while remaining stable and usable. Record **performance** including import duration, indexing duration and time to the first response.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist installiert und gestartet.
-- Der Benutzer ist eingeloggt.
-- Ein Workspace ist angelegt und aktiv.
-- Ein PDF mit **mindestens 100 Seiten** liegt bereit.
-- Die Hardware-Daten des Testgeräts sind notierbar (RAM, CPU, GPU/VRAM),
-  da die Performance hardwareabhängig ist.
+- The app is installed and running.
+- The user is logged in.
+- A workspace exists and is active.
+- A PDF of **at least 100 pages** is ready.
+- The device specifications (RAM, CPU, GPU/VRAM) are available to record because performance depends on hardware.
 
-## Testdaten
+## Test data
 
-| Feld                | Wert                                                           |
-| ------------------- | -------------------------------------------------------------- |
-| Import-Datei        | `gross.pdf` (≥ 100 Seiten)                                     |
-| Seitenzahl          | (tatsächliche Seitenzahl notieren)                             |
-| Dateigröße          | (in MB notieren)                                               |
-| Chunk-Konfiguration | Standard (Größe 2000 / Überlappung 200), sofern nicht geändert |
-| Testfrage           | Eine Frage, deren Antwort im PDF steht                         |
-| Hardware-Profil     | (HW-1 / HW-2 / …)                      |
+| Field               | Value                                            |
+| ------------------- | ------------------------------------------------ |
+| File to import      | `gross.pdf` (≥ 100 pages)                        |
+| Page count          | (record actual page count)                       |
+| File size           | (record in MB)                                   |
+| Chunk configuration | Default (size 2000 / overlap 200) unless changed |
+| Test question       | A question answered in the PDF                   |
+| Hardware profile    | (HW-1 / HW-2 / …)                                |
 
-## Schritte
+## Steps
 
-1. Den aktiven Workspace öffnen.
-2. Den Import starten und das große PDF auswählen. **Startzeit notieren.**
-3. Beobachten, ob ein Fortschritt (z. B. Seiten-/Chunk-Zähler) angezeigt wird.
-4. Warten, bis die Indexierung abgeschlossen ist. **Endzeit notieren.**
-5. Während des Imports prüfen, ob die Oberfläche bedienbar/reaktiv bleibt.
-6. Nach Abschluss prüfen, ob das Dokument vollständig als indexiert erscheint.
-7. Eine Frage stellen, deren Antwort im PDF steht. **Antwortzeit notieren.**
-8. Prüfen, ob die Antwort korrekt ist und die Quelle auf das PDF verweist.
-9. Speicher-/CPU-Auslastung während Import grob beobachten (optional, Task-Manager).
-10. Alle Messwerte unter „Notizen" dokumentieren.
+1. Open the active workspace.
+2. Start the import and choose the large PDF. **Record the start time.**
+3. Watch for progress indicators such as a page or chunk counter.
+4. Wait for indexing to finish. **Record the end time.**
+5. Check that the interface remains responsive during import.
+6. After completion, check that the document appears fully indexed.
+7. Ask a question answered in the PDF. **Record the response time.**
+8. Check that the answer is correct and cites the PDF.
+9. Optionally monitor approximate memory and CPU usage during import in Task Manager.
+10. Record all measurements under Notes.
 
-## Erwartet
+## Expected results
 
-1. Der Workspace wird ohne Fehler geöffnet.
-2. Das große PDF wird zum Import akzeptiert; die Startzeit ist erfasst.
-3. Ein Fortschritt ist erkennbar (kein „eingefrorenes" Verhalten ohne Rückmeldung).
-4. Die Indexierung schließt erfolgreich ab; die Endzeit ist erfasst.
-5. Die Oberfläche bleibt während des Imports bedienbar (oder zeigt klaren Ladezustand).
-6. Das Dokument erscheint vollständig indexiert.
-7. Eine Frage kann gestellt werden; die Antwortzeit ist erfasst.
-8. Die Antwort ist korrekt und verweist als Quelle auf das PDF.
-9. Kein Absturz, kein „Out of Memory", keine Datenbeschädigung.
-10. Importdauer, Indexierungsdauer und Antwortzeit sind dokumentiert.
+1. The workspace opens without errors.
+2. The app accepts the large PDF and the start time is recorded.
+3. Progress is visible without an apparent freeze or lack of feedback.
+4. Indexing succeeds and the end time is recorded.
+5. The interface remains usable or clearly indicates loading during import.
+6. The document appears fully indexed.
+7. The question can be asked and the response time is recorded.
+8. The answer is correct and cites the PDF.
+9. There is no crash, “Out of Memory” error or data corruption.
+10. Import duration, indexing duration and response time are documented.
 
-## Ergebnis nach Durchführung
+## Results after execution
 
-| Prüfpunkte                              | Ergebnis |
-| --------------------------------------- | -------- |
-| Import des 100+-Seiten-PDF erfolgreich? | Offen    |
-| Fortschritt sichtbar?                   | Offen    |
-| Oberfläche während Import bedienbar?    | Offen    |
-| Indexierung vollständig?                | Offen    |
-| Antwort korrekt + Quelle = PDF?         | Offen    |
-| Kein Absturz / kein Out-of-Memory?      | Offen    |
-| Performance dokumentiert?               | Offen    |
+| Check                                | Result  |
+| ------------------------------------ | ------- |
+| 100+ page PDF imported successfully? | Pending |
+| Progress visible?                    | Pending |
+| Interface usable during import?      | Pending |
+| Indexing complete?                   | Pending |
+| Answer correct and PDF cited?        | Pending |
+| No crash or out-of-memory error?     | Pending |
+| Performance documented?              | Pending |
 
-## Notizen
+## Notes
 
-- **Performance-Messwerte:**
-  - Seitenzahl / Dateigröße:
-  - Importdauer (Start → Indexierung fertig):
-  - Erste Antwortzeit auf Frage:
-  - Hardware (RAM / CPU / GPU+VRAM):
-  - Spitzen-RAM-/CPU-Auslastung (grob):
-- Auffälligkeiten:
-- Screenshots (Fortschritt, fertige Indexierung, Antwort mit Quelle):
-- Bekannte Probleme:
+- Observations:
+- Screenshots (progress, completed indexing and answer with citation):
+- Known issues:
+
+### Performance measurements
+
+- Page count / file size:
+- Import duration (start → indexing complete):
+- Time to first response:
+- Hardware (RAM / CPU / GPU+VRAM):
+- Approximate peak RAM/CPU usage:

@@ -1,100 +1,100 @@
-# 05 - Hardware Smoke-Test
+# 05 - Hardware smoke test
 
-## Test-Info
+## Test information
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| Status              | Nicht durchgeführt              |
-| Ergebnis            | Offen                           |
-| Bereich             | Hardware / Systemstart          |
-| Arbeitspaket        | AP-?                            |
-| Priorität           | Hoch                            |
-| Datum               |                                 |
+| Field               | Value                      |
+| ------------------- | -------------------------- |
+| Status              | Not run                    |
+| Result              | Pending                    |
+| Area                | Hardware / System startup  |
+| Work package        | AP-?                       |
+| Priority            | High                       |
+| Date                |                            |
 | Tester              | max.mustermann@example.com |
-| Betriebssystem      |                                 |
-| App-Version / Build |                                 |
-| Gerät / Hardware    |                                 |
+| Operating system    |                            |
+| App version / Build |                            |
+| Device / Hardware   |                            |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob die Anwendung auf der vorgesehenen Hardware grundsätzlich startet und die wichtigsten Funktionen ohne offensichtliche Fehler erreichbar sind.
+Verify that the app starts on the target hardware and its main features are accessible without obvious errors.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist installiert oder als ausführbare Datei vorhanden.
-- Das Testgerät erfüllt die Mindestanforderungen.
-- Benötigte Dienste oder Modelle sind vorhanden.
-- Genügend Speicherplatz ist verfügbar.
-- Internetverbindung ist vorhanden, falls erforderlich.
-- Der Tester hat Zugriff auf das Testgerät.
+- The app is installed or available as an executable.
+- The test device meets the minimum requirements.
+- Required services or models are available.
+- There is enough free storage.
+- Internet access is available if required.
+- The tester has access to the device.
 
-## Testdaten
+## Test data
 
-| Feld                | Wert                              |
-| ------------------- | --------------------------------- |
-| Gerät               | z. B. Laptop, Desktop-PC, Mini-PC |
-| CPU                 |                                   |
-| RAM                 |                                   |
-| GPU                 |                                   |
-| Speicherplatz frei  |                                   |
-| Betriebssystem      |                                   |
-| App-Version / Build |                                   |
-| Testbenutzer        | testuser@example.com              |
+| Field               | Value                            |
+| ------------------- | -------------------------------- |
+| Device              | e.g. laptop, desktop PC, mini PC |
+| CPU                 |                                  |
+| RAM                 |                                  |
+| GPU                 |                                  |
+| Free disk space     |                                  |
+| Operating system    |                                  |
+| App version / Build |                                  |
+| Test user           | testuser@example.com             |
 
-## Schritte
+## Steps
 
-1. Das Testgerät starten.
-2. Prüfen, ob das Betriebssystem normal hochfährt.
-3. Die Anwendung starten.
-4. Prüfen, ob die Startseite oder Login-Seite angezeigt wird.
-5. Mit einem gültigen Testbenutzer einloggen.
-6. Den Chatbereich öffnen.
-7. Eine einfache Testnachricht senden.
-8. Warten, bis eine Antwort angezeigt wird.
-9. Eine zentrale Zusatzfunktion öffnen, falls vorhanden.
-10. Die Anwendung schließen.
-11. Die Anwendung erneut starten.
+1. Start the test device.
+2. Check whether the operating system boots normally.
+3. Start the app.
+4. Check whether the home or login page appears.
+5. Log in with a valid test user.
+6. Open the chat area.
+7. Send a simple test message.
+8. Wait for a response.
+9. Open another key feature if available.
+10. Close the app.
+11. Restart the app.
 
-## Erwartet
+## Expected results
 
-1. Das Testgerät startet ohne offensichtliche Hardware- oder Systemfehler.
-2. Das Betriebssystem ist benutzbar.
-3. Die Anwendung startet ohne Absturz.
-4. Die Startseite oder Login-Seite wird korrekt angezeigt.
-5. Der Login funktioniert.
-6. Der Chatbereich wird geöffnet.
-7. Die Testnachricht wird gesendet.
-8. Eine Antwort wird vollständig angezeigt.
-9. Die Zusatzfunktion ist erreichbar und verursacht keinen Absturz.
-10. Die Anwendung lässt sich sauber schließen.
-11. Die Anwendung lässt sich erneut starten.
+1. The device starts without obvious hardware or system errors.
+2. The operating system is usable.
+3. The app starts without crashing.
+4. The home or login page displays correctly.
+5. Login succeeds.
+6. The chat area opens.
+7. The test message is sent.
+8. A complete response appears.
+9. The additional feature is accessible without crashing.
+10. The app closes cleanly.
+11. The app starts again.
 
-## Ergebnis nach Durchführung
+## Results after execution
 
-| Prüfpunkte                         | Ergebnis |
-| ---------------------------------- | -------- |
-| Gerät startet fehlerfrei?          | Offen    |
-| Betriebssystem benutzbar?          | Offen    |
-| Anwendung startet?                 | Offen    |
-| Oberfläche wird korrekt angezeigt? | Offen    |
-| Login funktioniert?                | Offen    |
-| Chatbereich erreichbar?            | Offen    |
-| Testnachricht absendbar?           | Offen    |
-| Antwort wird geladen?              | Offen    |
-| Keine Abstürze?                    | Offen    |
-| Anwendung erneut startbar?         | Offen    |
-| Auffällige Performance-Probleme?   | Offen    |
-| Fehlermeldungen aufgetreten?       | Offen    |
+| Check                              | Result  |
+| ---------------------------------- | ------- |
+| Device starts without errors?      | Pending |
+| Operating system usable?           | Pending |
+| App starts?                        | Pending |
+| Interface displays correctly?      | Pending |
+| Login works?                       | Pending |
+| Chat area accessible?              | Pending |
+| Test message can be sent?          | Pending |
+| Response loads?                    | Pending |
+| No crashes?                        | Pending |
+| App restarts?                      | Pending |
+| Any noticeable performance issues? | Pending |
+| Any error messages?                | Pending |
 
-## Notizen
+## Notes
 
-- Auffälligkeiten:
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Gerät / Modell:
+- Known issues:
+- Device / model:
 - CPU:
 - RAM:
 - GPU:
-- Freier Speicherplatz:
-- Antwortzeit im Chat:
-- Besondere Hardware-Eigenheiten:
+- Free disk space:
+- Chat response time:
+- Hardware-specific quirks:

@@ -1,86 +1,55 @@
-# translation-eval — wo ist der sprach-cliff der ship-modelle?
+# translation-eval — Where does language quality drop for the shipped models?
 
-beantwortet die frage: ist quantisiertes Qwen3.5 in sprache X schlecht genug
-dass sich ein zweiter modell-download (Gemma-3-4B als fallback) lohnt — und
-für welchen tier (lite/standard/pro)?
+Does quantized Qwen3.5 perform poorly enough in language X to justify downloading a second model (Gemma-3-4B as a fallback)? For which tier (lite/standard/pro)?
 
-getestet wird übersetzung auf FLORES-200 devtest (35 sprachen , alle
-verfügbaren EU-amts-sprachen + nordisch/baltisch + größte community-/welt-
-sprachen) , in beiden richtungen:
+The evaluation tests translation in both directions on FLORES-200 devtest across 35 languages, covering all available official EU languages, Nordic and Baltic languages, and major community and world languages.
 
-- **en→xx** — kann das modell in sprache X _schreiben_. das ist der LokLM-fall:
-  user fragt auf polnisch , antwort soll polnisch sein.
-- **xx→en** — _versteht_ das modell sprache X (dokumente in X im korpus).
+- **en→xx** tests whether the model can _write_ in X. In LokLM, a user asking in Polish should receive a Polish answer.
+- **xx→en** tests whether the model _understands_ X when the corpus contains documents in X.
 
-modelle laufen exakt wie geshippt: dieselben GGUF-files (Q4_K_M , identisch
-zu den installer-buckets) , node-llama-cpp , noThink via thought-budget wie
-im produktions-chat-pfad. übersetzung ist ein proxy — wer FLORES-sätze nicht
-nach ungarisch kann , kann auch keine RAG-antwort auf ungarisch.
+Models run exactly as shipped, with the same GGUF files (Q4_K_M, identical to the installer buckets), node-llama-cpp and noThink via the production chat path's thought budget. Translation serves as a proxy. A model that cannot translate FLORES sentences into Hungarian is unlikely to produce a RAG answer in Hungarian.
 
-## ablauf
+## Workflow
 
 ```
-pnpm models:translation        # ship-trio + gemma Q4/Q6 (~16 GB , skippt vorhandenes)
-pnpm evals:translation:data    # FLORES-slice holen (~20 s , 35×100 satzpaare)
-pnpm evals:translation         # der eigentliche lauf , ein subprocess pro modell
+pnpm models:translation        # Shipped trio + Gemma Q4/Q6 (about 16 GB, skips existing files)
+pnpm evals:translation:data    # Fetch the FLORES subset (about 20 s, 35×100 sentence pairs)
+pnpm evals:translation         # Run one subprocess per model
 ```
 
-output liegt unter `tests/evals/report/translation-runs/<stamp>_<sha>/`:
-`summary.md` (matrix + verdicts) , `configs/<label>/per-question.jsonl`
-(jede übersetzung einzeln , für die fehleranalyse) , `result.json` (chrF++).
+Output goes to `tests/evals/report/translation-runs/<stamp>_<sha>/`. See `summary.md` for the matrix and verdicts, `configs/<label>/per-question.jsonl` for individual translations to analyze errors, and `result.json` for chrF++.
 
-resume wie beim answer-pack: gleicher `--run-dir` nochmal starten , fertige
-modelle werden geskippt , angefangene auf segment-ebene fortgesetzt.
+Resume as with the answer pack by specifying the same `--run-dir` again. The runner skips completed models and resumes partially completed ones at the segment level.
 
-smoke-test vor einem langen lauf:
+Run a smoke test before a long evaluation.
 
 ```
 pnpm evals:translation -- --limit 3 --langs de,tr
 ```
 
-## scoring — zwei stufen
+## Two stages of scoring
 
-1. **chrF++** (eingebaut , TS , sofort): char-n-gramm-F-score. gut genug um
-   modelle im selben lauf zu ranken und totalausfälle zu sehen. faustregel:
-   < 30 kaputt , 45+ solide , deltas ab ~3 punkten real.
-2. **COMET** (`Unbabel/wmt22-comet-da` , optional aber empfohlen): neuronale
-   metrik , korreliert deutlich besser mit human judgment. braucht python:
+1. **chrF++** (built into TypeScript, immediate) is a character n-gram F-score. Use it to rank models within a run and spot outright failures. As a rule of thumb, < 30 indicates failure, 45+ is solid and differences of about 3 points or more are meaningful.
+2. **COMET** (`Unbabel/wmt22-comet-da`, optional but recommended) is a neural metric that correlates much better with human judgment. It requires Python.
 
 ```
 py -3.12 -m venv .venv-comet
 .venv-comet\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu128
 .venv-comet\Scripts\pip install -r tests/evals/translation/comet/requirements.txt
 .venv-comet\Scripts\python tests/evals/translation/comet/score_comet.py --run-dir <run-dir>
-pnpm evals:translation:report -- --run-dir <run-dir>     # summary mit COMET neu bauen
+pnpm evals:translation:report -- --run-dir <run-dir>     # Rebuild the summary with COMET
 ```
 
-(cu128-torch wegen der 5090/Blackwell. `--cpu` geht auch , dauert halt.)
+The cu128 build of torch supports the 5090/Blackwell. `--cpu` also works but takes longer.
 
-## verdicts lesen
+## Reading verdicts
 
-`summary.md` hat pro ship-tier einen block "vs gemma-baseline": sprachen wo
-gemma um mehr als den threshold vorne liegt (COMET 0.03 / chrF 3 — in
-`report.ts` als konstanten , mit begründung) → fallback lohnt sich für die.
-sprachen unterm absolut-floor sind unabhängig vom vergleich unbrauchbar.
-gemma läuft in Q4 (schon im evals-pool) UND Q6 (der download-kandidat) —
-wenn Q6≈Q4 ist der cliff modell-bedingt , nicht quant-bedingt.
+In `summary.md`, each shipped tier has a “vs gemma-baseline” block. A fallback is worthwhile for languages where Gemma leads by more than the threshold (COMET 0.03 / chrF 3, with constants and rationale in `report.ts`). Languages below the absolute floor are unusable regardless of the comparison. Gemma runs in both Q4 (already in the evaluation pool) and Q6 (the download candidate). If Q6≈Q4, the model itself accounts for the drop more than quantization.
 
-## grenzen / bewusste entscheidungen
+## Limitations and design decisions
 
-- **quelle** ist der mirror `haoranxu/FLORES-200` (ALMA-paper , ungated) —
-  der originale meta-tarball ist tot , FLORES+ ist token-gated. der mirror
-  hat kein sk/hr/sl ; wer die braucht: slice aus
-  `openlanguagedata/flores_plus` (HF-token) im selben format ergänzen ,
-  `languages.ts` erweitern.
-- **stichprobe**: 100 von 1012 devtest-sätzen , deterministisch gestrided
-  (gleiche indizes für alle sprachen + läufe). reicht für ±1-2 punkte am
-  corpus-mittel ; `--n 300` in `evals:translation:data` wenn's enger sein soll.
-- **chrF++ ist nicht bit-identisch zu sacrebleu** (wort-tokenisierung
-  vereinfacht , siehe `chrf.ts`). vergleiche INNERHALB eines runs sind sauber ,
-  paper-zahlen nicht direkt — dafür COMET nehmen.
-- **placement default auto (GPU)**: quality ist placement-unabhängig , nur
-  timings nicht — die `meanMs` aus diesem lauf also nicht als end-user-latenz
-  verkaufen. wer CPU-zahlen will: `--placement cpu`.
-- serbisch wird mit "(Cyrillic script)" gepromptet weil die FLORES-referenz
-  kyrillisch ist — sonst schreibt ein kleines modell latein-serbisch und die
-  metrik wertet eine korrekte übersetzung als totalausfall.
+- **Source** — The `haoranxu/FLORES-200` mirror (ALMA paper) is public. The original Meta tarball is unavailable and FLORES+ requires a token. The mirror lacks sk/hr/sl. To add them, supply the same format from `openlanguagedata/flores_plus` (HF token) and extend `languages.ts`.
+- **Sample** — Take 100 of 1012 devtest sentences at deterministic intervals, using identical indices across languages and runs. This gives ±1–2 points on the corpus mean. For tighter estimates use `--n 300` in `evals:translation:data`.
+- **chrF++ differs slightly from sacrebleu** because word tokenization is simplified (see `chrf.ts`). Comparisons within a run are valid. Use COMET for comparisons with published results.
+- **Placement defaults to auto (GPU)**. Placement affects timing alone. Avoid presenting `meanMs` from this run as end-user latency. Use `--placement cpu` for CPU measurements.
+- Serbian prompts specify "(Cyrillic script)" to match the FLORES reference. Otherwise a small model may write Serbian in Latin script and the metric may score a correct translation as a complete failure.

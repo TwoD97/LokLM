@@ -1,42 +1,39 @@
-# LokLM — Eval-Bericht: Antwort-LLM-Vergleich (15-Modell-Pack)
+# LokLM evaluation report — Comparing answer LLMs (15-model pack)
 
-**Datum:** 2026-06-07 · **git-sha:** `af20084` (dirty=false)
-**Durchgeführt von:** Test-Owner · **Pack:** `tests/evals/answer/model-pack.json`
+**Date** 2026-06-07 · **git-sha** `af20084` (dirty=false)
+**Run by** Test owner · **Pack** `tests/evals/answer/model-pack.json`
 
 ---
 
-## 1. Fragestellung
+## 1. Research question
 
-Welches **Antwort-LLM** liefert in der LokLM-RAG-Pipeline die beste Antwortqualität
-bei vertretbarer Latenz? Embedder, Reranker und Chunking sind dabei **fix** — variiert
-wird ausschließlich das Antwort-Modell. Ein großes, separates Modell (Mistral-Small-24B)
-bewertet jede Antwort als **Judge** (correctness / groundedness / helpfulness).
+Which **answer LLM** produces the best answers at acceptable latency in LokLM's RAG pipeline? The embedder, reranker and chunking remain **fixed**. Only the answer model varies. A separate large model (Mistral-Small-24B) **judges** each answer for correctness, groundedness and helpfulness.
 
-## 2. Methode (Reproduzierbarkeit)
+## 2. Reproducible method
 
-- **Orchestrierung:** `evals:pack` (subprocess-per-model, absturzsicher + resume-fähig).
-- **15 Antwort-Modelle** × **2 Datensätze** × Judge.
-- **Composite-Score** = `judge·2 + recall@5 − TTFT_sek·0.5` (höher = besser).
-- **Judge:** Mistral-Small-3.2-24B-Instruct-2506 (Q5_K_M) — ≠ Prüfling (kein Self-Bias).
-- **Embedder:** bge-m3 (Q4_K_M, CPU) · **Reranker:** bge-reranker-v2-m3 (Q4_K_M).
+- **Orchestration** — `evals:pack` uses a subprocess per model and can resume after a crash.
+- **15 answer models** × **2 datasets** × judge.
+- **Composite score** = `judge·2 + recall@5 − TTFT_sek·0.5` (TTFT in seconds, higher score is better).
+- **Judge** — Mistral-Small-3.2-24B-Instruct-2506 (Q5_K_M) is separate from the model under test to avoid self-evaluation bias.
+- **Embedder** bge-m3 (Q4_K_M, CPU) · **Reranker** bge-reranker-v2-m3 (Q4_K_M).
 
-### Provenienz (für die Paper-Zitierfähigkeit)
+### Provenance for citation in papers
 
-| Feld            | Wert                                                                                    |
+| Field            | Value                                                                                    |
 | --------------- | --------------------------------------------------------------------------------------- |
 | git-sha / dirty | `af20084` / `false`                                                                     |
 | Hardware        | RunPod, **RTX PRO 4500 Blackwell (32 GB)**, AMD EPYC 7443 (48 T), 251 GB RAM, Linux 6.8 |
 | Node            | v24.16.0                                                                                |
-| Datensatz A     | `xquad-de-300q` — sha256 `b9d1dc5b427dc117`, 300 Fragen, 240 Chunks                     |
-| Datensatz B     | `focused-260q` — sha256 `c3c7890ee5801008`, 260 Fragen, 52 Chunks                       |
+| Dataset A     | `xquad-de-300q` — sha256 `b9d1dc5b427dc117`, 300 questions, 240 chunks                     |
+| Dataset B     | `focused-260q` — sha256 `c3c7890ee5801008`, 260 questions, 52 chunks                       |
 
 ---
 
-## 3. Ergebnisse
+## 3. Results
 
-### 3.1 Datensatz A — xquad-de-300q (300 Fragen, recall@5 = 0,973 für alle)
+### 3.1 Dataset A — xquad-de-300q (300 questions, recall@5 = 0.973 for all models)
 
-| Rang | Modell                | Composite |     Judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |
+| Rank | Model                | Composite |     Judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |
 | ---: | --------------------- | --------: | --------: | -------: | ------------: | ----------------: |
 |    1 | **qwen3-4b-instruct** | **2.739** |     0.975 |    0.973 |           367 |               778 |
 |    2 | qwen3.5-4b            |     2.681 |     0.961 |    0.973 |           430 |               625 |
@@ -54,9 +51,9 @@ bewertet jede Antwort als **Judge** (correctness / groundedness / helpfulness).
 |   14 | llama-3.2-3b          |     2.531 |     0.860 |    0.973 |           323 |               590 |
 |   15 | qwen3.5-27b           |     2.333 |     0.956 |    0.973 |          1107 |             55167 |
 
-### 3.2 Datensatz B — focused-260q (260 Fragen, recall@5 = 0,804 für alle)
+### 3.2 Dataset B — focused-260q (260 questions, recall@5 = 0.804 for all models)
 
-| Rang | Modell                | Composite |     Judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |
+| Rank | Model                | Composite |     Judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) |
 | ---: | --------------------- | --------: | --------: | -------: | ------------: | ----------------: |
 |    1 | **qwen3-4b-instruct** | **2.515** |     0.927 |    0.804 |           284 |              1003 |
 |    2 | qwen3-14b             |     2.503 |     0.957 |    0.804 |           429 |              1291 |
@@ -76,25 +73,15 @@ bewertet jede Antwort als **Judge** (correctness / groundedness / helpfulness).
 
 ---
 
-## 4. Erkenntnisse
+## 4. Findings
 
-1. **Retrieval dominiert, nicht das Antwort-LLM.** `recall@5` ist über alle 15 Modelle
-   **identisch** (0,973 bzw. 0,804) — die richtige Stelle wird vom Embedder/Reranker
-   gefunden, unabhängig vom Antwortmodell. Der einzige echte Qualitäts-Unterschied
-   steckt im **Judge-Score**, und der variiert nur moderat.
-2. **Ein 4B-Modell gewinnt beide Datensätze.** `qwen3-4b-instruct` ist 1. auf xquad _und_
-   focused — gute Antwortqualität bei niedriger Latenz. Bigger ≠ better: die 14B/27B
-   haben minimal höhere Judge-Werte, werden aber durch Latenz im Composite überholt.
-3. **Tier-Wahl der App bestätigt.** `qwen3.5-4b` (standard-Tier) ist Platz 2/3 — das
-   ausgelieferte Modell ist eine gute Wahl.
-4. **Der 27B lohnt nicht.** Langsamste Antwortzeit (bis ~55 s FullResp) und auf focused
-   ein Absturz (node-llama-cpp exit 134) — Aufwand/Nutzen schlecht.
+1. **Retrieval dominates.** All 15 models have **identical** `recall@5` (0.973 and 0.804 respectively). The embedder and reranker find the relevant passage independently of the answer model. Only the **judge score** distinguishes answer quality, and it varies moderately.
+2. **A 4B model wins on both datasets.** `qwen3-4b-instruct` ranks first on xquad _and_ focused, combining good answer quality with low latency. For the 14B/27B models, latency outweighs small gains in judge scores in the composite ranking.
+3. **The results support the app's tier selection.** `qwen3.5-4b` (standard tier) ranks second and third, making the shipped model a good choice.
+4. **The 27B model offers poor value.** It has the slowest response time (FullResp up to about 55 s) and crashed on focused (node-llama-cpp exit 134).
 
-## 5. Einschränkungen
+## 5. Limitations
 
-- **1 von 30 Läufen fehlgeschlagen:** `qwen3.5-27b` auf focused (exit 134 / Abort beim
-  größten Modell; auf xquad lief er durch). Reproduzierbarer node-llama-cpp-Effekt; ohne
-  Auswirkung auf die Aussage, da der 27B ohnehin Schlusslicht ist.
-- Judge-Werte sind eine Modell-Bewertung (Mistral-24B), keine menschliche Annotation.
-- Rohdaten (per-Frage-jsonl, resource-samples) liegen in den Run-Dirs (gitignored);
-  Provenienz oben erlaubt exakte Reproduktion bei git-sha `af20084`.
+- **1 of 30 runs failed.** `qwen3.5-27b` aborted on focused (exit 134 on the largest model) but completed xquad. This reproducible node-llama-cpp issue leaves the conclusion unchanged because the 27B model ranks last anyway.
+- Judge scores come from Mistral-24B. No human annotations were used.
+- The gitignored run directories contain the raw data (per-question JSONL and resource samples). The provenance above allows exact reproduction at git-sha `af20084`.

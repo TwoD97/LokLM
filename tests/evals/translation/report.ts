@@ -64,7 +64,7 @@ export async function buildReport(
   const configs = await readConfigs(runRootDir, pack)
   if (configs.length === 0) {
     return {
-      markdown: `# Translation-Eval\n\nkeine results unter ${runRootDir}/configs\n`,
+      markdown: `# Translation-Eval\n\nNo results under ${runRootDir}/configs\n`,
       json: {},
     }
   }
@@ -76,15 +76,15 @@ export async function buildReport(
   lines.push(``)
   lines.push(`- Run-Dir: ${runRootDir}`)
   lines.push(
-    `- Sample: ${configs[0]!.result.sampleSize} sätze/richtung , noThink , greedy-default-sampling`,
+    `- Sample: ${configs[0]!.result.sampleSize} sentences per direction, noThink, default greedy sampling`,
   )
   lines.push(
-    `- Scoring: chrF++ (TS , sofort)${hasComet ? ' + COMET wmt22-comet-da' : ' — COMET-pass fehlt noch (comet/score_comet.py)'}`,
+    `- Scoring: chrF++ (TS, immediate)${hasComet ? ' + COMET wmt22-comet-da' : ' — COMET pass pending (comet/score_comet.py)'}`,
   )
   lines.push(``)
-  lines.push(`## Modelle`)
+  lines.push(`## Models`)
   lines.push(``)
-  lines.push(`| Label | Tier | Datei | Laufzeit |`)
+  lines.push(`| Label | Tier | File | Runtime |`)
   lines.push(`| ----- | ---- | ----- | -------: |`)
   for (const c of configs) {
     const file = c.result.modelPath.split(/[\\/]/).pop()
@@ -95,34 +95,34 @@ export async function buildReport(
   if (hasComet) {
     lines.push(
       ...matrixSection(
-        'COMET (en→xx , antwort-sprache des users)',
+        'COMET (en→xx, response in the user’s language)',
         configs,
         langs,
         'en-xx',
         'comet',
       ),
     )
-    lines.push(...matrixSection('COMET (xx→en , verständnis)', configs, langs, 'xx-en', 'comet'))
+    lines.push(...matrixSection('COMET (xx→en, comprehension)', configs, langs, 'xx-en', 'comet'))
   }
   lines.push(...matrixSection('chrF++ (en→xx)', configs, langs, 'en-xx', 'chrf'))
   lines.push(...matrixSection('chrF++ (xx→en)', configs, langs, 'xx-en', 'chrf'))
 
   const verdicts = buildVerdicts(configs, langs, hasComet)
-  lines.push(`## Verdicts — lohnt sich der Gemma-fallback-download?`)
+  lines.push(`## Verdicts — Is Gemma worth downloading as a fallback?`)
   lines.push(``)
   if (verdicts.length === 0) {
-    lines.push(`keine tier-modelle oder keine baseline im pack — keine verdicts.`)
+    lines.push(`No verdicts available because the pack lacks tier models or a baseline.`)
   }
   for (const v of verdicts) {
     const metricName = v.metric === 'comet' ? 'COMET' : 'chrF++'
     const delta = v.metric === 'comet' ? COMET_DELTA : CHRF_DELTA
-    lines.push(`### ${v.tier} (${v.model}) vs ${v.baseline} — ${metricName} , en→xx`)
+    lines.push(`### ${v.tier} (${v.model}) vs ${v.baseline} — ${metricName}, en→xx`)
     lines.push(``)
     if (v.fallbackLangs.length === 0 && v.brokenLangs.length === 0) {
-      lines.push(`kein fallback nötig: keine sprache mit delta > ${delta} , kein floor-breach.`)
+      lines.push(`No fallback needed. No language has a delta > ${delta} or falls below the floor.`)
     }
     if (v.fallbackLangs.length > 0) {
-      lines.push(`fallback lohnt sich für (baseline um > ${delta} vorne):`)
+      lines.push(`Fallback recommended where the baseline leads by more than ${delta} points`)
       lines.push(``)
       for (const f of v.fallbackLangs) {
         lines.push(
@@ -133,7 +133,7 @@ export async function buildReport(
     if (v.brokenLangs.length > 0) {
       lines.push(``)
       lines.push(
-        `unterm absolut-floor (${v.metric === 'comet' ? COMET_FLOOR : CHRF_FLOOR}) , quasi unbrauchbar:`,
+        `Languages below the absolute floor (${v.metric === 'comet' ? COMET_FLOOR : CHRF_FLOOR}) are effectively unusable.`,
       )
       lines.push(``)
       for (const b of v.brokenLangs) lines.push(`- **${b.lang}**: ${fmt(b.value, v.metric)}`)
@@ -142,8 +142,8 @@ export async function buildReport(
   }
   if (!hasComet) {
     lines.push(
-      `> verdicts basieren noch auf chrF++. Für die finale entscheidung den COMET-pass laufen lassen` +
-        ` (siehe README) und den report neu bauen — COMET korreliert deutlich besser mit human judgment.`,
+      `> Verdicts still use chrF++. Before deciding, run the COMET pass` +
+        ` (see README) and rebuild the report. COMET correlates much better with human judgment.`,
     )
     lines.push(``)
   }
@@ -194,7 +194,7 @@ function matrixSection(
   const out: string[] = []
   out.push(`## ${title}`)
   out.push(``)
-  out.push(`| Sprache | ${configs.map((c) => c.label).join(' | ')} |`)
+  out.push(`| Language | ${configs.map((c) => c.label).join(' | ')} |`)
   out.push(`| ------- | ${configs.map(() => '-:').join(' | ')} |`)
   for (const code of langs) {
     const direction = directionClass === 'en-xx' ? `en-${code}` : `${code}-en`

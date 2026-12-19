@@ -1,86 +1,84 @@
-# M4 - Quellcode-Datei importieren + technische Frage zur Codebase
+# M4 - Import source code and ask a technical question about the codebase
 
-## Test-Info
+## Test information
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| Status              | Nicht durchgeführt              |
-| Ergebnis            | Offen                           |
-| Bereich             | Import / Chat                   |
-| Arbeitspaket        | AP-T.3 (M4)                     |
-| Priorität           | Hoch                            |
-| Datum               |                                 |
+| Field               | Value                      |
+| ------------------- | -------------------------- |
+| Status              | Not run                    |
+| Result              | Pending                    |
+| Area                | Import / Chat              |
+| Work package        | AP-T.3 (M4)                |
+| Priority            | High                       |
+| Date                |                            |
 | Tester              | max.mustermann@example.com |
-| Betriebssystem      |                                 |
-| App-Version / Build |                                 |
+| Operating system    |                            |
+| App version / Build |                            |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob eine **Quellcode-Datei** importiert und indexiert wird und
-ob eine **technische Frage zur Codebase** mit korrekter Antwort und Quellenangabe
-beantwortet wird. Geprüft wird das textbasierte Einlesen mit Encoding-Erkennung
-und die Verwendbarkeit von Code als Wissensquelle.
+Verify that the app imports and indexes a **source file** and correctly answers a **technical question about the codebase** with a citation. This tests text ingestion with encoding detection and the use of code as a knowledge source.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist installiert und gestartet.
-- Der Benutzer ist eingeloggt.
-- Ein Workspace ist angelegt und aktiv.
-- Eine Quellcode-Test-Datei mit eindeutig benennbarem Inhalt liegt bereit
-  (z. B. eine `.ts`-/`.py`-Datei mit einer klar benannten Funktion).
-- Das Sprachmodell ist geladen.
+- The app is installed and running.
+- The user is logged in.
+- A workspace exists and is active.
+- A source file contains clearly identifiable code, such as a `.ts` or `.py` file with a clearly named function.
+- The language model is loaded.
 
-## Testdaten
+## Test data
 
-| Feld             | Wert                                                                 |
-| ---------------- | -------------------------------------------------------------------- |
-| Import-Datei     | `beispiel.ts` (oder andere Quellcode-Datei)                          |
-| Beispiel-Inhalt  | Eine Funktion mit eindeutigem Namen und nachvollziehbarem Zweck      |
-| Testfrage        | „Was macht die Funktion `<name>` und welche Parameter erwartet sie?" |
-| Erwartete Quelle | `beispiel.ts`                                                        |
-| Besonderheit     | Antwort soll sich auf den tatsächlichen Code-Inhalt beziehen         |
+The German question asks what the function does and which parameters it expects.
 
-## Schritte
+| Field           | Value                                                                |
+| --------------- | -------------------------------------------------------------------- |
+| File to import  | `beispiel.ts` (or another source file)                               |
+| Example content | A function with a unique name and clear purpose                      |
+| Test question   | “Was macht die Funktion `<name>` und welche Parameter erwartet sie?” |
+| Expected source | `beispiel.ts`                                                        |
+| Requirement     | The answer should reflect the actual code.                           |
 
-1. Den aktiven Workspace öffnen.
-2. Den Import starten und die Quellcode-Datei auswählen.
-3. Warten, bis Import und Indexierung abgeschlossen sind.
-4. In den Chatbereich wechseln.
-5. Die technische Testfrage zur importierten Datei eingeben.
-6. Die Nachricht absenden.
-7. Warten, bis die Antwort vollständig angezeigt wird.
-8. Prüfen, ob die Antwort den Code korrekt beschreibt.
-9. Prüfen, ob die Quellenangabe auf die importierte Code-Datei verweist.
-10. Auf die Quellenangabe klicken und die richtige Stelle prüfen.
+## Steps
 
-## Erwartet
+1. Open the active workspace.
+2. Start the import and choose the source file.
+3. Wait for import and indexing to finish.
+4. Switch to chat.
+5. Enter the technical question about the imported file.
+6. Send the message.
+7. Wait for the complete answer.
+8. Check whether the answer describes the code correctly.
+9. Check whether the citation points to the imported source file.
+10. Click the citation and verify the location.
 
-1. Der Workspace wird ohne Fehler geöffnet.
-2. Die Quellcode-Datei wird zum Import akzeptiert.
-3. Der Import schließt erfolgreich ab; die Datei erscheint als indexiert.
-4. Der Chatbereich ist bedienbar.
-5. Die technische Frage wird korrekt angezeigt.
-6. Die Nachricht wird gesendet und im Verlauf angezeigt.
-7. Eine Antwort wird vollständig geladen.
-8. Die Antwort beschreibt den Code fachlich korrekt (kein Halluzinieren).
-9. Mindestens eine Quellenangabe verweist auf die Code-Datei.
-10. Die Quelle ist anklickbar und die passende Stelle wird geöffnet/hervorgehoben.
+## Expected results
 
-## Ergebnis nach Durchführung
+1. The workspace opens without errors.
+2. The app accepts the source file for import.
+3. Import succeeds and the file appears as indexed.
+4. Chat is usable.
+5. The technical question displays correctly.
+6. The message is sent and appears in the history.
+7. The answer loads completely.
+8. The answer describes the code accurately without hallucinations.
+9. At least one citation references the source file.
+10. Clicking the citation opens or highlights the relevant passage.
 
-| Prüfpunkte                           | Ergebnis |
-| ------------------------------------ | -------- |
-| Quellcode-Import erfolgreich?        | Offen    |
-| Indexierung abgeschlossen?           | Offen    |
-| Antwort beschreibt Code korrekt?     | Offen    |
-| Quelle verweist auf richtige Datei?  | Offen    |
-| Quelle anklickbar / Stelle geöffnet? | Offen    |
-| Fehlermeldungen aufgetreten?         | Offen    |
+## Results after execution
 
-## Notizen
+| Check                                 | Result  |
+| ------------------------------------- | ------- |
+| Source file imported successfully?    | Pending |
+| Indexing complete?                    | Pending |
+| Answer describes the code correctly?  | Pending |
+| Citation references the right file?   | Pending |
+| Citation clickable and passage opens? | Pending |
+| Any error messages?                   | Pending |
 
-- Auffälligkeiten:
+## Notes
+
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Verwendete Datei / Funktion:
-- Antwortzeit:
+- Known issues:
+- File / function used:
+- Response time:

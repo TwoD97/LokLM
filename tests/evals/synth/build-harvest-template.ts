@@ -109,25 +109,25 @@ async function main(): Promise<void> {
   }
 
   const lines: string[] = []
-  lines.push(`# Harvest template , generiert ${new Date().toISOString()}`)
+  lines.push(`# Harvest template, generated ${new Date().toISOString()}`)
   lines.push(`# source: ${args.chunksFrom}`)
-  lines.push(`# chunks: ${chunks.length} aus ${byDoc.size} docs`)
+  lines.push(`# chunks: ${chunks.length} from ${byDoc.size} docs`)
   lines.push(`#`)
-  lines.push(`# Format pro chunk:`)
+  lines.push(`# Format per chunk`)
   lines.push(`#   - chunkId: <id>`)
   lines.push(`#     text: |`)
   lines.push(`#       <chunk-text>`)
   lines.push(`#     questions:`)
-  lines.push(`#       - q: 'Was ist X?'`)
-  lines.push(`#         intent: focused        # default ; weglassen ist ok`)
-  lines.push(`#       - q: 'Vergleiche A und B.'`)
+  lines.push(`#       - q: 'What is X?'`)
+  lines.push(`#         intent: focused        # default, may be omitted`)
+  lines.push(`#       - q: 'Compare A and B.'`)
   lines.push(`#         intent: broad`)
   lines.push(`#         requiredChunkIds: ['doc::3', 'doc::4']`)
-  lines.push(`#       - q: 'Fasse das ganze thema zusammen.'`)
+  lines.push(`#       - q: 'Summarize the entire topic.'`)
   lines.push(`#         intent: summary`)
   lines.push(`#         requiredChunkIds: ['doc::0', 'doc::3', 'doc::7']`)
   lines.push(`#`)
-  lines.push(`# Compile zurück zu dataset.json via:`)
+  lines.push(`# Compile back to dataset.json with`)
   lines.push(`#   pnpm tsx tests/evals/synth/compile-harvest.ts --input <this-file>`)
   lines.push(`#`)
   lines.push(`chunker: ${data.chunker ?? 'unknown'}`)
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
       lines.push(`    docId: ${yamlSingleQuoted(c.docId)}`)
       lines.push(`    text: |`)
       lines.push(yamlLiteralBlock(c.text, '      '))
-      lines.push(`    questions: []  # 0-3 fragen hier eintragen`)
+      lines.push(`    questions: []  # enter 0-3 questions here`)
     }
   }
 

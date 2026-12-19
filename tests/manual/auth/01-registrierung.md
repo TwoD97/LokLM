@@ -1,69 +1,69 @@
-# 01 - Registrierung
+# 01 - Registration
 
-## Test-Info
+## Test information
 
-| Feld                | Wert               |
-| ------------------- | ------------------ |
-| Status              | Nicht durchgeführt |
-| Ergebnis            | Offen              |
-| Bereich             | Authentifizierung  |
-| Arbeitspaket        | AP-2.1             |
-| Priorität           | Hoch               |
-| Datum               |                    |
-| Tester              |                    |
-| Betriebssystem      |                    |
-| App-Version / Build |                    |
+| Field               | Value          |
+| ------------------- | -------------- |
+| Status              | Not run        |
+| Result              | Pending        |
+| Area                | Authentication |
+| Work package        | AP-2.1         |
+| Priority            | High           |
+| Date                |                |
+| Tester              |                |
+| Operating system    |                |
+| App version / Build |                |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob ein neuer Benutzer erfolgreich registriert werden kann.
+Verify that a new user can register successfully.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist installiert und gestartet.
-- Die Datenbank ist erreichbar.
-- Es existiert noch kein Benutzerkonto mit der verwendeten Test-E-Mail-Adresse.
-- Der Tester befindet sich auf der Startseite.
+- The app is installed and running.
+- The database is reachable.
+- No account uses the test email address yet.
+- The tester is on the home page.
 
-## Testdaten
+## Test data
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| E-Mail              | max.mustermann@example.com      |
-| Benutzername        | Max Mustermann                  |
-| Passwort            | Test12345!                      |
-| Passwort bestätigen | Test12345!                      |
+| Field            | Value                      |
+| ---------------- | -------------------------- |
+| Email            | max.mustermann@example.com |
+| Username         | Max Mustermann             |
+| Password         | Test12345!                 |
+| Confirm password | Test12345!                 |
 
-## Schritte
+## Steps
 
-1. Auf „Registrieren“ klicken.
-2. Eine gültige E-Mail-Adresse eingeben.
-3. Einen Benutzernamen eingeben.
-4. Ein gültiges Passwort eingeben.
-5. Das Passwort erneut zur Bestätigung eingeben.
-6. Die Registrierung absenden.
+1. Click “Registrieren” (Register).
+2. Enter a valid email address.
+3. Enter a username.
+4. Enter a valid password.
+5. Enter the password again to confirm.
+6. Submit the registration.
 
-## Erwartet
+## Expected results
 
-1. Die Registrierungsseite wird geöffnet.
-2. Die E-Mail-Adresse wird akzeptiert.
-3. Der Benutzername wird akzeptiert.
-4. Das Passwort erfüllt die Anforderungen.
-5. Beide Passwörter stimmen überein.
-6. Das Benutzerkonto wird erstellt und eine Erfolgsmeldung erscheint.
+1. The registration page opens.
+2. The app accepts the email address.
+3. The app accepts the username.
+4. The password meets the requirements.
+5. Both passwords match.
+6. The app creates the account and displays a success message.
 
-## Ergebnis nach Durchführung
+## Results after execution
 
-| Prüfpunkte                         | Ergebnis |
-| ---------------------------------- | -------- |
-| Registrierung erfolgreich?         | Offen    |
-| Erfolgsmeldung sichtbar?           | Offen    |
-| Benutzer in Datenbank gespeichert? | Offen    |
-| Weiterleitung korrekt?             | Offen    |
-| Fehlermeldungen aufgetreten?       | Offen    |
+| Check                       | Result  |
+| --------------------------- | ------- |
+| Registration successful?    | Pending |
+| Success message visible?    | Pending |
+| User saved in the database? | Pending |
+| Correct redirect?           | Pending |
+| Any error messages?         | Pending |
 
-## Notizen
+## Notes
 
-- Auffälligkeiten:
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
+- Known issues:

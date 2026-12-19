@@ -1,52 +1,51 @@
-# NN - Titel des Tests
+# NN - Test title
 
-## Ziel
+## Goal
 
-Kurz beschreiben, was mit diesem Test überprüft wird.
+Briefly describe what this test checks.
 
-Beispiel:
-Es wird geprüft, ob ein Benutzer sich erfolgreich registrieren kann.
+For example, verify that a user can register successfully.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist gebaut und gestartet.
-- Die benötigten Dienste sind erreichbar.
-- Der Tester befindet sich an der richtigen Ausgangsstelle.
-- Benötigte Testdaten sind vorbereitet.
+- The app is built and running.
+- Required services are reachable.
+- The tester is at the correct starting point.
+- Required test data is ready.
 
-## Testdaten
+## Test data
 
-| Feld         | Wert                 |
-| ------------ | -------------------- |
-| E-Mail       | testuser@example.com |
-| Benutzername | testuser01           |
-| Passwort     | Test1234!            |
-| Sonstiges    | -                    |
+| Field    | Value                |
+| -------- | -------------------- |
+| Email    | testuser@example.com |
+| Username | testuser01           |
+| Password | Test1234!            |
+| Other    | -                    |
 
-## Schritte
+## Steps
 
-1. Ersten Schritt ausführen.
-2. Zweiten Schritt ausführen.
-3. Dritten Schritt ausführen.
+1. Perform the first step.
+2. Perform the second step.
+3. Perform the third step.
 
-## Erwartet
+## Expected results
 
-1. Erwartetes Ergebnis zu Schritt 1.
-2. Erwartetes Ergebnis zu Schritt 2.
-3. Erwartetes Ergebnis zu Schritt 3.
+1. Expected result of step 1.
+2. Expected result of step 2.
+3. Expected result of step 3.
 
-## Ergebnis
+## Result
 
-- Status: Nicht durchgeführt
-- Datum:
+- Status: Not run
+- Date:
 - Tester:
-- App-Version/Build:
-- Betriebssystem:
-- Ergebnis: Offen
+- App version/build:
+- Operating system:
+- Result: Pending
 
-## Notizen
+## Notes
 
-- Auffälligkeiten:
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Hardware-/OS-spezifisches Verhalten:
+- Known issues:
+- Hardware/OS-specific behavior:

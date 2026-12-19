@@ -1,101 +1,89 @@
-# 01 - Suche und Filter (Library)
+# 01 - Library search and filters
 
-## Test-Info
+## Test information
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| Status              | Durchgeführt                    |
-| Ergebnis            | Bestanden                       |
-| Bereich             | Library / Suche                 |
-| Arbeitspaket        | AP-6                            |
-| Priorität           | Hoch                            |
-| Datum               | 2026-06-10                      |
-| Tester              | max.mustermann@example.com |
-| Betriebssystem      | Windows 11 Home (10.0.26200)    |
-| App-Version / Build | 0.3.1                           |
+| Field               | Value                        |
+| ------------------- | ---------------------------- |
+| Status              | Completed                    |
+| Result              | Passed                       |
+| Area                | Library / Search             |
+| Work package        | AP-6                         |
+| Priority            | High                         |
+| Date                | 2026-06-10                   |
+| Tester              | max.mustermann@example.com   |
+| Operating system    | Windows 11 Home (10.0.26200) |
+| App version / Build | 0.3.1                        |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob die Library-Suche (AP-6) zu einer Eingabe eine
-Trefferliste mit Dokumentname, Seitenzahl/Heading und gehighlightetem Auszug liefert, ob
-die Filter (Typ/Datum/Größe) und die Sortierung (Relevanz/Dateiname/Importdatum) wirken,
-und ob ein Klick auf einen Treffer die Quelle im SourceViewer (AP-8) an der richtigen
-Stelle öffnet.
+Verify that Library search (AP-6) returns results with the document name, page number or heading and a highlighted excerpt. Check the type, date and size filters, sorting by relevance, filename or import date, and whether clicking a result opens the source at the correct location in SourceViewer (AP-8).
 
-Dieses manuelle Szenario deckt den End-to-End-Durchstich ab, weil die Playwright-E2E-Harness
-projektweit defekt ist (Electron 42 lehnt das von Playwright injizierte
-`--remote-debugging-port=0` ab — eigenes Infra-Ticket, siehe Spec §7). Die Logik selbst ist
-durch tx-, Integrations- und Komponententests automatisiert abgedeckt.
+This manual scenario covers the full end-to-end flow because the project-wide Playwright E2E harness was broken at the time of the test. Electron 42 rejected Playwright's injected `--remote-debugging-port=0` (separate infrastructure ticket, see spec §7). Transactional, integration and component tests automate coverage of the logic.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist gebaut und gestartet, der Benutzer ist eingeloggt (Vault entsperrt).
-- Ein Workspace ist aktiv und enthält einen Test-Korpus aus M2/M3, mindestens:
-  - eine **PDF**-Datei mit Seitenzahlen,
-  - eine **Markdown**-Datei mit Überschriften,
-  - optional eine **Text-**, **Code-** und **DOCX**-Datei (für den Typ-Filter).
-- Die Dokumente sind vollständig indexiert (Status „ready").
+- The app is built and running. The user is logged in and the vault is unlocked.
+- The active workspace contains an M2/M3 test corpus with at least one **PDF** with page numbers and one **Markdown** file with headings. Optionally include **text**, **code** and **DOCX** files to test the type filter.
+- All documents are fully indexed (status “ready”).
 
-## Testdaten
+## Test data
 
-| Feld                  | Wert                                                                    |
-| --------------------- | ----------------------------------------------------------------------- |
-| Suchbegriff (Treffer) | ein Wort, das in mehreren Dokumenten vorkommt (z. B. „Datenschutz")     |
-| Suchbegriff (DE)      | ein deutsches Wort aus der Markdown-Datei                               |
-| Erwarteter Treffer    | mindestens ein Dokument mit hervorgehobenem Begriff im Auszug           |
-| Besonderheit          | PDF-Treffer zeigt Seitenzahl, Markdown-Treffer zeigt Heading-Breadcrumb |
+| Field                 | Value                                                                 |
+| --------------------- | --------------------------------------------------------------------- |
+| Search term (matches) | A word in several documents, e.g. “Datenschutz” (data protection)     |
+| Search term (German)  | A German word from the Markdown file                                  |
+| Expected result       | At least one document with the term highlighted in the excerpt        |
+| Location              | PDF results show a page number, Markdown results a heading breadcrumb |
 
-## Schritte
+## Steps
 
-1. Die Library-Route öffnen.
-2. In das Suchfeld einen Begriff eingeben, der in mehreren Dokumenten vorkommt.
-3. Die Trefferliste beobachten (erscheint automatisch, debounced beim Tippen).
-4. Prüfen, ob jeder Treffer Dokumentname, Ort (Seitenzahl bei PDF / Heading bei Markdown)
-   und einen Auszug zeigt, in dem der Suchbegriff **hervorgehoben** (`<mark>`) ist.
-5. Den Typ-Filter „PDF" aktivieren und prüfen, dass nur noch PDF-Treffer erscheinen;
-   danach „Markdown" zusätzlich/stattdessen testen.
-6. Den Datum-Filter (z. B. „Letzte 30 Tage") und den Größe-Filter (z. B. „< 1 MB") testen.
-7. Die Sortierung auf „Dateiname" und dann „Importdatum" umstellen und die Reihenfolge prüfen.
-8. Auf einen Treffer klicken.
-9. Prüfen, ob der SourceViewer das richtige Dokument an der passenden Stelle (Seite/Chunk) öffnet.
-10. Den SourceViewer schließen (Esc) und das Suchfeld leeren.
-11. Prüfen, ob ohne Suchbegriff wieder die normale Dokumentliste (Browse-Ansicht) erscheint.
+1. Open the Library route.
+2. Enter a term that occurs in several documents in the search field.
+3. Watch the results appear automatically as you type (debounced).
+4. Check each result for a document name, location (PDF page number or Markdown heading) and excerpt with the term **highlighted** (`<mark>`).
+5. Enable the “PDF” type filter and check that only PDFs appear. Then try “Markdown” alongside it or on its own.
+6. Test the date filter, e.g. “Letzte 30 Tage” (Last 30 days), and size filter, e.g. “< 1 MB”.
+7. Sort by “Dateiname” (Filename), then “Importdatum” (Import date), checking the order each time.
+8. Click a result.
+9. Verify that SourceViewer opens the right document at the correct page or chunk.
+10. Close SourceViewer (Esc) and clear the search field.
+11. Verify that the normal document list (browse view) returns with no search term.
 
-## Erwartet
+## Expected results
 
-1. Die Library wird ohne Fehlermeldung geöffnet.
-2. Die Eingabe erscheint korrekt im Suchfeld.
-3. Eine Trefferliste wird angezeigt (oder ein „keine Treffer"-Hinweis bei leerer Menge).
-4. Jeder Treffer zeigt Name, Ort und einen Auszug mit hervorgehobenem Suchbegriff.
-5. Der Typ-Filter schränkt die Treffer korrekt auf die gewählten Dokumenttypen ein.
-6. Datum- und Größe-Filter schränken die Treffer plausibel ein.
-7. Die Sortierung ordnet die Treffer nach Dateiname (alphabetisch) bzw. Importdatum (neueste zuerst).
-8. Der Klick ist möglich.
-9. Der SourceViewer öffnet das richtige Dokument an der passenden Stelle.
-10. Der SourceViewer schließt sich sauber.
-11. Ohne Suchbegriff erscheint wieder die normale Dokumentliste.
+1. The Library opens without an error message.
+2. The input appears correctly in the search field.
+3. Results appear, or “keine Treffer” (no matches) appears if there are none.
+4. Each result shows a name, location and excerpt with the term highlighted.
+5. The type filter restricts results to the selected document types.
+6. Date and size filters narrow results appropriately.
+7. Filename sorting is alphabetical and import date sorting puts the newest first.
+8. The result is clickable.
+9. SourceViewer opens the correct document at the right location.
+10. SourceViewer closes cleanly.
+11. Clearing the search term restores the normal document list.
 
-## Ergebnis nach Durchführung
+## Results after execution
 
-| Prüfpunkte                                     | Ergebnis |
-| ---------------------------------------------- | -------- |
-| Library erreichbar?                            | OK       |
-| Trefferliste erscheint beim Tippen?            | OK       |
-| Name + Ort (Seite/Heading) sichtbar?           | OK       |
-| Suchbegriff im Auszug hervorgehoben?           | OK       |
-| Typ-Filter wirkt?                              | OK       |
-| Datum-Filter wirkt?                            | OK       |
-| Größe-Filter wirkt?                            | OK       |
-| Sortierung Dateiname korrekt?                  | OK       |
-| Sortierung Importdatum korrekt?                | OK       |
-| Klick öffnet SourceViewer an richtiger Stelle? | OK       |
-| Leeres Suchfeld → Browse-Ansicht zurück?       | OK       |
-| Fehlermeldungen aufgetreten?                   | Nein     |
+| Check                                           | Result |
+| ----------------------------------------------- | ------ |
+| Library accessible?                             | OK     |
+| Results appear while typing?                    | OK     |
+| Name and location (page/heading) visible?       | OK     |
+| Search term highlighted in excerpt?             | OK     |
+| Type filter works?                              | OK     |
+| Date filter works?                              | OK     |
+| Size filter works?                              | OK     |
+| Filename sorting correct?                       | OK     |
+| Import date sorting correct?                    | OK     |
+| Click opens SourceViewer at the right location? | OK     |
+| Empty search field restores browse view?        | OK     |
+| Any error messages?                             | No     |
 
-## Notizen
+## Notes
 
-- Auffälligkeiten:
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Getestete Dokumente (Typen):
-- Reaktionszeit der Suche:
+- Known issues:
+- Documents tested (types):
+- Search response time:

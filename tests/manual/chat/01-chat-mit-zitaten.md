@@ -1,85 +1,87 @@
-# 04 - Chat mit Zitaten
+# 04 - Chat with citations
 
-## Test-Info
+## Test information
 
-| Feld                | Wert                            |
-| ------------------- | ------------------------------- |
-| Status              | Nicht durchgeführt              |
-| Ergebnis            | Offen                           |
-| Bereich             | Chat / Quellen                  |
-| Arbeitspaket        | AP-?                            |
-| Priorität           | Hoch                            |
-| Datum               |                                 |
+| Field               | Value                      |
+| ------------------- | -------------------------- |
+| Status              | Not run                    |
+| Result              | Pending                    |
+| Area                | Chat / Sources             |
+| Work package        | AP-?                       |
+| Priority            | High                       |
+| Date                |                            |
 | Tester              | max.mustermann@example.com |
-| Betriebssystem      |                                 |
-| App-Version / Build |                                 |
+| Operating system    |                            |
+| App version / Build |                            |
 
-## Ziel
+## Goal
 
-Es wird geprüft, ob der Benutzer eine Chat-Nachricht senden kann, eine Antwort erhält und die angezeigten Zitate/Quellen korrekt anklickbar sind.
+Verify that a user can send a chat message, receive a response and follow the displayed citations or sources.
 
-## Vorbedingung
+## Prerequisites
 
-- Die Anwendung ist installiert und gestartet.
-- Die Datenbank ist erreichbar, falls Chatverläufe gespeichert werden.
-- Der Benutzer ist eingeloggt.
-- Der Chatbereich ist erreichbar.
-- Für die Testfrage sind passende Quellen oder Dokumente vorhanden.
-- Internetverbindung ist vorhanden, falls externe Quellen verwendet werden.
+- The app is installed and running.
+- The database is reachable if chat history is stored.
+- The user is logged in.
+- The chat area is accessible.
+- Relevant sources or documents are available for the test question.
+- Internet access is available if external sources are used.
 
-## Testdaten
+## Test data
 
-| Feld             | Wert                                                                |
-| ---------------- | ------------------------------------------------------------------- |
-| Testfrage        | Was steht in der Testdokumentation zu manuellen Testszenarien?              |
-| Erwartete Quelle | Testdokumentation                                                    |
-| Benutzerkonto    | testuser@example.com                                                |
-| Besonderheit     | Antwort soll mindestens ein Zitat oder eine Quellenangabe enthalten |
+The German question asks what the test documentation says about manual test scenarios.
 
-## Schritte
+| Field           | Value                                                                |
+| --------------- | -------------------------------------------------------------------- |
+| Test question   | Was steht in der Testdokumentation zu manuellen Testszenarien?       |
+| Expected source | Testdokumentation                                                    |
+| User account    | testuser@example.com                                                 |
+| Requirement     | The answer should include at least one citation or source reference. |
 
-1. Den Chatbereich öffnen.
-2. Die Testfrage in das Eingabefeld schreiben.
-3. Die Nachricht absenden.
-4. Warten, bis die Antwort vollständig angezeigt wird.
-5. Prüfen, ob die Antwort fachlich zur Frage passt.
-6. Prüfen, ob mindestens ein Zitat oder eine Quellenangabe angezeigt wird.
-7. Auf das Zitat oder die Quellenangabe klicken.
-8. Prüfen, ob die passende Quelle geöffnet oder markiert wird.
-9. Zurück zum Chat wechseln.
-10. Prüfen, ob der Chat weiterhin bedienbar ist.
+## Steps
 
-## Erwartet
+1. Open the chat area.
+2. Type the test question into the input field.
+3. Send the message.
+4. Wait until the full answer appears.
+5. Check whether the content addresses the question.
+6. Check for at least one citation or source reference.
+7. Click the citation or source reference.
+8. Check whether the corresponding source opens or is highlighted.
+9. Return to the chat.
+10. Check whether the chat remains usable.
 
-1. Der Chatbereich wird ohne Fehlermeldung geöffnet.
-2. Die Testfrage wird korrekt im Eingabefeld angezeigt.
-3. Die Nachricht wird gesendet und im Chatverlauf angezeigt.
-4. Eine Antwort wird vollständig geladen.
-5. Die Antwort passt inhaltlich zur gestellten Frage.
-6. Mindestens ein Zitat oder eine Quellenangabe ist sichtbar.
-7. Das Zitat oder die Quellenangabe ist anklickbar.
-8. Die passende Quelle wird geöffnet, angezeigt oder hervorgehoben.
-9. Der Benutzer kann zum Chat zurückkehren.
-10. Der Chat bleibt weiterhin funktionsfähig.
+## Expected results
 
-## Ergebnis nach Durchführung
+1. The chat area opens without errors.
+2. The input field displays the test question correctly.
+3. The message is sent and appears in the chat history.
+4. The answer loads completely.
+5. The answer addresses the question.
+6. At least one citation or source reference is visible.
+7. The citation or source reference is clickable.
+8. The relevant source opens, appears or is highlighted.
+9. The user can return to the chat.
+10. The chat remains functional.
 
-| Prüfpunkte                        | Ergebnis |
-| --------------------------------- | -------- |
-| Chatbereich erreichbar?           | Offen    |
-| Nachricht absendbar?              | Offen    |
-| Antwort wird vollständig geladen? | Offen    |
-| Antwort passt zur Frage?          | Offen    |
-| Zitat/Quelle sichtbar?            | Offen    |
-| Zitat/Quelle anklickbar?          | Offen    |
-| Richtige Quelle wird geöffnet?    | Offen    |
-| Rückkehr zum Chat funktioniert?   | Offen    |
-| Fehlermeldungen aufgetreten?      | Offen    |
+## Results after execution
 
-## Notizen
+| Check                          | Result  |
+| ------------------------------ | ------- |
+| Chat area accessible?          | Pending |
+| Message can be sent?           | Pending |
+| Answer loads completely?       | Pending |
+| Answer addresses the question? | Pending |
+| Citation/source visible?       | Pending |
+| Citation/source clickable?     | Pending |
+| Correct source opens?          | Pending |
+| Can return to chat?            | Pending |
+| Any error messages?            | Pending |
 
-- Auffälligkeiten:
+## Notes
+
+- Observations:
 - Screenshots:
-- Bekannte Probleme:
-- Getestete Quelle/Dokument:
-- Antwortzeit:
+- Known issues:
+- Source/document tested:
+- Response time:

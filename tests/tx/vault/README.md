@@ -1,47 +1,31 @@
-# Transaktionale Vault-Tests
+# Transactional vault tests
 
-Diese Ebene prüft den vollständigen Vault-Round-Trip: register → in-memory-DB
-befüllen → `lock()` schreibt die verschlüsselte Snapshot-Datei → neuer
-`AuthService` liest sie wieder ein → `login()` entschlüsselt den DEK → DB-Daten
-sind wieder da.
+This level tests the full vault round trip. Register and populate the in-memory DB. Then `lock()` writes the encrypted snapshot file, a new `AuthService` reads it, and `login()` decrypts the DEK. The database contents should be available again.
 
-Der Name "transaktional" meint: jeder Test
-ist ein abgeschlossenes Round-Trip-Geschäft, das danach garantiert keinen Zustand
-auf dem Filesystem hinterlässt.
+“Transactional” means each test completes a self-contained round trip and guarantees that it leaves no state on the filesystem.
 
-## Warum getrennt vom integration-layer
+## Why these tests run separately
 
-Integrationstests fahren Logik durch, lassen den vault aber idealerweise gar
-nicht erst auf Disk. Diese Ebene macht genau das _absichtlich_:
+Integration tests exercise logic and ideally keep the vault off disk. Here we deliberately test disk operations.
 
-- `loklm.vault` wird tatsächlich geschrieben und gelesen.
-- AES-GCM-Header/Body werden durch die Pipeline gejagt.
-- Re-Konstruktion mit einem _neuen_ `AuthService` simuliert App-Neustart.
+- Write and read `loklm.vault`.
+- Pass the AES-GCM header and body through the pipeline.
+- Reconstruct the vault with a _new_ `AuthService` to simulate an app restart.
 
-Das ist langsam (mehrere argon2-Derivationen pro Test) und IO-lastig, gehört
-also nicht in den schnellen integration-layer.
+Several Argon2 derivations per test and heavy I/O make these tests too slow for the fast integration suite.
 
-## Konventionen
+## Conventions
 
-- Jeder Test bekommt sein eigenes tmp-userData-Verzeichnis und räumt es in
-  `afterEach` weg.
-- Kein gemeinsamer State zwischen Tests.
-- Argon2-Cost bleibt produktionsidentisch (64 MiB, 3 Iterations) — sonst testen
-  wir was anderes als die echte App.
+- Give each test its own temporary userData directory and remove it in `afterEach`.
+- Never share state between tests.
+- Keep the production Argon2 cost (64 MiB, 3 iterations) to match the real app.
 
-## Beispiel
+## Examples
 
-[`round-trip.test.ts`](./round-trip.test.ts) deckt den happy-path ab: register
-mit DE-Wortliste, lock, neuer AuthService, login mit Passwort, status zeigt
-"unlocked" und der gleiche displayName.
+[`round-trip.test.ts`](./round-trip.test.ts) covers the happy path. Register with the German word list, lock, create a new AuthService and log in with the password. Status should show "unlocked" and the same displayName.
 
-[`crash-resilience.test.ts`](./crash-resilience.test.ts) deckt die
-Korruptions-Fälle ab: `loklm.vault.bak` wird als Byte-Kopie geschrieben,
-gelöschte oder korrupte Primary fällt auf die .bak zurück (inkl. self-heal beim
-nächsten persist), beide kaputt → sauberer Fehler, und ein Passwort-Wechsel
-erneuert die .bak mit (altes Passwort öffnet auch den Fallback nicht).
+[`crash-resilience.test.ts`](./crash-resilience.test.ts) covers corruption. The app writes a byte-for-byte copy to `loklm.vault.bak`. If the primary file is missing or corrupt, it falls back to the .bak and repairs the primary on the next save. If both are corrupt, it reports a clean error. Changing the password also refreshes the .bak so the old password cannot open the fallback either.
 
-Vorlagen für weitere Tests:
+Further test idea
 
-- Version-Bump: alte v3-Datei einlesen sollte sauber fehlschlagen (sobald wir
-  v5 oder höher haben).
+- Version bump — Once we reach v5 or later, reading an old v3 file should fail cleanly.

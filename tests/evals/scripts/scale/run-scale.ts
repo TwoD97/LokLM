@@ -130,7 +130,7 @@ function formatMarkdown(rows: ScaleRow[], dataset: Dataset): string {
     ``,
     `- Dataset-Generator: ${dataset.generator}`,
     `- Dataset-Stamp: ${dataset.generatedAt}`,
-    `- Anzahl Fragen: ${dataset.questions.length}`,
+    `- Questions: ${dataset.questions.length}`,
     ``,
     `| Library | Lib-Chunks | Corpus | Config | recall@1 | recall@5 | recall@10 | MRR | nDCG@10 | query p50 ms | query p95 ms | build ms | mem MiB |`,
     `| ------- | -: | -: | ------ | -: | -: | -: | -: | -: | -: | -: | -: | -: |`,
