@@ -17,7 +17,7 @@ concurrency:
 jobs:
   checks:
     name: Checks (types + tests + build)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -52,7 +52,7 @@ jobs:
   deploy:
     name: Build + deploy to Hetzner
     needs: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # nur bei push auf main oder manuellem dispatch , nicht bei PRs.
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     steps:
