@@ -84,6 +84,14 @@ describe('SoftwareApplication node', () => {
     expect(node.description).toBe('Local AI assistant.')
   })
 
+  it('lists only platforms with published installers', () => {
+    expect(buildSoftwareSchema({ ...input, availablePlatforms: [] })).not.toHaveProperty('operatingSystem')
+    expect(buildSoftwareSchema({ ...input, availablePlatforms: ['windows', 'linux'] }).operatingSystem)
+      .toBe('Windows, Linux')
+    expect(buildSoftwareSchema({ ...input, availablePlatforms: ['windows', 'linux', 'macos'] }).operatingSystem)
+      .toBe('Windows, Linux, macOS')
+  })
+
   it('uses the OG image as its image', () => {
     const node = buildSoftwareSchema(input)
     expect(node.image).toBe(`${siteUrl}/brand/og.png`)

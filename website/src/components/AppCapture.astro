@@ -1,0 +1,53 @@
+---
+import { getLangFromUrl } from '~/i18n/utils'
+import { t } from '~/i18n/ui'
+
+const sizes = {
+  chat: [926, 792],
+  citation: [1032, 759, 720],
+  library: [1119, 963],
+  quiz: [1020, 572],
+  transcription: [1103, 704],
+  translation: [1170, 438],
+  writing: [1170, 533, 458],
+}
+
+interface Props {
+  name: string
+  alt: string
+  priority?: boolean
+}
+
+const { name, alt, priority = false } = Astro.props
+const lang = getLangFromUrl(Astro.url)
+const src = `/screenshots/${lang}/${name}.webp`
+const [width, height, englishHeight] = sizes[name as keyof typeof sizes]
+---
+
+<a class="capture" href={`/screenshots/${lang}/${name}-full.webp`}>
+  <img src={src} alt={alt} width={width} height={lang === 'en' && englishHeight || height}
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} />
+  <span>{t(lang, 'hero.enlarge')} <span aria-hidden="true">↗</span></span>
+</a>
+
+<style>
+  .capture { display: block; min-width: 0; width: 100%; border-radius: var(--radius); cursor: zoom-in; }
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 20%);
+  }
+  .capture > span {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    color: var(--color-accent-hover);
+    font-size: .875rem;
+  }
+  .capture:hover > span, .capture:focus-visible > span {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+</style>

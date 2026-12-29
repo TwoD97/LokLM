@@ -3,22 +3,22 @@ import { getLangFromUrl } from '~/i18n/utils'
 
 const lang = getLangFromUrl(Astro.url)
 const copy = lang === 'de' ? {
-  title: 'Ein guter Start mit deinen eigenen Unterlagen.',
+  title: 'Mit dem ersten PDF anfangen',
   lead: 'Nimm zuerst ein überschaubares Dokument, dessen Inhalt du kennst. So lernst du den Ablauf kennen und kannst die Antworten selbst beurteilen.',
   guides: [
-    { href: '/blog/pdf-mit-ki-quellen-pruefen', title: 'Ein PDF befragen und die Quellen prüfen', body: 'Vom Import bis zur Originalstelle: eine Anleitung mit Beispielfragen und einer Vorlage für deine Quellenprüfung.', label: 'PDF-Anleitung lesen' },
+    { href: '/blog/pdf-mit-ki-quellen-pruefen', title: 'Ein PDF befragen und die Quellen prüfen', body: 'Vom Import bis zur Originalstelle: eine Anleitung mit Beispielfragen und einer Vorlage für deine Quellenprüfung.', label: 'Zur PDF-Anleitung' },
     { href: '/blog/lokale-ki-4gb-vram', title: 'Passt lokale KI auf deinen Rechner?', body: 'Was RAM, Grafikspeicher und Kontextlänge bedeuten – und was du bei einer GPU mit 4 GB erwarten solltest.', label: 'Hardware-Leitfaden lesen' },
   ],
-  all: 'Alle Anleitungen und Hintergründe',
+  all: 'Zum Blog und zur Entwicklung von LokLM',
   blog: '/blog',
 } : {
-  title: 'A useful first session with your own documents.',
+  title: 'Start with your first PDF',
   lead: 'Start with a small document you already know. Learn the workflow and check the answers against something you can judge yourself.',
   guides: [
     { href: '/en/blog/pdf-ai-source-checking', title: 'Ask about a PDF and check the sources', body: 'From import to the original passage: a practical guide with example questions and a source-checking template.', label: 'Read the PDF guide' },
     { href: '/en/blog/local-ai-4gb-vram', title: 'Will local AI fit your computer?', body: 'Understand RAM, graphics memory and context length, including what to expect from a GPU with 4 GB.', label: 'Read the hardware guide' },
   ],
-  all: 'All guides and background articles',
+  all: 'Read the blog and development notes',
   blog: '/en/blog',
 }
 ---

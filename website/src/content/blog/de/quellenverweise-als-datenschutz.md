@@ -45,7 +45,7 @@ Für die Datenverarbeitung sind Konfiguration und Speicherung zu untersuchen:
 
 Weder ein vorhandener noch ein fehlender Quellenverweis beantwortet diese Fragen. Ein entfernter Dienst kann genaue Belege liefern und dabei Dokumentinhalte empfangen. Ein lokales Modell kann eine Behauptung erfinden, ohne eine Anfrage nach außen zu senden. Auch eine kleinere übertragene Textmenge ist nicht automatisch unkritisch.
 
-Mit gebündelten Modellen verarbeitet LokLM nach dem Modelldownload lokal. Optionale Ollama-Anbieter sind eine eigene Konfigurationsentscheidung: Ein Server auf einem anderen Rechner erhält Inhalte für die ihm zugewiesenen Funktionen. Der aktuelle Entwicklungsstand verlangt die ausdrückliche Freigabe dieses entfernten Ziels. Die [Datenschutz-Checkliste](/blog/was-privat-wirklich-heisst) erläutert diesen Unterschied und die Speichergrenzen. Prüfe deine installierte Version; Entwicklungsänderungen dürfen nicht als bereits in 0.7.0 enthalten vorausgesetzt werden.
+Mit gebündelten Modellen verarbeitet LokLM nach dem Modelldownload lokal. Optionale Ollama-Anbieter sind eine eigene Konfigurationsentscheidung: Ein Server auf einem anderen Rechner erhält Inhalte für die ihm zugewiesenen Funktionen. Der aktuelle Entwicklungsstand verlangt die ausdrückliche Freigabe dieses entfernten Ziels. Die [Datenschutz-Checkliste](/blog/was-privat-wirklich-heisst) erläutert diesen Unterschied und die Speichergrenzen.
 
 ## Eine nützliche Prüfroutine
 

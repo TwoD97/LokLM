@@ -8,14 +8,14 @@
 
   --color-fg-0: #e6edf3;
   --color-fg-1: #b6bec9;
-  --color-fg-2: #8b949e;
-  --color-fg-3: #7d858f;
+  --color-fg-2: #a6b1c0;
+  --color-fg-3: #abb6c5;
 
   --color-border: rgba(240, 246, 252, 0.1);
   --color-border-strong: rgba(240, 246, 252, 0.18);
 
-  --color-accent: #3b82f6;
-  --color-accent-hover: #60a5fa;
+  --color-accent: #589aff;
+  --color-accent-hover: #7abaff;
   --color-accent-active: #2563eb;
 
   --color-success: #3fb950;
@@ -49,9 +49,8 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
-    overflow-x: hidden;
-  }
+  html { scroll-padding-top: 4.5rem; }
+  body { overflow-wrap: anywhere; }
 
   ::selection {
     background: rgba(59, 130, 246, 0.35);
@@ -221,10 +220,7 @@
     font-family: var(--font-mono);
   }
 
-  .section-eyebrow::before {
-    content: '// ';
-    opacity: 0.6;
-  }
+
 
   .gradient-accent {
     background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);

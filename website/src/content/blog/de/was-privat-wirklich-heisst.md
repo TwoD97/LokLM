@@ -89,13 +89,13 @@ Halte die Beobachtungen zusammen mit App-Version und Einstellungen fest. Wiederh
 
 ## Wie sich LokLM zur Liste verhält
 
-LokLM ist eine [On-Device-Anwendung](/lokale-ki) für Windows, Linux und macOS. Mit gebündelten Modellen verarbeitet es nach dem Modelldownload lokal über `llama.cpp` und benötigt kein Konto bei einem externen KI-Anbieter. Das Entsperren des lokalen Tresors ist ein eigener Anmeldeschritt. Der Quellcode ist öffentlich auf GitHub einsehbar[^5].
+LokLM ist eine [On-Device-Anwendung](/lokale-ki) für den Desktop. Mit gebündelten Modellen verarbeitet es nach dem Modelldownload lokal über `llama.cpp` und benötigt kein Konto bei einem externen KI-Anbieter. Das Entsperren des lokalen Tresors ist ein eigener Anmeldeschritt. Der Quellcode ist öffentlich auf GitHub einsehbar[^5].
 
 Der aktuelle Entwicklungsstand speichert Arbeitsbereichsdaten in verschlüsseltem SQLite und verwendet einen separaten Vektorspeicher. Der Vektorindex ist also keine SQLite-Datei. Vektordaten sind standardmäßig im Ruhezustand verschlüsselt; solange der Arbeitsbereich geöffnet ist, besteht ein **lokales Arbeitsverzeichnis im Klartext**. Für unkritische Sammlungen gibt es einen optionalen unverschlüsselten Vektorspeichermodus. Importierte Originaldateien bleiben an ihrem ursprünglichen Ort und werden von LokLM nicht verschlüsselt. Geräteschutz und Backup-Einstellungen bleiben deshalb relevant.
 
 Optionale Ollama-Anbieter können Chat, Embeddings oder Reranking übernehmen. Ein Server auf einem anderen Rechner erhält dabei die jeweiligen Eingaben; der aktuelle Entwicklungsstand verlangt die ausdrückliche Freigabe dieses Ziels. Der gebündelte Pfad enthält keine Anwendungstelemetrie, Modelldownloads und Update-Prüfungen sind aber Netzwerkaktivität. Prüfe die tatsächlichen Einstellungen und Abläufe, statt sämtliche Eigenschaften aus dem Wort „lokal“ abzuleiten.
 
-Diese Produktangaben wurden am **7. Oktober 2026** mit dem Entwicklungsstand abgeglichen. Eine installierte Version, auch 0.7.0, kann davon abweichen; unveröffentlichte Änderungen werden hier nicht als bereits ausgeliefert dargestellt. Die separate Frage, ob eine Antwort durch ihre Dokumente gedeckt ist, behandelt der [Leitfaden zur PDF-Quellenprüfung](/blog/pdf-mit-ki-quellen-pruefen).
+_Die Produktangaben beziehen sich auf die Electron-Version im Oktober 2026. In der nativen Version können Bedienung und Modellsteuerung abweichen. Die separate Frage, ob eine Antwort durch ihre Dokumente gedeckt ist, behandelt der [Leitfaden zur PDF-Quellenprüfung](/blog/pdf-mit-ki-quellen-pruefen)._
 
 ## Weiter im Cluster
 

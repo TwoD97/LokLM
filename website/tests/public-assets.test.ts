@@ -35,32 +35,15 @@ describe('screenshot set', () => {
   // A 1x1 dummy webp weighs a handful of bytes; real captures are far above this.
   const STUB_CEILING_BYTES = 256
 
-  const shots = [
-    'hero-chat.webp',
-    'step1-import.webp',
-    'step2-ask.webp',
-    'step3-verify.webp',
-    'deepdive-citation.webp',
-    'deepdive-vault.webp',
-    'deepdive-offline.webp',
-  ]
-
-  for (const shot of shots) {
-    it(`${shot} exists`, () => {
-      expect(existsSync(inPublic('screenshots', shot))).toBe(true)
-    })
-
-    it(`${shot} is a real capture, not a placeholder`, () => {
-      const size = statSync(inPublic('screenshots', shot)).size
-      expect(
-        size,
-        `${shot} looks like a placeholder (${size} bytes ≤ ${STUB_CEILING_BYTES})`,
-      ).toBeGreaterThan(STUB_CEILING_BYTES)
-    })
-
-    it(`${shot} ships an @1x companion`, () => {
-      expect(existsSync(inPublic('screenshots', shot.replace(/\.webp$/, '@1x.webp')))).toBe(true)
-    })
+  for (const locale of ['de', 'en']) {
+    const gallery = ['chat', 'citation', 'library', 'quiz', 'translation', 'writing', 'transcription']
+    for (const shot of [...gallery, ...gallery.map(name => name + '-full'), 'vault', 'settings']) {
+      it(`${locale}/${shot} is a real WebP capture`, () => {
+        const image = readFileSync(inPublic('screenshots', locale, shot + '.webp'))
+        expect(image.toString('ascii', 8, 12)).toBe('WEBP')
+        expect(image.length).toBeGreaterThan(STUB_CEILING_BYTES)
+      })
+    }
   }
 })
 
@@ -74,4 +57,17 @@ describe('robots.txt source', () => {
   it('references a sitemap', () => {
     expect(readFileSync(robotsPath, 'utf-8').toLowerCase()).toContain('sitemap')
   })
+})
+
+describe.runIf(existsSync(resolve(root, 'dist/index.html')))('legacy screenshot URLs', () => {
+  for (const name of ['hero-chat', 'step1-import', 'step2-ask', 'step3-verify', 'deepdive-citation',
+    'deepdive-vault', 'deepdive-offline', 'feature-quiz', 'feature-translate', 'native-answer', 'native-sources']) {
+    it(`serves full-sized WebP bytes for ${name} and @1x`, () => {
+      for (const suffix of ['', '@1x']) {
+        const image = readFileSync(resolve(root, 'dist/screenshots', name + suffix + '.webp'))
+        expect(image.toString('ascii', 8, 12)).toBe('WEBP')
+        expect(image.length).toBeGreaterThan(1024)
+      }
+    })
+  }
 })

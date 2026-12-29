@@ -22,7 +22,7 @@ const lang = getLangFromUrl(Astro.url)
         <h2>{t(lang, 'privacy.outboundTitle')}</h2>
         <ul>
           <li>{t(lang, 'privacy.outbound.font')}</li>
-          <li>{t(lang, 'privacy.outbound.avatars')}</li>
+          <li>{t(lang, 'privacy.outbound.images')}</li>
           <li>{t(lang, 'privacy.outbound.downloads')}</li>
         </ul>
       </section>
@@ -36,11 +36,11 @@ const lang = getLangFromUrl(Astro.url)
 </Base>
 
 <style>
-  .legal { padding: 6rem 0 8rem; }
+  .legal { padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 7rem); }
   .legal__inner {
     max-width: 48rem;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
   .legal__title {
     margin-top: 0.5rem;

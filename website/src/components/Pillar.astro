@@ -1,4 +1,5 @@
 ---
+import { guides } from '~/data/guides'
 import Base from '~/layouts/Base.astro'
 import { getLangFromUrl } from '~/i18n/utils'
 import { t, type UIKey } from '~/i18n/ui'
@@ -49,6 +50,16 @@ const schemas = [
       <h1 class="cluster__title gradient-text">{t(lang, titleKey)}</h1>
       <p class="cluster__lead">{t(lang, leadKey)}</p>
 
+      {guides[lang][pillar].map(([heading, body]) => (
+        <section class="guide">
+          <h2>{heading}</h2>
+          <p>{body}</p>
+        </section>
+      ))}
+      <a class="example-link" href={(lang === 'de' ? '/' : '/en') + (pillar === 'privacy' ? '#security' : '#how')}>
+        {lang === 'de' ? 'Beispiel in der nativen Version ansehen' : 'See the example in the native app'} →
+      </a>
+
       <nav class="cluster__links" aria-label={t(lang, 'cluster.relatedPersonas')}>
         <span class="cluster__links-label">{t(lang, 'cluster.relatedPersonas')}</span>
         <ul>
@@ -75,17 +86,22 @@ const schemas = [
 </Base>
 
 <style>
+  .guide { margin-block: 2rem; max-width: 67ch; }
+  .guide h2 { font-size: 1.35rem; font-weight: 650; margin-bottom: .5rem; }
+  .guide p { line-height: 1.75; color: var(--color-fg-1); }
+  .example-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: .25em; }
+
   .cluster {
-    padding: 6rem 0 8rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 7rem);
   }
   .cluster__inner {
     max-width: 48rem;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
   .cluster__title {
     margin-top: 0.5rem;
-    font-size: 2.5rem;
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -115,6 +131,10 @@ const schemas = [
     gap: 0.75rem;
   }
   .cluster__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: .25em;
     color: var(--color-fg-0);
     text-decoration: underline;
   }

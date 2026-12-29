@@ -86,19 +86,57 @@ for (const path of ['/', '/en']) {
   test(`${path} separates the native example from the stable release`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('[data-download-card]')).toContainText(`v${currentRelease.version}`)
+    await expect(page.locator('#download')).toContainText('Electron')
+    await expect(page.locator('.hero')).not.toContainText('Electron')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /native/i)
     await page.locator('.hero__ctas a[href="#how"]').click()
-    await expect(page.locator('#how li')).toHaveCount(3)
-    const citation = page.locator('#how summary')
-    await citation.focus()
-    await citation.press('Enter')
-    await expect(page.locator('#how blockquote')).toContainText('Violet source after replacement.')
-    await expect(page.locator('#how blockquote')).toBeVisible()
-    for (const name of ['sources', 'answer']) {
-      const shot = page.locator(`img[src="/screenshots/native-${name}.webp"]`)
+    const language = path === '/' ? 'de' : 'en'
+    const tools = page.locator('[data-tools]')
+    const tabs = tools.getByRole('tab')
+    await expect(tabs).toHaveCount(5)
+    await expect(page.locator('.hero figcaption')).toContainText(/Entwicklung|development/)
+    for (const [i, name] of [
+      'chat', 'citation', 'library', 'quiz', 'writing', 'translation', 'transcription',
+    ].entries()) {
+      if (i >= 2) await tabs.nth(i - 2).click()
+      const src = `/screenshots/${language}/${name}.webp`
+      const shot = page.locator(`img[src="${src}"]`)
+      await expect(shot).toBeVisible()
+      await expect(shot.locator('..')).toHaveAttribute('href', src.replace('.webp', '-full.webp'))
       await shot.scrollIntoViewIfNeeded()
-      await shot.evaluate((img: HTMLImageElement) => img.decode())
+      expect(await shot.evaluate(async (img: HTMLImageElement) => {
+        await img.decode()
+        return img.naturalWidth >= img.clientWidth &&
+          img.naturalWidth === Number(img.getAttribute('width')) &&
+          img.naturalHeight === Number(img.getAttribute('height'))
+      })).toBe(true)
       await expect(shot).toHaveAttribute('alt', /.+/)
     }
   })
+
+  test(`${path} switches tools by keyboard and restores a shared link`, async ({ page }) => {
+    await page.goto(path + '#quiz')
+    const tabs = page.locator('[data-tools]').getByRole('tab')
+    await expect(page.locator('#quiz')).toBeVisible()
+    await tabs.nth(1).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(tabs.nth(2)).toBeFocused()
+    await expect(page.locator('#writing')).toBeVisible()
+    await page.keyboard.press('End')
+    await expect(page.locator('#transcription')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('#why')).toBeVisible()
+    await expect(page.getByRole('tabpanel')).toHaveCount(1)
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#why')).toBeFocused()
+  })
 }
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the complete tour is available', async ({ page }) => {
+    await page.goto('/en#translation')
+    await expect(page.locator('[data-tools] article:visible')).toHaveCount(5)
+    await expect(page.locator('#translation')).toBeVisible()
+  })
+})

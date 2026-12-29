@@ -14,8 +14,8 @@ const lang = getLangFromUrl(Astro.url)
 const p = getPersona(persona)
 const workflow = workflows[lang][persona]
 const workflowLabels = lang === 'de'
-  ? { title: 'Ein erster Arbeitsablauf', documents: 'Unterlagen auswählen', question: 'Eine konkrete Frage stellen', check: 'Antwort am Original prüfen', guide: 'Ausführliche Anleitung zur Quellenprüfung', href: '/blog/pdf-mit-ki-quellen-pruefen' }
-  : { title: 'A first workflow to try', documents: 'Choose the documents', question: 'Ask a specific question', check: 'Check the answer against the original', guide: 'Read the full source-checking guide', href: '/en/blog/pdf-ai-source-checking' }
+  ? { title: 'So prüfst du eine Antwort in LokLM', documents: 'Unterlagen auswählen', question: 'Eine konkrete Frage stellen', check: 'Antwort am Original prüfen', guide: 'Ausführliche Anleitung zur Quellenprüfung', href: '/blog/pdf-mit-ki-quellen-pruefen' }
+  : { title: 'How to check an answer in LokLM', documents: 'Choose the documents', question: 'Ask a specific question', check: 'Check the answer against the original', guide: 'Read the full source-checking guide', href: '/en/blog/pdf-ai-source-checking' }
 
 const titleKey = `persona.${persona}.title` as UIKey
 const leadKey = `persona.${persona}.lead` as UIKey
@@ -59,6 +59,9 @@ const schemas = [
       <h1 class="cluster__title gradient-text">{t(lang, titleKey)}</h1>
       <p class="cluster__lead">{t(lang, leadKey)}</p>
 
+      <a class="example" href={(lang === 'de' ? '/' : '/en') + '#how'}>
+        {lang === 'de' ? 'Quellenangabe im nativen Chat ansehen' : 'See a citation in native chat'} →
+      </a>
       <section class="workflow" aria-labelledby="workflow-title">
         <h2 id="workflow-title">{workflowLabels.title}</h2>
         <ol>
@@ -97,6 +100,8 @@ const schemas = [
 </Base>
 
 <style>
+  .example { display: inline-flex; align-items: center; min-height: 44px; margin-block: 1rem; text-decoration: underline; text-underline-offset: .25em; color: var(--color-accent-hover); }
+
   .workflow { margin-top: 2.5rem; }
   .workflow h2 { font-size: 1.4rem; font-weight: 600; }
   .workflow ol { padding-left: 1.4rem; margin: 1.2rem 0; display: grid; gap: 1.4rem; }
@@ -107,18 +112,18 @@ const schemas = [
   .workflow blockquote { padding: 0.8rem 1rem; border-left: 2px solid var(--color-accent); background: var(--color-bg-elev); }
   .workflow > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 0.2em; }
   .cluster {
-    padding: 6rem 0 8rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 7rem);
   }
   .cluster__inner {
     max-width: 48rem;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
   .cluster__title {
     overflow-wrap: anywhere;
     hyphens: auto;
     margin-top: 0.5rem;
-    font-size: 2.5rem;
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -148,11 +153,17 @@ const schemas = [
     gap: 0.75rem;
   }
   .cluster__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: .25em;
     color: var(--color-fg-0);
     text-decoration: underline;
   }
   .cluster__cta {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     margin-top: 2.5rem;
     color: var(--color-accent-hover);
     font-family: var(--font-mono);

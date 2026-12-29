@@ -84,4 +84,4 @@ Record the original's printed page label if it differs from the PDF viewer's pag
 
 For the mechanics behind document search, read the [LokLM architecture](/en/architecture). For the distinction between evidence and data handling, see [understanding citations](/en/blog/citations-as-privacy).
 
-_Product details were checked against the [current development source](https://github.com/TwoD97/LokLM) on 7 October 2026. An installed release, including 0.7.0, may have different controls or behaviour; this guide does not announce a new release._
+_Product details refer to the Electron codebase in October 2026. Controls and model handling can differ in the native app._

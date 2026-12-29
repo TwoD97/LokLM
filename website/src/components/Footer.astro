@@ -16,7 +16,7 @@ const repoUrl = 'https://github.com/TwoD97/LokLM'
         <li><a href={localisedPath(lang, '/') + '#features'}>{t(lang, 'footer.col.product.features')}</a></li>
         <li><a href={localisedPath(lang, '/') + '#download'}>{t(lang, 'footer.col.product.download')}</a></li>
         <li><a href={`${repoUrl}/releases`} rel="noopener" target="_blank">{t(lang, 'footer.col.product.changelog')}</a></li>
-        <li><a href={`${repoUrl}/projects`} rel="noopener" target="_blank">{t(lang, 'footer.col.product.roadmap')}</a></li>
+        <li><a href={lang === 'de' ? '/benchmarks' : '/en/benchmarks'}>{t(lang, 'pillar.benchmarks.title')}</a></li>
       </ul>
     </div>
 
@@ -25,8 +25,8 @@ const repoUrl = 'https://github.com/TwoD97/LokLM'
       <ul>
         <li><a href={repoUrl} rel="noopener" target="_blank">{t(lang, 'footer.col.devs.repo')}</a></li>
         <li><a href={`${repoUrl}/blob/main/LICENSE`} rel="noopener" target="_blank">{t(lang, 'footer.col.devs.license')}</a></li>
-        <li><a href={localisedPath(lang, '/') + '#security'}>{t(lang, 'footer.col.devs.architecture')}</a></li>
-        <li><a href={`${repoUrl}/blob/main/CONTRIBUTING.md`} rel="noopener" target="_blank">{t(lang, 'footer.col.devs.contributing')}</a></li>
+        <li><a href={lang === 'de' ? '/architektur' : '/en/architecture'}>{t(lang, 'footer.col.devs.architecture')}</a></li>
+        <li><a href={`${repoUrl}/blob/main/README.md#contributing`} rel="noopener" target="_blank">{t(lang, 'footer.col.devs.contributing')}</a></li>
       </ul>
     </div>
 
@@ -67,7 +67,7 @@ const repoUrl = 'https://github.com/TwoD97/LokLM'
   .footer {
     position: relative;
     z-index: 10;
-    margin-top: 8rem;
+    margin-top: 0;
     border-top: 1px solid var(--color-border);
   }
 
@@ -88,7 +88,7 @@ const repoUrl = 'https://github.com/TwoD97/LokLM'
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 0.6rem;
+    gap: 0;
   }
 
   .footer__heading {
@@ -101,6 +101,9 @@ const repoUrl = 'https://github.com/TwoD97/LokLM'
   }
 
   .footer__col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--color-fg-2);
     text-decoration: none;
     font-size: 0.9rem;

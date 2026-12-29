@@ -1,6 +1,9 @@
 // schema.org JSON-LD builders.
 // kept as pure builders so the layout has no untestable inline logic and
 // regressions on SEO-relevant fields are caught by unit tests.
+import type { Platform } from '../data/releases'
+
+const platformNames: Record<Platform, string> = { windows: 'Windows', linux: 'Linux', macos: 'macOS' }
 
 // JSON is embedded in an HTML script raw-text element. Escaping '<' prevents
 // even literal '</script>' in editorial metadata from ending that element;
@@ -19,6 +22,8 @@ export interface SoftwareSchemaInput {
   siteName: string
   description: string
   softwareVersion: string
+  availablePlatforms?: readonly Platform[]
+  image?: string
   winDownloadUrl?: string
 }
 
@@ -43,9 +48,11 @@ export function buildSoftwareSchema(input: SoftwareSchemaInput) {
     '@type': 'SoftwareApplication',
     name: siteName,
     applicationCategory: 'ProductivityApplication',
-    operatingSystem: 'Windows 10, Windows 11',
+    ...(input.availablePlatforms?.length
+      ? { operatingSystem: input.availablePlatforms.map((platform) => platformNames[platform]).join(', ') }
+      : {}),
     url: siteUrl,
-    image: `${siteUrl}/brand/og.png`,
+    image: input.image ?? `${siteUrl}/brand/og.png`,
     description,
     softwareVersion,
     inLanguage: ['de', 'en'],

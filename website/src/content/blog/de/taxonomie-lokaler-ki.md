@@ -62,7 +62,7 @@ Der gebündelte Modellpfad von LokLM fällt in Konstellation D: Extern trainiert
 
 Optionale Ollama-Anbieter können den Verarbeitungsort für Chat, Embeddings oder Reranking ändern. Ein Server auf einem anderen Rechner erhält Eingaben für die gewählten Funktionen; der aktuelle Entwicklungsstand verlangt die ausdrückliche Freigabe dieses Ziels. Eine lokale Benutzeroberfläche belegt deshalb nicht allein den Verarbeitungsort.
 
-Diese Angaben entsprechen dem am **7. Oktober 2026** geprüften Entwicklungsstand. Kontrolliere deine installierte Version und Konfiguration; nicht jede aktuelle Änderung ist damit als bereits in 0.7.0 enthalten beschrieben.
+_Die Produktangaben beziehen sich auf die Electron-Version im Oktober 2026. In der nativen Version können Bedienung und Modellsteuerung abweichen._
 
 Lokales Fine-Tuning gehört nicht zum Funktionsumfang von LokLM. Wer ein Modell auf eigene Texte spezialisieren will, greift zu eigenständigen Werkzeugen (Unsloth, axolotl, transformers-trainer) — das entspricht Konstellation E und liegt außerhalb dessen, was LokLM abdeckt.
 

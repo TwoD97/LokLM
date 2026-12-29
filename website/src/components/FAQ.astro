@@ -30,8 +30,8 @@ const lang = getLangFromUrl(Astro.url)
 </section>
 
 <style>
-  .faq { padding: 5rem 0; }
-  @media (min-width: 768px) { .faq { padding: 7rem 0; } }
+  .faq { padding-bottom: 4rem; }
+  @media (min-width: 768px) { .faq { padding-bottom: 6rem; } }
 
   .faq__inner {
     max-width: 72rem;
@@ -47,14 +47,14 @@ const lang = getLangFromUrl(Astro.url)
     gap: 0.75rem;
   }
   @media (min-width: 900px) {
-    .faq__cols { grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
+    .faq__cols { align-items: start; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; }
   }
 
   .faq__item {
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: rgba(255, 255, 255, 0.015);
-    overflow: hidden;
+    overflow: visible;
     transition: background 180ms ease, border-color 180ms ease;
   }
   .faq__item[open] {

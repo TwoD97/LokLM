@@ -1,156 +1,197 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils'
-import { t, type UIKey } from '~/i18n/ui'
-import ProductWindow from './ProductWindow.astro'
-import { currentRelease } from '~/data/releases'
+import AppCapture from './AppCapture.astro'
 
-const lang = getLangFromUrl(Astro.url)
+const de = getLangFromUrl(Astro.url) === 'de'
+const steps = de ? [
+  ['Frag nach dem Gartenfest', 'Wann geht es los und wo treffen wir uns bei Regen? Der Termin steht im Projektplan, der Ausweichort im Protokoll.'],
+  ['Öffne die Quellenangabe', 'Wähle die kleine Zahl hinter der Antwort. LokLM öffnet den Abschnitt, auf den sich die Aussage bezieht.'],
+  ['Lies den Zusammenhang', 'Gilt der Treffpunkt nur bei Regen? Lies die Sätze davor und danach und vergleiche den Stand mit der aktuellen Datei.'],
+] : [
+  ['Ask about the garden party', 'When does it start and where do we meet if it rains? The plan gives the date and the minutes cover wet weather.'],
+  ['Open the citation', 'Select the number after a statement. LokLM opens the passage it used for that part of the answer.'],
+  ['Check the context', 'Is the meeting point only for rainy days? Read the surrounding sentences and compare the indexed text with the latest file.'],
+]
 
-interface DeepDive {
-  eyebrowKey: UIKey
-  titleKey: UIKey
-  bodyKey: UIKey
-  ctaKey: UIKey
-  ctaHref: string
-  altKey: UIKey
-  image2x: string
-  image1x: string
-}
-
-const deepdives: DeepDive[] = [
-  {
-    eyebrowKey: 'deepdive.citations.eyebrow',
-    titleKey: 'deepdive.citations.title',
-    bodyKey: 'deepdive.citations.body',
-    ctaKey: 'deepdive.citations.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.citations.alt',
-    image2x: '/screenshots/deepdive-citation.webp',
-    image1x: '/screenshots/deepdive-citation@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.vault.eyebrow',
-    titleKey: 'deepdive.vault.title',
-    bodyKey: 'deepdive.vault.body',
-    ctaKey: 'deepdive.vault.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.vault.alt',
-    image2x: '/screenshots/deepdive-vault.webp',
-    image1x: '/screenshots/deepdive-vault@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.offline.eyebrow',
-    titleKey: 'deepdive.offline.title',
-    bodyKey: 'deepdive.offline.body',
-    ctaKey: 'deepdive.offline.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.offline.alt',
-    image2x: '/screenshots/deepdive-offline.webp',
-    image1x: '/screenshots/deepdive-offline@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.study.eyebrow',
-    titleKey: 'deepdive.study.title',
-    bodyKey: 'deepdive.study.body',
-    ctaKey: 'deepdive.study.cta',
-    ctaHref: '#features',
-    altKey: 'deepdive.study.alt',
-    image2x: '/screenshots/feature-quiz.webp',
-    image1x: '/screenshots/feature-quiz@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.translate.eyebrow',
-    titleKey: 'deepdive.translate.title',
-    bodyKey: 'deepdive.translate.body',
-    ctaKey: 'deepdive.translate.cta',
-    ctaHref: '#features',
-    altKey: 'deepdive.translate.alt',
-    image2x: '/screenshots/feature-translate.webp',
-    image1x: '/screenshots/feature-translate@1x.webp',
-  },
+const tools = de ? [
+  ['why', 'library', 'Bibliothek', 'Das ganze Gartenprojekt an einem Ort', 'Sammle Pläne, Protokolle und Materiallisten in einem Arbeitsbereich. Im Chat wählst du aus, welche Dokumente für die nächste Frage zählen.', 'Bibliothek des Gemeinschaftsgartens mit Projektplan, Protokollen und Materiallisten'],
+  ['quiz', 'quiz', 'Quiz', 'Wie viele Hochbeete bauen wir?', 'Lass dir Fragen zum Projektplan stellen. Nach der Antwort siehst du, ob du dich richtig erinnert hast.', 'Beantwortete Quizfrage mit ausgewerteter Auswahl'],
+  ['writing', 'writing', 'Schreiben', 'Aus einer Notiz wird eine Einladung', 'Schreib kurz auf, wann und wo ihr euch trefft. Lass LokLM eine förmlichere Fassung vorschlagen und prüfe vor dem Versand alle Details.', 'Einladung zum Gartenfest und förmlicher Vorschlag nebeneinander'],
+  ['translation', 'translation', 'Übersetzung', 'Eine Wegbeschreibung für die Gruppe', 'Übersetze den englischen Hinweis zum Treffpunkt. Vergleiche beide Fassungen und achte besonders auf Ortsnamen und Uhrzeiten.', 'Englischer Hinweis zum Treffpunkt und deutsche Übersetzung'],
+  ['transcription', 'transcription', 'Transkription', 'Vom Gespräch zum Protokoll', 'Lass die Aufnahme lokal verschriftlichen. Die Zeitmarken helfen dir, wichtige Absprachen noch einmal anzuhören.', 'Transkript eines Gesprächs über das Gartenfest mit zwei Sprechern'],
+] : [
+  ['why', 'library', 'Library', 'One workspace for the garden', 'Collect plans, meeting notes and materials lists in a workspace. In chat, select the documents to use for the next question.', 'Community garden library with the project plan, minutes and materials lists'],
+  ['quiz', 'quiz', 'Quiz', 'How many beds will we build?', 'Turn the project plan into practice questions. Choose an answer and check the feedback to see what you remembered.', 'An answered quiz question showing feedback on the selected option'],
+  ['writing', 'writing', 'Writing', 'Turn a note into an invitation', 'Jot down the time and place. Ask LokLM for a more formal version and check the details before you send it.', 'Draft invitation beside a more formal rewrite'],
+  ['translation', 'translation', 'Translation', 'Directions for the group', 'Translate the German meeting instructions into English. Compare the versions side by side and check place names and times.', 'German meeting instructions with an English translation'],
+  ['transcription', 'transcription', 'Transcription', 'From recording to meeting notes', 'Transcribe a recording locally. Use timestamps to find important decisions and listen again before adding them to the minutes.', 'Transcript of two speakers planning the garden party'],
 ]
 ---
 
-<section class="deepdive">
-  <div class="deepdive__inner">
-    {deepdives.map((d, i) => (
-      <article class:list={['deepdive__row', i % 2 === 1 && 'deepdive__row--reverse']}>
-        <div class="deepdive__text">
-          <span class="section-eyebrow">{t(lang, 'stable.label')} v{currentRelease.version} · {t(lang, d.eyebrowKey)}</span>
-          <h2 class="deepdive__title">{t(lang, d.titleKey)}</h2>
-          <p class="deepdive__body">{t(lang, d.bodyKey)}</p>
-          <a class="deepdive__cta" href={d.ctaHref}>
-            {t(lang, d.ctaKey)}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-        <div class="deepdive__visual">
-          <ProductWindow>
-            <picture>
-              <source srcset={d.image2x} media="(min-width: 769px)" />
-              <img src={d.image1x} alt={t(lang, d.altKey)} width="1200" height="800" loading="lazy" decoding="async" />
-            </picture>
-          </ProductWindow>
-        </div>
-      </article>
-    ))}
+<section class="workflow" id="how">
+  <div class="wrap workflow__inner">
+    <div>
+      <span class="section-eyebrow">{de ? 'Quellenangaben im Chat' : 'Citations in chat'}</span>
+      <h2>{de ? 'Wo steht das genau?' : 'Where does it say that?'}</h2>
+      <ol>
+        {steps.map(([title, body]) => (
+          <li><h3>{title}</h3><p>{body}</p></li>
+        ))}
+      </ol>
+    </div>
+    <AppCapture name="citation" alt={de
+      ? 'Die Quellenansicht markiert die zitierte Stelle zum Gartenfest.'
+      : 'The source reader highlights the cited passage about the garden party.'} />
   </div>
 </section>
 
+<section id="features" class="wrap tools" aria-labelledby="tools-title" data-tools>
+  <h2 id="tools-title">{de ? 'Mit deinen Unterlagen weiterarbeiten' : 'Keep working with your documents'}</h2>
+  <nav aria-labelledby="tools-title">
+    {tools.map(([id, , label]) => <a id={`tab-${id}`} href={`#${id}`}>{label}</a>)}
+  </nav>
+  {tools.map(([id, name, , title, body, alt]) => (
+    <article id={id} class="tool">
+      <div><h3>{title}</h3><p>{body}</p></div>
+      <AppCapture name={name} alt={alt} />
+    </article>
+  ))}
+</section>
+
+<section class="privacy" id="security" aria-label={de ? 'Datenschutz und Einstellungen' : 'Privacy and settings'}>
+  <div class="wrap privacy__inner">
+    <div>
+      <h2>{de ? 'Was schützt der Tresor?' : 'What does the vault protect?'}</h2>
+      <p>{de
+        ? 'Sperre LokLM, wenn du den Rechner verlässt. Das Passwort öffnet den verschlüsselten Tresor. Deine Originaldateien und Exporte musst du separat schützen.'
+        : 'Lock LokLM when you step away. Your password opens the encrypted vault. Protect your original files and exports separately.'}</p>
+      <a href={de ? '/lokale-ki' : '/en/local-ai'}>{de ? 'Lokale KI und Datenschutz' : 'Local AI and privacy'} →</a>
+    </div>
+    <div id="stack">
+      <h2>{de ? 'Wo läuft das Modell?' : 'Where does the model run?'}</h2>
+      <p>{de
+        ? 'Prüfe in den Einstellungen, welches Modell du für jede Aufgabe nutzt. Lokale Modelle arbeiten nach der Einrichtung offline. Ein freigegebener externer Ollama-Server erhält die Eingaben für die ausgewählten Funktionen.'
+        : 'Check which model each task uses in Settings. Local models work offline after setup. An external Ollama server you approve receives inputs for the functions you assign to it.'}</p>
+      <a class="arch__cta" href={de ? '/architektur' : '/en/architecture'}>{de ? 'So verarbeitet LokLM deine Daten' : 'How LokLM processes your data'} →</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Without JavaScript the navigation is an ordinary list of in-page links.
+  for (const root of document.querySelectorAll('[data-tools]')) {
+    const nav = root.querySelector('nav')!
+    const tabs = Array.from(nav.querySelectorAll('a'))
+    const panels = Array.from(root.querySelectorAll('article'))
+    nav.setAttribute('role', 'tablist')
+
+    function select(index: number) {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index))
+        tab.tabIndex = i === index ? 0 : -1
+        panels[i].hidden = i !== index
+      })
+    }
+
+    tabs.forEach((tab, index) => {
+      const panel = panels[index]
+      tab.setAttribute('role', 'tab')
+      tab.setAttribute('aria-controls', panel.id)
+      panel.setAttribute('role', 'tabpanel')
+      panel.setAttribute('aria-labelledby', tab.id)
+      panel.tabIndex = 0
+
+      tab.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        select(index)
+        history.replaceState(null, '', tab.hash)
+      })
+      tab.addEventListener('keydown', event => {
+        const last = tabs.length - 1
+        const next = new Map([
+          ['ArrowLeft', index === 0 ? last : index - 1],
+          ['ArrowRight', index === last ? 0 : index + 1],
+          ['Home', 0],
+          ['End', last],
+        ]).get(event.key)
+        if (next === undefined) return
+        event.preventDefault()
+        tabs[next].focus()
+        tabs[next].click()
+      })
+    })
+
+    const restore = () => {
+      const index = tabs.findIndex(tab => tab.hash === location.hash)
+      if (index >= 0) {
+        select(index)
+        root.scrollIntoView({ block: 'start' })
+      }
+    }
+    select(0)
+    restore()
+    window.addEventListener('hashchange', restore)
+  }
+</script>
+
 <style>
-  .deepdive { padding: 5rem 0; }
-  @media (min-width: 768px) { .deepdive { padding: 7rem 0; } }
-
-  .deepdive__inner {
-    max-width: 72rem;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+  .wrap { max-width: 72rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 1.5rem); }
+  .workflow, .privacy { border-block: 1px solid var(--color-border); background: var(--color-bg-elev); }
+  .workflow__inner, .privacy__inner, .tool { display: grid; align-items: center; gap: clamp(1.5rem, 4vw, 3rem); }
+  .workflow__inner, .tools { padding-block: clamp(3rem, 6vw, 5rem); }
+  h2, h3 { font-weight: 650; line-height: 1.18; letter-spacing: -.025em; text-wrap: balance; }
+  h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+  h3 { font-size: 1.1rem; }
+  p { color: var(--color-fg-1); line-height: 1.65; margin-top: .5rem; max-width: 62ch; }
+  ol { margin-top: 2rem; counter-reset: step; display: grid; gap: 1.5rem; }
+  li { counter-increment: step; position: relative; padding-left: 2.75rem; }
+  li::before {
+    content: counter(step);
+    position: absolute;
+    top: -.25rem;
+    left: 0;
+    width: 2rem;
+    height: 2rem;
     display: grid;
-    gap: 5rem;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-accent-hover);
+    border: 1px solid var(--color-border-strong);
+    font: 600 .95rem var(--font-mono);
   }
-  @media (min-width: 900px) { .deepdive__inner { gap: 7rem; } }
-
-  .deepdive__row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    align-items: center;
-  }
-  @media (min-width: 900px) {
-    .deepdive__row { grid-template-columns: 1fr 1fr; gap: 4rem; }
-    .deepdive__row--reverse .deepdive__text { order: 2; }
-    .deepdive__row--reverse .deepdive__visual { order: 1; }
-  }
-
-  .deepdive__title {
-    margin-top: 0.5rem;
-    font-size: 1.875rem;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--color-fg-0);
-    letter-spacing: -0.02em;
-  }
-  @media (min-width: 640px) { .deepdive__title { font-size: 2.25rem; } }
-
-  .deepdive__body {
-    margin-top: 1rem;
-    color: var(--color-fg-2);
-    line-height: 1.65;
-    font-size: 1rem;
-  }
-
-  .deepdive__cta {
-    margin-top: 1.5rem;
+  nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.5rem 2rem; }
+  nav a {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    color: var(--color-accent-hover);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: none;
-    transition: color 180ms ease, gap 180ms ease;
+    min-height: 44px;
+    padding-inline: 1rem;
+    color: var(--color-fg-1);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border-strong);
+    font-weight: 550;
   }
-  .deepdive__cta:hover { color: var(--color-fg-0); gap: 0.6rem; }
+  nav a:hover { background: var(--color-bg-2); }
+  nav a[aria-selected="true"] { color: var(--color-bg-0); background: var(--color-accent-hover); }
+  .tool[hidden] { display: none; }
+  .tool h3, .privacy h2 { font-size: clamp(1.25rem, 2vw, 1.6rem); }
+  .tool p, .privacy p { margin-top: 1rem; }
+  .privacy__inner { align-items: start; padding-block: clamp(2.5rem, 4vw, 4rem); }
+  .privacy a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    margin-top: .5rem;
+  }
+  @media (min-width: 960px) {
+    .workflow__inner { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); }
+    .tool { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+    .privacy__inner { grid-template-columns: 1fr 1fr; gap: 4rem; }
+  }
+  @media (max-width: 480px) {
+    nav a { font-size: .9rem; padding-inline: .75rem; }
+  }
 </style>

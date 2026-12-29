@@ -1,13 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro'
 import Hero from '~/components/Hero.astro'
-import SocialProof from '~/components/SocialProof.astro'
-import OpenSourceMarquee from '~/components/OpenSourceMarquee.astro'
-import WhyLokLM from '~/components/WhyLokLM.astro'
-import HowItWorks from '~/components/HowItWorks.astro'
 import FeatureDeepDives from '~/components/FeatureDeepDives.astro'
-import Features from '~/components/Features.astro'
-import Architecture from '~/components/Architecture.astro'
 import UseCases from '~/components/UseCases.astro'
 import StartHere from '~/components/StartHere.astro'
 import Download from '~/components/Download.astro'
@@ -23,18 +17,12 @@ const faqSchema = buildFaqSchema(
 
 <Base
   title="LokLM — Lokale KI für PDFs und eigene Dokumente"
-  description="Entdecke die native Desktop-Vorschau von LokLM. Wähle Dokumente aus, frage die lokale KI und prüfe Textstellen. Prüfe die Verfügbarkeit der stabilen Version."
+  description="Die native App von LokLM ist in Entwicklung. Sieh an einem Beispiel, wie du Dokumente durchsuchst und Quellenangaben prüfst."
   schemas={[faqSchema]}
 >
   <main>
     <Hero />
-    <HowItWorks />
-    <SocialProof />
-    <OpenSourceMarquee />
-    <WhyLokLM />
     <FeatureDeepDives />
-    <Features />
-    <Architecture />
     <UseCases />
     <StartHere />
     <Download />

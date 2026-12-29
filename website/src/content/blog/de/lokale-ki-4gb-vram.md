@@ -9,7 +9,7 @@ tags: ['lokale-ki', 'hardware', 'pdf']
 
 „Meine GPU hat 4 GB“ reicht nicht aus, um die Reaktionszeit eines Dokumentenassistenten vorherzusagen. Modell, freier Speicher, Fragenlänge und gleichzeitig laufende Aufgaben spielen zusammen. Dieser Leitfaden zeigt, was du vor dem Import einer großen Bibliothek prüfen kannst und warum ein größeres Modell nicht automatisch das bessere Ergebnis liefert.
 
-**Versionsbezug:** Die beschriebene Ressourcensteuerung entspricht dem [Entwicklungsstand](https://github.com/TwoD97/LokLM) vom 7. Oktober 2026. Daraus folgt nicht, dass Version 0.7.0 bereits jede aktuelle Änderung an Modellwechseln und Einstellungen enthält. Prüfe deine installierte Version und ihre Versionshinweise.
+_Die Produktangaben beziehen sich auf die Electron-Version im Oktober 2026. In der nativen Version können Bedienung und Modellsteuerung abweichen._
 
 ## Vier verschiedene Größen zählen
 
