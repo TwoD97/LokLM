@@ -13,7 +13,7 @@ concurrency:
 jobs:
   inspect:
     name: Read-only public listener and redirect configuration
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Inspect only public proxy metadata over SSH
