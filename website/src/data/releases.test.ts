@@ -5,12 +5,30 @@ import {
   checksumUrl,
   formatSize,
   getAsset,
+  isInstallerBaseEnabled,
   type ReleaseAsset,
 } from './releases'
 
-// The module reads PUBLIC_INSTALLER_BASE_URL once at import time. Vitest runs
-// without that variable, so every URL below is built on the fallback host.
-const BASE = 'https://downloads.loklm.example'
+const BASE = import.meta.env.PUBLIC_INSTALLER_BASE_URL?.replace(/\/$/, '') || 'https://downloads.loklm.example'
+
+describe('installer hosting', () => {
+  it.each([
+    '',
+    'https://downloads.loklm.example',
+    'https://s3.ltwodl.com/loklm-installers',
+    'https://S3.LTWODL.COM./',
+    'http://mirror.test',
+    'https://mirror.test/?token=demo',
+    'https://user@mirror.test',
+    'https://mirror.test/#fragment',
+  ])('does not advertise %s', (url) => {
+    expect(isInstallerBaseEnabled(url)).toBe(false)
+  })
+
+  it('accepts a configured HTTPS mirror with a path prefix', () => {
+    expect(isInstallerBaseEnabled('https://mirror.test/installers')).toBe(true)
+  })
+})
 
 const stubAsset = (patch: Partial<ReleaseAsset> = {}): ReleaseAsset => ({
   platform: 'windows',

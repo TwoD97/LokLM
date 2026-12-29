@@ -5,7 +5,7 @@ import BackgroundFx from '~/components/BackgroundFx.astro'
 import Nav from '~/components/Nav.astro'
 import Footer from '~/components/Footer.astro'
 import { getLangFromUrl } from '~/i18n/utils'
-import { currentRelease, downloadUrl } from '~/data/releases'
+import { currentRelease, downloadUrl, hasInstallers } from '~/data/releases'
 import {
   buildOrganizationSchema,
   buildSoftwareSchema,
@@ -47,7 +47,7 @@ const ogLocaleAlternate = lang === 'de' ? 'en_US' : 'de_DE'
 const siteName = 'LokLM'
 
 const windowsAsset = currentRelease.assets.find((a) => a.platform === 'windows' && a.available)
-const winDownloadUrl = windowsAsset ? downloadUrl(windowsAsset) : undefined
+const winDownloadUrl = hasInstallers && windowsAsset ? downloadUrl(windowsAsset) : undefined
 
 const organizationSchema = buildOrganizationSchema({ siteUrl, siteName })
 

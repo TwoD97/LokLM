@@ -3,6 +3,7 @@ import { getLangFromUrl } from '~/i18n/utils'
 import { t, type UIKey } from '~/i18n/ui'
 import {
   currentRelease,
+  hasInstallers,
   downloadUrl,
   formatSize,
   getAssets,
@@ -68,6 +69,8 @@ function primaryAsset(card: PlatformCard): ReleaseAsset | undefined {
   return card.assets.find((a) => a.available)
 }
 
+const releaseHref = `https://github.com/TwoD97/LokLM/releases/tag/v${currentRelease.version}`
+const buildGuide = 'https://github.com/TwoD97/LokLM/blob/af4fdd26a68330c650b65434b91eadcdc7ee1477/README.md#quickstart'
 const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/local-ai-4gb-vram'
 ---
 
@@ -75,18 +78,32 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
   <div class="mx-auto max-w-4xl px-6">
     <div class="text-center">
       <span class="section-eyebrow">{t(lang, 'nav.download')}</span>
-      <h2 class="section-title gradient-text">{t(lang, 'download.title')}</h2>
-      <p class="mt-4 text-[color:var(--color-fg-2)] text-base sm:text-lg">
+      <h2 class="section-title gradient-text">{t(lang, hasInstallers ? 'download.title' : 'download.unavailable')}</h2>
+      {hasInstallers && <p class="mt-4 text-[color:var(--color-fg-2)] text-base sm:text-lg">
         {t(lang, 'download.subtitle')}
-      </p>
+        <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={releaseHref}>
+          {t(lang, 'download.notes')} v{currentRelease.version}
+        </a>
+      </p>}
     </div>
+
+    {!hasInstallers && (
+      <div class="release-info glass" data-download-card>
+        <h3>{t(lang, 'stable.label')} v{currentRelease.version} · {currentRelease.releasedAt}</h3>
+        <p>{t(lang, 'download.status')}</p>
+        <a class="btn-primary" href={releaseHref}>{t(lang, 'download.notes')} v{currentRelease.version}</a>
+        <h3>{t(lang, 'download.build')}</h3>
+        <p>{t(lang, 'download.setup')}</p>
+        <a class="btn-ghost" href={buildGuide} hreflang="en">{t(lang, 'download.guide')}</a>
+      </div>
+    )}
 
     <aside class="download-fit" aria-labelledby="download-fit-title">
       <h3 id="download-fit-title"><a href={hardwareHref}>{t(lang, 'download.hardware')}</a></h3>
       <p>{t(lang, 'download.hardware.note')}</p>
     </aside>
 
-    <div
+    {hasInstallers && <div
       class="mt-12 glass rounded-[14px] p-8 sm:p-10 relative overflow-hidden"
       data-download-card
     >
@@ -230,7 +247,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         <span>{t(lang, 'download.notice')}</span>
       </p>
 
-    </div>
+    </div>}
 
     <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
       <div class="glass rounded-[10px] p-4">
@@ -256,6 +273,16 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
 </section>
 
 <style>
+  .release-info {
+    margin-top: 2rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: 0.875rem;
+  }
+  .release-info h3 { font-weight: 600; font-size: 1.125rem; }
+  .release-info h3 + p { margin: 0.625rem 0 1rem; line-height: 1.65; color: var(--color-fg-1); }
+  .release-info a { min-height: 44px; text-align: center; }
+  .release-info a + h3 { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+
   .download-fit { margin-top: 2rem; padding-left: 1.2rem; border-left: 3px solid var(--color-accent); }
   .download-fit h3 { font-weight: 600; }
   .download-fit a { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 0.2em; }

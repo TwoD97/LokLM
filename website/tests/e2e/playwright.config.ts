@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, devices } from '@playwright/test'
 
 // e2e config for the marketing site. astro preview is started automatically
@@ -34,15 +35,23 @@ export default defineConfig({
   // astro preview serves dist/ as-is; we build first so the server reflects
   // current src. on CI the ci script builds explicitly and we skip rebuilding
   // here to keep test runs fast.
-  webServer: {
-    command: process.env.CI
-      ? 'pnpm preview --host 127.0.0.1 --port 4321'
-      : 'pnpm build && pnpm preview --host 127.0.0.1 --port 4321',
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  },
+  webServer: [
+    {
+      command: process.env.CI
+        ? 'pnpm preview --host 127.0.0.1 --port 4321'
+        : 'pnpm build && pnpm preview --host 127.0.0.1 --port 4321',
+      url: 'http://127.0.0.1:4321',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+    {
+      command: 'node tests/e2e/installer-preview.mjs',
+      cwd: fileURLToPath(new URL('../../', import.meta.url)),
+      url: 'http://127.0.0.1:4322',
+      timeout: 120_000,
+    },
+  ],
   outputDir: 'test-results',
 })

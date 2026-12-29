@@ -64,3 +64,21 @@ For each capture, also export a 1× version (half the pixel dimensions) named wi
 ## Placeholder state
 
 Until real captures land, all screenshot slots are stubbed with a transparent 1×1 WebP. Layout work proceeds independently of captures.
+
+## Native homepage captures
+
+Both images are lossless WebP crops from the Windows native integration evidence at
+`469414894f6c733dcf72339c378bfc96dd422c91`, under
+`docs/migration/evidence/native-parity-20261207/`. Coordinates are pixels from the top left.
+
+| Homepage image | Source | x, y, width, height |
+| --- | --- | --- |
+| native-sources.webp | conversation-sources.png | 0, 0, 660, 320 |
+| native-answer.webp | cuda-cited-answer.png | 438, 742, 964, 226 |
+
+These are separate captures of source selection and a model-backed answer from the same
+synthetic dataset. See `native/scripts/native-integration.mjs` and
+`docs/migration/NATIVE_PARITY_FOLLOWUP_20261207.md` at that revision. The test writes
+`replacement-fixture.md`, asks in English, checks the German answer, clicks its citation
+and asserts the quoted passage in the indexed source reader. The homepage disclosure
+reproduces that text. Keep local paths and account data out of future captures.

@@ -64,6 +64,19 @@ const BASE_URL =
   (import.meta.env.PUBLIC_INSTALLER_BASE_URL?.replace(/\/$/, '') ?? '') ||
   'https://downloads.loklm.example'
 
+// The published manifest records release identity, even when its host is offline.
+// Only configure a replacement base after checking every available file and checksum.
+export function isInstallerBaseEnabled(base: string): boolean {
+  if (!URL.canParse(base)) return false
+  const url = new URL(base)
+  const host = url.hostname.replace(/\.$/, '')
+  return url.protocol === 'https:' && !url.username && !url.password &&
+    !url.search && !url.hash && !host.endsWith('.example') && host !== 's3.ltwodl.com'
+}
+
+export const hasInstallers = isInstallerBaseEnabled(BASE_URL) &&
+  currentRelease.assets.some((asset) => asset.available)
+
 export function downloadUrl(asset: ReleaseAsset, version = currentRelease.version): string {
   return `${BASE_URL}/v${version}/${asset.file}`
 }

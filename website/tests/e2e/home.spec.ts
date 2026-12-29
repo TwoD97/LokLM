@@ -69,7 +69,7 @@ test.describe('english landing page', () => {
   test('nav link texts are translated', async ({ page }) => {
     const nav = page.locator('header nav')
     await expect(nav.locator('a[href="#features"]:visible')).toHaveText(/Features/)
-    await expect(nav.locator('a[href="#download"]:visible')).toHaveText(/Download/)
+    await expect(nav.locator('a[href="#download"]:visible')).toHaveText(/Releases/)
   })
 
   test('canonical url is /en without a trailing slash (astro trailingSlash config)', async ({
@@ -80,3 +80,24 @@ test.describe('english landing page', () => {
     )
   })
 })
+
+for (const path of ['/', '/en']) {
+  test(`${path} separates the native example from the stable release`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText('v0.7.4')
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /native/i)
+    await page.locator('.hero__ctas a[href="#how"]').click()
+    await expect(page.locator('#how li')).toHaveCount(3)
+    const citation = page.locator('#how summary')
+    await citation.focus()
+    await citation.press('Enter')
+    await expect(page.locator('#how blockquote')).toContainText('Violet source after replacement.')
+    await expect(page.locator('#how blockquote')).toBeVisible()
+    for (const name of ['sources', 'answer']) {
+      const shot = page.locator(`img[src="/screenshots/native-${name}.webp"]`)
+      await shot.scrollIntoViewIfNeeded()
+      await shot.evaluate((img: HTMLImageElement) => img.decode())
+      await expect(shot).toHaveAttribute('alt', /.+/)
+    }
+  })
+}

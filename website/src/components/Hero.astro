@@ -1,7 +1,7 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils'
 import { t } from '~/i18n/ui'
-import ProductWindow from './ProductWindow.astro'
+import { currentRelease, hasInstallers } from '~/data/releases'
 
 const lang = getLangFromUrl(Astro.url)
 const heroTitle = t(lang, 'hero.title')
@@ -11,19 +11,20 @@ const heroTitle = t(lang, 'hero.title')
   <div class="hero__inner">
     <div class="hero__text animate-[fade-in-up_500ms_ease-out_both]">
       <span class="section-eyebrow">{t(lang, 'hero.eyebrow')}</span>
-      <h1 class="hero__title gradient-text whitespace-pre-line">{heroTitle}</h1>
+      <h1 class="hero__title gradient-text">{heroTitle}</h1>
       <p class="hero__sub">{t(lang, 'hero.subtitle')}</p>
 
       <div class="hero__ctas">
         <a href="#download" class="btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {hasInstallers && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12" /><path d="m6 9 6 6 6-6" /><path d="M5 21h14" />
-          </svg>
-          {t(lang, 'hero.cta.download')}
+          </svg>}
+          {t(lang, hasInstallers ? 'hero.cta.download' : 'hero.cta.release')} v{currentRelease.version}
         </a>
         <a href="#how" class="btn-ghost">{t(lang, 'hero.cta.learn')}</a>
       </div>
 
+      <p class="hero__availability">{t(lang, hasInstallers ? 'hero.availability' : 'hero.unavailable')}</p>
       <div class="hero__pills">
         <span class="pill">{t(lang, 'hero.badge.offline')}</span>
         <span class="pill">{t(lang, 'hero.badge.encrypted')}</span>
@@ -31,14 +32,13 @@ const heroTitle = t(lang, 'hero.title')
       </div>
     </div>
 
-    <div class="hero__visual animate-[fade-in-up_700ms_ease-out_200ms_both]">
-      <ProductWindow glow={true} tilt={true} class="hero__window">
-        <picture>
-          <source srcset="/screenshots/hero-chat.webp" media="(min-width: 769px)" />
-          <img src="/screenshots/hero-chat@1x.webp" alt={t(lang, 'how.step3.alt')} width="1400" height="900" decoding="async" fetchpriority="high" />
-        </picture>
-      </ProductWindow>
-    </div>
+    <figure class="hero__visual">
+      <a href="/screenshots/native-sources.webp">
+        <span class="sr-only">{t(lang, 'hero.enlarge')} </span>
+        <img src="/screenshots/native-sources.webp" alt={t(lang, 'hero.alt')} width="660" height="320" fetchpriority="high" />
+      </a>
+      <figcaption>{t(lang, 'hero.caption')}</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -46,10 +46,10 @@ const heroTitle = t(lang, 'hero.title')
   .hero {
     position: relative;
     overflow: hidden;
-    padding: 5rem 0 6rem;
+    padding: 3rem 0;
   }
   @media (min-width: 768px) {
-    .hero { padding: 6rem 0 8rem; }
+    .hero { padding: 5rem 0; }
   }
 
   .hero__inner {
@@ -70,13 +70,14 @@ const heroTitle = t(lang, 'hero.title')
 
   .hero__title {
     margin-top: 0.5rem;
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 8vw, 2.5rem);
+    text-wrap: balance;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.05;
   }
   @media (min-width: 640px) {
-    .hero__title { font-size: 3.5rem; }
+    .hero__title { font-size: 3rem; }
   }
 
   .hero__sub {
@@ -104,17 +105,23 @@ const heroTitle = t(lang, 'hero.title')
     gap: 0.5rem;
   }
 
+  .hero__availability, figcaption {
+    margin-top: 1rem;
+    color: var(--color-fg-2);
+    font-size: 0.9375rem;
+  }
   .hero__visual {
-    position: relative;
+    max-width: 660px;
+    min-width: 0;
+  }
+  .hero__visual a {
+    display: block;
+    cursor: zoom-in;
+  }
+  .hero__visual img {
     width: 100%;
+    border-radius: 0.875rem;
+    box-shadow: 0 12px 64px rgba(59, 130, 246, 0.15);
   }
-  @media (min-width: 900px) {
-    .hero__visual {
-      margin-right: -10rem;
-    }
-  }
-
-  .hero__window {
-    width: 100%;
-  }
+  figcaption { text-align: center; }
 </style>
