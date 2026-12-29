@@ -1,150 +1,211 @@
 # LokLM
 
-**Ask questions about your own documents and check the answers against the originals.**
-Click a citation to open the relevant PDF page or line of code. LokLM is a desktop
-app that lets you organize files into workspaces, translate documents, draft text,
-create quizzes and transcribe audio. Once downloaded, the bundled models run
-offline on your computer. They require a supported GPU.
+**Ask questions about your files, then open the page or line behind an answer.**
+LokLM is a desktop app for students reading course notes, teams checking project
+plans and developers exploring code. With the bundled models, you can work
+offline after setup on Windows, Linux or macOS with a supported GPU.
 
-[Download LokLM for Windows, Linux and macOS](https://loklm.com/#download) ·
-[Requirements](#requirements) · [Build from source](#quickstart)
+**Can I install it today?** As of 29 December 2026, there is no working
+installer for [Electron v0.7.4](docs/releases/v0.7.4.md). The installer host
+`s3.ltwodl.com` does not resolve and the [GitHub release](https://github.com/TwoD97/LokLM/releases/tag/v0.7.4)
+has no attached installers. You can [build and test from source](#quickstart).
+A [model verification failure](#model-setup) currently blocks a fresh development
+launch. The [Rust/Tauri preview](#native-preview) is unreleased.
+
+[Hardware](#requirements) · [Privacy](#sources-and-privacy) ·
+[Contributing](#contributing)
 
 <a id="was-du-mit-loklm-machen-kannst"></a>
 
 ## What you can do with LokLM
 
-- **Create workspaces** – Keep PDFs, DOCX files, Markdown, plain text, HTML
-  and source code in a separate local workspace for each project.
-- **Ask about your documents** – Ask “When does the trial run start?” and
-  open the linked section of the project plan.
-- **Translate and write** – Translate documents with your selected language
-  model or get help with phrasing from the writing assistant.
-- **Study** – Summarize your materials and test your knowledge with a quiz.
-- **Transcribe audio** – Convert recordings to text locally with Whisper,
-  then ask questions about the transcript in your workspace.
+Imagine you have a project plan and several rounds of meeting notes. Which date
+did the team actually agree on?
 
-<!-- TODO: Take screenshots using entirely fictional data in the “Mondgarten” demo workspace.
-1. Document list showing “Projektplan.pdf” and “Pflanzzeiten.md”.
-2. Chat asking “Wann beginnt der Probebetrieb?” (“When does the trial run start?”) with a clickable citation.
-3. Page 2 of “Projektplan.pdf” open with the start date highlighted.
-Never show real documents, names, email addresses, local paths or recovery words. -->
+1. **Add your files.** Create a workspace for the project, import the plan as a
+   PDF and add the notes. Wait for indexing to finish.
+2. **Ask a specific question.** Try “When does the trial run start according to
+   the plan? Do the meeting notes give a different date?”
+3. **Check the answer.** Click a citation to open the cited PDF page. For
+   source code, follow the reference to the relevant line or range of lines.
+   Compare the wording in both documents before relying on the date.
 
-<a id="quellen-und-datenschutz"></a>
+A citation helps you check a claim. The model can cite the wrong passage, miss
+a contradiction or give an incorrect answer. If the original PDF has changed,
+LokLM shows the text it indexed. Check the latest file for updates.
 
-## Sources and privacy
-
-**Check important claims against the original.** A citation alone does not
-guarantee that the linked passage supports the claim. The model can make
-mistakes or overlook contradictions.
-
-Once you download the bundled models, they process your data offline without
-external AI APIs or telemetry. You can also select Ollama for chat, embeddings
-and reranking. To use a server on another computer, you must explicitly approve
-its address. LokLM sends content for the features you assign to that server
-to the approved address. Translation also uses the selected language model.
-
-LokLM encrypts the vault, workspace databases and generated text. By default,
-it encrypts vector indexes at rest and uses a local plaintext working directory
-during processing. For nonconfidential collections, you can choose to keep
-the vector index unencrypted permanently. Imported originals stay in their
-existing locations. LokLM leaves them unchanged and does not encrypt them.
-
-See [docs/adr/](docs/adr/) for architecture decisions and
-[docs/specs/](docs/specs/) for feature specifications.
-
-<a id="editionen"></a>
-
-## Editions
-
-| Edition  | Model      | Size    | Target hardware          |
-| -------- | ---------- | ------- | ------------------------ |
-| Lite     | Qwen3.5 4B | ~3.6 GB | iGPU, at least 12 GB RAM |
-| Standard | Qwen3.5 4B | ~4 GB   | Midrange hardware        |
-| Pro      | Qwen3.5 9B | ~7 GB   | Dedicated GPU            |
-
-These are download sizes. VRAM requirements vary. Optional features include
-document translation using the selected chat model, local audio transcription
-(Whisper), and study and productivity tools. With the bundled models, your
-content stays on your device.
+Workspaces accept PDF, DOCX, Markdown, plain text, HTML and source code.
+You can also translate documents, draft and revise text, turn notes into
+summaries or quizzes, and transcribe audio locally with Whisper. Save a
+transcript to a workspace to ask questions about the recording.
 
 <a id="voraussetzungen"></a>
 
 ## Requirements
 
-- The bundled AI models require a supported integrated or dedicated GPU with
-  a compatible driver. CPU-only inference is disabled. The language model can
-  split its workload between the GPU and CPU. On GPUs with 4 GB of VRAM, LokLM
-  switches between the chat and embedding models as needed and keeps automatic
-  reranking disabled. The model, context length and available memory determine
-  whether the configuration fits and how fast it runs.
-- **Node.js** ≥ 24
-- **pnpm** 10 (pinned via `packageManager` in `package.json`)
-- You can develop on Windows, Linux or macOS.
+For the **Electron release**, check these before downloading models.
 
-On macOS, the native transcription library requires Xcode Command Line Tools,
-CMake and Git. On Ubuntu, install the build tools before running `pnpm install`.
+- **System** · Windows 10 or 11 (x64), Linux (x64), or macOS (Intel or Apple silicon).
+  Linux needs the Vulkan loader (`libvulkan1`) and a compatible driver. The
+  Debian package declares this dependency. The `.run` installer expects it
+  to be present already.
+- **Memory** · Plan for at least 12 GB of RAM, or 16 GB for Pro. Allow about
+  10 GB of free space for the app and models, plus room for build tools and your data.
+- **GPU** · Bundled inference requires a supported integrated or dedicated GPU
+  with a compatible driver. The language model can split work between GPU and
+  CPU. CPU-only inference is disabled. With 4 GB of VRAM, LokLM swaps chat and
+  embedding models as needed and disables automatic reranking. Responses can
+  take minutes. Fit and speed depend on free memory, model and context length.
 
-```bash
-sudo apt-get install build-essential cmake git python3 libvulkan-dev binutils
-```
+<a id="editionen"></a>
 
-On Intel Macs, the vector database also requires Rust **1.94.0** and Protobuf
-(`protoc`). Run these commands before `pnpm install`.
+## Editions
 
-```bash
-rustup toolchain install 1.94.0 --profile minimal
-brew install protobuf
-```
+| Edition  | Chat model | Model download | Intended hardware        |
+| -------- | ---------- | -------------- | ------------------------ |
+| Lite     | Qwen3.5 4B | ~3.8 GB        | Integrated GPU or better |
+| Standard | Qwen3.5 4B | ~4 GB          | Midrange GPU             |
+| Pro      | Qwen3.5 9B | ~7 GB          | Dedicated GPU            |
 
-LanceDB 0.30.0 has no prebuilt binary for Intel Macs, so the build compiles
-its native library from the commit matching the JavaScript version. This can
-take a while the first time. Subsequent builds reuse verified artifacts from
-`out/native-lancedb`. Prebuilt app downloads do not require these build tools.
-
-The first build downloads pinned source versions and compiles the library
-and the required shader tools. Subsequent runs verify and reuse the existing
-build. Prebuilt Linux downloads require the Vulkan loader (`libvulkan1`) and
-a compatible GPU driver. The Debian package declares the loader as a dependency.
-Install the loader before using the `.run` installer.
+Sizes are rounded decimal totals from the [model manifest](installer-wizard/model-manifest.json),
+including speech models. VRAM needs vary.
 
 ## Quickstart
 
+Build the Electron app from [main](https://github.com/TwoD97/LokLM/tree/main).
+You need Git, **Node.js 24 or newer** and **pnpm 10.33.4** (pinned in
+[package.json](package.json)). Use `pnpm.cmd` in Windows PowerShell if needed.
+
+- **Windows** · Use a short checkout path. Have Python and Visual Studio Build
+  Tools with the C++ workload available for native dependencies.
+- **Ubuntu** · Install the native build dependencies first.
+
+  ```bash
+  sudo apt-get install build-essential cmake git python3 libvulkan-dev binutils
+  ```
+
+- **macOS** · Install Xcode Command Line Tools, CMake and Git. On Intel Macs,
+  install Rust 1.94.0 and Protobuf too. LanceDB 0.30.0 needs a source build
+  on Intel Macs and reuses verified output in `out/native-lancedb`.
+
+  ```bash
+  rustup toolchain install 1.94.0 --profile minimal
+  brew install protobuf
+  ```
+
+Clone the repository and install dependencies. The shorter pnpm paths help
+Windows builds stay within the MSBuild path limit.
+
 ```bash
-pnpm install     # Install dependencies and rebuild native modules for Electron
-pnpm dev         # Check/download Standard models and start Electron with HMR
-pnpm test:unit   # Run all unit tests, including renderer and build scripts
-pnpm test        # Run all Vitest projects, including database and vault tests
-pnpm build       # Production build → out/{main,preload,renderer}
+git clone https://github.com/TwoD97/LokLM.git
+cd LokLM
+pnpm install --frozen-lockfile --config.virtual-store-dir-max-length=32
+pnpm build
 ```
 
-In Windows PowerShell, use `pnpm.cmd` if needed. By default, `pnpm dev` uses
-Standard, or Lite on systems with less than 16 GiB of RAM. Select an edition
-explicitly with `pnpm dev --lite`, `--standard` or `--pro`. Run `pnpm models:standard`
-to download models without launching the app. The downloader verifies checksums
-before copying models from a local installation and resumes interrupted downloads.
-Translation uses the selected chat model and requires no additional sidecar
-(see [ADR-0009](docs/adr/0009-shared-llm-translation.md)).
+Check the install log for native rebuild errors even if the command succeeds.
+The first Linux or macOS build downloads pinned sources for transcription and
+compiles the required tools. Later builds can reuse verified output.
+
+The build produces `out/main`, `out/preload` and `out/renderer`. You can
+[run the tests](#contributing) without model files.
+
+### Model setup
+
+The development launcher [checks the model bundle](scripts/dev.mjs) before
+opening Electron. Two download problems affect new setups.
+
+- **All editions** need `diarize-embedding.onnx`. The current upstream file
+  differs in size and SHA-256 from the [pinned version](installer-wizard/model-manifest.json).
+  Verification stops the download. Keep the checksum check enabled.
+- **Standard and Pro** also need an embedding model from `s3.ltwodl.com`.
+
+If you already have the matching Lite files from a previous installation,
+use these commands to verify the bundle and launch the app.
+
+```bash
+pnpm models:lite
+pnpm dev --lite
+```
+
+The [downloader](scripts/lib/model-provisioning.mjs) checks the repository’s
+`models/` directory, looks for matching installed files and resumes interrupted
+downloads. Keep `--lite` on future launches. Without it, the default is Standard
+on machines with at least 16 GiB of RAM and Lite below that threshold.
+
+<a id="quellen-und-datenschutz"></a>
+
+## Sources and privacy
+
+**Bundled models** process your content locally without external AI APIs or
+telemetry. Setup needs internet access to fetch dependencies and model files.
+
+**Ollama is optional.** Choose it separately for chat, embeddings or reranking.
+Using a server on another computer requires explicit approval of its address.
+The server receives the inputs for each feature you assign to it.
+
+| Feature                                                         | What the selected Ollama server receives                               |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Chat and [translation](docs/adr/0009-shared-llm-translation.md) | Prompts and context, including retrieved excerpts or text to translate |
+| Embeddings                                                      | Document passages during indexing and search queries during retrieval  |
+| Reranking                                                       | The query and candidate passages to score                              |
+
+**Storage** · LokLM encrypts the vault, workspace databases and generated text.
+Vector indexes are encrypted at rest by default. Processing uses a local
+plaintext working directory. For nonconfidential collections you can opt into a
+permanently unencrypted index. Original files stay in place, unchanged and
+outside LokLM’s encryption.
+
+## Native preview
+
+The Rust/Tauri desktop app is **in development**. These two screenshots come
+from a Windows test with fictional documents. They show the preview UI.
+Work on feature parity with Electron continues. No public preview installer
+has been verified.
+
+**Choose the source.** The test selects just one file for the conversation.
+
+![Native preview with only replacement-fixture.md selected in Chat](docs/images/native-sources.webp)
+
+**Follow the citation.** The test asks “What color is stated in the replacement
+fixture?” The German answer says violet. Clicking its citation opened the
+indexed sentence “Violet source after replacement.”
+
+![Native preview showing the German answer Violett and its clickable source citation](docs/images/native-answer.webp)
+
+[Windows test report](https://github.com/TwoD97/LokLM/blob/469414894f6c733dcf72339c378bfc96dd422c91/docs/migration/NATIVE_PARITY_FOLLOWUP_20261207.md) ·
+[Fixture and citation check](https://github.com/TwoD97/LokLM/blob/469414894f6c733dcf72339c378bfc96dd422c91/native/scripts/native-integration.mjs)
+
+## Contributing
+
+Start with the [source setup](#quickstart). You can build and run the unit
+suite without downloading models or launching the desktop app.
+
+```bash
+pnpm typecheck
+pnpm test:unit
+```
+
+See the [architecture decisions](docs/adr/), [feature specifications](docs/specs/)
+and [release procedure](docs/releases/README.md). Check [open issues](https://github.com/TwoD97/LokLM/issues)
+and [pull requests](https://github.com/TwoD97/LokLM/pulls) before picking up work.
 
 <a id="scripts-auswahl"></a>
 
 ## Selected scripts
 
-| Script                                               | Purpose                                                           |
-| ---------------------------------------------------- | ----------------------------------------------------------------- |
-| `pnpm dev`                                           | Start Electron and the Vite dev server with HMR                   |
-| `pnpm build`                                         | Build all three production bundles                                |
-| `pnpm start`                                         | Preview the production build locally                              |
-| `pnpm test` / `test:watch`                           | Run all Vitest projects with automatic native runtime selection   |
-| `pnpm test:unit`                                     | Run unit tests including renderer, installer frontend and scripts |
-| `pnpm test:integration` / `test:tx`                  | Run integration or transaction tests, respectively                |
-| `pnpm test:e2e`                                      | Run Playwright end-to-end tests against the built app             |
-| `pnpm evals:run` / `evals:sweep`                     | Evaluate retrieval and answer quality (see `tests/evals/`)        |
-| `pnpm package:win` / `package:linux` / `package:mac` | Build platform-specific installers                                |
-| `pnpm typecheck`                                     | Run `tsc -b` across project references                            |
-| `pnpm lint` / `pnpm format`                          | Run ESLint with flat config or Prettier                           |
-| `pnpm doc`                                           | Generate TypeDoc documentation in `docs/api/`                     |
+| Script                                   | Purpose                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev --lite`                        | Verify Lite models, then start Electron and Vite with hot reload  |
+| `pnpm build`                             | Build all three production bundles                                |
+| `pnpm test`                              | Run all Vitest projects with automatic native runtime selection   |
+| `pnpm test:unit`                         | Run unit tests including renderer, installer frontend and scripts |
+| `pnpm test:integration` / `pnpm test:tx` | Run integration or transaction tests, respectively                |
+| `pnpm test:e2e`                          | Run Playwright end-to-end tests against the built app             |
+| `pnpm typecheck`                         | Run `tsc -b` across project references                            |
 
-See `package.json` for the full list.
+See [package.json](package.json) for formatting, linting, documentation,
+evaluation and platform packaging scripts.
 
 <a id="projektstruktur"></a>
 
