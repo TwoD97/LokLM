@@ -170,7 +170,14 @@ test('packaged app preserves encrypted organizer and generated sources across re
           (globalThis as unknown as { api: Api }).api.models.activity(),
         )
         console.log('Model activity during installed startup', activity.phase, activity.target)
-        if (activity.error) console.log(safeLog(activity.error).slice(0, 512))
+        if (activity.phase === 'error') {
+          // A hosted runner has no supported GPU. Never hide a model or file error.
+          const message = safeLog(activity.error ?? '').slice(0, 512)
+          console.log(message)
+          expect(message).toMatch(
+            /^(?:Error: )?A working GPU is required\.(?: Check your graphics driver\.)?$/,
+          )
+        }
         // Setup may also complete and dismiss this dialog while we read the status.
         if (await dialog.isVisible()) await page!.keyboard.press('Escape')
       })
