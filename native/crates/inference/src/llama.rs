@@ -31,8 +31,8 @@ mod stream;
 pub use bounded::ThoughtCounts;
 #[path = "llama_gpu.rs"]
 mod gpu;
-pub use gpu::{GpuLoadReport, GpuLoadRequest};
 pub(crate) use gpu::enumerate_registered_gpu_devices;
+pub use gpu::{GpuLoadReport, GpuLoadRequest};
 
 fn chat_tokens(
     model: &LlamaModel,
