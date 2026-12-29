@@ -1,7 +1,7 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils'
 import { t } from '~/i18n/ui'
-import { currentRelease } from '~/data/releases'
+import { currentRelease, hasInstallers } from '~/data/releases'
 
 const lang = getLangFromUrl(Astro.url)
 const heroTitle = t(lang, 'hero.title')
@@ -16,15 +16,15 @@ const heroTitle = t(lang, 'hero.title')
 
       <div class="hero__ctas">
         <a href="#download" class="btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {hasInstallers && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12" /><path d="m6 9 6 6 6-6" /><path d="M5 21h14" />
-          </svg>
-          {t(lang, 'hero.cta.download')} v{currentRelease.version}
+          </svg>}
+          {t(lang, hasInstallers ? 'hero.cta.download' : 'hero.cta.release')} v{currentRelease.version}
         </a>
         <a href="#how" class="btn-ghost">{t(lang, 'hero.cta.learn')}</a>
       </div>
 
-      <p class="hero__availability">{t(lang, 'hero.availability')}</p>
+      <p class="hero__availability">{t(lang, hasInstallers ? 'hero.availability' : 'hero.unavailable')}</p>
       <div class="hero__pills">
         <span class="pill">{t(lang, 'hero.badge.offline')}</span>
         <span class="pill">{t(lang, 'hero.badge.encrypted')}</span>

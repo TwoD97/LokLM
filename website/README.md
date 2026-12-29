@@ -97,9 +97,20 @@ The site links to installers hosted elsewhere.
 
 ## Platform availability
 
-Each asset has an `available: boolean` field. When set to `false`, the card
-shows “Bald verfügbar” (“Coming soon”) in place of a link. Windows, macOS
-and Linux are currently all set to `true`.
+The site shows release information without installer links or a structured
+download URL when the base is absent, a placeholder, or the offline host
+`s3.ltwodl.com`. Asset hashes and sizes stay in the manifest.
+
+Before configuring a replacement HTTPS base, verify all available files under
+`/v0.7.4/` against the manifest sizes and SHA-256 values, including the
+corresponding checksum files. Check the setup payloads and model endpoints
+in the [release procedure](../docs/releases/README.md). If restoring the same
+host, remove the hostname exclusion in `src/data/releases.ts` after verification
+and update the outage tests. Rebuild the static pages. Each asset still needs
+`available: true` to produce a download link.
+
+Playwright runs a second local build on port 4322 with a reserved test host
+to check the restored installer buttons and checksums without fetching binaries.
 
 OS detection in the download component only adds an “Erkannt für dein System”
 (“Detected for your system”) badge to the matching card. Everything still renders without JavaScript.

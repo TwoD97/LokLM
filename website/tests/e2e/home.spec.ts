@@ -69,7 +69,7 @@ test.describe('english landing page', () => {
   test('nav link texts are translated', async ({ page }) => {
     const nav = page.locator('header nav')
     await expect(nav.locator('a[href="#features"]:visible')).toHaveText(/Features/)
-    await expect(nav.locator('a[href="#download"]:visible')).toHaveText(/Download/)
+    await expect(nav.locator('a[href="#download"]:visible')).toHaveText(/Releases/)
   })
 
   test('canonical url is /en without a trailing slash (astro trailingSlash config)', async ({
@@ -82,7 +82,7 @@ test.describe('english landing page', () => {
 })
 
 for (const path of ['/', '/en']) {
-  test(`${path} separates the native example from the stable download`, async ({ page }) => {
+  test(`${path} separates the native example from the stable release`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText('v0.7.4')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /native/i)

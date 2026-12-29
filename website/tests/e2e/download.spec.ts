@@ -1,12 +1,35 @@
 import { test, expect } from '@playwright/test'
 
-test.describe('download area', () => {
+for (const path of ['/', '/en']) {
+  test(`${path} explains the outage without advertising a binary`, async ({ page }) => {
+    await page.goto(path)
+    const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
+    await expect(page.locator('.hero__availability')).toContainText(unavailable)
+    await expect(page.locator('.hero__ctas a[href="#download"]')).not.toContainText(/download/i)
+    await page.locator('.hero__ctas a[href="#download"]').click()
+    await expect(page.locator('#download h2')).toContainText(unavailable)
+    await expect(page.locator('#download')).toContainText(/Prüfsumme|checksum/)
+    await expect(page.locator('a[data-platform-link], a[href*="s3.ltwodl.com"]')).toHaveCount(0)
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents()
+    expect(schema.join('')).not.toContain('downloadUrl')
+    const links = page.locator('[data-download-card] a')
+    await expect(links).toHaveCount(2)
+    await expect(links.first()).toHaveAttribute('href', 'https://github.com/TwoD97/LokLM/releases/tag/v0.7.4')
+    await expect(links.last()).toHaveAttribute('href', /^https:\/\/github\.com\/TwoD97\/LokLM\/blob\/[0-9a-f]{40}\/README\.md#quickstart$/)
+  })
+}
+
+test.describe('configured installer mirror', () => {
+  test.use({ baseURL: 'http://127.0.0.1:4322' })
   test.beforeEach(async ({ page }) => {
     await page.goto('/#download')
   })
 
   test('the #download section renders', async ({ page }) => {
     await expect(page.locator('#download')).toBeVisible()
+    await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText(/download/i)
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents()
+    expect(schema.join('')).toContain('https://mirror.test/installers/v0.7.4/LokLM-x64.exe')
   })
 
   test('windows card offers a versioned .exe download', async ({ page }) => {
@@ -52,6 +75,8 @@ test.describe('download area', () => {
     const assets = page.locator('#download [data-asset-file]')
     await expect(assets).toHaveCount(4)
     for (const asset of await assets.all()) {
+      const file = await asset.getAttribute('data-asset-file')
+      await expect(asset.locator('a')).toHaveAttribute('href', `https://mirror.test/installers/v0.7.4/${file}`)
       await asset.locator('summary').click()
       const code = asset.locator('[data-checksum]')
       await expect(code).toBeVisible()

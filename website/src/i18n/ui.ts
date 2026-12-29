@@ -13,7 +13,7 @@ export const ui = {
     'nav.menu': 'Menü',
     'nav.label': 'Hauptnavigation',
     'nav.language': 'Sprache',
-    'nav.download': 'Download',
+    'nav.download': 'Versionen',
     'nav.blog': 'Blog',
     'nav.github': 'GitHub',
 
@@ -22,6 +22,8 @@ export const ui = {
     'hero.subtitle':
       'Wähle im Chat aus, welche Dokumente LokLM durchsuchen soll. Ein lokales KI-Modell beantwortet deine Frage. Über den Quellenverweis öffnest du die passende Textstelle.',
     'hero.cta.download': 'Download (stabil)',
+    'hero.cta.release': 'Infos zu',
+    'hero.unavailable': 'Die native App ist noch in Entwicklung. Die Installer der stabilen Version sind derzeit nicht verfügbar.',
     'hero.cta.learn': 'Beispiel ansehen',
     'hero.availability': 'Die native App ist noch nicht öffentlich zum Download verfügbar.',
     'hero.enlarge': 'Bild vergrößern',
@@ -92,6 +94,11 @@ export const ui = {
     'download.hardware.note':
       'Die lokalen KI-Modelle benötigen eine unterstützte GPU. 4 GB Grafikspeicher erlauben nicht jedes Modell und jede Kontextlänge. Prüfe zuerst die Anforderungen und plane Zeit für den Modell-Download ein.',
     'download.notes': 'Versionshinweise zu',
+    'download.unavailable': 'Installer derzeit nicht verfügbar',
+    'download.status': 'Für Windows, macOS und Linux sind derzeit keine Installer abrufbar. Auf GitHub findest du die Versionshinweise und den Quellcode.',
+    'download.build': 'Aus dem Quellcode bauen',
+    'download.setup': 'Unter Windows lassen sich die App bauen und die Tests ausführen. Die Ersteinrichtung aller Editionen stoppt jedoch, weil die Prüfsumme einer benötigten Modelldatei abweicht. Lass die Prüfung aktiviert.',
+    'download.guide': 'Build-Anleitung (Englisch)',
     'download.subtitle':
       'Stabile Desktop-Version. Verifiziere die SHA-256-Prüfsumme vor der Installation.',
     'download.version': 'Version',
@@ -251,7 +258,7 @@ export const ui = {
 
     'footer.col.product': 'Produkt',
     'footer.col.product.features': 'Funktionen',
-    'footer.col.product.download': 'Download',
+    'footer.col.product.download': 'Versionen',
     'footer.col.product.changelog': 'Changelog',
     'footer.col.product.roadmap': 'Roadmap',
     'footer.col.devs': 'Entwickler',
@@ -372,7 +379,7 @@ export const ui = {
     'nav.menu': 'Menu',
     'nav.label': 'Main navigation',
     'nav.language': 'Language',
-    'nav.download': 'Download',
+    'nav.download': 'Releases',
     'nav.blog': 'Blog',
     'nav.github': 'GitHub',
 
@@ -381,6 +388,8 @@ export const ui = {
     'hero.subtitle':
       'Choose which documents LokLM should search in a chat. A local AI model answers your question. Open a citation to read the passage behind the answer.',
     'hero.cta.download': 'Download stable',
+    'hero.cta.release': 'Release info',
+    'hero.unavailable': 'The native app is in development. Installers for the stable release are currently unavailable.',
     'hero.cta.learn': 'See an example',
     'hero.availability': 'The native app is not yet available for public download.',
     'hero.enlarge': 'Enlarge screenshot',
@@ -447,6 +456,11 @@ export const ui = {
 
     'download.title': 'Download',
     'download.notes': 'Release notes for',
+    'download.unavailable': 'Installers currently unavailable',
+    'download.status': 'Windows, macOS and Linux installers are currently unavailable. GitHub has the release notes and source code.',
+    'download.build': 'Build from source',
+    'download.setup': 'You can build and test the app on Windows. Fresh setup stops for all editions because a required model file fails checksum verification. Keep verification enabled.',
+    'download.guide': 'Windows build instructions',
     'download.subtitle': 'Stable desktop release. Verify the SHA-256 checksum before installing.',
     'download.version': 'Version',
     'download.released': 'Released',
@@ -605,7 +619,7 @@ export const ui = {
 
     'footer.col.product': 'Product',
     'footer.col.product.features': 'Features',
-    'footer.col.product.download': 'Download',
+    'footer.col.product.download': 'Releases',
     'footer.col.product.changelog': 'Changelog',
     'footer.col.product.roadmap': 'Roadmap',
     'footer.col.devs': 'Developers',

@@ -59,9 +59,7 @@ test.describe('Pixel 7 layout', () => {
   })
 
   test('all active download links are tall enough to tap (WCAG 2.5.5)', async ({ page }) => {
-    // Disabled controls are exempt under WCAG 2.5.5 — the macOS "coming soon"
-    // button carries `disabled`, so only real download anchors are measured.
-    await page.locator('#download').scrollIntoViewIfNeeded()
+    await page.goto('http://127.0.0.1:4322/#download')
     const links = page.locator('#download a[data-platform-link]')
     const total = await links.count()
     expect(total).toBeGreaterThan(0)
@@ -72,8 +70,17 @@ test.describe('Pixel 7 layout', () => {
     }
   })
 
+  test('release information links stay tappable without installers', async ({ page }) => {
+    const links = page.locator('[data-download-card] a')
+    await expect(links).toHaveCount(2)
+    for (const link of await links.all()) {
+      await expect(link).toBeVisible()
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)
+    }
+  })
+
   test('the three platform cards fall into one column', async ({ page }) => {
-    await page.locator('#download').scrollIntoViewIfNeeded()
+    await page.goto('http://127.0.0.1:4322/#download')
     const cards = page.locator('[data-platform]')
     await expect(cards).toHaveCount(3)
 
