@@ -24,7 +24,7 @@ const siteUrl = Astro.site!.toString().replace(/\/$/, '')
 const base = lang === 'de' ? '/blog' : '/en/blog'
 const pageUrl = `${siteUrl}${base}/${slug}`
 const homeUrl = lang === 'de' ? siteUrl : `${siteUrl}/en`
-const ogImage = `${siteUrl}/brand/og.png`
+const ogImage = `${siteUrl}/brand/${lang === 'de' ? 'og' : 'og-en'}.png`
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const fmtDate = (d: Date) =>
@@ -87,7 +87,7 @@ const schemas = [
 
   <main class="post">
     <article class="post__inner">
-      <nav class="post__crumb mono" aria-label="Breadcrumb">
+      <nav class="post__crumb mono" aria-label={lang === 'de' ? 'Seitenpfad' : 'Breadcrumb'}>
         <a href={base}>&larr; {t(lang, 'blog.backToBlog')}</a>
       </nav>
 
@@ -158,12 +158,12 @@ const schemas = [
   .post__editorial { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--color-border); color: var(--color-fg-2); font-size: 0.85rem; line-height: 1.65; }
   .post__meta a { text-decoration: underline; text-underline-offset: 0.2em; }
   .post {
-    padding: 4rem 0 7rem;
+    padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 8vw, 7rem);
   }
   .post__inner {
     max-width: 44rem;
     margin: 0 auto;
-    padding: 0 1.5rem;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
   .post__crumb {
     font-size: 0.78rem;
@@ -174,7 +174,7 @@ const schemas = [
   }
   .post__title {
     margin-top: 1.25rem;
-    font-size: 2.4rem;
+    font-size: clamp(1.9rem, 5vw, 2.4rem);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -198,7 +198,7 @@ const schemas = [
     font-size: 0.75rem;
     color: var(--color-fg-2);
     text-decoration: none;
-    padding: 0.2rem 0.55rem;
+    padding: .7rem .75rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
     transition:
@@ -290,6 +290,8 @@ const schemas = [
     margin: 1.5rem 0;
   }
   .post__body :global(table) {
+    min-width: 32rem;
+    overflow-wrap: normal;
     width: 100%;
     margin: 0;
     border-collapse: collapse;

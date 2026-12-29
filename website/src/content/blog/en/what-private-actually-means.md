@@ -95,7 +95,7 @@ The current development code stores workspace records in encrypted SQLite and us
 
 Optional Ollama providers can handle chat, embeddings or reranking. Selecting a server on another machine sends the corresponding inputs there; current development code requires explicit approval of that destination. The bundled path has no application telemetry, but model downloads and update checks are network activity. Inspect your actual settings and workflows instead of inferring all behaviour from the word “local.”
 
-These product details were checked against the development source on **7 October 2026**. Your installed release, including 0.7.0, may differ; this is not a claim that unreleased changes have already shipped. The [PDF source-checking guide](/en/blog/pdf-ai-source-checking) addresses the separate question of whether an answer is supported by its documents.
+_Product details refer to the Electron codebase in October 2026. Controls and model handling can differ in the native app. The [PDF source-checking guide](/en/blog/pdf-ai-source-checking) addresses the separate question of whether an answer is supported by its documents._
 
 ## Further in the cluster
 

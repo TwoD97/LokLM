@@ -9,7 +9,7 @@ tags: ['local-ai', 'hardware', 'pdf']
 
 “My GPU has 4 GB” is not enough to predict whether a document assistant will feel responsive. The model, available memory, question length and work happening alongside the chat all matter. This guide explains what to check before importing a large library or assuming that a larger model will improve the result.
 
-**LokLM version scope:** the resource policy described here reflects the [development source](https://github.com/TwoD97/LokLM) checked on 7 October 2026. It is not a promise that release 0.7.0 contains every current scheduling or settings change. Check the version you installed and its release notes.
+_Product details refer to the Electron codebase in October 2026. Controls and model handling can differ in the native app._
 
 ## Four different sizes matter
 

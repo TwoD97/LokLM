@@ -1,9 +1,10 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils'
 import { t } from '~/i18n/ui'
-import { currentRelease, hasInstallers } from '~/data/releases'
+import { hasInstallers } from '~/data/releases'
 
 const lang = getLangFromUrl(Astro.url)
+const shot = `/screenshots/${lang}/chat.webp`
 const heroTitle = t(lang, 'hero.title')
 ---
 
@@ -19,12 +20,11 @@ const heroTitle = t(lang, 'hero.title')
           {hasInstallers && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12" /><path d="m6 9 6 6 6-6" /><path d="M5 21h14" />
           </svg>}
-          {t(lang, hasInstallers ? 'hero.cta.download' : 'hero.cta.release')} v{currentRelease.version}
+          {t(lang, hasInstallers ? 'hero.cta.download' : 'hero.cta.release')}
         </a>
         <a href="#how" class="btn-ghost">{t(lang, 'hero.cta.learn')}</a>
       </div>
 
-      <p class="hero__availability">{t(lang, hasInstallers ? 'hero.availability' : 'hero.unavailable')}</p>
       <div class="hero__pills">
         <span class="pill">{t(lang, 'hero.badge.offline')}</span>
         <span class="pill">{t(lang, 'hero.badge.encrypted')}</span>
@@ -33,9 +33,9 @@ const heroTitle = t(lang, 'hero.title')
     </div>
 
     <figure class="hero__visual">
-      <a href="/screenshots/native-sources.webp">
+      <a href={shot}>
         <span class="sr-only">{t(lang, 'hero.enlarge')} </span>
-        <img src="/screenshots/native-sources.webp" alt={t(lang, 'hero.alt')} width="660" height="320" fetchpriority="high" />
+        <img src={shot} alt={t(lang, 'hero.alt')} width="1280" height="800" fetchpriority="high" />
       </a>
       <figcaption>{t(lang, 'hero.caption')}</figcaption>
     </figure>
@@ -63,7 +63,7 @@ const heroTitle = t(lang, 'hero.title')
   }
   @media (min-width: 900px) {
     .hero__inner {
-      grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 465px) minmax(0, 1fr);
       gap: 2rem;
     }
   }
@@ -82,7 +82,7 @@ const heroTitle = t(lang, 'hero.title')
 
   .hero__sub {
     margin-top: 1.25rem;
-    color: var(--color-fg-2);
+    color: var(--color-fg-1);
     font-size: 1rem;
     line-height: 1.6;
     max-width: 36rem;
@@ -105,13 +105,13 @@ const heroTitle = t(lang, 'hero.title')
     gap: 0.5rem;
   }
 
-  .hero__availability, figcaption {
+  figcaption {
     margin-top: 1rem;
-    color: var(--color-fg-2);
+    color: var(--color-fg-1);
     font-size: 0.9375rem;
   }
   .hero__visual {
-    max-width: 660px;
+    max-width: 720px;
     min-width: 0;
   }
   .hero__visual a {

@@ -17,7 +17,6 @@ for (const path of ['/', '/en']) {
       return
     }
     const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
-    await expect(page.locator('.hero__availability')).toContainText(unavailable)
     await expect(page.locator('.hero__ctas a[href="#download"]')).not.toContainText(/download/i)
     await page.locator('.hero__ctas a[href="#download"]').click()
     await expect(page.locator('#download h2')).toContainText(unavailable)

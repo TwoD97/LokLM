@@ -86,18 +86,18 @@ for (const path of ['/', '/en']) {
   test(`${path} separates the native example from the stable release`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('[data-download-card]')).toContainText(`v${currentRelease.version}`)
+    await expect(page.locator('#download')).toContainText('Electron')
+    await expect(page.locator('.hero')).not.toContainText('Electron')
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /native/i)
     await page.locator('.hero__ctas a[href="#how"]').click()
-    await expect(page.locator('#how li')).toHaveCount(3)
-    const citation = page.locator('#how summary')
-    await citation.focus()
-    await citation.press('Enter')
-    await expect(page.locator('#how blockquote')).toContainText('Violet source after replacement.')
-    await expect(page.locator('#how blockquote')).toBeVisible()
-    for (const name of ['sources', 'answer']) {
-      const shot = page.locator(`img[src="/screenshots/native-${name}.webp"]`)
+    const language = path === '/' ? 'de' : 'en'
+    for (const name of ['chat', 'citation', 'library', 'quiz', 'translation', 'writing', 'transcription', 'vault', 'settings']) {
+      const shot = page.locator(`img[src="/screenshots/${language}/${name}.webp"]`)
       await shot.scrollIntoViewIfNeeded()
-      await shot.evaluate((img: HTMLImageElement) => img.decode())
+      expect(await shot.evaluate(async (img: HTMLImageElement) => {
+        await img.decode()
+        return img.naturalWidth
+      })).toBeGreaterThanOrEqual(1000)
       await expect(shot).toHaveAttribute('alt', /.+/)
     }
   })

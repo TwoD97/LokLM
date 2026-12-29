@@ -76,11 +76,14 @@ const buildGuide = 'https://github.com/TwoD97/LokLM/blob/main/README.md#quicksta
 const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/local-ai-4gb-vram'
 ---
 
-<section id="download" class="relative py-20 sm:py-28">
+<section id="download" class="relative py-16 sm:py-24">
   <div class="mx-auto max-w-4xl px-6">
     <div class="text-center">
       <span class="section-eyebrow">{t(lang, 'nav.download')}</span>
       <h2 class="section-title gradient-text">{t(lang, hasInstallers ? 'download.title' : 'download.unavailable')}</h2>
+      <p class="release-line">{lang === 'de'
+        ? 'Die native Version auf den Bildern ist noch in Entwicklung. Die veröffentlichten Versionen basieren auf Electron.'
+        : 'The native app shown here is in development. Published releases use Electron.'}</p>
       {hasInstallers && <p class="mt-4 text-[color:var(--color-fg-2)] text-base sm:text-lg">
         {t(lang, 'download.subtitle')}
         <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={releaseHref}>
@@ -91,11 +94,16 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
 
     {!hasInstallers && (
       <div class="release-info glass" data-download-card>
-        <h3>{t(lang, 'stable.label')} v{currentRelease.version} · {currentRelease.releasedAt}</h3>
+        <h3>{t(lang, 'stable.label')} · {currentRelease.releasedAt}</h3>
         <p>{t(lang, 'download.status')}</p>
         <a class="btn-primary" href={releaseHref}>{t(lang, 'download.notes')} v{currentRelease.version}</a>
         <h3>{t(lang, 'download.build')}</h3>
-        <p>{t(lang, 'download.setup')}</p>
+        <p>
+          {lang === 'de'
+            ? 'Lite, Standard und Pro laden die Modelle aus festgelegten Versionen auf Hugging Face.'
+            : 'Lite, Standard and Pro fetch models from pinned Hugging Face revisions.'}
+          {' '}{t(lang, 'download.setup')}
+        </p>
         <a class="btn-ghost" href={buildGuide} hreflang="en">{t(lang, 'download.guide')}</a>
       </div>
     )}
@@ -268,7 +276,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       </div>
       <div class="glass rounded-[10px] p-4">
         <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-2">
-          Disk
+          {lang === 'de' ? 'Speicherplatz' : 'Disk space'}
         </p>
         <p class="text-[color:var(--color-fg-1)]">{t(lang, 'download.requirements.disk')}</p>
       </div>
@@ -277,6 +285,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
 </section>
 
 <style>
+  .release-line { max-width: 58ch; margin: 1rem auto 0; line-height: 1.65; color: var(--color-fg-1); }
   .release-info {
     margin-top: 2rem;
     padding: clamp(1.25rem, 4vw, 2.5rem);
@@ -289,7 +298,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
 
   .download-fit { margin-top: 2rem; padding-left: 1.2rem; border-left: 3px solid var(--color-accent); }
   .download-fit h3 { font-weight: 600; }
-  .download-fit a { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 0.2em; }
+  .download-fit a { display: inline-flex; min-height: 44px; align-items: center; color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 0.2em; }
   .download-fit p { margin-top: 0.5rem; color: var(--color-fg-1); line-height: 1.65; }
   .download-checksum { margin-top: 0.25rem; font-size: 0.8rem; color: var(--color-fg-1); }
   .download-checksum summary { padding-block: 0.7rem; cursor: pointer; min-height: 44px; }

@@ -1,156 +1,86 @@
 ---
 import { getLangFromUrl } from '~/i18n/utils'
-import { t, type UIKey } from '~/i18n/ui'
-import ProductWindow from './ProductWindow.astro'
-import { currentRelease } from '~/data/releases'
 
 const lang = getLangFromUrl(Astro.url)
-
-interface DeepDive {
-  eyebrowKey: UIKey
-  titleKey: UIKey
-  bodyKey: UIKey
-  ctaKey: UIKey
-  ctaHref: string
-  altKey: UIKey
-  image2x: string
-  image1x: string
+const de = lang === 'de'
+const anchors: Record<string, string> = {
+  citation: 'how', library: 'why', vault: 'security', settings: 'stack',
 }
-
-const deepdives: DeepDive[] = [
-  {
-    eyebrowKey: 'deepdive.citations.eyebrow',
-    titleKey: 'deepdive.citations.title',
-    bodyKey: 'deepdive.citations.body',
-    ctaKey: 'deepdive.citations.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.citations.alt',
-    image2x: '/screenshots/deepdive-citation.webp',
-    image1x: '/screenshots/deepdive-citation@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.vault.eyebrow',
-    titleKey: 'deepdive.vault.title',
-    bodyKey: 'deepdive.vault.body',
-    ctaKey: 'deepdive.vault.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.vault.alt',
-    image2x: '/screenshots/deepdive-vault.webp',
-    image1x: '/screenshots/deepdive-vault@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.offline.eyebrow',
-    titleKey: 'deepdive.offline.title',
-    bodyKey: 'deepdive.offline.body',
-    ctaKey: 'deepdive.offline.cta',
-    ctaHref: '#security',
-    altKey: 'deepdive.offline.alt',
-    image2x: '/screenshots/deepdive-offline.webp',
-    image1x: '/screenshots/deepdive-offline@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.study.eyebrow',
-    titleKey: 'deepdive.study.title',
-    bodyKey: 'deepdive.study.body',
-    ctaKey: 'deepdive.study.cta',
-    ctaHref: '#features',
-    altKey: 'deepdive.study.alt',
-    image2x: '/screenshots/feature-quiz.webp',
-    image1x: '/screenshots/feature-quiz@1x.webp',
-  },
-  {
-    eyebrowKey: 'deepdive.translate.eyebrow',
-    titleKey: 'deepdive.translate.title',
-    bodyKey: 'deepdive.translate.body',
-    ctaKey: 'deepdive.translate.cta',
-    ctaHref: '#features',
-    altKey: 'deepdive.translate.alt',
-    image2x: '/screenshots/feature-translate.webp',
-    image1x: '/screenshots/feature-translate@1x.webp',
-  },
+const features = de ? [
+  ['citation', 'Quellenangaben', 'Wann öffnet der Gemeinschaftsgarten?', 'Laut LokLM am 18. Mai um 14 Uhr. Öffne die Quellenangabe und lies den Satz im Projektplan nach. Gleich darunter steht auch, wo das Fest bei Regen stattfindet.', 'Die markierte Stelle im Projektplan nennt den 18. Mai um 14 Uhr.'],
+  ['library', 'Bibliothek', 'Ein Platz für dein Projekt', 'Lege Plan, Materialliste und Protokoll im selben Arbeitsbereich ab. Im Chat entscheidest du, welche Dateien LokLM für die nächste Frage durchsucht.', 'Bibliothek des Gemeinschaftsgartens mit drei Markdown-Dateien'],
+  ['quiz', 'Quiz', 'Was hast du dir gemerkt?', 'Wähle ein Dokument und lass dir Fragen dazu stellen. Lies bei einer unsicheren Antwort noch einmal im Projektplan nach.', 'Ein Quiz zum Projektplan mit vier Antwortmöglichkeiten'],
+  ['writing', 'Schreiben', 'Aus der Notiz wird eine Einladung', 'Schreib kurz auf, wann und wo ihr euch trefft. Lass LokLM eine förmlichere Fassung vorschlagen und prüfe vor dem Versand, ob alle Details stimmen.', 'Entwurf der Einladung und förmlicher Vorschlag nebeneinander'],
+  ['translation', 'Übersetzung', 'Wo ist der Treffpunkt?', 'Übersetze die Wegbeschreibung für deine Gruppe. Vergleiche beide Fassungen direkt und achte besonders auf Ortsnamen und Uhrzeiten.', 'Englischer Hinweis zum Treffpunkt mit deutscher Übersetzung'],
+  ['transcription', 'Transkription', 'Vom Gespräch zum Protokoll', 'Öffne eine Aufnahme und lass sie lokal verschriftlichen. Hör bei wichtigen Absprachen noch einmal nach, bevor du sie ins Protokoll übernimmst.', 'Transkription einer aufgenommenen Nachricht zum Gartentreffen'],
+  ['vault', 'Tresor', 'Sperr deinen Arbeitsbereich', 'Sperre LokLM, wenn du den Rechner verlässt. Das Passwort öffnet den verschlüsselten Tresor. Deine Originaldateien bleiben an ihrem bisherigen Speicherort.', 'Gesperrter Tresor mit leerem Passwortfeld'],
+  ['settings', 'Einstellungen', 'Sprache selbst festlegen', 'Stelle die Oberfläche auf Deutsch und lass dir im Chat auf Englisch antworten. Die lokale Verarbeitung funktioniert nach der Einrichtung auch offline.', 'Einstellungen für Oberfläche, Sprache und Antworten'],
+] : [
+  ['citation', 'Citations', 'When does the community garden open?', 'LokLM says 18 May at 2 pm. Open the citation to check the sentence in the project plan. Read on to see where to meet if it rains.', 'The project plan highlights the sentence confirming 18 May at 2 pm.'],
+  ['library', 'Library', 'One workspace for the garden', 'Keep the plan, materials list and meeting notes together. In chat, choose which files LokLM should search for your next question.', 'Community garden library with three Markdown files'],
+  ['quiz', 'Quiz', 'How much do you remember?', 'Pick a document and have LokLM write practice questions. If you’re unsure how many beds to build, go back to the plan and check.', 'A question about raised beds with four possible answers'],
+  ['writing', 'Writing', 'Turn a note into an invitation', 'Jot down the time and place. Ask LokLM for a more formal version and check the details before you send it.', 'Draft invitation beside a more formal rewrite'],
+  ['translation', 'Translation', 'Where are we meeting?', 'Translate the directions for your group. Compare the two versions side by side, paying particular attention to place names and times.', 'German meeting instructions with an English translation'],
+  ['transcription', 'Transcription', 'From recording to meeting notes', 'Open a recording and transcribe it locally. Listen back to important decisions before adding them to the minutes.', 'Transcript of a recorded message about the garden meeting'],
+  ['vault', 'Vault', 'Lock your workspace', 'Lock LokLM when you step away. Your password opens the encrypted vault. Original files stay in their existing locations.', 'Locked vault with an empty password field'],
+  ['settings', 'Settings', 'Choose your languages', 'Keep the interface in English and ask for answers in German. Local models work offline once you have set them up.', 'Interface and answer language settings'],
 ]
 ---
-
-<section class="deepdive">
-  <div class="deepdive__inner">
-    {deepdives.map((d, i) => (
-      <article class:list={['deepdive__row', i % 2 === 1 && 'deepdive__row--reverse']}>
-        <div class="deepdive__text">
-          <span class="section-eyebrow">{t(lang, 'stable.label')} v{currentRelease.version} · {t(lang, d.eyebrowKey)}</span>
-          <h2 class="deepdive__title">{t(lang, d.titleKey)}</h2>
-          <p class="deepdive__body">{t(lang, d.bodyKey)}</p>
-          <a class="deepdive__cta" href={d.ctaHref}>
-            {t(lang, d.ctaKey)}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-        <div class="deepdive__visual">
-          <ProductWindow>
-            <picture>
-              <source srcset={d.image2x} media="(min-width: 769px)" />
-              <img src={d.image1x} alt={t(lang, d.altKey)} width="1200" height="800" loading="lazy" decoding="async" />
-            </picture>
-          </ProductWindow>
-        </div>
-      </article>
-    ))}
-  </div>
+<section id="features" class="tour" aria-label={de ? 'Funktionen' : 'Features'}>
+  {features.map(([name, label, title, body, alt]) => (
+    <article id={anchors[name] ?? name}>
+      <div>
+        <span class="section-eyebrow">{label}</span>
+        <h2>{title}</h2>
+        <p>{body}</p>
+        {name === 'vault' && <a class="privacy" href={de ? '/lokale-ki' : '/en/local-ai'}>
+          {de ? 'Mehr über lokale KI und Datenschutz' : 'More about local AI and privacy'} →
+        </a>}
+        {name === 'settings' && <a class="arch__cta" href={de ? '/architektur' : '/en/architecture'}>
+          {de ? 'So verarbeitet LokLM deine Daten' : 'How LokLM processes your data'} →
+        </a>}
+      </div>
+      <a class="shot" href={`/screenshots/${lang}/${name}.webp`}>
+        <span class="sr-only">{de ? 'Bild vergrößern' : 'Enlarge image'}</span>
+        <img src={`/screenshots/${lang}/${name}.webp`} alt={alt} loading="lazy" width="1280" height="800"/>
+      </a>
+    </article>
+  ))}
 </section>
 
 <style>
-  .deepdive { padding: 5rem 0; }
-  @media (min-width: 768px) { .deepdive { padding: 7rem 0; } }
-
-  .deepdive__inner {
+  .tour {
+    display: grid;
     max-width: 72rem;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+    padding-inline: 1.5rem;
+    margin: auto;
+    gap: clamp(2.5rem, 5vw, 4rem) 2.5rem;
+  }
+  article {
+    border-top: 1px solid var(--color-border-strong);
+    padding-top: 2rem;
     display: grid;
-    gap: 5rem;
+    gap: 1.5rem;
+    grid-template-rows: 1fr auto;
+    min-width: 0;
   }
-  @media (min-width: 900px) { .deepdive__inner { gap: 7rem; } }
-
-  .deepdive__row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    align-items: center;
+  h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.18; letter-spacing: -.03em; text-wrap: balance; margin-bottom: .75rem; font-weight: 650; }
+  p { color: var(--color-fg-1); line-height: 1.65; max-width: 58ch; }
+  .arch__cta, .privacy { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: .25em; }
+  .shot { display: block; cursor: zoom-in; border-radius: var(--radius); }
+  img { border-radius: inherit; width: 100%; }
+  .shot:hover { outline: 2px solid var(--color-accent-hover); outline-offset: 3px; }
+  @media (min-width: 850px) {
+    .tour { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    article:nth-child(-n+2) {
+      grid-column: 1 / -1;
+      grid-template-columns: 2fr 3fr;
+      grid-template-rows: auto;
+      align-items: center;
+      gap: 3rem;
+      padding-top: 4rem;
+    }
+    article:first-child { grid-template-columns: 3fr 2fr; }
+    article:first-child .shot { order: -1; }
   }
-  @media (min-width: 900px) {
-    .deepdive__row { grid-template-columns: 1fr 1fr; gap: 4rem; }
-    .deepdive__row--reverse .deepdive__text { order: 2; }
-    .deepdive__row--reverse .deepdive__visual { order: 1; }
-  }
-
-  .deepdive__title {
-    margin-top: 0.5rem;
-    font-size: 1.875rem;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--color-fg-0);
-    letter-spacing: -0.02em;
-  }
-  @media (min-width: 640px) { .deepdive__title { font-size: 2.25rem; } }
-
-  .deepdive__body {
-    margin-top: 1rem;
-    color: var(--color-fg-2);
-    line-height: 1.65;
-    font-size: 1rem;
-  }
-
-  .deepdive__cta {
-    margin-top: 1.5rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-accent-hover);
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: none;
-    transition: color 180ms ease, gap 180ms ease;
-  }
-  .deepdive__cta:hover { color: var(--color-fg-0); gap: 0.6rem; }
 </style>

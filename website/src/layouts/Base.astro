@@ -53,10 +53,14 @@ const organizationSchema = buildOrganizationSchema({ siteUrl, siteName })
 
 const websiteSchema = buildWebSiteSchema({ siteUrl, siteName, description })
 
+const ogImage = `${siteUrl}/brand/${lang === 'de' ? 'og' : 'og-en'}.png`
 const softwareSchema = buildSoftwareSchema({
   siteUrl,
   siteName,
-  description,
+  description: lang === 'de'
+    ? 'LokLM für den Desktop durchsucht Dokumente und zeigt Quellenangaben. Die veröffentlichte Version nutzt Electron.'
+    : 'LokLM for desktop searches documents and shows citations. The published release uses Electron.',
+  image: ogImage,
   softwareVersion: currentRelease.version,
   winDownloadUrl,
 })
@@ -101,7 +105,7 @@ const softwareSchema = buildSoftwareSchema({
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content={ogLocale} />
     {alt && <meta property="og:locale:alternate" content={ogLocaleAlternate} />}
-    <meta property="og:image" content={`${siteUrl}/brand/og.png`} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
@@ -109,7 +113,7 @@ const softwareSchema = buildSoftwareSchema({
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${siteUrl}/brand/og.png`} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={title} />
 
     <meta name="theme-color" content="#0B1B2B" />
@@ -169,6 +173,6 @@ const softwareSchema = buildSoftwareSchema({
 
   .page-content,
   .page-content :global([id]) {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: .5rem;
   }
 </style>

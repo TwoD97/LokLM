@@ -45,7 +45,7 @@ To establish data handling, inspect the processing configuration and storage:
 
 Neither a citation nor the absence of one answers these questions. A remote service can provide accurate citations while receiving document content. A local model can invent a claim without sending a request elsewhere. Sending less source text also does not make the remaining content non-sensitive.
 
-For LokLM, the bundled model path processes locally after model downloads. Optional Ollama providers are a separate configuration choice; a server on another machine receives content for the functions assigned to it. Current development code requires explicit approval of that remote destination. The [privacy checklist](/en/blog/what-private-actually-means) covers this distinction and the storage caveats. Check the behaviour of your installed release; development changes should not be assumed to be present in 0.7.0.
+For LokLM, the bundled model path processes locally after model downloads. Optional Ollama providers are a separate configuration choice; a server on another machine receives content for the functions assigned to it. Current development code requires explicit approval of that remote destination. The [privacy checklist](/en/blog/what-private-actually-means) covers this distinction and the storage caveats.
 
 ## A useful review habit
 

@@ -62,7 +62,7 @@ LokLM's bundled model path occupies constellation D: models are trained external
 
 Optional Ollama providers can change the location of chat, embedding or reranking computation. A server on another machine receives the inputs for the selected functions; current development code requires explicit approval of that destination. A local interface therefore does not establish the processing location by itself.
 
-These details describe the development source checked on **7 October 2026**. Check your installed release and configuration; they are not a claim that every current change is present in 0.7.0.
+_Product details refer to the Electron codebase in October 2026. Controls and model handling can differ in the native app._
 
 Local fine-tuning is not part of LokLM. Users who want a model specialised on their own texts reach for dedicated tools (Unsloth, axolotl, transformers-trainer) — that is constellation E, and deliberately outside LokLM's scope.
 

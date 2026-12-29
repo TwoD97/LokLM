@@ -17,76 +17,18 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.github': 'GitHub',
 
-    'hero.eyebrow': 'LokLM · Native Desktop-App in Entwicklung',
+    'hero.eyebrow': 'LokLM · Lokale KI für den Desktop',
     'hero.title': 'Eigene Dokumente befragen. Quellen prüfen.',
-    'hero.subtitle':
-      'Wähle im Chat aus, welche Dokumente LokLM durchsuchen soll. Ein lokales KI-Modell beantwortet deine Frage. Über den Quellenverweis öffnest du die passende Textstelle.',
-    'hero.cta.download': 'Download (stabil)',
-    'hero.cta.release': 'Infos zu',
-    'hero.unavailable': 'Die native App ist noch in Entwicklung. Die Installer der stabilen Version sind derzeit nicht verfügbar.',
+    'hero.subtitle': 'Frag LokLM nach einem Termin im Projektplan oder einer Frist im Vertrag. Ein lokales Modell antwortet. Mit einem Klick auf die Quellenangabe liest du die Stelle selbst nach.',
+    'hero.cta.download': 'Zum Download',
+    'hero.cta.release': 'Zur aktuellen Version',
     'hero.cta.learn': 'Beispiel ansehen',
-    'hero.availability': 'Die native App ist noch nicht öffentlich zum Download verfügbar.',
     'hero.enlarge': 'Bild vergrößern',
-    'hero.alt': 'Im nativen Chat ist nur die Beispieldatei replacement-fixture.md ausgewählt.',
-    'hero.caption': 'Native Vorschau · Quellenauswahl im Chat',
+    'hero.alt': 'Chat mit der Antwort zur Eröffnung des Gemeinschaftsgartens am 18. Mai um 14 Uhr und einer Quellenangabe',
+    'hero.caption': 'Beispiel mit einem fiktiven Projektplan',
     'hero.badge.offline': 'Offline nutzbar',
     'hero.badge.encrypted': 'Lokale Verschlüsselung',
     'hero.badge.opensource': 'Open Source · MIT',
-
-    'marquee.eyebrow': 'Unser Stack',
-    'marquee.title': 'Auf den Schultern der Open-Source-Community gebaut',
-
-    'why.eyebrow': 'Warum',
-    'why.title': 'Lokale KI ist mühsam.\nWir machen sie zugänglich.',
-    'why.subtitle':
-      'Modelle vergleichen, RAG-Pipelines bauen, Inference lokal aufsetzen, Daten verschlüsseln — das ist eine Menge Arbeit, bevor du die erste Frage stellst. LokLM nimmt dir diesen Teil ab.',
-    'why.problem.title': 'Der harte Weg',
-    'why.problem.item1': 'Modelle finden, evaluieren und quantisieren',
-    'why.problem.item2': 'RAG-Pipeline bauen — Chunking, Embeddings, Retrieval, Reranking',
-    'why.problem.item3': 'Inference-Stack lokal aufsetzen (llama.cpp, GPU/CPU, Quant-Level)',
-    'why.problem.item4': 'Vault verschlüsseln, Schlüssel verwalten, Backups planen',
-    'why.problem.item5': 'Aktuelle RAG-Forschung verfolgen und nachziehen',
-    'why.solution.title': 'Mit LokLM',
-    'why.solution.tagline': 'Installieren. Dokumente ablegen. Fragen stellen.',
-    'why.solution.body':
-      'Modellauswahl, Pipeline-Tuning und Verschlüsselung haben wir im Hintergrund erledigt. Du brauchst kein ML-Engineer zu sein, um deine eigenen Dokumente mit einer lokalen KI zu befragen.',
-    'why.stat.install': 'Installieren',
-    'why.stat.import': 'Importieren',
-    'why.stat.ask': 'Fragen',
-
-    'features.title': 'Was LokLM kann',
-    'features.subtitle':
-      'Eine Desktop-Anwendung zum Befragen eigener Dokumente — mit Quellenverweisen zum Gegenprüfen und lokalem Betrieb mit den mitgelieferten Modellen.',
-    'features.offline.title': 'Vollständig offline',
-    'features.offline.body':
-      'Mit den mitgelieferten Modellen läuft die Verarbeitung lokal. Kein Cloud-Account, keine Telemetrie; ein externer Ollama-Server ist nur nach deiner Freigabe nutzbar.',
-    'features.sources.title': 'Klickbare Quellenverweise',
-    'features.sources.body':
-      'Klickbare Quellenverweise öffnen die Originalstelle in deinen Dokumenten und helfen dir, Antworten selbst zu prüfen.',
-    'features.formats.title': 'PDF, Word, Code & mehr',
-    'features.formats.body':
-      'Importiere PDF (auch gescannt, per OCR), Word (DOCX), Markdown, Text, HTML und Quellcode — organisiert in Arbeitsbereichen.',
-    'features.crypto.title': 'Verschlüsselter Vault',
-    'features.crypto.body':
-      'Argon2id-Schlüsselableitung und AES-256-GCM für den Vault. Dein Passwort oder die 18-Wort-Wiederherstellungsphrase entsperrt den Hauptschlüssel; jede Arbeitsbereichs-Datenbank hat einen eigenen Schlüssel.',
-    'features.local.title': 'Daten bleiben bei dir',
-    'features.local.body':
-      'Vault und Arbeitsbereichs-Datenbanken liegen verschlüsselt auf deinem Gerät. Originaldateien bleiben unverändert. Mit den mitgelieferten Modellen werden ihre Inhalte nicht an einen KI-Server übertragen.',
-    'features.opensource.title': 'Quelltext einsehbar',
-    'features.opensource.body':
-      'MIT-Lizenz. Audit, fork, beitragen — der gesamte Code ist auf GitHub einsehbar.',
-    'features.translate.title': 'Lokale Übersetzung',
-    'features.translate.body':
-      'Übersetze Dokumente und Textstellen mit dem ausgewählten Sprachmodell. Mit dem mitgelieferten Modell bleibt der Text lokal.',
-    'features.transcribe.title': 'Audio-Transkription',
-    'features.transcribe.body':
-      'Transkribiere Audio lokal mit Whisper, inklusive Sprechertrennung — speichere das Transkript in einen Arbeitsbereich und befrage es wie jedes Dokument.',
-    'features.code.title': 'Codebasen durchsuchen',
-    'features.code.body':
-      'Indiziere ganze Repositories mit code-spezifischen Embeddings; Antworten verweisen auf Datei und Zeile (z. B. auth.ts:88), inklusive Ordner-Sync.',
-    'features.study.title': 'Lernen, zusammenfassen, schreiben',
-    'features.study.body':
-      'Erzeuge Quizze und Zusammenfassungen aus deinen Dokumenten und nutze den Schreibassistenten — mit den mitgelieferten Modellen lokal.',
 
     'download.title': 'Download',
     'download.verify': 'Prüfsumme anzeigen',
@@ -113,8 +55,7 @@ export const ui = {
     'download.detected': 'Erkannt für dein System',
     'download.comingSoon': 'Bald verfügbar',
     'download.otherPlatforms': 'Weitere Plattformen',
-    'download.notice':
-      'Bei der Installation lädst du eine Modell-Edition — je nach Wahl ca. 4–8 GB (Lite / Standard / Pro). Stabile Verbindung empfohlen.',
+    'download.notice': 'Bei der Einrichtung lädst du die Modelle für Lite, Standard oder Pro aus festgelegten Versionen auf Hugging Face. Plane mehrere GB ein.',
     'download.requirements.title': 'Systemanforderungen',
     'download.macPlan': 'LokLM 0.7.5 erscheint nur für Windows und Linux. Die Mac-Version ist für 0.7.6 geplant.',
     'download.requirements.pc': 'Windows 10/11 oder Linux (64 Bit)',
@@ -133,76 +74,16 @@ export const ui = {
     'social.contributorsMore': '+{n} weitere',
     'social.trust': 'MIT · Open Source · Code auf GitHub',
 
-    'how.eyebrow': 'Native Vorschau · Fiktives Beispiel',
-    'how.title': 'Welche Farbe steht in der neuen Fassung?',
-    'how.step1.title': 'Quelle wählen',
-    'how.step1.body': 'Importiere die überarbeitete Notiz in die Bibliothek. Wähle im Chat nur diese Datei als Quelle aus.',
-    'how.step2.title': 'Auf Englisch fragen',
-    'how.step2.body': 'Wähle Deutsch als Antwortsprache. LokLM nennt die Farbe Violett und fügt einen Quellenverweis hinzu.',
-    'how.step3.title': 'Antwort prüfen',
-    'how.step3.body': 'Öffne den Verweis und vergleiche die Antwort mit der gespeicherten Textstelle.',
-    'how.alt': 'LokLM antwortet auf Deutsch mit Violett und verweist auf Dokument 2, Abschnitt 5.',
-    'how.citation': 'Textstelle anzeigen',
     'stable.label': 'Stabile Version',
 
-    'deepdive.citations.eyebrow': 'Belege',
-    'deepdive.citations.title': 'Antworten, die ihre Quelle nennen.',
-    'deepdive.citations.body':
-      'Klickbare Verweise helfen dir, Aussagen mit den Originalstellen zu vergleichen. Sie garantieren nicht, dass eine Antwort korrekt belegt ist: Das Modell kann Fehler machen oder Widersprüche übersehen.',
-    'deepdive.citations.cta': 'Zur Architektur',
-    'deepdive.citations.alt': 'Screenshot: Antwort mit Quellen-Chip und Vorschau-Popover',
-    'deepdive.vault.eyebrow': 'Vault',
-    'deepdive.vault.title': 'Verschlüsselt auf deinem Gerät.',
-    'deepdive.vault.body':
-      'Argon2id-Schlüsselableitung, AES-256-GCM und ein eigener Schlüssel pro Arbeitsbereich. Der lokale Vault wird über Passwort oder die 18-Wort-Wiederherstellungsphrase entsperrt.',
-    'deepdive.vault.cta': 'Architektur ansehen',
-    'deepdive.vault.alt': 'Screenshot: Vault-Übersicht mit Verschlüsselungsindikator',
-    'deepdive.offline.eyebrow': 'Offline',
-    'deepdive.offline.title': 'Kein Netz, kein Problem.',
-    'deepdive.offline.body':
-      'Mit den mitgelieferten Modellen bleiben Inferenz, Index und Verschlüsselung lokal. Nach dem Modell-Download kannst du diese Funktionen ohne Netzwerkzugriff nutzen.',
-    'deepdive.offline.cta': 'Diagramm ansehen',
-    'deepdive.offline.alt': 'Screenshot: Statusleiste mit Offline-Indikator',
-    'deepdive.study.eyebrow': 'Lernwerkzeuge',
-    'deepdive.study.title': 'Aus deinen Unterlagen lernen.',
-    'deepdive.study.body':
-      'Generiere Quizze aus deinen Dokumenten, fasse lange Texte zusammen und lass dir beim Schreiben helfen — mit den mitgelieferten Modellen auf deinem Gerät.',
-    'deepdive.study.cta': 'Funktionen ansehen',
-    'deepdive.study.alt': 'Screenshot: aus einem Dokument generiertes Quiz',
-    'deepdive.translate.eyebrow': 'Übersetzung',
-    'deepdive.translate.title': 'Übersetzen, ohne Cloud.',
-    'deepdive.translate.body':
-      'Übersetze markierten Text oder ganze Dokumente mit dem ausgewählten Sprachmodell. Mit dem mitgelieferten Modell bleibt der Text lokal; bei freigegebenem externem Ollama wird er an diesen Server gesendet.',
-    'deepdive.translate.cta': 'Funktionen ansehen',
-    'deepdive.translate.alt': 'Screenshot: Übersetzungsansicht mit Quell- und Zieltext',
-
-    'features.moreEyebrow': 'Mehr Funktionen',
-
-    'security.eyebrow': 'Sicherheit',
-    'security.title': 'Wo deine Daten leben — und wo nicht.',
-    'security.subtitle':
-      'Der Datenfluss mit den mitgelieferten Modellen: Dokumentinhalte bleiben auf dem Gerät. Optional freigegebene externe Ollama-Server sind in diesem lokalen Ablauf nicht dargestellt.',
-    'security.label.documents': 'Deine Dokumente',
-    'security.label.index': 'Lokaler Index',
-    'security.label.model': 'Lokales Modell',
-    'security.label.answer': 'Antwort + Quelle',
-    'security.label.vault': 'Verschlüsselter Vault auf Festplatte',
-    'security.label.cloud': 'Cloud / Internet',
-    'security.label.boundary': 'Lokale Verarbeitung ohne Dokument-Upload',
-    'security.callout.argon': 'Argon2id Passwort-Hashing',
-    'security.callout.aes': 'AES-256-GCM-Verschlüsselung',
-    'security.callout.phrase': '18-Wort-Wiederherstellungsphrase',
-    'security.callout.telemetry': 'Keine Telemetrie, kein Account',
-
-    'usecase.eyebrow': 'Wofür',
-    'usecase.title': 'Deine Unterlagen. Dein Arbeitsalltag.',
-    'usecase.subtitle':
-      'Arbeite mit den Unterlagen, die du bereits hast. Diese Beispielfragen zeigen einen möglichen Einstieg; prüfe Antworten immer an den Originalstellen.',
+    'usecase.eyebrow': 'Anwendungsfälle',
+    'usecase.title': 'Welche Frage hast du an deine Unterlagen?',
+    'usecase.subtitle': 'Wähle ein Beispiel und sieh dir an, welche Dateien du brauchst und wie du die Antwort prüfst.',
     'usecase.business.label': 'Kleine Unternehmen',
     'usecase.business.question': 'Welche Schritte nennt unser Handbuch für eine Rücksendung?',
     'usecase.business.outcome': 'Den Ablauf im aktuellen Handbuch nachlesen',
-    'usecase.lawyer.label': 'Anwalt',
-    'usecase.lawyer.question': 'Wo steht die Cap-Rate-Klausel im Mietvertrag?',
+    'usecase.lawyer.label': 'Kanzlei',
+    'usecase.lawyer.question': 'Ändert der Nachtrag die Kündigungsfrist im Mietvertrag?',
     'usecase.lawyer.outcome': 'Die Klausel im Originalvertrag prüfen',
     'usecase.researcher.label': 'Forschung & Studium',
     'usecase.researcher.question': 'Fasse die Methodik dieser drei Paper zusammen.',
@@ -215,25 +96,19 @@ export const ui = {
     'usecase.developer.outcome': 'Die Erklärung an Datei und Aufrufern prüfen',
 
     'faq.eyebrow': 'FAQ',
-    'faq.title': 'Häufige Fragen.',
+    'faq.title': 'Häufige Fragen',
     'faq.q1.q': 'Ist LokLM wirklich offline?',
-    'faq.q1.a':
-      'Ja, mit den mitgelieferten Modellen funktioniert LokLM nach dem Modell-Download offline. Downloads und Updates benötigen eine Verbindung. Optional kannst du Ollama nutzen: Für einen externen Server musst du die Zieladresse ausdrücklich freigeben. Je nach gewähltem Anbieter werden Fragen, Dokumentpassagen für Chat oder Embeddings sowie Übersetzungstexte dorthin gesendet.',
-    'faq.q2.q': 'Wie groß sind die Modelle und woher kommen sie?',
-    'faq.q2.a':
-      'Bei der Installation wählst du eine Edition: Lite (Qwen3.5-4B, ~3,6 GB, für integrierte Grafik / 12 GB RAM), Standard (Qwen3.5-4B, ~4 GB, empfohlen) oder Pro (Qwen3.5-9B, ~7 GB). Diese Angaben sind Downloadgrößen, keine VRAM-Anforderungen. Die Edition enthält auch ein Embedding-Modell (BGE-M3 bei Lite, Qwen3-Embedding bei Standard und Pro) und den BGE Reranker v2-M3. Auf kleinen GPUs bleibt der Reranker im Automatikmodus deaktiviert.',
-    'faq.q3.q': 'Kann ich ein eigenes Modell mitbringen (GGUF)?',
-    'faq.q3.a':
-      'Ja. LokLM führt GGUF-Modelle lokal über llama.cpp aus — eigene GGUF-Dateien lassen sich in den Modellordner legen und in den Einstellungen auswählen. Alternativ kannst du Ollama für Chat, Embeddings und optionales Reranking auswählen. Ein Server auf einem anderen Rechner benötigt deine ausdrückliche Freigabe.',
+    'faq.q1.a': 'Nach dem Herunterladen der Modelle kannst du lokal ohne Internet arbeiten. Downloads und Updates brauchen eine Verbindung. Wenn du einen externen Ollama-Server freigibst, erhält er je nach Einstellung auch Fragen und Textstellen.',
+    'faq.q2.q': 'Woher kommen die Modelle?',
+    'faq.q2.a': 'Der aktuelle Quellcode lädt die Modelle für Lite, Standard und Pro aus festen Versionen auf Hugging Face. Das Manifest enthält für jede Datei die Größe und die SHA-256-Prüfsumme. Du brauchst dafür keine frühere Installation.',
+    'faq.q3.q': 'Wie wähle ich ein Modell aus?',
+    'faq.q3.a': 'Öffne in den Einstellungen den Bereich System. Wähle eine unterstützte GPU und die passende Modelldatei. LokLM prüft die Datei beim Laden. Für einzelne Aufgaben kannst du auch Ollama einrichten.',
     'faq.q4.q': 'Braucht es eine GPU?',
-    'faq.q4.a':
-      'Für die mitgelieferten KI-Modelle ist eine unterstützte integrierte oder dedizierte GPU mit passendem Treiber erforderlich; reine CPU-Inferenz ist deaktiviert. Das Sprachmodell kann teilweise auf der GPU und teilweise auf der CPU laufen. Auf 4-GB-GPUs werden Chat- und Embedding-Modelle bei Bedarf gewechselt. Ob ein Modell passt und wie schnell es läuft, hängt von Modell, Kontextlänge und freiem Speicher ab. CUDA ist für unterstützte NVIDIA-GPUs optional.',
+    'faq.q4.a': 'Für die lokalen Sprachmodelle brauchst du eine unterstützte GPU und passende Treiber. Wie viel Speicher frei sein muss, hängt vom Modell und der Länge der Textstellen ab, die es gleichzeitig verarbeitet.',
     'faq.q5.q': 'Wo werden meine Dokumente gespeichert?',
-    'faq.q5.a':
-      'Vault, Arbeitsbereichs-Datenbanken und erzeugte Texte liegen verschlüsselt im LokLM-Datenordner. Der Vektorindex ist standardmäßig verschlüsselt gespeichert; während der Nutzung gibt es ein lokales Klartext-Arbeitsverzeichnis, das beim Sperren wieder verschlüsselt wird. Für nicht vertrauliche Bestände kannst du einen dauerhaft unverschlüsselten Vektorindex wählen. Importierte Originaldateien bleiben an ihrem bisherigen Ort und werden nicht verändert oder nachträglich verschlüsselt.',
-    'faq.q6.q': 'Ist LokLM so klug wie ChatGPT oder Claude?',
-    'faq.q6.a':
-      'Nein. Cloud-Modelle laufen auf um Größenordnungen mehr Hardware. LokLM ist für etwas anderes optimiert: Privatsphäre, Quellenverweise auf deine eigenen Dokumente, und vollständig offline. Für offene Wissensfragen ohne Kontext sind Cloud-Modelle weiter besser — LokLM ist stark, wenn die Antwort in deinen eigenen Unterlagen steht.',
+    'faq.q5.a': 'LokLM speichert den verschlüsselten Tresor und die Datenbanken deiner Arbeitsbereiche auf diesem Rechner. Importierte Originale bleiben unverändert. Achte beim Sichern auch auf unverschlüsselte Suchindizes und exportierte Dateien.',
+    'faq.q6.q': 'Kann ich mich auf die Quellenangabe verlassen?',
+    'faq.q6.a': 'Eine Quellenangabe zeigt dir, welche Stelle LokLM verwendet hat. Lies auch den Absatz davor und danach. Prüfe bei geänderten Dateien, ob die gespeicherte Fassung noch aktuell ist.',
     'faq.q7.q': 'Wie sichere ich meine Daten?',
     'faq.q7.a':
       'Sperre den Vault oder beende LokLM vor dem Kopieren des Datenordners. Sichere importierte Originaldateien separat. Falls du unverschlüsselte Vektorindizes gewählt hast, enthält auch das Backup diese unverschlüsselten Daten.',
@@ -287,31 +162,25 @@ export const ui = {
     'imprint.purpose': 'Entwicklung quelloffener Software (LokLM, MIT-lizenziert).',
 
     'privacy.title': 'Datenschutz',
-    'privacy.description': 'Was diese Seite sammelt — kurze ehrliche Antwort: nichts.',
+    'privacy.description': 'Welche Daten beim Besuch dieser Website und bei der Arbeit mit LokLM anfallen.',
     'privacy.summaryTitle': 'Kurzfassung',
-    'privacy.summary':
-      'Diese Webseite sammelt keine personenbezogenen Daten. Keine Analytics, keine Cookies, keine Tracker, keine Drittanbieter-Skripte.',
+    'privacy.summary': 'Die Website verwendet keine Analysewerkzeuge, Tracking-Cookies oder Skripte von Drittanbietern. Für die Übertragung der Seite erhält der Webserver deine IP-Adresse.',
     'privacy.outboundTitle': 'Ausgehende Verbindungen dieser Seite',
     'privacy.outbound.font':
       'Inter Variable Font wird selbst gehostet — keine externen Schriftladungen.',
-    'privacy.outbound.avatars':
-      'GitHub-Avatar-Bilder werden direkt von GitHub geladen (für die Mitwirkenden-Reihe). Beim Laden überträgt dein Browser deine IP an GitHub.',
-    'privacy.outbound.downloads':
-      'Die Installer werden vom LokLM-Mirror geladen. Beim Download überträgt dein Browser deine IP an unseren Mirror.',
+    'privacy.outbound.images': 'Bilder und Screenshots laden direkt von dieser Website.',
+    'privacy.outbound.downloads': 'Wenn du einen externen Link öffnest oder einen Installer abrufst, erhält der jeweilige Anbieter, etwa GitHub, deine IP-Adresse.',
     'privacy.appTitle': 'Die LokLM-App',
     'privacy.app':
       'Die Desktop-App macht keine Telemetrie-Aufrufe und braucht keinen Cloud-Account. Die mitgelieferten Modelle verarbeiten Inhalte lokal. Ein optional freigegebener externer Ollama-Server erhält die Inhalte für die dort ausgewählten Funktionen, etwa Chat, Embeddings oder Übersetzung.',
 
     // --- SEO cluster: pillars ---
     'pillar.privacy.title': 'Lokale KI & Datenschutz',
-    'pillar.privacy.lead':
-      'Mit den mitgelieferten Modellen bleiben Dokumentinhalte auf deinem Gerät; der Vault ist verschlüsselt und es gibt keine Telemetrie. Ein optionaler externer Ollama-Server erhält Inhalte erst nach deiner Freigabe. Hier liest du, was lokale KI für DSGVO, EU AI Act und deine Daten konkret bedeutet.',
+    'pillar.privacy.lead': 'Entscheidend ist, wo dein Modell läuft, welche Dateien du einliest und wer auf die Ergebnisse zugreifen kann.',
     'pillar.architecture.title': 'Architektur',
-    'pillar.architecture.lead':
-      'Mit den mitgelieferten Modellen werden deine Dokumente lokal zerlegt, hybrid durchsucht (Stichwort + Bedeutung) und als Kontext für Antworten mit Quellenverweisen genutzt: llama.cpp, lokale Embeddings, verschlüsselter Vault. Optional freigegebene Ollama-Anbieter können einzelne KI-Funktionen übernehmen.',
+    'pillar.architecture.lead': 'Vom Projektplan zur Antwort in der nativen Desktop-App. So arbeiten die Bibliothek, die Suche und das Sprachmodell zusammen.',
     'pillar.benchmarks.title': 'Benchmarks',
-    'pillar.benchmarks.lead':
-      'Zahlen statt Versprechen: reproduzierbare Messungen, wie gut Retrieval und Embeddings auf deutschen Fachtexten wirklich treffen — mit Methode und Rohdaten zum Nachrechnen. Ehrlich, auch wo es noch hakt.',
+    'pillar.benchmarks.lead': 'Wie oft findet die Suche die richtige Stelle? Und wie lange wartest du auf eine Antwort? Miss beides getrennt auf deinem Rechner.',
     // --- SEO cluster: personas ---
     'persona.lawyer.title': 'Verträge und Akten mit lokaler KI durchsuchen',
     'persona.lawyer.lead':
@@ -333,8 +202,7 @@ export const ui = {
     'persona.lawyer.faq.a2':
       'Quellenverweise öffnen die zitierte Originalstelle, bei PDFs mit Seitenangabe. Prüfe die Aussage selbst: Ein vorhandener Verweis garantiert nicht, dass die Quelle sie stützt.',
     'persona.lawyer.faq.q3': 'Wie große Aktenbestände kann ich durchsuchen?',
-    'persona.lawyer.faq.a3':
-      'LokLM ist auf große Bestände ausgelegt; tausende Seiten werden lokal indexiert und durchsuchbar.',
+    'persona.lawyer.faq.a3': 'Das hängt von der Textmenge und deinem Rechner ab. Starte mit einer Akte und kontrolliere in der Bibliothek, welche Dateien verarbeitet wurden.',
     'persona.research.faq.q1': 'Gelangt mein unveröffentlichter Entwurf an externe Anbieter?',
     'persona.research.faq.a1':
       'Mit den mitgelieferten Modellen bleiben Quellen und Fragen lokal. Optional freigegebene externe Ollama-Anbieter erhalten die Inhalte für die dort ausgewählten Funktionen, auch für Embeddings.',
@@ -385,76 +253,18 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.github': 'GitHub',
 
-    'hero.eyebrow': 'LokLM · Native desktop app in development',
+    'hero.eyebrow': 'LokLM · Local AI for desktop',
     'hero.title': 'Query your own documents. Check the sources.',
-    'hero.subtitle':
-      'Choose which documents LokLM should search in a chat. A local AI model answers your question. Open a citation to read the passage behind the answer.',
-    'hero.cta.download': 'Download stable',
-    'hero.cta.release': 'Release info',
-    'hero.unavailable': 'The native app is in development. Installers for the stable release are currently unavailable.',
+    'hero.subtitle': 'Ask LokLM about a date in a project plan or a deadline in a contract. A local model answers. Open the citation to read the passage yourself.',
+    'hero.cta.download': 'Download',
+    'hero.cta.release': 'Release details',
     'hero.cta.learn': 'See an example',
-    'hero.availability': 'The native app is not yet available for public download.',
     'hero.enlarge': 'Enlarge screenshot',
-    'hero.alt': 'Only the sample file replacement-fixture.md is selected in native chat.',
-    'hero.caption': 'Native preview · Choosing sources in chat',
+    'hero.alt': 'Chat showing the garden opening date, 18 May at 2 pm, with a citation',
+    'hero.caption': 'Example using a fictional project plan',
     'hero.badge.offline': 'Works offline',
     'hero.badge.encrypted': 'Local encryption',
     'hero.badge.opensource': 'Open source · MIT',
-
-    'marquee.eyebrow': 'Our stack',
-    'marquee.title': 'Standing on the shoulders of the open-source community',
-
-    'why.eyebrow': 'Why',
-    'why.title': 'Local AI is hard.\nWe make it usable.',
-    'why.subtitle':
-      'Comparing models, building RAG pipelines, running inference locally, encrypting data — that is a lot of work before you can ask the first question. LokLM takes that part off your hands.',
-    'why.problem.title': 'The hard way',
-    'why.problem.item1': 'Find, evaluate, and quantize models',
-    'why.problem.item2': 'Build a RAG pipeline — chunking, embeddings, retrieval, reranking',
-    'why.problem.item3': 'Set up a local inference stack (llama.cpp, GPU/CPU, quant levels)',
-    'why.problem.item4': 'Encrypt the vault, manage keys, plan backups',
-    'why.problem.item5': 'Track current RAG research and keep up',
-    'why.solution.title': 'With LokLM',
-    'why.solution.tagline': 'Install. Drop in documents. Ask.',
-    'why.solution.body':
-      'We handled model selection, pipeline tuning, and encryption under the hood. You do not need to be an ML engineer to query your own documents with a local AI.',
-    'why.stat.install': 'Install',
-    'why.stat.import': 'Import',
-    'why.stat.ask': 'Ask',
-
-    'features.title': 'What LokLM does',
-    'features.subtitle':
-      'A desktop app for querying your own documents — with citations you can check and local processing with the bundled models.',
-    'features.offline.title': 'Fully offline',
-    'features.offline.body':
-      'The bundled models process content locally. No cloud account or telemetry; an external Ollama server requires your explicit consent.',
-    'features.sources.title': 'Clickable citations',
-    'features.sources.body':
-      'Clickable citations open the original passage in your documents and help you check answers yourself.',
-    'features.formats.title': 'PDF, Word, code & more',
-    'features.formats.body':
-      'Import PDF (including scanned, via OCR), Word (DOCX), Markdown, text, HTML, and source code — organised into workspaces.',
-    'features.crypto.title': 'Encrypted vault',
-    'features.crypto.body':
-      'Argon2id key derivation and AES-256-GCM for the vault. Your password or the 18-word recovery phrase unlocks the master key; each workspace database has its own key.',
-    'features.local.title': 'Your data stays with you',
-    'features.local.body':
-      'The vault and workspace databases are encrypted on your device. Original files stay unchanged. With the bundled models, their contents are not sent to an AI server.',
-    'features.opensource.title': 'Source-available',
-    'features.opensource.body':
-      'MIT licence. Audit, fork, contribute — the full source is on GitHub.',
-    'features.translate.title': 'Local translation',
-    'features.translate.body':
-      'Translate documents and passages with the selected language model. With the bundled model, the text stays local.',
-    'features.transcribe.title': 'Audio transcription',
-    'features.transcribe.body':
-      'Transcribe audio locally with Whisper, including speaker separation — save the transcript into a workspace and query it like any document.',
-    'features.code.title': 'Search your codebase',
-    'features.code.body':
-      'Index whole repositories with code-specialised embeddings; answers cite the file and line (e.g. auth.ts:88), with folder sync.',
-    'features.study.title': 'Study, summarise, write',
-    'features.study.body':
-      'Generate quizzes and summaries from your documents and use the writing assistant — locally with the bundled models.',
 
     'download.title': 'Download',
     'download.notes': 'Release notes for',
@@ -476,8 +286,7 @@ export const ui = {
     'download.detected': 'Detected for your system',
     'download.comingSoon': 'Coming soon',
     'download.otherPlatforms': 'Other platforms',
-    'download.notice':
-      'During setup you download one model edition — about 4–8 GB depending on your choice (Lite / Standard / Pro). A stable connection is recommended.',
+    'download.notice': 'Setup downloads several GB of models for Lite, Standard or Pro from pinned revisions on Hugging Face.',
     'download.requirements.title': 'System requirements',
     'download.macPlan': 'LokLM 0.7.5 is for Windows and Linux only. Mac support is planned for 0.7.6.',
     'download.requirements.pc': 'Windows 10/11 or Linux (64-bit)',
@@ -496,76 +305,16 @@ export const ui = {
     'social.contributorsMore': '+{n} more',
     'social.trust': 'MIT · Open source · Code on GitHub',
 
-    'how.eyebrow': 'Native preview · Fictional example',
-    'how.title': 'Which color appears in the revised note?',
-    'how.step1.title': 'Choose a source',
-    'how.step1.body': 'Import the revised note into your library. Select just that file as the source for this chat.',
-    'how.step2.title': 'Ask in English',
-    'how.step2.body': 'Set the answer language to German. LokLM gives the color as “Violett” and includes a citation.',
-    'how.step3.title': 'Check the answer',
-    'how.step3.body': 'Open the citation and compare the answer with the stored passage.',
-    'how.alt': 'LokLM answers in German with the color violet and cites document 2, passage 5.',
-    'how.citation': 'Read the cited passage',
     'stable.label': 'Stable release',
 
-    'deepdive.citations.eyebrow': 'Citations',
-    'deepdive.citations.title': 'Answers that name their source.',
-    'deepdive.citations.body':
-      'Clickable references help you compare claims with the original passages. They do not guarantee that an answer is supported: the model can make mistakes or overlook conflicting sources.',
-    'deepdive.citations.cta': 'See the architecture',
-    'deepdive.citations.alt': 'Screenshot: answer with source chip and preview popover',
-    'deepdive.vault.eyebrow': 'Vault',
-    'deepdive.vault.title': 'Encrypted on your device.',
-    'deepdive.vault.body':
-      'Argon2id key derivation, AES-256-GCM, and a separate key per workspace. Your password or the 18-word recovery phrase unlocks the local vault.',
-    'deepdive.vault.cta': 'See the architecture',
-    'deepdive.vault.alt': 'Screenshot: vault overview with encryption indicator',
-    'deepdive.offline.eyebrow': 'Offline',
-    'deepdive.offline.title': 'No network, no problem.',
-    'deepdive.offline.body':
-      'With the bundled models, inference, the index and encryption stay local. After downloading the models, you can use these functions without network access.',
-    'deepdive.offline.cta': 'See the diagram',
-    'deepdive.offline.alt': 'Screenshot: status bar with offline indicator',
-    'deepdive.study.eyebrow': 'Study tools',
-    'deepdive.study.title': 'Learn from your own material.',
-    'deepdive.study.body':
-      'Generate quizzes from your documents, summarise long texts, and get help while writing — on your device with the bundled models.',
-    'deepdive.study.cta': 'See the features',
-    'deepdive.study.alt': 'Screenshot: a quiz generated from a document',
-    'deepdive.translate.eyebrow': 'Translation',
-    'deepdive.translate.title': 'Translate without the cloud.',
-    'deepdive.translate.body':
-      'Translate selected text or whole documents with the selected language model. The bundled model keeps text local; a consented external Ollama server receives the text when selected.',
-    'deepdive.translate.cta': 'See the features',
-    'deepdive.translate.alt': 'Screenshot: translation view with source and target text',
-
-    'features.moreEyebrow': 'More features',
-
-    'security.eyebrow': 'Security',
-    'security.title': 'Where your data lives — and where it does not.',
-    'security.subtitle':
-      'The data flow with the bundled models: document contents stay on your device. Optional external Ollama servers that you explicitly approve are not shown in this local workflow.',
-    'security.label.documents': 'Your documents',
-    'security.label.index': 'Local index',
-    'security.label.model': 'Local model',
-    'security.label.answer': 'Answer + citation',
-    'security.label.vault': 'Encrypted vault on disk',
-    'security.label.cloud': 'Cloud / internet',
-    'security.label.boundary': 'Local processing without document uploads',
-    'security.callout.argon': 'Argon2id password hashing',
-    'security.callout.aes': 'AES-256-GCM encryption',
-    'security.callout.phrase': '18-word recovery phrase',
-    'security.callout.telemetry': 'No telemetry, no account',
-
-    'usecase.eyebrow': 'Built for',
-    'usecase.title': 'Your documents. Your everyday work.',
-    'usecase.subtitle':
-      'Work with the documents you already have. These example questions suggest a starting point; always check answers against the original passages.',
+    'usecase.eyebrow': 'Use cases',
+    'usecase.title': 'What would you ask your documents?',
+    'usecase.subtitle': 'Choose an example to see which files to use and how to verify the answer.',
     'usecase.business.label': 'Small businesses',
     'usecase.business.question': 'What steps does our handbook give for handling a return?',
     'usecase.business.outcome': 'Check the process in the current handbook',
-    'usecase.lawyer.label': 'Lawyer',
-    'usecase.lawyer.question': 'Where is the cap rate clause in the lease?',
+    'usecase.lawyer.label': 'Law',
+    'usecase.lawyer.question': 'Does the amendment change the notice period in the lease?',
     'usecase.lawyer.outcome': 'Check the clause in the original contract',
     'usecase.researcher.label': 'Research & study',
     'usecase.researcher.question': 'Summarise the methodology across these three papers.',
@@ -578,25 +327,19 @@ export const ui = {
     'usecase.developer.outcome': 'Check the explanation against files and callers',
 
     'faq.eyebrow': 'FAQ',
-    'faq.title': 'Common questions.',
+    'faq.title': 'Common questions',
     'faq.q1.q': 'Is LokLM really offline?',
-    'faq.q1.a':
-      'Yes, with the bundled models LokLM works offline after the model download. Downloads and updates need a connection. You can optionally use Ollama: an external server requires your explicit approval of its destination address. Depending on the selected provider, questions, document passages for chat or embeddings, and translation text are sent there.',
-    'faq.q2.q': 'How big are the models, and where do they come from?',
-    'faq.q2.a':
-      'At setup you pick an edition: Lite (Qwen3.5-4B, ~3.6 GB, for integrated graphics / 12 GB RAM), Standard (Qwen3.5-4B, ~4 GB, recommended), or Pro (Qwen3.5-9B, ~7 GB). These are download sizes, not VRAM requirements. The edition also includes an embedding model (BGE-M3 for Lite, Qwen3-Embedding for Standard and Pro) and BGE Reranker v2-M3. On small GPUs, Auto leaves the reranker disabled.',
-    'faq.q3.q': 'Can I bring my own model (GGUF)?',
-    'faq.q3.a':
-      'Yes. LokLM runs GGUF models locally through llama.cpp — drop your own GGUF files into the model directory and pick them in settings. Alternatively, select Ollama for chat, embeddings and optional reranking. A server on another machine requires your explicit consent.',
+    'faq.q1.a': 'After downloading the models you can work offline. Downloads and updates need a connection. If you approve an external Ollama server, it can receive questions and document passages depending on the functions you select.',
+    'faq.q2.q': 'Where do the models come from?',
+    'faq.q2.a': 'The current source downloads Lite, Standard and Pro models from pinned Hugging Face revisions. The manifest lists each file size and SHA-256 checksum. You can start with a fresh checkout.',
+    'faq.q3.q': 'How do I choose a model?',
+    'faq.q3.a': 'Open System in Settings. Select a supported GPU and the matching model file. LokLM checks the file when loading it. You can also configure Ollama for individual tasks.',
     'faq.q4.q': 'Does it need a GPU?',
-    'faq.q4.a':
-      'The bundled AI models require a supported integrated or dedicated GPU with a working driver; CPU-only inference is disabled. The language model can run partly on the GPU and partly on the CPU. On 4 GB GPUs, chat and embedding models are swapped as needed. Whether a model fits and how fast it runs depend on the model, context length and free memory. CUDA is optional for supported NVIDIA GPUs.',
+    'faq.q4.a': 'Local language models need a supported GPU and compatible drivers. The memory required depends on the model and how much text it processes at once.',
     'faq.q5.q': 'Where are my documents stored?',
-    'faq.q5.a':
-      'The vault, workspace databases and generated texts are encrypted in the LokLM data folder. Vector storage is encrypted by default; while in use it has a local plaintext working directory, which is encrypted again when you lock the vault. You can choose permanently unencrypted vectors for non-sensitive collections. Imported original files stay in their existing location and are not modified or encrypted by LokLM.',
-    'faq.q6.q': 'Is LokLM as smart as ChatGPT or Claude?',
-    'faq.q6.a':
-      'No. Cloud models run on orders of magnitude more hardware. LokLM is optimised for something different: privacy, citations into your own documents, and fully offline use. For open knowledge questions without context, cloud models remain better — LokLM is strong when the answer is in your own files.',
+    'faq.q5.a': 'LokLM stores the encrypted vault and workspace databases on your computer. Imported originals stay unchanged. When making backups, take care with unencrypted search indexes and exported files.',
+    'faq.q6.q': 'Can I rely on a citation?',
+    'faq.q6.a': 'A citation shows which passage LokLM used. Read the surrounding paragraphs to check the claim. If the file has changed, compare the indexed version with the latest original.',
     'faq.q7.q': 'How do I back up my data?',
     'faq.q7.a':
       'Lock the vault or quit LokLM before copying its data folder. Back up imported original files separately. If you selected unencrypted vector indexes, the backup includes those unencrypted files too.',
@@ -650,30 +393,24 @@ export const ui = {
     'imprint.purpose': 'Open-source software development (LokLM, MIT-licensed).',
 
     'privacy.title': 'Privacy',
-    'privacy.description': 'What this site collects — short honest answer: nothing.',
+    'privacy.description': 'How the website and desktop app handle your data.',
     'privacy.summaryTitle': 'Summary',
-    'privacy.summary':
-      'This website collects no personal data. No analytics, no cookies, no tracking, no third-party scripts.',
+    'privacy.summary': 'This site uses no analytics, tracking cookies or third-party scripts. The web server receives your IP address to deliver the page.',
     'privacy.outboundTitle': 'Outbound requests from this site',
     'privacy.outbound.font': 'Inter Variable font is self-hosted — no external font loads.',
-    'privacy.outbound.avatars':
-      'GitHub avatar images load directly from GitHub (for the contributor row). When they load, your browser sends your IP to GitHub.',
-    'privacy.outbound.downloads':
-      'Installers are pulled from the LokLM mirror. On download, your browser sends your IP to our mirror.',
+    'privacy.outbound.images': 'Images and screenshots load from this site.',
+    'privacy.outbound.downloads': 'When you open an external link or request an installer, the destination service, such as GitHub, receives your IP address.',
     'privacy.appTitle': 'The LokLM app',
     'privacy.app':
       'The desktop app makes no telemetry calls and needs no cloud account. Bundled models process content locally. An optional external Ollama server you explicitly approve receives content for the functions selected there, such as chat, embeddings or translation.',
 
     // --- SEO cluster: pillars ---
     'pillar.privacy.title': 'Local AI & Privacy',
-    'pillar.privacy.lead':
-      'With the bundled models, document contents stay on your device; the vault is encrypted and there is no telemetry. An optional external Ollama server receives content only after your consent. Here is what local AI actually means for GDPR, the EU AI Act, and your data.',
+    'pillar.privacy.lead': 'Check where the model runs, which files you import and who can access the results.',
     'pillar.architecture.title': 'Architecture',
-    'pillar.architecture.lead':
-      'With the bundled models, documents are split locally, searched with a hybrid of keywords and meaning, and used as context for answers with source citations: llama.cpp, local embeddings and an encrypted vault. Optional Ollama providers you explicitly approve can handle individual AI functions.',
+    'pillar.architecture.lead': 'Follow a project plan through the library, search and language model in the native desktop app.',
     'pillar.benchmarks.title': 'Benchmarks',
-    'pillar.benchmarks.lead':
-      'Numbers, not promises: reproducible measurements of how well retrieval and embeddings actually perform on German technical text — with the method and raw data to check for yourself. Honest, including where it still falls short.',
+    'pillar.benchmarks.lead': 'How often does search find the right passage? How long do you wait for an answer? Measure the two separately on your computer.',
     // --- SEO cluster: personas ---
     'persona.lawyer.title': 'Search contracts and case files with local AI',
     'persona.lawyer.lead':
@@ -695,8 +432,7 @@ export const ui = {
     'persona.lawyer.faq.a2':
       'Citations open the referenced original passage, including the page for PDFs. Check the claim yourself: a citation does not guarantee that its source supports the answer.',
     'persona.lawyer.faq.q3': 'How large a case file can I search?',
-    'persona.lawyer.faq.a3':
-      'LokLM is built for large corpora; thousands of pages are indexed and searchable locally.',
+    'persona.lawyer.faq.a3': 'Capacity depends on the amount of text and your hardware. Start with one case and check which documents appear in the library.',
     'persona.research.faq.q1': 'Does my unpublished draft reach external providers?',
     'persona.research.faq.a1':
       'With the bundled models, sources and questions stay local. Optional external Ollama providers you explicitly approve receive content for the selected functions, including embeddings.',

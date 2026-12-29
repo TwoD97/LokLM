@@ -22,10 +22,10 @@
     <text x="443" y="340" font-size="120" font-weight="700" letter-spacing="-4">
       <tspan font-weight="600">Lok</tspan><tspan font-weight="500">LM</tspan>
     </text>
-    <text x="445" y="410" font-size="34" font-weight="400" fill="#B6BEC9">Query your own documents — fully offline.</text>
+    <text x="445" y="410" font-size="34" font-weight="400" fill="#B6BEC9">Lokale KI für deine Dokumente</text>
   </g>
 
   <g font-family="ui-monospace, 'JetBrains Mono', 'SF Mono', Consolas, monospace" fill="#6E7681">
-    <text x="445" y="510" font-size="18" letter-spacing="2">github.com/TwoD97/LokLM  ·  MIT</text>
+    <text x="445" y="470" font-size="25" fill="#7DD3FC">Fragen stellen und Quellen prüfen</text>
   </g>
 </svg>

@@ -19,6 +19,7 @@ export interface SoftwareSchemaInput {
   siteName: string
   description: string
   softwareVersion: string
+  image?: string
   winDownloadUrl?: string
 }
 
@@ -43,9 +44,9 @@ export function buildSoftwareSchema(input: SoftwareSchemaInput) {
     '@type': 'SoftwareApplication',
     name: siteName,
     applicationCategory: 'ProductivityApplication',
-    operatingSystem: 'Windows 10, Windows 11',
+    operatingSystem: 'Windows, macOS, Linux',
     url: siteUrl,
-    image: `${siteUrl}/brand/og.png`,
+    image: input.image ?? `${siteUrl}/brand/og.png`,
     description,
     softwareVersion,
     inLanguage: ['de', 'en'],

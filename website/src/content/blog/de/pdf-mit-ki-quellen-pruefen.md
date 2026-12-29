@@ -84,4 +84,4 @@ Notiere die aufgedruckte Seitenzahl, falls sie von der Seitenzählung des PDF-Pr
 
 Wie die Dokumentensuche arbeitet, erklärt die [LokLM-Architektur](/architektur). Die Einordnung von Belegen und Datenverarbeitung behandelt [Quellenverweise richtig einordnen](/blog/quellenverweise-als-datenschutz).
 
-_Produktangaben wurden am 7. Oktober 2026 mit dem [aktuellen Entwicklungsstand](https://github.com/TwoD97/LokLM) abgeglichen. Eine installierte Version, auch 0.7.0, kann andere Bedienelemente oder Abläufe haben. Dieser Leitfaden kündigt keine neue Veröffentlichung an._
+_Die Produktangaben beziehen sich auf die Electron-Version im Oktober 2026. In der nativen Version können Bedienung und Modellsteuerung abweichen._
