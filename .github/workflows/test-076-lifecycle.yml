@@ -11,18 +11,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  server-2025:
+    if: github.repository == 'TwoD97/LokLM' && github.ref == 'refs/heads/TwoD97/fix-076-cuda-data'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./scripts/diagnose-075-startup.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: setup-windows-2025-screens
+          retention-days: 1
+          path: ${{ runner.temp }}/wizard-window-*.png
+
   lifecycle:
     if: github.repository == 'TwoD97/LokLM' && github.ref == 'refs/heads/TwoD97/fix-076-cuda-data'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             platform: win
           - os: ubuntu-22.04
             platform: linux
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 95
     env:
       LOKLM_UPGRADE_TEST: '1'
     steps:

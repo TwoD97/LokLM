@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { readFile, mkdtemp, copyFile, readdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -26,10 +26,22 @@ async function waitFor(probe, processHandle, seconds = 90) {
   throw new Error('Timed out waiting for the published setup')
 }
 
-async function windowsInstall(root, file, install) {
-  const profile = join(root, 'setup-webview')
-  const child = spawn(file, [], {
-    cwd: root,
+async function windowsInstall(file, install, sha) {
+  // Keep the NSIS bootstrap and WebView2 profile on short local paths,
+  // as in the Windows Server 2022 native coexistence test.
+  const work = await mkdtemp('C:/lc-')
+  const profile = join(work, 'web')
+  const bootstrap = join(work, 'LokLM-x64.exe')
+  await copyFile(file, bootstrap)
+  if (
+    createHash('sha256')
+      .update(await readFile(bootstrap))
+      .digest('hex') !== sha
+  )
+    throw new Error('Bootstrap copy mismatch')
+  const child = spawn(bootstrap, [], {
+    cwd: work,
+    stdio: 'inherit',
     env: {
       ...process.env,
       WEBVIEW2_USER_DATA_FOLDER: profile,
@@ -39,18 +51,29 @@ async function windowsInstall(root, file, install) {
   })
   let browser
   try {
-    const port = await waitFor(async () => {
-      const contents = await readFile(
-        join(profile, 'EBWebView', 'DevToolsActivePort'),
-        'utf8',
-      ).catch(() => '')
-      return Number(contents.split('\n')[0])
-    }, child)
+    const port = await waitFor(
+      async () => {
+        const contents = await readFile(
+          join(profile, 'EBWebView', 'DevToolsActivePort'),
+          'utf8',
+        ).catch(() => '')
+        return Number(contents.split('\n')[0])
+      },
+      child,
+      180,
+    ).catch(async (error) => {
+      console.error('WebView2 diagnostic', {
+        webviewFiles: await readdir(profile).catch(() => []),
+        nsisFiles: await readdir(join(process.env.TEMP, 'LokLM-Boot')).catch(() => []),
+        wizardFiles: await readdir(join(process.env.TEMP, 'LokLM-Boot', 'app')).catch(() => []),
+      })
+      throw error
+    })
     browser = await chromium.connectOverCDP('http://127.0.0.1:' + port)
     const page = await waitFor(() => browser.contexts().flatMap((c) => c.pages())[0], child)
-    await page.waitForFunction(() => !!window.installer?.install)
+    await page.waitForFunction('!!window.installer?.install')
     await page.evaluate('(' + begin + ')(' + JSON.stringify(install) + ')')
-    return await waitFor(() => page.evaluate(() => window.result), child, 1200)
+    return await waitFor(() => page.evaluate('window.result'), child, 1200)
   } finally {
     await browser?.close()
     if (child.exitCode === null) child.kill()
@@ -142,6 +165,8 @@ export async function installPublished(root, install, config) {
   if (output.bytesWritten !== size || hash.digest('hex') !== sha)
     throw new Error('Published installer mismatch')
   console.log('Verified published 0.7.5', name, size, sha)
-  const result = await (windows ? windowsInstall : linuxInstall)(root, file, install, config)
+  const result = windows
+    ? await windowsInstall(file, install, sha)
+    : await linuxInstall(root, file, install, config)
   if (result !== 'ok') throw new Error(result)
 }
