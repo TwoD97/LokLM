@@ -109,18 +109,25 @@ const sessionRequests = new SessionRequests()
 const sessionCloseGate = new SessionCloseGate()
 let sessionRequestSequence = 0
 
+let preparedDataDir: string | undefined
+
+function prepareDataDir(): string {
+  if (preparedDataDir) return preparedDataDir
+  const dataDir = resolveDataDir({
+    override: process.env['LOKLM_DATA_DIR'],
+    isPackaged: app.isPackaged,
+    platform: process.platform,
+    execPath: process.execPath,
+    userDataDir: app.getPath('userData'),
+  })
+  mkdirSync(dataDir, { recursive: true })
+  preparedDataDir = dataDir
+  return dataDir
+}
+
 function getAuth(): AuthService {
   if (!authService) {
-    // Vault + workspaces live next to the executable (the install drive) on a
-    // fresh packaged Windows/Linux install, else userData — see resolveDataDir.
-    const dataDir = resolveDataDir({
-      override: process.env['LOKLM_DATA_DIR'],
-      isPackaged: app.isPackaged,
-      platform: process.platform,
-      execPath: process.execPath,
-      userDataDir: app.getPath('userData'),
-    })
-    mkdirSync(dataDir, { recursive: true })
+    const dataDir = prepareDataDir()
     console.log(`[auth] vault data dir: ${dataDir}`)
     authService = new AuthService(dataDir)
     authService.setBeforeLock(() => drainPrivateWrites().finally(() => resetSessionServices()))
@@ -2733,6 +2740,17 @@ if (!app.requestSingleInstanceLock()) {
     // File logger first — captures uncaughtException / unhandledRejection and
     // intercepts console.error/warn from every service constructed below.
     initLogger()
+    try {
+      prepareDataDir()
+    } catch (error) {
+      dialog.showErrorBox(
+        'LokLM – data unavailable',
+        'Unable to verify or open your data. Keep both folders, check free space and close other copies of LokLM before trying again.\n' +
+          String(error),
+      )
+      app.exit(1)
+      return
+    }
 
     // Persist renderer crashes (React errors slipping past ErrorBoundary, OOMs,
     // GPU process kills). reason is one of 'crashed' | 'killed' | 'oom' | etc.

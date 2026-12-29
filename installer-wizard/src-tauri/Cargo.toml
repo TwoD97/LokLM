@@ -56,6 +56,7 @@ hex = "0.4"
 # and small ( ~200 KB combined post-LTO ).
 zstd = "0.13"
 tar = "0.4"
+tempfile = "3"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # DXGI VRAM read for non-NVIDIA Windows GPUs ( AMD , Intel , Intel Arc ).
@@ -75,7 +76,6 @@ windows = { version = "0.57", features = ["Win32_Foundation", "Win32_Graphics_Dx
 [dev-dependencies]
 # Local HTTP mock for download.rs Range/SHA/resume unit tests.
 wiremock = "0.6"
-tempfile = "3"
 # Reexpose macros + multi-thread runtime for #[tokio::test] in the dev tests.
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util"] }
 

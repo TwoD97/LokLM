@@ -1,0 +1,54 @@
+name: Test 0.7.6 data preservation
+on:
+  push:
+    branches: [TwoD97/fix-076-cuda-data]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lifecycle-076-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lifecycle:
+    if: github.repository == 'TwoD97/LokLM' && github.ref == 'refs/heads/TwoD97/fix-076-cuda-data'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+          - os: ubuntu-22.04
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: installer-wizard/src-tauri
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git python3 libvulkan-dev binutils libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb libnss3 libasound2 libgbm1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/unit/data-dir.test.ts tests/unit/scripts/uninstall-data.test.mjs
+      - run: pnpm exec electron-rebuild -f -o argon2,better-sqlite3-multiple-ciphers
+      # Version only the isolated test payload. No stub, tag, artifact or release.
+      - run: npm pkg set version=0.7.6
+      - run: pnpm package:${{ matrix.platform }}:payload
+      - run: pnpm package:${{ matrix.platform }}:archive
+      - run: cargo test --locked --manifest-path installer-wizard/src-tauri/Cargo.toml transaction::tests
+      - if: runner.os == 'Windows'
+        run: node scripts/test-release-install.mjs
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/test-release-install.mjs

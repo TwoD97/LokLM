@@ -180,6 +180,25 @@ fn write_durable(path: &Path, contents: &[u8]) -> io::Result<()> {
     Ok(())
 }
 
+// Exercise actual process interruption (no Drop rollback) on disposable runners.
+#[cfg(test)]
+fn crash_at(point: &str) {
+    if std::env::var("LOKLM_TEST_CRASH").as_deref() != Ok(point) {
+        return;
+    }
+    assert_eq!(
+        std::env::var("RUNNER_ENVIRONMENT").as_deref(),
+        Ok("github-hosted")
+    );
+    let root = PathBuf::from(std::env::var_os("LOKLM_TEST_ROOT").unwrap());
+    assert_eq!(
+        root.parent(),
+        Some(Path::new(&std::env::var_os("RUNNER_TEMP").unwrap()))
+    );
+    fs::write(root.join("crashed"), point).unwrap();
+    std::process::exit(75);
+}
+
 impl PayloadUpdate {
     pub fn prepare(
         destination: &Path,
@@ -243,6 +262,8 @@ impl PayloadUpdate {
         update.recover()?;
         update.had_previous = update.validate_destination()?;
         update.write_state("prepared")?;
+        #[cfg(test)]
+        crash_at("prepared");
         update.settled = false;
         fs::create_dir(update.stage())?;
         copy(&update.stage())?;
@@ -252,9 +273,11 @@ impl PayloadUpdate {
             ));
         }
         if keep_models {
-            if fs::symlink_metadata(update.stage().join("models")).is_ok() {
+            if path_present(&update.stage().join("data"))?
+                || path_present(&update.stage().join("models"))?
+            {
                 return Err(io::Error::other(
-                    "The application payload must not contain a models folder",
+                    "The application payload must not contain data or models",
                 ));
             }
             let marker = update.destination.join("loklm-tier.json");
@@ -271,6 +294,13 @@ impl PayloadUpdate {
         }
         if self.keep_models {
             plain_directory(&self.destination.join("models"))?;
+            // Uninstall can leave just the retained portable vault.
+            if plain_directory(&self.destination.join("data"))?
+                && fs::read_dir(&self.destination)?
+                    .all(|e| e.is_ok_and(|f| f.file_name() == "data"))
+            {
+                return Ok(true);
+            }
         }
         if self.destination.join(&self.executable).is_file() {
             return Ok(true);
@@ -303,6 +333,12 @@ impl PayloadUpdate {
         }
         let target = self.directory.join(name);
         if plain_directory(&target)? {
+            if self.keep_models && path_present(&target.join("data"))? {
+                return Err(io::Error::other(format!(
+                    "User data retained in {}. Back it up before retrying.",
+                    target.display()
+                )));
+            }
             fs::remove_dir_all(target)?;
         }
         Ok(())
@@ -316,10 +352,20 @@ impl PayloadUpdate {
             ));
         }
         self.write_state("switching")?;
+        #[cfg(test)]
+        crash_at("switching");
         if self.had_previous {
             fs::rename(&self.destination, self.previous())?;
-            if self.keep_models && plain_directory(&self.previous().join("models"))? {
-                fs::rename(self.previous().join("models"), self.stage().join("models"))?;
+            #[cfg(test)]
+            crash_at("previous");
+            if self.keep_models {
+                for name in ["data", "models"] {
+                    if plain_directory(&self.previous().join(name))? {
+                        publish_directory(&self.previous().join(name), &self.stage().join(name))?;
+                        #[cfg(test)]
+                        crash_at(name);
+                    }
+                }
             }
         } else if plain_directory(&self.destination)? {
             // Remove only an empty fresh-install placeholder. A concurrent
@@ -327,13 +373,19 @@ impl PayloadUpdate {
             fs::remove_dir(&self.destination)?;
         }
         fs::rename(self.stage(), &self.destination)?;
+        #[cfg(test)]
+        crash_at("published");
         self.write_state("active")?;
+        #[cfg(test)]
+        crash_at("active");
         Ok(())
     }
 
     /// Mark the payload accepted only after model/setup operations succeed.
     pub fn commit(mut self) -> io::Result<()> {
         self.write_state("committed")?;
+        #[cfg(test)]
+        crash_at("committed");
         self.settled = true;
         // A locked old file must not invalidate an otherwise complete install.
         // The committed journal retries cleanup next time without rolling back.
@@ -358,6 +410,24 @@ impl PayloadUpdate {
                 "Unrecognized update journal; previous files were preserved",
             ));
         }
+        // A 0.7.4/5 committed journal may still hold the ONLY portable copy.
+        // Never allow cleanup to destroy it, even when both directories exist.
+        if self.keep_models
+            && state == "committed"
+            && plain_directory(&self.previous())?
+            && plain_directory(&self.previous().join("data"))?
+        {
+            if !plain_directory(&self.destination)? || path_present(&self.destination.join("data"))?
+            {
+                return Err(io::Error::other(
+                    "Recover previous/data manually before retrying. No data removed.",
+                ));
+            }
+            publish_directory(
+                &self.previous().join("data"),
+                &self.destination.join("data"),
+            )?;
+        }
         if state != "committed" && plain_directory(&self.previous())? {
             if self.keep_models {
                 let carriers = [
@@ -365,27 +435,32 @@ impl PayloadUpdate {
                     self.stage(),
                     self.directory.join("failed"),
                 ];
-                let models: Vec<PathBuf> = carriers
-                    .iter()
-                    .map(|base| base.join("models"))
-                    .map(|path| path_present(&path).map(|present| present.then_some(path)))
-                    .collect::<io::Result<Vec<_>>>()?
-                    .into_iter()
-                    .flatten()
-                    .collect();
-                let previous_has_models = path_present(&self.previous().join("models"))?;
-                if models.len() > 1 || (previous_has_models && !models.is_empty()) {
-                    return Err(io::Error::other(
-                        "Multiple model folders need recovery; no files were removed",
-                    ));
+                for base in &carriers {
+                    plain_directory(base)?;
                 }
-                // If the backup already has a models entry, restore it whole even
-                // when that entry is invalid. Do not strand the old executable by
-                // repeating the validation failure that interrupted an older swap.
-                if !previous_has_models {
-                    if let Some(models) = models.first() {
-                        plain_directory(models)?;
-                        fs::rename(models, self.previous().join("models"))?;
+                for name in ["data", "models"] {
+                    let entries: Vec<PathBuf> = carriers
+                        .iter()
+                        .map(|base| base.join(name))
+                        .map(|path| path_present(&path).map(|present| present.then_some(path)))
+                        .collect::<io::Result<Vec<_>>>()?
+                        .into_iter()
+                        .flatten()
+                        .collect();
+                    let previous_has_entry = path_present(&self.previous().join(name))?;
+                    if entries.len() > 1 || (previous_has_entry && !entries.is_empty()) {
+                        return Err(io::Error::other(
+                            "Multiple data or model folders need recovery; no files were removed",
+                        ));
+                    }
+                    // If the backup already has the entry, restore it whole even
+                    // when that entry is invalid. Do not strand the old executable by
+                    // repeating the validation failure that interrupted an older swap.
+                    if !previous_has_entry {
+                        if let Some(entry) = entries.first() {
+                            plain_directory(entry)?;
+                            publish_directory(entry, &self.previous().join(name))?;
+                        }
                     }
                 }
             }
@@ -778,5 +853,118 @@ mod tests {
             b"complete test identity"
         );
         assert_eq!(fs::read_dir(&fixture.0).unwrap().count(), 1);
+    }
+
+    fn seed_vault(base: &Path) {
+        fs::create_dir_all(base.join("data/workspaces/ws-1")).unwrap();
+        fs::write(base.join("data/loklm.vault"), b"vault").unwrap();
+        fs::write(base.join("data/workspaces/ws-1/.synthetic"), b"workspace").unwrap();
+    }
+
+    fn assert_vault(base: &Path) {
+        assert_eq!(fs::read(base.join("data/loklm.vault")).unwrap(), b"vault");
+        assert_eq!(
+            fs::read(base.join("data/workspaces/ws-1/.synthetic")).unwrap(),
+            b"workspace"
+        );
+    }
+
+    #[test]
+    fn legacy_upgrades_and_reinstalls_preserve_vault_on_commit_and_rollback() {
+        for version in ["0.7.4", "0.7.5", "0.7.6"] {
+            let fixture = Fixture::new();
+            fixture.old();
+            let target = fixture.target();
+            fs::write(target.join("loklm-tier.json"), version).unwrap();
+            seed_vault(&target);
+            let mut update = fixture.prepare().unwrap();
+            update.activate().unwrap();
+            assert_vault(&target);
+            drop(update);
+            assert_vault(&target);
+            assert_eq!(fs::read(target.join("app")).unwrap(), b"old app");
+            for _ in 0..2 {
+                let mut update = fixture.prepare().unwrap();
+                update.activate().unwrap();
+                update.commit().unwrap();
+                assert_vault(&target);
+            }
+        }
+    }
+
+    #[test]
+    fn restart_after_every_swap_boundary_preserves_portable_data() {
+        for step in 0..=7 {
+            let fixture = Fixture::new();
+            fixture.old();
+            let target = fixture.target();
+            seed_vault(&target);
+            let mut u = fixture.prepare().unwrap();
+            if step >= 1 {
+                u.write_state("switching").unwrap();
+            }
+            if step >= 2 {
+                fs::rename(&target, u.previous()).unwrap();
+            }
+            if step >= 3 {
+                fs::rename(u.previous().join("data"), u.stage().join("data")).unwrap();
+            }
+            if step >= 4 {
+                fs::rename(u.previous().join("models"), u.stage().join("models")).unwrap();
+            }
+            if step >= 5 {
+                fs::rename(u.stage(), &target).unwrap();
+            }
+            if step >= 6 {
+                u.write_state("active").unwrap();
+            }
+            if step >= 7 {
+                u.write_state("committed").unwrap();
+            }
+            u.settled = true;
+            drop(u);
+            let retry = fixture.prepare().unwrap();
+            assert_vault(&target);
+            assert_eq!(
+                fs::read(target.join("app")).unwrap(),
+                if step == 7 { b"new app" } else { b"old app" }
+            );
+            drop(retry);
+            assert_vault(&target);
+        }
+    }
+
+    #[test]
+    fn older_committed_journal_is_rescued_or_retained_on_conflict() {
+        for conflict in [false, true] {
+            let fixture = Fixture::new();
+            fixture.old();
+            let target = fixture.target();
+            let mut u = fixture.prepare().unwrap();
+            u.activate().unwrap();
+            let previous = u.previous();
+            seed_vault(&previous);
+            if conflict {
+                seed_vault(&target);
+            }
+            u.write_state("committed").unwrap();
+            u.settled = true;
+            drop(u);
+            assert_eq!(fixture.prepare().is_err(), conflict);
+            assert_vault(&target);
+            if conflict {
+                assert_vault(&previous);
+            }
+        }
+    }
+
+    #[test]
+    fn uninstall_retained_data_only_folder_can_be_reinstalled() {
+        let fixture = Fixture::new();
+        seed_vault(&fixture.target());
+        let mut u = fixture.prepare().unwrap();
+        u.activate().unwrap();
+        u.commit().unwrap();
+        assert_vault(&fixture.target());
     }
 }

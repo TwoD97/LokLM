@@ -78,14 +78,12 @@ fn staging_dir() -> PathBuf {
     tmp.join("loklm-setup").join("staging")
 }
 
-// Locate the LokLM payload ( linux-unpacked dir ). Three layouts , in order :
+// Locate the LokLM payload ( linux-unpacked dir ). Two layouts , in order :
 //   1. Bundled : ../linux-unpacked relative to the wizard binary. The
 //      makeself stub extracts the payload as a sibling of installer/
 //      ( <extract>/installer/loklm + <extract>/linux-unpacked ). This is
 //      the production layout for the self-contained installer.
-//   2. Staging : $TMPDIR/loklm-setup/staging/linux-unpacked/ , populated
-//      by install()'s download-payload fallback ( legacy download-stub ).
-//   3. Dev : ../../../../release/linux-unpacked relative to this binary ,
+//   2. Dev : ../../../../release/linux-unpacked relative to this binary ,
 //      for running the wizard out of cargo target against a local payload
 //      build ( pnpm package:linux:payload ).
 fn payload_dir() -> Option<PathBuf> {
@@ -98,9 +96,8 @@ fn payload_dir() -> Option<PathBuf> {
         }
     }
 
-    let staged = staging_dir().join("linux-unpacked");
-    if staged.join(APP_BIN).exists() {
-        return Some(staged);
+    if !cfg!(debug_assertions) || cfg!(test) {
+        return None;
     }
 
     let exe = exe?;
@@ -225,22 +222,7 @@ fn write_desktop_file(
 
 fn write_uninstaller(install_dir: &Path) -> std::io::Result<PathBuf> {
     let script_path = install_dir.join("uninstall.sh");
-    let body = format!(
-        "#!/usr/bin/env bash\n\
-         # LokLM uninstaller — removes shortcuts + autostart + install dir.\n\
-         set -e\n\
-         rm -f '{desktop_app}'\n\
-         rm -f '{desktop_link}'\n\
-         rm -f '{autostart}'\n\
-         rm -rf '{config}'\n\
-         rm -rf '{install_dir}'\n",
-        desktop_app = applications_dir().join("loklm.desktop").display(),
-        desktop_link = desktop_dir().join("loklm.desktop").display(),
-        autostart = autostart_dir().join("loklm.desktop").display(),
-        config = config_dir().display(),
-        install_dir = install_dir.display(),
-    );
-    std::fs::write(&script_path, body)?;
+    std::fs::write(&script_path, include_str!("uninstall.sh").replace("\r\n", "\n"))?;
     use std::os::unix::fs::PermissionsExt;
     let mut perms = std::fs::metadata(&script_path)?.permissions();
     perms.set_mode(0o755);
@@ -386,6 +368,8 @@ where
         0
     };
     let needed_with_headroom = needed + needed / 5;
+    // Never adopt an unverified, possibly obsolete payload after a crash.
+    // Only the resumable archive files use stable paths.
     let staging = staging_dir();
     std::fs::create_dir_all(&staging).map_err(|e| format!("mkdir staging : {}", e))?;
     {
@@ -411,6 +395,7 @@ where
     let client = download::build_client();
 
     // ---- Phase 1 : payload ( bundled → no-op ; else download 0-15 % ) ----
+    let extracted = tempfile::tempdir_in(&staging).map_err(|e| e.to_string())?;
     if preexisting_payload.is_none() {
         progress(ProgressEvent { step: "download-payload".into(), percent: 0 });
         let payload_archive_path = staging.join(&bundle.payload.filename);
@@ -420,7 +405,7 @@ where
             &payload_archive_path,
             &bundle.payload.sha256,
             bundle.payload.size_bytes,
-            &staging,
+            extracted.path(),
             "payload",
             |written, total| {
                 let pct = ((written.saturating_mul(15)) / total.max(1)) as u32;
@@ -449,7 +434,7 @@ where
                 &cuda_archive_path,
                 &cuda_entry.sha256,
                 cuda_entry.size_bytes,
-                &staging,
+                extracted.path(),
                 "cuda",
                 |written, total| {
                     let pct = 15 + ((written.saturating_mul(15)) / total.max(1)) as u32;
@@ -464,8 +449,7 @@ where
     }
 
     // ---- Phase 3+ : the existing install flow ----------------------------
-    let source = payload_dir()
-        .ok_or("payload nicht gefunden nach Download — staging layout korrupt ?")?;
+    let source = preexisting_payload.unwrap_or_else(|| extracted.path().join("linux-unpacked"));
     let install_dir = if options.install_dir.is_empty() {
         default_install_dir()
     } else {
@@ -485,6 +469,7 @@ where
         |staged| copy_dir(&source, staged),
     ).map_err(|e| format!("Preparing application update: {e}"))?;
     super::ensure_application_closed(&app_exe_path)?;
+    drop(extracted);
     update.activate().map_err(|e| format!("Replacing application payload: {e}"))?;
 
     progress(ProgressEvent { step: "applying-options".into(), percent: 55 });
@@ -515,8 +500,6 @@ where
     update.commit().map_err(|e| format!("Committing application update: {e}"))?;
 
     progress(ProgressEvent { step: "done".into(), percent: 100 });
-
-    let _ = std::fs::remove_dir_all(staging.parent().unwrap_or(&staging));
 
     Ok(InstallResult {
         install_dir: install_dir.display().to_string(),

@@ -1,7 +1,7 @@
 import { test, expect, chromium, type Browser, type Page } from '@playwright/test'
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -34,6 +34,12 @@ test('packaged app preserves encrypted organizer and generated sources across re
     installed && process.platform === 'darwin'
       ? join(homedir(), 'Library', 'Application Support', 'LokLM')
       : profile
+  const lifecycle = installed && process.platform !== 'darwin'
+  const seed = lifecycle && process.env['LOKLM_SEED_PORTABLE'] === '1'
+  const migrated = lifecycle && !seed
+  const fixtureIds = process.env['LOKLM_FIXTURE_IDS']!
+  const launchProfile = migrated ? process.env['LOKLM_HOSTED_PROFILE']! : userData
+  if (migrated) expect(launchProfile).toBeTruthy()
   const password = 'Packaged-Smoke-2026!'
   const source = '# Durable source\n\nThe violet archive opens at 08:35.\n'
   const failures: string[] = []
@@ -84,9 +90,16 @@ test('packaged app preserves encrypted organizer and generated sources across re
       sampleFrames: '',
     }
     diagnostics.push(diagnostic)
-    await rm(join(userData, 'DevToolsActivePort'), { force: true })
+    await rm(join(launchProfile, 'DevToolsActivePort'), { force: true })
     const env = Object.fromEntries(
-      Object.entries({ ...process.env, LOKLM_DATA_DIR: join(profile, 'vault') }).filter(
+      Object.entries({
+        ...process.env,
+        LOKLM_DATA_DIR: seed
+          ? join(executable, '..', 'data')
+          : migrated
+            ? undefined
+            : join(profile, 'vault'),
+      }).filter(
         (entry): entry is [string, string] =>
           typeof entry[1] === 'string' &&
           !['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'NODE_OPTIONS'].includes(entry[0]),
@@ -94,7 +107,7 @@ test('packaged app preserves encrypted organizer and generated sources across re
     )
     processHandle = spawn(
       executable,
-      [`--user-data-dir=${userData}`, '--remote-debugging-port=0'],
+      [`--user-data-dir=${launchProfile}`, '--remote-debugging-port=0'],
       {
         env,
         windowsHide: true,
@@ -132,7 +145,9 @@ test('packaged app preserves encrypted organizer and generated sources across re
             )
           try {
             port =
-              (await readFile(join(userData, 'DevToolsActivePort'), 'utf8')).split(/\r?\n/)[0] ?? ''
+              (await readFile(join(launchProfile, 'DevToolsActivePort'), 'utf8')).split(
+                /\r?\n/,
+              )[0] ?? ''
             return /^\d+$/.test(port)
           } catch {
             return false
@@ -249,47 +264,59 @@ test('packaged app preserves encrypted organizer and generated sources across re
 
   try {
     await start()
-    await page!.evaluate(
-      async ({ password }) => {
-        // Discard the recovery phrase inside the renderer; never capture it.
-        await (globalThis as unknown as { api: Api }).api.auth.register(
-          'Packaged regression',
-          password,
-          'en',
-        )
-      },
-      { password },
-    )
-    const ids = await page!.evaluate(
-      async ({ source }) => {
-        const api = (globalThis as unknown as { api: Api }).api
-        const workspace = await api.workspaces.create('Packaged library', true)
-        await api.workspaces.activate(workspace.id)
-        const note = await api.organizer.saveNote({
-          title: 'Packaged note',
-          body: 'A persisted note.',
-        })
-        const task = await api.organizer.saveTask({
-          title: 'Verify packaged restart',
-          completed: false,
-          dueDate: '2026-10-02',
-        })
-        const document = await api.translation.saveDocument(
-          workspace.id,
-          'Durable source',
-          source,
-          'en',
-        )
-        return {
-          workspaceId: workspace.id,
-          documentId: document.id,
-          noteId: note.id,
-          taskId: task.id,
-        }
-      },
-      { source },
-    )
+    const createFixture = async () => {
+      await page!.evaluate(
+        async ({ password }) => {
+          // Discard the recovery phrase inside the renderer; never capture it.
+          await (globalThis as unknown as { api: Api }).api.auth.register(
+            'Packaged regression',
+            password,
+            'en',
+          )
+        },
+        { password },
+      )
+      return page!.evaluate(
+        async ({ source }) => {
+          const api = (globalThis as unknown as { api: Api }).api
+          const workspace = await api.workspaces.create('Packaged library', true)
+          await api.workspaces.activate(workspace.id)
+          const note = await api.organizer.saveNote({
+            title: 'Packaged note',
+            body: 'A persisted note.',
+          })
+          const task = await api.organizer.saveTask({
+            title: 'Verify packaged restart',
+            completed: false,
+            dueDate: '2026-10-02',
+          })
+          const document = await api.translation.saveDocument(
+            workspace.id,
+            'Durable source',
+            source,
+            'en',
+          )
+          return {
+            workspaceId: workspace.id,
+            documentId: document.id,
+            noteId: note.id,
+            taskId: task.id,
+          }
+        },
+        { source },
+      )
+    }
+    const ids: Awaited<ReturnType<typeof createFixture>> = migrated
+      ? JSON.parse(await readFile(fixtureIds, 'utf8'))
+      : await createFixture()
+    if (seed) await writeFile(fixtureIds, JSON.stringify(ids))
     await stop()
+    if (migrated) {
+      await access(join(launchProfile, 'data', 'loklm.vault'))
+      expect(
+        await readFile(join(launchProfile, 'data', 'workspaces', 'ws-1', '.fixture'), 'utf8'),
+      ).toBe('sentinel')
+    }
     await start()
     expect(
       await page!.evaluate(

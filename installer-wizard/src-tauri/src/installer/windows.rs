@@ -60,15 +60,12 @@ fn staging_dir() -> PathBuf {
 }
 
 // Locate the LokLM payload ( win-unpacked dir with LokLM.exe + dlls ).
-// Three layouts checked , in order :
+// Two layouts checked , in order :
 //   1. Bundled : ..\win-unpacked relative to the wizard exe. The NSIS
 //      stub extracts the payload as a sibling of the wizard
 //      ( $INSTDIR\app\loklm.exe + $INSTDIR\win-unpacked ). This is the
 //      production layout for the self-contained installer.
-//   2. Staging : %TEMP%\LokLM-Setup\staging\win-unpacked\ , populated by
-//      install()'s download-payload fallback when no bundled payload is
-//      present ( the legacy download-stub layout ).
-//   3. Dev : ../../../../release/win-unpacked relative to this binary ,
+//   2. Dev : ../../../../release/win-unpacked relative to this binary ,
 //      so the wizard run from `cargo run` against a local payload build
 //      ( `pnpm package:win:payload` ) still works offline.
 fn payload_dir() -> Option<PathBuf> {
@@ -81,9 +78,8 @@ fn payload_dir() -> Option<PathBuf> {
         }
     }
 
-    let staged = staging_dir().join("win-unpacked");
-    if staged.join(APP_EXE).exists() {
-        return Some(staged);
+    if !cfg!(debug_assertions) || cfg!(test) {
+        return None;
     }
 
     let exe = exe?;
@@ -229,9 +225,7 @@ pub fn dialog_default_path(current: Option<&str>) -> PathBuf {
 // Shortcuts via PowerShell WScript.Shell COM
 // ----------------------------------------------------------------
 
-fn ps_single_quote(s: &str) -> String {
-    s.replace('\'', "''")
-}
+
 
 fn ps_double_quote(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
@@ -291,21 +285,16 @@ fn create_shortcut(link_path: &Path, target_path: &Path, description: &str) -> s
 
 fn write_uninstaller(install_dir: &Path) -> std::io::Result<PathBuf> {
     let script_path = install_dir.join("Uninstall LokLM.ps1");
-    let safe_install_dir = ps_single_quote(&install_dir.display().to_string());
-    let script = format!(
-        r#"
+    let script = include_str!("uninstall.ps1").replace("# INSTALLER_OS_CLEANUP", r#"
 $ErrorActionPreference = 'SilentlyContinue'
 Remove-Item "$env:USERPROFILE\Desktop\LokLM.lnk" -Force
 Remove-Item "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\LokLM.lnk" -Force
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "LokLM" /f | Out-Null
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\LokLM" /f | Out-Null
 reg delete "HKCU\Software\LokLM" /f | Out-Null
-$target = '{}'
-Start-Process -WindowStyle Hidden -FilePath cmd.exe -ArgumentList '/c','timeout /t 1 > nul & rmdir /s /q',('"' + $target + '"')
-"#,
-        safe_install_dir
-    );
-    std::fs::write(&script_path, script.trim_start())?;
+$ErrorActionPreference = 'Stop'
+"#);
+    std::fs::write(&script_path, script)?;
     Ok(script_path)
 }
 
@@ -442,6 +431,8 @@ where
         0
     };
     let needed_with_headroom = needed + needed / 5;
+    // Never adopt an unverified, possibly obsolete payload after a crash.
+    // Only the resumable archive files use stable paths.
     let staging = staging_dir();
     std::fs::create_dir_all(&staging).map_err(|e| format!("mkdir staging : {}", e))?;
     {
@@ -467,6 +458,7 @@ where
     let client = download::build_client();
 
     // ---- Phase 1 : payload ( bundled → no-op ; else download 0-15 % ) ----
+    let extracted = tempfile::tempdir_in(&staging).map_err(|e| e.to_string())?;
     if preexisting_payload.is_none() {
         progress(ProgressEvent { step: "download-payload".into(), percent: 0 });
         let payload_archive_path = staging.join(&bundle.payload.filename);
@@ -476,7 +468,7 @@ where
             &payload_archive_path,
             &bundle.payload.sha256,
             bundle.payload.size_bytes,
-            &staging,
+            extracted.path(),
             "payload",
             |written, total| {
                 let pct = ((written.saturating_mul(15)) / total.max(1)) as u32;
@@ -506,7 +498,7 @@ where
                 &cuda_archive_path,
                 &cuda_entry.sha256,
                 cuda_entry.size_bytes,
-                &staging,
+                extracted.path(),
                 "cuda",
                 |written, total| {
                     let pct = 15 + ((written.saturating_mul(15)) / total.max(1)) as u32;
@@ -523,8 +515,7 @@ where
     // ---- Phase 3+ : the existing install flow ----------------------------
     // Bundled payloads take precedence over downloaded staging. When CUDA was
     // downloaded separately, include its packages in the same transaction.
-    let source = payload_dir()
-        .ok_or("payload nicht gefunden nach Download — staging layout korrupt ?")?;
+    let source = preexisting_payload.unwrap_or_else(|| extracted.path().join("win-unpacked"));
     let install_dir = if options.install_dir.is_empty() {
         default_install_dir()
     } else {
@@ -540,12 +531,13 @@ where
     super::ensure_application_closed(&app_exe_path)?;
     progress(ProgressEvent { step: "copying-files".into(), percent: 32 });
     let cuda_source = (options.download_cuda && bundle.cuda.is_some())
-        .then(|| staging.join("win-unpacked"));
+        .then(|| extracted.path().join("win-unpacked"));
     let mut update = super::transaction::PayloadUpdate::prepare(
         &install_dir, Path::new(APP_EXE), true,
         |staged| super::payload_copy::copy_windows_payload(&source, staged, cuda_source.as_deref()),
     ).map_err(|e| format!("Preparing application update: {e}"))?;
     super::ensure_application_closed(&app_exe_path)?;
+    drop(extracted);
     update.activate().map_err(|e| format!("Replacing application payload: {e}"))?;
 
     progress(ProgressEvent { step: "applying-options".into(), percent: 55 });
@@ -584,12 +576,6 @@ where
     update.commit().map_err(|e| format!("Committing application update: {e}"))?;
 
     progress(ProgressEvent { step: "done".into(), percent: 100 });
-
-    // Best-effort cleanup of the staging tree. The transaction has committed
-    // everything into install_dir ; the extracted copy at staging\ is just
-    // disk waste from here on. Delete the parent so partial archives ,
-    // staging tree , and any leftover .partial sidecars all go in one shot.
-    let _ = std::fs::remove_dir_all(staging.parent().unwrap_or(&staging));
 
     Ok(InstallResult {
         install_dir: install_dir.display().to_string(),
