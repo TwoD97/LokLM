@@ -22,7 +22,7 @@ const SUMMARY =
   'LokLM is an open-source desktop app for searching documents with local AI and checking cited passages.'
 
 const OVERVIEW =
-  'The site shows the native Rust and Tauri app in development. Published releases use Electron. Check the release section for installer availability. In the native app you can import files into a workspace, choose sources for chat and open citations to check an answer against the indexed text. A citation can be wrong or out of date.'
+  'The native app is in development. Its core is written in Rust and its interface is being rebuilt with GPUI. Screenshots show the current development version with fictional examples. Published releases use Electron. Check the release section for installer availability. In the native app you can import files into a workspace, choose sources for chat and open citations to check an answer against the indexed text. A citation can be wrong or out of date.'
 
 const KEY_FACTS: string[] = [
   'License: MIT. Source and release notes are on GitHub.',

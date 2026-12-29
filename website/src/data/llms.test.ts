@@ -3,6 +3,16 @@ import { buildLlmsTxt, buildLlmsFullTxt, type LlmsFullPost } from './llms'
 
 const SITE = 'https://loklm.com'
 
+it('distinguishes the native development version from published releases in both indexes', () => {
+  for (const build of [buildLlmsTxt, buildLlmsFullTxt]) {
+    const text = build(SITE)
+    expect(text).toContain('core is written in Rust')
+    expect(text).toContain('interface is being rebuilt with GPUI')
+    expect(text).toContain('current development version')
+    expect(text).toContain('Published releases use Electron')
+  }
+})
+
 describe('buildLlmsTxt', () => {
   const output = buildLlmsTxt(SITE)
 

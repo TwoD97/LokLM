@@ -1,7 +1,7 @@
 export const guides = {
   de: {
     architecture: [
-      ['Die Bibliothek liest den Text ein', 'In der nativen Version verbindet Tauri die Oberfläche mit dem Rust-Code für die Dokumentverarbeitung. Beim Import zerlegt LokLM den Text in Abschnitte und ordnet sie der jeweiligen Datei im Arbeitsbereich zu.'],
+      ['Die Bibliothek liest den Text ein', 'Beim Import zerlegt LokLM den Text in Abschnitte und ordnet sie der jeweiligen Datei im Arbeitsbereich zu.'],
       ['Die Suche wählt Textstellen aus', 'Für die Frage nach der Eröffnung durchsucht LokLM die ausgewählten Dokumente. Die Stichwortsuche findet Begriffe wie „Eröffnung“. Mit einem geladenen Embedding-Modell kann die Suche auch verwandte Formulierungen berücksichtigen.'],
       ['Das Modell formuliert eine Antwort', 'Das Sprachmodell erhält die Frage und passende Abschnitte. Öffne eine Quellenangabe, um die gespeicherte Textstelle zu lesen. Wurde der Plan inzwischen geändert, vergleiche ihn mit der aktuellen Datei.'],
     ],
@@ -18,7 +18,7 @@ export const guides = {
   },
   en: {
     architecture: [
-      ['The library reads the file', 'In the native app, Tauri connects the interface to document processing code written in Rust. On import, LokLM splits the text into passages and links each one to its file in the workspace.'],
+      ['The library reads the file', 'On import, LokLM splits the text into passages and links each one to its file in the workspace.'],
       ['Search selects passages', 'When you ask about the opening date, LokLM searches the documents you selected. Keyword search can find “opening”. With an embedding model loaded, search can also pick up related wording.'],
       ['The model drafts an answer', 'The language model receives the question and relevant passages. Open a citation to read the indexed text. If the plan has changed since import, compare it with the current file.'],
     ],
