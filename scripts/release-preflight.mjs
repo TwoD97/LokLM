@@ -40,7 +40,7 @@ async function main() {
     platforms: process.env.RELEASE_PLATFORMS,
     packageVersion: pkg.version,
   })
-  const base = publicReleaseBase(process.env.PUBLIC_INSTALLER_BASE_URL, version)
+  const base = publicReleaseBase('https://github.com/TwoD97/LokLM/releases/download', version)
   const config = JSON.parse(await readFile('installer-wizard/src-tauri/tauri.conf.json', 'utf8'))
   if (config.version !== '../../package.json')
     throw new Error('Wizard must inherit the app version')

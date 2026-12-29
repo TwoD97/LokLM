@@ -1,19 +1,19 @@
 name: Release installer
 
-# Full, immutable releases only. Builders have no object-store credentials.
-# Failed uploads remain unadvertised; a partially uploaded version is not reused.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
+      publish:
+        type: boolean
+        description: Publish a new tag and GitHub release from reviewed main
+        default: false
       version:
         description: 'Stable X.Y.Z, equal to package.json; all platforms are required'
         required: true
         type: string
 
 concurrency:
-  group: release-installer
+  group: release-installer-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -35,22 +35,21 @@ jobs:
         id: release
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-          PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
         run: node scripts/release-preflight.mjs
-      - name: Require reviewed commit on main
-        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Restrict publishing to main
+        if: inputs.publish
+        run: test "$GITHUB_REF" = refs/heads/main
 
   checks:
     needs: preflight
     uses: ./.github/workflows/checks.yml
 
   build-windows:
-    needs: [preflight, checks]
+    needs: preflight
     runs-on: windows-latest
     timeout-minutes: 75
     env:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
-      PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -75,12 +74,6 @@ jobs:
       - name: Test native Windows installer recovery and extraction
         run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked
       - run: pnpm package:win:payload
-      - name: Sign app with existing configured certificate, when available
-        shell: pwsh
-        env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-        run: ./scripts/sign-release-windows.ps1 -Path release/win-unpacked/LokLM.exe
       - name: Packaged persistence, restart and shutdown smoke
         env:
           LOKLM_PACKAGED_EXE: ${{ github.workspace }}/release/win-unpacked/LokLM.exe
@@ -88,19 +81,9 @@ jobs:
       - run: pnpm package:win:archive
       - run: Copy-Item installer-wizard/payload-manifest.json release/manifest-windows.json
       - run: pnpm package:win:wizard
-      - name: Sign wizard before embedding
-        shell: pwsh
-        env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-        run: ./scripts/sign-release-windows.ps1 -Path installer-wizard/src-tauri/target/release/loklm.exe
       - run: pnpm package:win:stub
-      - name: Sign outer installer before hashing
-        shell: pwsh
-        env:
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-        run: ./scripts/sign-release-windows.ps1 -Path release/LokLM-x64.exe
+      - name: Download and install real archives through the wizard backend on loopback
+        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
       - run: node scripts/release-artifacts.mjs stamp windows
       - uses: actions/upload-artifact@v4
         with:
@@ -115,13 +98,12 @@ jobs:
             release/manifest-windows.json
 
   build-linux:
-    needs: [preflight, checks]
+    needs: preflight
     # Preserve the glibc floor for Ubuntu22.04.
     runs-on: ubuntu-22.04
     timeout-minutes: 75
     env:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
-      PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -175,6 +157,8 @@ jobs:
         run: |
           test "$(dpkg-deb --field release/LokLM-Setup-linux-x64.deb Version)" = "$RELEASE_VERSION"
           node -e "const {execFileSync} = require('node:child_process'); const deps = execFileSync('dpkg-deb', ['--field', 'release/LokLM-Setup-linux-x64.deb', 'Depends'], {encoding:'utf8'}).split(',').map(value => value.trim().split(/[ (]/)[0]); for (const name of ['libvulkan1', 'libwebkit2gtk-4.1-0']) if (!deps.includes(name)) throw new Error('Missing Debian dependency: ' + name)"
+      - name: Download and install real archives through the wizard backend on loopback
+        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
       - run: node scripts/release-artifacts.mjs stamp linux
       - uses: actions/upload-artifact@v4
         with:
@@ -190,7 +174,7 @@ jobs:
             release/manifest-linux.json
 
   build-mac-payload:
-    needs: [preflight, checks]
+    needs: preflight
     strategy:
       fail-fast: false
       matrix:
@@ -200,7 +184,8 @@ jobs:
           - arch: x64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    # Allow packaging and verification after a cold 180-minute LanceDB build.
+    timeout-minutes: ${{ matrix.arch == 'x64' && 210 || 120 }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -214,7 +199,7 @@ jobs:
           targets: x86_64-apple-darwin
       - name: Install Intel vector database build prerequisite
         if: matrix.arch == 'x64'
-        run: brew install protobuf
+        run: bash scripts/install-mac-protoc.sh
       - name: Cache the pinned Intel vector database build
         if: matrix.arch == 'x64'
         uses: actions/cache@v4
@@ -257,7 +242,6 @@ jobs:
     timeout-minutes: 60
     env:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
-      PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -283,6 +267,8 @@ jobs:
       - name: Test native Mac installer recovery and extraction
         run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked
       - run: node scripts/build-installer-dmg.mjs
+      - name: Download and install real archives through the wizard backend on loopback
+        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
       - run: node scripts/release-artifacts.mjs stamp macos
       - uses: actions/upload-artifact@v4
         with:
@@ -294,13 +280,12 @@ jobs:
             release/LokLM-mac.dmg*
             release/manifest-macos.json
 
-  publish:
+  verify:
     needs: [preflight, checks, build-windows, build-linux, build-mac-payload, build-macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
-      PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -317,48 +302,50 @@ jobs:
           merge-multiple: true
       - name: Verify complete artifact set against exact baked manifests
         run: node scripts/release-artifacts.mjs verify
-      - name: Confirm publication can advance the exact reviewed main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-index
+          path: release/release-index.json
+          if-no-files-found: error
+
+  publish:
+    needs: [preflight, verify]
+    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'TwoD97/LokLM'
+    permissions:
+      contents: write
+      pull-requests: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/release-preflight.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      - run: node scripts/verify-manifests.mjs models --strict
+      - name: Require approved merged PR at current main and publish once
         env:
-          MANIFEST_DEPLOY_KEY: ${{ secrets.MANIFEST_DEPLOY_KEY }}
-        run: |
-          test -n "$MANIFEST_DEPLOY_KEY"
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
-      - name: Required model endpoints must be reachable on every host
-        run: node scripts/verify-manifests.mjs models --strict
-      - uses: ./.github/actions/setup-mc
-      - name: Configure object storage
-        env:
-          MINIO_ENDPOINT: ${{ secrets.MINIO_ENDPOINT }}
-          MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
-          MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
-        run: mc alias set s3target "https://${MINIO_ENDPOINT}" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" >/dev/null
-      - name: Publish into a new version prefix; never overwrite
-        run: node scripts/release-artifacts.mjs publish
-      - name: Verify every public installer/archive byte before advertising
-        run: node scripts/verify-release-downloads.mjs
-      - name: Patch complete website manifest from verified artifacts
-        run: node scripts/update-release-manifest.mjs
-      - name: Commit manifest before website deployment
-        # Existing deploy key is the authorized main bypass. Its push triggers
-        # the normal website workflow, including that workflow's checks.
-        env:
-          MANIFEST_DEPLOY_KEY: ${{ secrets.MANIFEST_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          key="$RUNNER_TEMP/manifest-key"
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$MANIFEST_DEPLOY_KEY" > "$key"
-          chmod 600 "$key"
-          mkdir -p ~/.ssh
-          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add website/src/data/releases.ts
-          git commit -m "release: v${RELEASE_VERSION} desktop assets"
-          GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
-            git push git@github.com:${{ github.repository }}.git HEAD:main
-      - name: Record release status
-        run: |
-          echo "All platform artifacts for v${RELEASE_VERSION} verified and manifest committed." >> "$GITHUB_STEP_SUMMARY"
-          echo 'Website deployment runs separately; verify completion before announcing availability.' >> "$GITHUB_STEP_SUMMARY"
+          test "$(gh api repos/{owner}/{repo}/commits/main --jq .sha)" = "$GITHUB_SHA"
+          pr=$(gh api "repos/{owner}/{repo}/commits/$GITHUB_SHA/pulls" |
+            jq -er --arg sha "$GITHUB_SHA" 'first(.[] | select(.base.ref=="main" and .merged_at and .merge_commit_sha==$sha) | .number)')
+          test "$(gh pr view "$pr" --json reviewDecision --jq .reviewDecision)" = APPROVED
+          node scripts/release-artifacts.mjs publish
+      - run: node scripts/verify-release-downloads.mjs
+      - run: node scripts/update-release-manifest.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-website-data
+          path: website/src/data/releases.ts
+          if-no-files-found: error

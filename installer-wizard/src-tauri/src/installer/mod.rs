@@ -197,6 +197,10 @@ async fn download_and_extract_archive<F>(
 where
     F: FnMut(u64, u64) + Send,
 {
+    #[cfg(not(test))]
+    if !url.starts_with(&format!("https://github.com/TwoD97/LokLM/releases/download/v{}/", payload_manifest::manifest().version)) {
+        return Err(format!("Unexpected {} release URL", label));
+    }
     const MAX_ATTEMPTS: u32 = 5;
     let mut attempt = 0u32;
     loop {
@@ -288,4 +292,37 @@ pub fn dialog_default_path(current: Option<&str>) -> PathBuf {
 
 pub fn probe_hardware() -> HardwareProfile {
     hardware::probe()
+}
+
+#[cfg(test)]
+#[tokio::test]
+#[ignore = "requires packaged archives and freshly baked manifest"]
+async fn install_release_archives() {
+    use std::{fs, io::{BufRead, BufReader, Write}, net::TcpListener};
+    let temp = tempfile::tempdir().unwrap();
+    let bundle = payload_manifest::current_bundle();
+    for entry in std::iter::once(&bundle.payload).chain(bundle.cuda.iter()) {
+        let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../release").join(&entry.filename);
+        let mut file = fs::File::open(source).unwrap();
+        let size = file.metadata().unwrap().len();
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/{}", server.local_addr().unwrap(), entry.filename);
+        let sender = std::thread::spawn(move || {
+            let (mut socket, _) = server.accept().unwrap();
+            for line in BufReader::new(&socket).lines() {
+                if line.unwrap().is_empty() { break; }
+            }
+            write!(socket, "HTTP/1.1 200 OK\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n").unwrap();
+            std::io::copy(&mut file, &mut socket).unwrap();
+        });
+        download_and_extract_archive(&download::build_client(), &url, &temp.path().join(&entry.filename),
+            &entry.sha256, entry.size_bytes, temp.path(), &entry.filename, |_, _| {}).await.unwrap();
+        sender.join().unwrap();
+    }
+    let exe = match payload_manifest::current_platform_key() {
+        "win-x64" => "win-unpacked/LokLM.exe",
+        "linux-x64" => "linux-unpacked/loklm",
+        _ => "LokLM.app/Contents/MacOS/LokLM",
+    };
+    assert!(temp.path().join(exe).is_file());
 }
