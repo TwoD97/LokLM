@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { build, preview } from 'astro'
 
 // Exercise the restored download UI without changing the site under test or
