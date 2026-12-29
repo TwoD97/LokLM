@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs'
 import { lstat, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { releaseFiles, verifyDownload } from './verify-release-downloads.mjs'
 import { execFileSync } from 'node:child_process'
 
 export const artifactGroups = Object.freeze({
@@ -97,16 +98,17 @@ export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha 
 }
 
 // A failed attempt can leave a tag or draft. Never reuse either.
-export async function publishArtifacts(dir, index, run = execFileSync) {
+export async function publishArtifacts(dir, index, run = execFileSync, fetcher = fetch) {
   if (!/^\d+\.\d+\.\d+$/.test(index.version) || !/^[a-f0-9]{40}$/.test(index.sourceSha))
     throw new Error('Invalid release identity')
   const tag = 'v' + index.version
-  const files = [join(dir, 'release-index.json')]
-  for (const { filename } of index.artifacts) {
-    if (!Object.values(artifactGroups).flat().includes(filename))
-      throw new Error('Unexpected artifact')
-    files.push(join(dir, filename), join(dir, filename + '.sha256'))
-  }
+  const names = Object.values(artifactGroups).flat()
+  if (
+    index.artifacts.length !== names.length ||
+    names.some((name) => !index.artifacts.some((a) => a.filename === name))
+  )
+    throw new Error('Incomplete release inventory')
+  const files = await releaseFiles(dir, index)
   const repo = 'repos/TwoD97/LokLM'
   const existing = run(
     'gh',
@@ -133,14 +135,69 @@ export async function publishArtifacts(dir, index, run = execFileSync) {
       'create',
       tag,
       '--verify-tag',
+      '--draft',
       '--title',
       'LokLM ' + tag,
       '--notes-file',
       'docs/releases/' + tag + '.md',
-      ...files,
+      ...files.map((file) => join(dir, file.filename)),
     ],
     { stdio: 'inherit' },
   )
+
+  // Draft assets are private. Authenticate only the first GitHub API request,
+  // never forward credentials to a signed asset URL.
+  const api = (...args) => run('gh', ['api', ...args], { encoding: 'utf8' }).trim()
+  const id = api(
+    '--paginate',
+    repo + '/releases',
+    '--jq',
+    '.[] | select(.draft and .tag_name == "' + tag + '") | .id',
+  )
+  if (!/^\d+$/.test(id)) throw new Error('Expected a unique draft')
+  const endpoint = repo + '/releases/' + id
+  function inventory() {
+    const draft = JSON.parse(api(endpoint))
+    if (draft.draft !== true || draft.tag_name !== tag || draft.assets.length !== files.length)
+      throw new Error('Wrong or incomplete draft')
+    return files.map((file) => {
+      const asset = draft.assets.find((a) => a.name === file.filename)
+      if (
+        !Number.isSafeInteger(asset?.id) ||
+        asset.state !== 'uploaded' ||
+        asset.size !== file.sizeBytes ||
+        asset.digest !== 'sha256:' + file.sha256
+      )
+        throw new Error('Missing or mismatched draft asset: ' + file.filename)
+      return asset.id
+    })
+  }
+  const ids = inventory()
+  for (const [i, file] of files.entries()) {
+    const endpointUrl = 'https://api.github.com/' + repo + '/releases/assets/' + ids[i]
+    await verifyDownload(endpointUrl, file, (url, options) =>
+      fetcher(
+        url,
+        url === endpointUrl
+          ? {
+              ...options,
+              headers: {
+                Accept: 'application/octet-stream',
+                Authorization: 'Bearer ' + process.env.GH_TOKEN,
+              },
+            }
+          : options,
+      ),
+    )
+    console.log('Verified draft bytes:', file.filename)
+  }
+  if (
+    api(repo + '/commits/main', '--jq', '.sha') !== index.sourceSha ||
+    api(repo + '/git/ref/tags/' + tag, '--jq', '.object.sha') !== index.sourceSha ||
+    inventory().some((asset, i) => asset !== ids[i])
+  )
+    throw new Error('Main, tag or draft changed during verification')
+  api('--method', 'PATCH', endpoint, '-F', 'draft=false')
 }
 
 async function main() {

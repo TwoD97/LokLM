@@ -47,20 +47,25 @@ export async function verifyDownload(url, artifact, fetcher = fetch) {
   }
 }
 
-async function main() {
-  const index = JSON.parse(await readFile('release/release-index.json', 'utf8'))
+export async function releaseFiles(dir, index) {
   const files = [...index.artifacts]
   for (const filename of [
     'release-index.json',
     ...index.artifacts.map((a) => a.filename + '.sha256'),
   ]) {
-    const bytes = await readFile(resolve('release', filename))
+    const bytes = await readFile(resolve(dir, filename))
     files.push({
       filename,
       sizeBytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
     })
   }
+  return files
+}
+
+async function main() {
+  const index = JSON.parse(await readFile('release/release-index.json', 'utf8'))
+  const files = await releaseFiles('release', index)
   for (const artifact of files) {
     await verifyDownload(`${index.baseUrl}/${artifact.filename}`, artifact)
     console.log(`Verified public bytes: ${artifact.filename}`)

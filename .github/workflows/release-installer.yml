@@ -82,7 +82,7 @@ jobs:
       - run: Copy-Item installer-wizard/payload-manifest.json release/manifest-windows.json
       - run: pnpm package:win:wizard
       - run: pnpm package:win:stub
-      - name: Install Lite and applicable CUDA packages on the disposable runner
+      - name: Install Lite, verify models, start twice and uninstall
         run: node scripts/test-release-install.mjs
       - run: node scripts/release-artifacts.mjs stamp windows
       - uses: actions/upload-artifact@v4
@@ -157,8 +157,8 @@ jobs:
         run: |
           test "$(dpkg-deb --field release/LokLM-Setup-linux-x64.deb Version)" = "$RELEASE_VERSION"
           node -e "const {execFileSync} = require('node:child_process'); const deps = execFileSync('dpkg-deb', ['--field', 'release/LokLM-Setup-linux-x64.deb', 'Depends'], {encoding:'utf8'}).split(',').map(value => value.trim().split(/[ (]/)[0]); for (const name of ['libvulkan1', 'libwebkit2gtk-4.1-0']) if (!deps.includes(name)) throw new Error('Missing Debian dependency: ' + name)"
-      - name: Install Lite and applicable CUDA packages on the disposable runner
-        run: node scripts/test-release-install.mjs
+      - name: Install Lite, verify models, start twice and uninstall
+        run: xvfb-run -a node scripts/test-release-install.mjs
       - run: node scripts/release-artifacts.mjs stamp linux
       - uses: actions/upload-artifact@v4
         with:
@@ -227,7 +227,7 @@ jobs:
         run: pnpm exec playwright test --config tests/e2e/playwright.config.ts tests/e2e/packaged-windows.spec.ts --retries=0 --reporter=list
       - run: node scripts/build-payload-archive.mjs mac-${{ matrix.arch }}
       - run: node scripts/write-payload-manifest.mjs
-      - name: Install Lite and applicable CUDA packages on the disposable runner
+      - name: Install Lite, verify models, start twice and uninstall
         run: node scripts/test-release-install.mjs
       - name: Verify delivered archive preserves bundle signatures and architecture
         run: node scripts/verify-mac-payload-archive.mjs ${{ matrix.arch }}
@@ -303,6 +303,8 @@ jobs:
           merge-multiple: true
       - name: Verify complete artifact set against exact baked manifests
         run: node scripts/release-artifacts.mjs verify
+      - name: Fetch and hash all 21 release files over loopback
+        run: node scripts/test-release-downloads.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: verified-index

@@ -2,6 +2,7 @@ import { test, expect, chromium, type Browser, type Page } from '@playwright/tes
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { access, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import type { Api } from '../../src/preload'
@@ -22,6 +23,17 @@ test('packaged app preserves encrypted organizer and generated sources across re
   const executable = resolve(configuredExe!)
   await access(executable)
   const profile = await mkdtemp(test.info().outputPath('packaged-profile-'))
+  const installed = process.env['LOKLM_TEST_INSTALLED_LITE'] === '1'
+  if (installed) {
+    expect(process.env['RUNNER_ENVIRONMENT']).toBe('github-hosted')
+    expect(process.env['LOKLM_TIER']).toBeUndefined()
+  }
+  // The Mac installer writes its tier marker and models under userData.
+  // Leave their removal to the uninstaller. Only the scratch profile is deleted here.
+  const userData =
+    installed && process.platform === 'darwin'
+      ? join(homedir(), 'Library', 'Application Support', 'LokLM')
+      : profile
   const password = 'Packaged-Smoke-2026!'
   const source = '# Durable source\n\nThe violet archive opens at 08:35.\n'
   const failures: string[] = []
@@ -72,7 +84,7 @@ test('packaged app preserves encrypted organizer and generated sources across re
       sampleFrames: '',
     }
     diagnostics.push(diagnostic)
-    await rm(join(profile, 'DevToolsActivePort'), { force: true })
+    await rm(join(userData, 'DevToolsActivePort'), { force: true })
     const env = Object.fromEntries(
       Object.entries({ ...process.env, LOKLM_DATA_DIR: join(profile, 'vault') }).filter(
         (entry): entry is [string, string] =>
@@ -80,11 +92,15 @@ test('packaged app preserves encrypted organizer and generated sources across re
           !['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'NODE_OPTIONS'].includes(entry[0]),
       ),
     )
-    processHandle = spawn(executable, [`--user-data-dir=${profile}`, '--remote-debugging-port=0'], {
-      env,
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+    processHandle = spawn(
+      executable,
+      [`--user-data-dir=${userData}`, '--remote-debugging-port=0'],
+      {
+        env,
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    )
     diagnostic.pid = processHandle.pid ?? null
     processHandle.on('exit', (code, signal) => {
       diagnostic.exitCode = code
@@ -116,7 +132,7 @@ test('packaged app preserves encrypted organizer and generated sources across re
             )
           try {
             port =
-              (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split(/\r?\n/)[0] ?? ''
+              (await readFile(join(userData, 'DevToolsActivePort'), 'utf8')).split(/\r?\n/)[0] ?? ''
             return /^\d+$/.test(port)
           } catch {
             return false
@@ -146,6 +162,11 @@ test('packaged app preserves encrypted organizer and generated sources across re
       })
     })
     await page.evaluate(() => (globalThis as unknown as { api: Api }).api.window.minimize())
+    if (installed) {
+      expect(
+        await page.evaluate(() => (globalThis as unknown as { api: Api }).api.tier.get()),
+      ).toBe('lite')
+    }
     diagnostic.startupComplete = true
   }
   const stop = async () => {

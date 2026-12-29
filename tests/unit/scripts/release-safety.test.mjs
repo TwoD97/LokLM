@@ -17,7 +17,7 @@ import {
   verifyMacApp,
   isActiveMacAddon,
 } from '../../../scripts/verify-mac-architecture.mjs'
-import { verifyDownload } from '../../../scripts/verify-release-downloads.mjs'
+import { releaseFiles, verifyDownload } from '../../../scripts/verify-release-downloads.mjs'
 import { writePayloadManifest } from '../../../scripts/write-payload-manifest.mjs'
 import { probe, verdictForProbe } from '../../../scripts/verify-manifests.mjs'
 
@@ -48,6 +48,10 @@ async function releaseFixture() {
       ...identity,
     })
   }
+  await writeFile(
+    join(dir, 'release-index.json'),
+    JSON.stringify(await verifyReleaseArtifacts(dir, identity)),
+  )
   return dir
 }
 
@@ -143,16 +147,66 @@ describe('complete immutable release artifacts', () => {
       ])
     }
   })
-  it('uploads only all allowlisted files and index after an empty successful listing', async () => {
+  it.each([
+    'good',
+    'missing',
+    'wrong metadata',
+    'changed asset',
+    'wrong bytes',
+    '404',
+    'moved tip',
+  ])('draft verification before publication: %s', async (scenario) => {
     const dir = await releaseFixture()
     const index = await verifyReleaseArtifacts(dir, identity)
-    const run = vi.fn(() => '')
-    await publishArtifacts(dir, index, run)
-    expect(run).toHaveBeenCalledTimes(3)
+    const files = await releaseFiles(dir, index)
+    const assets = files.map((file, id) => ({
+      id,
+      name: file.filename,
+      state: 'uploaded',
+      size: file.sizeBytes,
+      digest: 'sha256:' + file.sha256,
+    }))
+    if (scenario === 'missing') assets.pop()
+    if (scenario === 'wrong metadata') assets[0].size++
+    let reads = 0
+    const run = vi.fn((_, args) => {
+      if (args.includes('--paginate')) return args.at(-1).includes('.draft') ? '13' : ''
+      if (args[1]?.endsWith('/releases/13')) {
+        if (++reads === 2 && scenario === 'changed asset') assets[0].id = 777
+        return JSON.stringify({ draft: true, tag_name: 'v0.7.1', assets })
+      }
+      if (args.includes('--jq')) return scenario === 'moved tip' ? 'moved' : index.sourceSha
+      return ''
+    })
+    let downloaded = 0
+    const fetcher = async (url, options) => {
+      const id = Number(url.split('/').at(-1))
+      if (url.startsWith('https://api.github.com/')) {
+        expect(options.headers.Accept).toBe('application/octet-stream')
+        return Response.redirect('https://release-assets.githubusercontent.com/' + id)
+      }
+      expect(options.headers).toBeUndefined()
+      downloaded++
+      if (id === 20 && scenario === '404') return new Response('missing', { status: 404 })
+      const bytes = await readFile(join(dir, files[id].filename))
+      if (id === 20 && scenario === 'wrong bytes') bytes[0] ^= 1
+      return new Response(bytes)
+    }
+    const result = publishArtifacts(dir, index, run, fetcher)
+    if (scenario !== 'good') {
+      await expect(result).rejects.toThrow()
+      expect(run.mock.calls.some(([, args]) => args.includes('PATCH'))).toBe(false)
+      return
+    }
+    await result
+    expect(downloaded).toBe(21)
+    expect(run.mock.calls.at(-1)[1]).toContain('draft=false')
+    expect(run.mock.calls.at(-1)[1]).toContain('PATCH')
     expect(run.mock.calls[1][1]).toContain('ref=refs/tags/v0.7.1')
     const args = run.mock.calls[2][1]
     expect(args.slice(0, 4)).toEqual(['release', 'create', 'v0.7.1', '--verify-tag'])
     expect(args.filter((arg) => arg.startsWith(dir))).toHaveLength(21)
+    expect(args).toContain('--draft')
     expect(args).not.toContain('--clobber')
   })
   it('propagates tag creation failure and never proceeds to later files', async () => {
@@ -162,8 +216,9 @@ describe('complete immutable release artifacts', () => {
       .mockImplementationOnce(() => {
         throw new Error('upload failed')
       })
+    const dir = await releaseFixture()
     await expect(
-      publishArtifacts('unused', { ...identity, artifacts: [{ filename: 'LokLM-x64.exe' }] }, run),
+      publishArtifacts(dir, await verifyReleaseArtifacts(dir, identity), run),
     ).rejects.toThrow(/upload failed/)
     expect(run).toHaveBeenCalledTimes(2)
   })

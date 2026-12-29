@@ -309,9 +309,12 @@ async fn install_release_archives() {
     assert_eq!(std::env::var("GITHUB_ACTIONS").as_deref(), Ok("true"));
     assert_eq!(std::env::var("RUNNER_ENVIRONMENT").as_deref(), Ok("github-hosted"));
     assert!(std::env::var("LOKLM_TEST_PORT").is_ok());
-    let temp = tempfile::tempdir().unwrap();
+    let temp = PathBuf::from(std::env::var_os("RUNNER_TEMP").unwrap());
+    let root = PathBuf::from(std::env::var_os("LOKLM_TEST_ROOT").unwrap());
+    assert_eq!(root.parent(), Some(temp.as_path()));
+    assert!(root.file_name().unwrap().to_string_lossy().starts_with("loklm-test-"));
     let options = InstallOptions {
-        install_dir: temp.path().join("Test install").display().to_string(),
+        install_dir: root.join("Test install").display().to_string(),
         create_desktop_shortcut: false,
         create_start_menu_shortcut: false,
         enable_autostart: false,
