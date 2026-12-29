@@ -9,7 +9,8 @@ export interface WhisperModelEntry {
   bundled: boolean
 }
 
-const BASE_URL = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main'
+const BASE_URL =
+  'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1'
 
 // sha256 = HuggingFace LFS oid for each ggml file (verified against the locally
 // fetched ggml-base.bin). Used by the model-picker downloader for integrity.
@@ -27,7 +28,7 @@ export const WHISPER_MODELS: Record<WhisperModelId, WhisperModelEntry> = {
     file: 'ggml-base.bin',
     bytes: 147_951_465,
     sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe',
-    url: `${BASE_URL}/ggml-base.bin`,
+    url: `${BASE_URL}/ggml-base.bin?download=true`,
     bundled: true,
   },
   small: {
