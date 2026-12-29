@@ -39,6 +39,6 @@ Beim ersten Einrichten wählst du in der nativen Version selbst die Grafikkarte 
 
 Die native Version ist noch nicht veröffentlicht. Der aktuelle Windows-Build läuft nur auf Karten der RTX-50-Serie. Bei der [Rückfrage nach der ersten Stadt](/blog/loklm-im-vergleich) finden wir nach der Korrektur wieder Wien und die passende Quelle. Auf die Frage nach Hamburg antworten beide Versionen noch mit dem Code für Wien.
 
-Für Windows und Linux ist Version 0.7.5 vorgesehen. Die Installer für Electron v0.7.4 sind derzeit nicht verfügbar.
+Für Windows und Linux kannst du [LokLM 0.7.5](https://github.com/TwoD97/LokLM/releases/tag/v0.7.5) herunterladen. Diese Version läuft mit Electron. Die Installer für 0.7.4 sind nicht mehr verfügbar.
 
 In dieser Reihe geht es außerdem um [die Wartezeit bei Quiz und Chat](/blog/quiz-und-chat-beschleunigen) und [die Kopie deines Kontos](/blog/konto-kopieren).

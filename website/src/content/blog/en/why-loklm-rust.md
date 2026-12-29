@@ -39,6 +39,6 @@ You choose a GPU on first setup. The native app can reuse that choice to prepare
 
 The native app is unreleased. The current Windows build only runs on RTX 50 series cards. Our [follow-up test](/en/blog/testing-loklm-against-electron) now gets Vienna and its source right. Ask about Hamburg straight after Vienna, though, and both apps still repeat Vienna’s code.
 
-Version 0.7.5 targets Windows and Linux. Electron v0.7.4 installers are unavailable.
+The Electron app is available for Windows and Linux as [LokLM 0.7.5](https://github.com/TwoD97/LokLM/releases/tag/v0.7.5). Its installers replace the unavailable 0.7.4 downloads.
 
 Also in this series, we [time Quiz and Chat](/en/blog/quiz-and-chat-latency) and [trace what happens to a copy of your account](/en/blog/copying-your-account).
