@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned Rust
         run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt
-      - name: Check formatting
+      - name: Check workspace formatting with Rust 1.95.0
         run: cargo +1.95.0 fmt --all --manifest-path native/Cargo.toml -- --check
       - name: Test encrypted core, document parser and Rust UI citation boundaries
         run: cargo +1.95.0 test --locked -p loklm-core -p loklm-documents -p loklm-ui --manifest-path native/Cargo.toml

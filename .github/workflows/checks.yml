@@ -13,8 +13,6 @@ concurrency:
 jobs:
   tests:
     name: Application (types + unit + integration + tx)
-    # The locked Playwright 1.60.0 browser build supports Ubuntu 24.04, not
-    # the Ubuntu 26.04 image now selected by ubuntu-latest.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
