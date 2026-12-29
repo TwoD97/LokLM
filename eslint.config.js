@@ -53,7 +53,7 @@ export default tseslint.config(
       'src/main/**/*.ts',
       'src/preload/**/*.ts',
       'src/shared/**/*.ts',
-      'deploy/knowledge/**/*.mjs',
+      'deploy/knowledge/{note-identity,note-owner}/**/*.mjs',
       'scripts/**/*.{js,mjs,cjs,ts}',
       'tests/**/*.{js,mjs,cjs,ts}',
       '*.{ts,js,mjs,cjs}',
