@@ -25,20 +25,24 @@ We found less subtle problems in our own interface. Chat printed internal docume
 
 ## A citation for the wrong city
 
-We started a fresh conversation with Vienna, then asked about Hamburg, Dresden, Tallinn, Porto and Lyon. Each city in the test documents has a made-up dispatch code. Later we asked for the code of the first city we’d asked about in this conversation.
+We started with Vienna, then asked about Hamburg, Dresden, Tallinn, Porto, Lyon, Graz and Bremen. Each city in the test library has a made-up dispatch code. At the end we asked for the code of the first city we’d asked about in this conversation.
 
-Electron returned Vienna’s code, **BETA-60**. Native returned **ALPHA-47** with a citation. That code belongs to Berlin, a city we’d asked about in a different conversation.
+Electron returned Vienna’s code, **BETA-60**. The first native build we tested returned **ALPHA-47** with a citation. Following it took us to the Berlin document in the same library. Berlin had also come up in a separate chat, but the code came from the shared library. We saw no evidence of a leak between chats.
 
-On this machine Electron can use the chat model to turn a follow-up into a search query. Native uses a keyword rule. Searching for “the first city I asked about” left out the one word the search needed, Vienna.
+## Getting back to Vienna
 
-That case is still open. A citation can help you catch the error if you [check the passage](/en/blog/pdf-ai-source-checking). It can’t tell you whether we looked up the right city.
+The keyword search had taken “the first city I asked about” literally. The word it needed was missing. Like Electron, native LokLM can now ask the chat model to turn a follow-up into a search query that makes sense on its own.
 
-## A difference we want to keep
+There’s a catch. The model doing the rewrite only sees a few recent questions. By the time you ask about the first city, Vienna may already be out of view. For an explicit reference to the first question, native search can go back to that question directly.
 
-Sometimes an answer refers to a passage that wasn’t even supplied to the model for that turn. Electron shows the internal reference as text with no warning. In the native app we mark the answer as incomplete.
+We tried six cities in English, six in German and eight in English. On all three final questions, both apps named Vienna, gave **BETA-60** and cited the Vienna document.
 
-Would that check catch the Vienna mistake? Only if the Berlin passage were missing from the material offered to the model. Once search has put Berlin on the list, a perfectly valid reference can support an answer to a different question.
+## What we’d have missed by checking only the last answer
 
-That’s why it helps to record the question, expected fact and citations separately. A failed check for BETA-60 tells us we have a bug. Seeing the source for ALPHA-47 tells us where to start looking.
+Right after Vienna we asked about Hamburg. Both apps repeated Vienna’s code in all three conversations. Hamburg’s code is **GAMMA-61**. That mistake is still there.
+
+The native reply to the Hamburg question shows a reference as plain text. The passage it names wasn’t supplied for that turn, so the app doesn’t turn it into a link or save it as a source. The reply itself still counts as complete.
+
+That gives us two separate things to test. Does the reference point to a passage the model received? When you [read the passage](/en/blog/pdf-ai-source-checking), does it actually answer your question? The original Berlin answer passed the first check and failed the second.
 
 The native build is unreleased and currently limited to RTX 50 series cards. We also [measured how long it takes to produce an answer](/en/blog/quiz-and-chat-latency).

@@ -52,4 +52,4 @@ We ran both versions in one process on the same RTX 5090 with Qwen3.5-4B Q4_K_M 
 
 The streaming rate covers the 64 intervals between the first and last of 65 tokens. Every run returned the same scores and the same answer, down to its three citations.
 
-The first output here is a callback from the generator. Search, assembling chat history, checking the finished answer and painting text in the window all sit outside this benchmark. And if search [picks the wrong city](/en/blog/testing-loklm-against-electron), we’ve just made a wrong answer arrive sooner.
+The first output here is a callback from the generator. Search, assembling chat history, checking the finished answer and painting text in the window all sit outside this benchmark. We check accuracy separately. In our [city tests](/en/blog/testing-loklm-against-electron) the fix brought back Vienna with the right citation. Both apps still give Vienna’s code when asked about Hamburg next.

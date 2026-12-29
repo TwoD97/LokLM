@@ -37,8 +37,8 @@ Die Desktop-App kann den Kern direkt aufrufen. Für die Oberfläche lässt sich 
 
 Beim ersten Einrichten wählst du in der nativen Version selbst die Grafikkarte aus. Beim nächsten Entsperren kann LokLM die gespeicherte Auswahl verwenden. Mit lokal installierten Modellen kannst du weiterhin offline arbeiten. Tresor und Arbeitsbereichsdatenbanken bleiben verschlüsselt. Von der Antwort kommst du zurück zur Textstelle, auch wenn für die Vorschau das passende PDF fehlt.
 
-Die native Version ist noch nicht veröffentlicht. Der aktuelle Windows-Build läuft nur auf Karten der RTX-50-Serie. Bei [Rückfragen im Chat](/blog/loklm-im-vergleich) liegt die bisherige Version teils richtig, wo die neue danebenliegt.
+Die native Version ist noch nicht veröffentlicht. Der aktuelle Windows-Build läuft nur auf Karten der RTX-50-Serie. Bei der [Rückfrage nach der ersten Stadt](/blog/loklm-im-vergleich) finden wir nach der Korrektur wieder Wien und die passende Quelle. Auf die Frage nach Hamburg antworten beide Versionen noch mit dem Code für Wien.
 
-Die Installer für Electron v0.7.4 sind derzeit nicht verfügbar. Version 0.7.5 ist in Vorbereitung.
+Für Windows und Linux ist Version 0.7.5 vorgesehen. Die Installer für Electron v0.7.4 sind derzeit nicht verfügbar.
 
 In dieser Reihe geht es außerdem um [die Wartezeit bei Quiz und Chat](/blog/quiz-und-chat-beschleunigen) und [die Kopie deines Kontos](/blog/konto-kopieren).

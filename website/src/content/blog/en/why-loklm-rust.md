@@ -37,8 +37,8 @@ The desktop side can call the core directly. We can also compile Rust for the in
 
 You choose a GPU on first setup. The native app can reuse that choice to prepare models when you unlock it again. With the models installed locally you can still work offline. The vault and workspace databases stay encrypted. Citations still lead back to indexed passages, even when the matching PDF is missing.
 
-The native app is unreleased. The current Windows build only runs on RTX 50 series cards. It still gets some [follow-up questions](/en/blog/testing-loklm-against-electron) wrong that Electron gets right.
+The native app is unreleased. The current Windows build only runs on RTX 50 series cards. Our [follow-up test](/en/blog/testing-loklm-against-electron) now gets Vienna and its source right. Ask about Hamburg straight after Vienna, though, and both apps still repeat Vienna’s code.
 
-Electron v0.7.4 installers are unavailable. Version 0.7.5 is in preparation.
+Version 0.7.5 targets Windows and Linux. Electron v0.7.4 installers are unavailable.
 
 Also in this series, we [time Quiz and Chat](/en/blog/quiz-and-chat-latency) and [trace what happens to a copy of your account](/en/blog/copying-your-account).

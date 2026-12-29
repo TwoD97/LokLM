@@ -50,4 +50,4 @@ Auf derselben RTX 5090 liefen beide Varianten im selben Prozess mit geladenen Mo
 
 Für die Ausgaberate zählen die 64 Abstände zwischen dem ersten und dem letzten der 65 ausgegebenen Tokens. Die Bewertung aller Fundstellen und der Antworttext samt drei Quellenangaben blieben in jedem Lauf gleich.
 
-Die erste Ausgabe haben wir im Generator gemessen. Die Suche davor, der Aufbau des Gesprächsverlaufs, die Prüfung der fertigen Antwort und die Anzeige im Fenster fehlen in dieser Zeit. Und wenn die Suche [die falsche Stadt findet](/blog/loklm-im-vergleich), kommt auch die falsche Antwort schneller.
+Die erste Ausgabe haben wir im Generator gemessen. Die Suche davor, der Aufbau des Gesprächsverlaufs, die Prüfung der fertigen Antwort und die Anzeige im Fenster fehlen in dieser Zeit. Ob die Antwort stimmt, prüfen wir separat. Im [Vergleich mit Electron](/blog/loklm-im-vergleich) klappt die Rückfrage nach Wien inzwischen. Bei Hamburg liegen beide Apps noch falsch.
