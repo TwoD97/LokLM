@@ -50,7 +50,7 @@ jobs:
         run: pnpm test:coverage
 
   deploy:
-    name: Build + deploy to Hetzner
+    name: Build + deploy to loklm.com
     needs: checks
     runs-on: ubuntu-24.04
     # nur bei push auf main oder manuellem dispatch , nicht bei PRs.
@@ -78,27 +78,36 @@ jobs:
           PUBLIC_INSTALLER_BASE_URL: ${{ secrets.PUBLIC_INSTALLER_BASE_URL }}
         run: pnpm build
 
-      - name: Set up SSH
+      - name: Publish dist to the restricted webroot
+        shell: bash
         env:
-          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
-          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          DEPLOY_HOST: ${{ vars.LOKLM_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.LOKLM_DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.LOKLM_DEPLOY_PATH }}
+          KNOWN_HOSTS: ${{ vars.LOKLM_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.LOKLM_DEPLOY_SSH_KEY }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$HETZNER_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$HETZNER_HOST" >> ~/.ssh/known_hosts
+          set -euo pipefail
+          : "${DEPLOY_KEY:?Missing LOKLM_DEPLOY_SSH_KEY}"
+          : "${KNOWN_HOSTS:?Missing LOKLM_DEPLOY_KNOWN_HOSTS}"
+          if [[ ! "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! "$DEPLOY_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]]; then
+            echo "::error::Missing or invalid deployment host or user"
+            exit 1
+          fi
+          # rrsync confines this key to the site root. Never pass a server path.
+          if [[ "$DEPLOY_PATH" != "." ]]; then
+            echo "::error::LOKLM_DEPLOY_PATH must be ."
+            exit 1
+          fi
+          test -s website/dist/index.html
 
-      - name: Rsync dist to Hetzner
-        env:
-          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
-          HETZNER_USER: ${{ secrets.HETZNER_USER }}
-          HETZNER_PATH: ${{ secrets.HETZNER_PATH }}
-        run: |
-          rsync -avz --delete \
-            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
-            website/dist/ \
-            "${HETZNER_USER}@${HETZNER_HOST}:${HETZNER_PATH}/"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          unset DEPLOY_KEY
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
 
-      - name: Clean up SSH key
-        if: always()
-        run: rm -f ~/.ssh/deploy_key
+          rsync -rtz --omit-dir-times --delete \
+            -e "ssh -F /dev/null -i $ssh_dir/key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$ssh_dir/known_hosts" \
+            website/dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:./"
