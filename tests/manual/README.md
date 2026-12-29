@@ -1,27 +1,22 @@
-# Manuelle Testszenarien
+<a id="manuelle-testszenarien"></a>
 
-Dieser Ordner enthält die manuellen Testszenarien (M-Liste).
+# Manual test scenarios
 
-Automatisierte Unit- und Integrationstests liegen direkt bei den jeweiligen
-Quellcode-Modulen als `*.test.ts` oder `*.test.tsx` Dateien
-(gemäß Konvention aus Anhang A).
+This directory contains the manual test scenarios (M list).
 
-Dieser Ordner ist ausschließlich für Testanleitungen gedacht, die ein Mensch
-Schritt für Schritt an einer gebauten/lauffähigen Version des Programms ausführt.
+Under the convention in Appendix A, automated unit and integration tests live alongside their source modules as `*.test.ts` or `*.test.tsx` files.
 
-Typische Beispiele sind:
+Reserve this directory for instructions that a person follows step by step on a built, runnable version of the program.
 
-- erste Registrierung eines neuen Benutzers
-- Login und Logout
-- Zurücksetzen über Recovery-Code
-- Chat-Nachricht senden und Antwort prüfen
-- Quellen/Zitate anklicken und prüfen
-- Smoke-Test auf unterschiedlicher Hardware
+Typical scenarios include the following.
+
+- Register a new user for the first time.
+- Log in and out.
+- Reset access with a recovery code.
+- Send a chat message and check the response.
+- Click and verify sources and citations.
+- Run smoke tests on different hardware.
 
 ## Format
 
-Für jedes Testszenario wird eine eigene Markdown-Datei angelegt.
-
-Dateiname:
-
-`<NN>-<kurzer-name>.md`
+Create a separate Markdown file for each scenario. Use the filename pattern `<NN>-<kurzer-name>.md`, where the second placeholder is a short name.

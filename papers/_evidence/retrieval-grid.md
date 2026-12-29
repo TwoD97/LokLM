@@ -1,86 +1,58 @@
 # Evidence — Retrieval-Grid
 
-Domain: `retrieval-grid`. Jede Zahl unten ist wörtlich aus einem LokLM-eval-
-artefakt kopiert; für jede tabelle/figur ist die quell-datei benannt. Keine werte
-sind erfunden, geschätzt oder neu-berechnet — wo ein report einen gerundeten wert
-druckt und das JSON volle präzision, sind beide gezeigt und beschriftet.
+Domain `retrieval-grid`. All figures come directly from LokLM evaluation artifacts. Each table or figure identifies its source. No values are invented, estimated or recomputed. Where reports round values and JSON retains full precision, both are labeled and shown.
 
-## Was getestet wurde
+<a id="was-getestet-wurde"></a>
 
-Retrieval-grid-sweep: fester embedder **BGE-M3** + reranker **bge-reranker-v2-m3**,
-variiert über `topK` (an den LLM gereichte chunks) × `rerank-pool` (vor-dem-rerank
-gezogene kandidaten). Frage: hilft cross-encoder-rerank auf einem sauberen
-cosine-pool, und welcher `topK` maximiert qualität bei niedrigster TTFT.
+## What was tested
 
-Zwei läufe decken die domäne ab:
+The retrieval grid fixes **BGE-M3** and **bge-reranker-v2-m3**, varying `topK` (chunks passed to the LLM) × `rerank-pool` (candidates retrieved before reranking). Does cross-encoder reranking help on a clean cosine pool, and which `topK` maximizes quality at lowest TTFT?
 
-- **Lauf A** (`2026-05-20T18-31-49_9498853_dirty`): grid OHNE LLM/judge
-  (`llmEnabled` aus, judge-spalte `-`). Misst reines retrieval (recall/MRR/nDCG)
-  - phasen-latenz. n=10 fragen/config. Breiterer pool-fächer (rr0/10/20/40) und
-    höhere k (k3/k5/k8).
-- **Lauf B** (`2026-05-20T19-46-39_45bf322_dirty`): grid MIT LLM (Qwen3-8B) +
-  judge (Nemotron 3 Nano 30B-A3B). n=30 fragen/config. Engerer pool-fächer
-  (rr0/3/5/10) und niedrigere k (k2/k3/k5). Dies ist der Qwen3-8B-quell-lauf, der
-  in der 3-modell-vergleichstabelle zitiert wird.
+Two runs cover this domain.
 
-Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md`
-(Kopf + `judge`-spalte `-`);
-`tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md` (Kopf);
-`tests/evals/report/3-model-comparison-2026-05-20.md` (Setup, Source Runs).
+- **Run A** (`2026-05-20T18-31-49_9498853_dirty`) disables LLM/judge (`llmEnabled` off, judge column `-`). It measures retrieval alone (recall/MRR/nDCG) and phase latency, n=10 questions/configuration, with wider pools (rr0/10/20/40) and higher k (k3/k5/k8).
+- **Run B** (`2026-05-20T19-46-39_45bf322_dirty`) includes an LLM (Qwen3-8B) and judge (Nemotron 3 Nano 30B-A3B), n=30 questions/configuration, with narrower pools (rr0/3/5/10) and lower k (k2/k3/k5). This supplies the Qwen3-8B figures for the three-model comparison.
 
-## Methodik
+See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md` (header and `judge` column `-`), `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md` (header) and `tests/evals/report/3-model-comparison-2026-05-20.md` (Setup, Source Runs).
 
-- **Composite-score** (ranking-sortierung): `judge*2 + recall@5 - ttft_sec*0.5`,
-  höher = besser. In Lauf A ist `judge` leer (`-`), der composite reduziert sich
-  dort faktisch auf `recall@5 - ttft_sec*0.5`.
-  Quelle: beide `ranking.md` (Kopfzeile);
-  `3-model-comparison-2026-05-20.md` (Z.6, "Composite = 2·judge + recall@5 − 0.5·TTFT_sec").
-- **Judge**: Nemotron 3 Nano 30B-A3B, GPU, deterministisch fest gepinnt, nur in
-  pass-2 geladen (~18 GB VRAM). Sub-scores: correctness / groundedness /
-  helpfulness.
-  Quelle: `3-model-comparison-2026-05-20.md` (Setup-tabelle Z.18, Z.6).
-- **Embedder**: BGE-M3 auf **CPU** (spiegelt prod-default), ~440 MB. **Reranker**:
-  bge-reranker-v2-m3, GPU (auto), ~440 MB VRAM.
-  Quelle: `3-model-comparison-2026-05-20.md` (Setup-tabelle Z.16-17).
-- **Under-test-LLM in Lauf B**: Qwen3-8B Instruct, GPU (CUDA), Q4_K_M, ~5 GB VRAM.
-  Quelle: `3-model-comparison-2026-05-20.md` (Setup-tabelle Z.13; Source Runs Z.89).
-- **Hardware**: Intel Core i9-9900K @ 3.60GHz × 16, 31.9 GB RAM (+ RTX 5090, 32 GB
-  VRAM lt. vergleichs-report). win32, release 10.0.26200, node v22.15.1.
-  Quelle: beide `summary.md` (Z.5);
-  `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/env.json`;
-  `3-model-comparison-2026-05-20.md` (Z.3).
-- **Config-namensschema**: `grid_k<topK>_rr<pool>` — `k` = an LLM gereichte chunks,
-  `rr` = rerank-pool-tiefe (`rr0` = rerank aus). Configs unterscheiden sich nur in
-  diesen zwei achsen, embedder/reranker-modelle sind fix.
-  Quelle: config-verzeichnisnamen in `.../configs/` beider läufe; summary-tabellen.
+<a id="methodik"></a>
 
-## Datensatz / Provenienz
+## Methods
 
-Beide läufe teilen sich denselben datensatz.
+- **Composite score** for ranking is `judge*2 + recall@5 - ttft_sec*0.5`, higher is better. In run A `judge` is empty (`-`), effectively reducing the composite to `recall@5 - ttft_sec*0.5`. See both `ranking.md` headers and `3-model-comparison-2026-05-20.md` (line 6, “Composite = 2·judge + recall@5 − 0.5·TTFT_sec”).
+- **Judge.** Nemotron 3 Nano 30B-A3B runs on GPU, deterministically pinned and loaded only on pass 2 (~18 GB VRAM). Subscores cover correctness, groundedness and helpfulness. See `3-model-comparison-2026-05-20.md` (setup table line 18, line 6).
+- **Embedder.** BGE-M3 on **CPU** (production default), ~440 MB. **Reranker.** bge-reranker-v2-m3 on GPU (auto), ~440 MB VRAM. See `3-model-comparison-2026-05-20.md` (setup table lines 16–17).
+- **Run B model under test.** Qwen3-8B Instruct on GPU (CUDA), Q4_K_M, ~5 GB VRAM. See `3-model-comparison-2026-05-20.md` (setup table line 13, source runs line 89).
+- **Hardware.** Intel Core i9-9900K @ 3.60GHz × 16, 31.9 GB RAM (+ RTX 5090, 32 GB VRAM per comparison report), win32 release 10.0.26200, Node v22.15.1. See both `summary.md` (line 5), `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/env.json` and `3-model-comparison-2026-05-20.md` (line 3).
+- **Naming.** In `grid_k<topK>_rr<pool>`, `k` counts chunks passed to the LLM and `rr` gives reranking depth (`rr0` disables reranking). Only these vary. Embedding and reranking models stay fixed. See configuration directory names in `.../configs/` for both runs and the summary tables.
 
-| Feld         | Wert                                                   | Quelle                                                    |
+<a id="datensatz--provenienz"></a>
+
+## Dataset and provenance
+
+Both runs share the same dataset.
+
+| Field        | Value                                                  | Source                                                    |
 | ------------ | ------------------------------------------------------ | --------------------------------------------------------- |
 | path         | `agent-batch-claude-opus-4-7-2026-05-17T20-43-09.json` | run `dataset.json` (path)                                 |
 | sha256       | `43207410dc46debe`                                     | run `dataset.json` (sha256) / `summary.md` (Dataset-hash) |
 | generator    | `agent-batch:claude-opus-4-7`                          | run `dataset.json` (generator)                            |
 | generatedAt  | `2026-05-17T20:43:09.742Z`                             | run `dataset.json` (generatedAt)                          |
-| numQuestions | 260                                                    | `dataset.json` / `summary.md` (Z.7)                       |
-| numChunks    | 52                                                     | `dataset.json` / `summary.md` (Z.7)                       |
+| numQuestions | 260                                                    | `dataset.json` / `summary.md` (line 7)                    |
+| numChunks    | 52                                                     | `dataset.json` / `summary.md` (line 7)                    |
 | library      | null                                                   | `dataset.json` (library)                                  |
 
-Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/dataset.json`;
-beide `summary.md` (Z.6-7).
+See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/dataset.json` and both `summary.md` (lines 6–7).
 
-Hinweis: der datensatz hat 260 fragen, aber pro config wurden nur stichproben
-gewertet — **n=10** in Lauf A, **n=30** in Lauf B (siehe `n`-spalte der summary-
-tabellen bzw. `numQueries` in `result.json`).
+Of 260 questions, each configuration uses a sample of **n=10** in run A and **n=30** in run B (see `n` column in the summary tables or `numQueries` in `result.json`).
 
 ---
 
-## ERGEBNIS-TABELLE 1 — Lauf A: reines retrieval (kein LLM/judge), n=10
+<a id="ergebnis-tabelle-1--lauf-a-reines-retrieval-kein-llmjudge-n10"></a>
 
-Wörtlich aus der "Quality + TTFT"-tabelle. `judge` = `-` (LLM aus). Latenzen in ms,
-rerank/retr in ms, rss-max in MiB. Composite ohne judge = `recall@5 - ttft_sec*0.5`.
+## Table 1 — run A, retrieval only (no LLM/judge), n=10
+
+Directly from “Quality + TTFT”. `judge` = `-` (LLM off). Latencies including rerank/retr in ms, rss-max in MiB. Composite without judge = `recall@5 - ttft_sec*0.5`.
 
 | Config       |   n |   r@5 |  r@10 |   MRR | TTFT p50 | TTFT p95 | FullResp p50 |  qEmb | retr | rerank | prefill | rss-max MiB | cpu% | free VRAM min GB | composite |
 | ------------ | --: | ----: | ----: | ----: | -------: | -------: | -----------: | ----: | ---: | -----: | ------: | ----------: | ---: | ---------------: | --------: |
@@ -95,13 +67,14 @@ rerank/retr in ms, rss-max in MiB. Composite ohne judge = `recall@5 - ttft_sec*0
 | grid_k8_rr20 |  10 | 0.900 | 0.900 | 0.725 |     1033 |     1174 |          977 | 431.1 |  0.2 |  312.9 |     263 |        6589 |   83 |             21.3 |     0.384 |
 | grid_k3_rr40 |  10 | 0.800 | 0.800 | 0.700 |     1216 |     1363 |          817 | 441.2 |  0.2 |  628.1 |     139 |        6725 |   88 |             21.3 |     0.192 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md`
-(Z.14-23, "Quality + TTFT").
+See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.md`
+(lines 14-23, "Quality + TTFT").
 
-### Tabelle 1b — Lauf A: zusätzliche retrieval-metriken aus summary.json (volle präzision)
+<a id="tabelle-1b--lauf-a-zusätzliche-retrieval-metriken-aus-summaryjson-volle-präzision"></a>
 
-r@1 und nDCG@10 stehen NICHT in der summary.md, nur im `summary.json`. Hier
-verbatim ergänzt (MRR/nDCG auf 4 nachkommastellen aus dem JSON).
+### Table 1b — run A, additional retrieval metrics from summary.json (full precision)
+
+Only `summary.json` includes r@1 and nDCG@10, omitted in summary.md. We reproduce them from JSON (MRR/nDCG to 4 decimal places).
 
 | Config       | r@1 | r@5 | r@10 |    MRR | nDCG@10 |
 | ------------ | --: | --: | ---: | -----: | ------: |
@@ -116,12 +89,14 @@ verbatim ergänzt (MRR/nDCG auf 4 nachkommastellen aus dem JSON).
 | grid_k8_rr20 | 0.6 | 0.9 |  0.9 | 0.7250 |  0.7693 |
 | grid_k3_rr40 | 0.6 | 0.8 |  0.8 | 0.7000 |  0.7262 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.json`
+See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.json`
 (`results[].recallAt1/recallAt5/recallAt10/mrr/ndcgAt10`).
 
-### Tabelle 1c — Lauf A: ranking nach composite
+<a id="tabelle-1c--lauf-a-ranking-nach-composite"></a>
 
-| Rang | Config       | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
+### Table 1c — run A, ranking by composite
+
+| Rank | Config       | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
 | ---: | ------------ | --------: | -------: | ----: | ------------: | ----------------: |
 |    1 | grid_k5_rr10 |     0.505 |    0.900 |     - |           790 |               896 |
 |    2 | grid_k3_rr10 |     0.504 |    0.900 |     - |           792 |               837 |
@@ -134,14 +109,16 @@ Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/summary.json`
 |    9 | grid_k3_rr20 |     0.318 |    0.800 |     - |           963 |               818 |
 |   10 | grid_k3_rr40 |     0.192 |    0.800 |     - |          1216 |               817 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/ranking.md`
-(Z.9-18).
+See `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/ranking.md`
+(lines 9-18).
 
 ---
 
-## ERGEBNIS-TABELLE 2 — Lauf B: retrieval + LLM (Qwen3-8B) + judge, n=30
+<a id="ergebnis-tabelle-2--lauf-b-retrieval--llm-qwen3-8b--judge-n30"></a>
 
-Wörtlich aus der "Quality + TTFT"-tabelle. Hier ist `judge` gefüllt. Latenzen in ms.
+## Table 2 — run B, retrieval + LLM (Qwen3-8B) + judge, n=30
+
+Directly from “Quality + TTFT”. Here `judge` is populated. Latencies in ms.
 
 | Config       |   n |   r@5 |  r@10 |   MRR | judge | TTFT p50 | TTFT p95 | FullResp p50 |  qEmb | retr | rerank | prefill | rss-max MiB | cpu% | free VRAM min GB | composite |
 | ------------ | --: | ----: | ----: | ----: | ----: | -------: | -------: | -----------: | ----: | ---: | -----: | ------: | ----------: | ---: | ---------------: | --------: |
@@ -158,13 +135,14 @@ Wörtlich aus der "Quality + TTFT"-tabelle. Hier ist `judge` gefüllt. Latenzen 
 | grid_k3_rr10 |  30 | 0.733 | 0.733 | 0.683 | 0.906 |      743 |     1073 |          819 | 515.0 |  0.3 |  158.9 |     123 |        6590 |   90 |             25.0 |     2.173 |
 | grid_k5_rr10 |  30 | 0.733 | 0.733 | 0.683 | 0.887 |      787 |      970 |          866 | 518.1 |  0.3 |  157.9 |     132 |        6606 |   88 |             25.0 |     2.113 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md`
-(Z.14-25, "Quality + TTFT").
+See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.md`
+(lines 14-25, "Quality + TTFT").
 
-### Tabelle 2b — Lauf B: r@1 / nDCG@10 / judge-sub-scores aus summary.json (volle präzision)
+<a id="tabelle-2b--lauf-b-r1--ndcg10--judge-sub-scores-aus-summaryjson-volle-präzision"></a>
 
-r@1, nDCG@10 und judge-sub-scores (correctness/groundedness/helpfulness) stehen
-nicht in summary.md. Hier verbatim aus dem JSON ergänzt.
+### Table 2b — run B, r@1 / nDCG@10 / judge subscores from summary.json (full precision)
+
+The JSON supplies r@1, nDCG@10 and judge subscores (correctness/groundedness/helpfulness) omitted in summary.md. We reproduce them verbatim.
 
 | Config       |    r@1 | nDCG@10 |  judge |  corr | ground |  help | composite |
 | ------------ | -----: | ------: | -----: | ----: | -----: | ----: | --------: |
@@ -181,13 +159,13 @@ nicht in summary.md. Hier verbatim aus dem JSON ergänzt.
 | grid_k3_rr10 | 0.6333 |  0.6964 | 0.9056 | 0.937 |  0.940 | 0.840 |    2.1729 |
 | grid_k5_rr10 | 0.6333 |  0.6964 | 0.8867 | 0.917 |  0.933 | 0.810 |    2.1132 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.json`
-(`results[].recallAt1/ndcgAt10/judgeAvg.{score,correctness,groundedness,helpfulness}/composite`);
-einzelwerte gegen `.../configs/grid_k3_rr0/result.json` verifiziert.
+See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/summary.json` (`results[].recallAt1/ndcgAt10/judgeAvg.{score,correctness,groundedness,helpfulness}/composite`), individual values verified against `.../configs/grid_k3_rr0/result.json`.
 
-### Tabelle 2c — Lauf B: ranking nach composite
+<a id="tabelle-2c--lauf-b-ranking-nach-composite"></a>
 
-| Rang | Config       | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
+### Table 2c — run B, ranking by composite
+
+| Rank | Config       | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |
 | ---: | ------------ | --------: | -------: | ----: | ------------: | ----------------: |
 |    1 | grid_k3_rr0  |     2.243 |    0.700 | 0.923 |           606 |               809 |
 |    2 | grid_k5_rr0  |     2.227 |    0.700 | 0.923 |           640 |               920 |
@@ -202,20 +180,22 @@ einzelwerte gegen `.../configs/grid_k3_rr0/result.json` verifiziert.
 |   11 | grid_k3_rr5  |     2.081 |    0.700 | 0.860 |           679 |               821 |
 |   12 | grid_k2_rr0  |     2.005 |    0.633 | 0.831 |           581 |               862 |
 
-Quelle: `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/ranking.md`
-(Z.9-20).
+See `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/ranking.md`
+(lines 9-20).
 
 ---
 
-## ERGEBNIS-TABELLE 3 — Retrieval/Rerank/Latenz aus dem 3-modell-vergleich
+<a id="ergebnis-tabelle-3--retrievalreranklatenz-aus-dem-3-modell-vergleich"></a>
 
-Der vergleichs-report zitiert dieselben Lauf-B-zahlen (Qwen3-8B) plus die per-phase-
-latenz quer über die drei modelle. Hier nur die retrieval/rerank/latenz-relevanten
-teile, wörtlich.
+## Table 3 — retrieval, reranking and latency in the three-model comparison
 
-### Tabelle 3a — Per-Phase-Latenz, Mean ms (alle 3 modelle, top-3 configs)
+The comparison report uses the same run B figures (Qwen3-8B) and adds phase latency across three models. We reproduce only retrieval, reranking and latency figures.
 
-| Modell       | Config      | qEmb (CPU) | retrieve | rerank (GPU) | promptAssemble | prefill (GPU) | fullResp p50 |
+<a id="tabelle-3a--per-phase-latenz-mean-ms-alle-3-modelle-top-3-configs"></a>
+
+### Table 3a — latency by phase, mean ms (all 3 models, top 3 configurations)
+
+| Model        | Config      | qEmb (CPU) | retrieve | rerank (GPU) | promptAssemble | prefill (GPU) | fullResp p50 |
 | ------------ | ----------- | ---------: | -------: | -----------: | -------------: | ------------: | -----------: |
 | Qwen3-8B     | grid_k3_rr0 |        503 |      0.3 |            0 |           0.01 |           190 |          809 |
 | Qwen3-8B     | grid_k5_rr0 |        514 |      0.3 |            0 |           0.00 |           138 |          920 |
@@ -227,12 +207,14 @@ teile, wörtlich.
 | Mistral-Nemo | grid_k5_rr0 |        521 |      0.3 |            0 |           0.01 |           159 |          795 |
 | Mistral-Nemo | grid_k2_rr5 |        523 |      0.3 |           84 |           0.01 |            64 |          578 |
 
-Quelle: `tests/evals/report/3-model-comparison-2026-05-20.md`
-(Z.48-58, "Per-Phase Latency , Mean ms").
+See `tests/evals/report/3-model-comparison-2026-05-20.md`
+(lines 48-58, "Per-Phase Latency , Mean ms").
 
-### Tabelle 3b — Composite-ranking, alle zellen kombiniert (top-3 configs × 3 modelle)
+<a id="tabelle-3b--composite-ranking-alle-zellen-kombiniert-top-3-configs--3-modelle"></a>
 
-| Rang | Modell       | Config      | Composite | recall@5 | judge | corr | ground | help | TTFT p50 |
+### Table 3b — composite ranking, all cells combined (top 3 configurations × 3 models)
+
+| Rank | Model        | Config      | Composite | recall@5 | judge | corr | ground | help | TTFT p50 |
 | ---: | ------------ | ----------- | --------: | -------: | ----: | ---: | -----: | ---: | -------: |
 |    1 | Qwen3-8B     | grid_k3_rr0 |     2.243 |    0.700 | 0.923 | 0.95 |   0.96 | 0.86 |   606 ms |
 |    2 | Qwen3-8B     | grid_k5_rr0 |     2.227 |    0.700 | 0.923 | 0.95 |   0.97 | 0.85 |   640 ms |
@@ -244,10 +226,11 @@ Quelle: `tests/evals/report/3-model-comparison-2026-05-20.md`
 |    8 | Granite      | grid_k5_rr0 |     2.180 |    0.700 | 0.913 | 0.94 |   0.96 | 0.84 |   693 ms |
 |    9 | Mistral-Nemo | grid_k2_rr5 |     2.149 |    0.700 | 0.889 | 0.91 |   0.93 | 0.82 |   657 ms |
 
-Quelle: `tests/evals/report/3-model-comparison-2026-05-20.md`
-(Z.36-44, "Composite Score Ranking , Alle Zellen Kombiniert").
+See `tests/evals/report/3-model-comparison-2026-05-20.md` (lines 36–44, combined composite score ranking).
 
-### Tabelle 3c — Cross-model-zelle (judge / TTFT p50 ms)
+<a id="tabelle-3c--cross-model-zelle-judge--ttft-p50-ms"></a>
+
+### Table 3c — cross-model cells (judge / TTFT p50 ms)
 
 | Config      | Qwen3-8B       | Granite-3.3-8B | Mistral-Nemo-12B |
 | ----------- | -------------- | -------------- | ---------------- |
@@ -255,106 +238,54 @@ Quelle: `tests/evals/report/3-model-comparison-2026-05-20.md`
 | grid_k5_rr0 | 0.923 / 640 ms | 0.913 / 693 ms | 0.912 / 674 ms   |
 | grid_k2_rr5 | 0.922 / 648 ms | 0.911 / 634 ms | 0.889 / 657 ms   |
 
-Quelle: `tests/evals/report/3-model-comparison-2026-05-20.md`
-(Z.24-28, "Cross-Model Cell Comparison").
+See `tests/evals/report/3-model-comparison-2026-05-20.md`
+(lines 24-28, "Cross-Model Cell Comparison").
 
 ---
 
-## Kern-Befunde
+<a id="kern-befunde"></a>
 
-1. **Rerank hilft inkonsistent auf dem sauberen cosine-pool** (der haupt-befund).
-   Wörtlich aus dem report: "Im Qwen-12-config sweep waren rerank-configs
-   überwiegend SCHLECHTER als rerank-off. Bei k=2 hilft rr=5 messbar (sonst
-   recall-collapse). Bei k=3+ hurts es eher. Vermutlich artefakt vom sauber-vor-
-   sortierten cosine-pool (produktion hat BM25+dense fusion , noisiger)."
-   Quelle: `3-model-comparison-2026-05-20.md` (Findings #6, Z.67).
+## Key findings
 
-2. **Lauf B (mit LLM/judge) — rerank-off gewinnt nach composite**: die top-2
-   plätze sind `grid_k3_rr0` (2.243) und `grid_k5_rr0` (2.227), beide mit
-   judge 0.923. Erst auf platz 3 kommt eine rerank-config (`grid_k2_rr5`, 2.221,
-   judge 0.922). `grid_k2_rr0` (kein rerank, k=2) ist mit composite 2.005 und
-   r@5 0.633 schlusslicht — bei k=2 hilft ein rerank-pool also messbar (rr5 hebt
-   judge auf 0.922, r@5 auf 0.700). Quelle: Tabelle 2c, 2b.
+1. **Reranking helps inconsistently on the clean cosine pool** (main finding). Translated from `3-model-comparison-2026-05-20.md` (finding #6, line 67) “In the 12-configuration Qwen sweep, reranked configurations usually scored WORSE than those without reranking. At k=2, rr=5 measurably helps (otherwise recall collapses). At k=3+ it tends to hurt. This is probably an artifact of clean cosine ordering (production uses noisier BM25+dense fusion).”
 
-3. **Judge-effekt von rerank ist achsen-abhängig**: bei k=2 hebt rr5 den judge
-   von 0.831 (rr0) auf 0.922; bei k=3 senkt rr5 ihn von 0.923 (rr0) auf 0.860;
-   bei k=5 senkt rr5 ihn von 0.923 auf 0.912. Quelle: Tabelle 2b.
+2. **Disabling reranking wins run B by composite (LLM/judge).** The top two are `grid_k3_rr0` (2.243) and `grid_k5_rr0` (2.227), both judge 0.923. The first reranked configuration ranks third (`grid_k2_rr5`, 2.221, judge 0.922). `grid_k2_rr0` (no reranking, k=2) ranks last at composite 2.005 and r@5 0.633. At k=2, rr5 measurably helps, raising judge to 0.922 and r@5 to 0.700. See tables 2c and 2b.
 
-4. **Lauf A (reines retrieval, kein LLM) — rerank hebt recall/MRR moderat**:
-   bei rr10 steigt r@5/r@10 von 0.800 auf 0.900 und MRR von 0.633 auf 0.800
-   (nDCG@10 0.6762 → 0.8262). Aber rr20/rr40 verschlechtern wieder (MRR fällt auf
-   0.700-0.725, rr40 sogar r@5 zurück auf 0.800). Optimum liegt bei rr10, nicht
-   am tiefsten pool. Quelle: Tabelle 1, 1b.
+3. **Judge response to reranking depends on k.** At k=2, rr5 raises judge from 0.831 (rr0) to 0.922. At k=3 it lowers judge from 0.923 (rr0) to 0.860 and at k=5 from 0.923 to 0.912. See table 2b.
 
-   Achtung — der retrieval-only-befund (Lauf A: "rr10 hilft") steht in spannung
-   zum LLM-judge-befund (Lauf B: "rr0 gewinnt"). Reines recall/MRR zeigt rerank-
-   nutzen, aber die judge-bewertete antwort-qualität nicht. Beide läufe nutzen
-   andere k/rr-fächer (A: k3/5/8 × rr0/10/20/40 @ n=10; B: k2/3/5 × rr0/3/5/10
-   @ n=30), sind also nicht 1:1 vergleichbar.
+4. **Reranking improves recall/MRR moderately in retrieval-only run A (no LLM).** At rr10, r@5/r@10 rise from 0.800 to 0.900 and MRR from 0.633 to 0.800 (nDCG@10 0.6762 → 0.8262). At rr20/rr40, MRR falls to 0.700–0.725 and rr40 returns r@5 to 0.800. The optimum is rr10. See tables 1 and 1b.
 
-5. **TTFT steigt monoton mit pool-tiefe** (rerank-kosten): Lauf A, k=3 — rr0 667 ms
-   → rr10 792 ms → rr20 963 ms → rr40 1216 ms; die rerank-phase selbst wächst
-   0.0 → 211.9 → 330.4 → 628.1 ms (mean). Quelle: Tabelle 1.
+   Retrieval alone favors rr10 (A), while judged results favor rr0 (B). Recall/MRR gains do not carry over to judged answer quality. Different grids and samples preclude direct comparison (A k3/5/8 × rr0/10/20/40 @ n=10, B k2/3/5 × rr0/3/5/10 @ n=30).
 
-6. **k=3 ist der lande-default**: report-empfehlung "`QAService.DEFAULT_TOP_K`
-   ~~8~~ → 3 — gelandet", begründung "k=3 maxt qualität auf allen 3 modellen,
-   kleinerer prompt = schneller TTFT". Quelle: `3-model-comparison-2026-05-20.md`
-   (Production Recommendations, Z.73).
+5. **TTFT rises monotonically with pool depth** as reranking costs grow. In run A at k=3, TTFT rises from rr0 667 ms → rr10 792 ms → rr20 963 ms → rr40 1216 ms. Mean reranking time rises from 0.0 → 211.9 → 330.4 → 628.1 ms. See table 1.
 
-7. **Rerank bleibt produktions-default opt-in**: empfehlung "bleibt opt-in
-   (cpuOptimized schaltet aus) — data ist ambivalent ; produktion-fusion-pool ist
-   noisiger , dort hilft rerank wahrscheinlich". Quelle: ebd. Z.76.
+6. **k=3 became the default.** The report recommends “`QAService.DEFAULT_TOP_K` ~~8~~ → 3 — adopted” because “k=3 maximizes quality across all 3 models, smaller prompt = faster TTFT” (translated from `3-model-comparison-2026-05-20.md`, production recommendations, line 73).
 
-## Caveats / Limitationen
+7. **Reranking remains opt-in in production.** The recommendation reads “Keep opt-in (cpuOptimized disables it). Evidence is mixed. The production fusion pool is noisier and reranking likely helps there” (translated from the same source, line 76).
 
-- **Kleine stichprobe**: Lauf A n=10/config, Lauf B n=30/config (nicht alle 260
-  fragen). Report: "n=30 Fragen pro config. Margins (~0.01-0.03) liegen knapp über
-  statistischem rauschen. Vor finalen entscheidungen bei knappen rangfolgen mit
-  n=100 wiederholen." Quelle: `3-model-comparison-2026-05-20.md` (Caveats Z.81).
+<a id="caveats--limitationen"></a>
 
-- **Eval umgeht die produktions-RAG-pipeline**. Skipped lt. report: "BM25+dense
-  fusion , multi-query expansion , heuristics (title boost / short chunk penalty /
-  recency) , doc diversification , whole-doc fallback , neighbour expansion ,
-  database I/O , worker IPC." Dieser report misst isoliertes embedder + reranker +
-  LLM auf vorgefertigten chunks. Genau hier kommt der rerank-befund her: der
-  cosine-pool ist sauber vor-sortiert, deshalb hilft rerank kaum/inkonsistent;
-  der noisigere produktions-fusion-pool ist nicht gemessen.
-  Quelle: `3-model-comparison-2026-05-20.md` (Caveats Z.82-83).
+## Caveats and limitations
 
-- **Reranker nicht auf CPU getestet**. Report: "Auf zielhardware mit GPU ist rerank
-  ~80-160 ms ; auf CPU würde es 1-2 s kosten und die qualität noch weniger
-  rechtfertigen. CPU-only end-user-pfad sollte rerank=off lassen."
-  Quelle: `3-model-comparison-2026-05-20.md` (Caveats Z.85). Konsistent mit den
-  rerank-mean-zeiten 47-159 ms (Lauf B) bzw. 156-628 ms (Lauf A, tiefere pools).
+- **Small samples.** Run A n=10/configuration and B n=30/configuration out of 260 questions. The report states “n=30 questions per configuration. Margins (~0.01–0.03) barely exceed statistical noise. Repeat close rankings at n=100 before final decisions” (translated from `3-model-comparison-2026-05-20.md`, caveats, line 81).
 
-- **Mehrheitlich-DE datensatz**, judge ist Nemotron 3 Nano 30B-A3B. Report
-  vermerkt, DE-nuancen seien evtl. nicht trennscharf bewertbar.
-  Quelle: `3-model-comparison-2026-05-20.md` (Caveats Z.84).
+- **Production RAG bypassed.** The report lists omitted stages as “BM25+dense fusion , multi-query expansion , heuristics (title boost / short chunk penalty / recency) , doc diversification , whole-doc fallback , neighbour expansion , database I/O , worker IPC.” It isolates embedding, reranking and generation on prepared chunks. Clean cosine ordering explains limited and inconsistent gains. The noisier production fusion pool remains unmeasured. See `3-model-comparison-2026-05-20.md` (caveats, lines 82–83).
 
-- **Beide läufe sind `dirty`** (uncommitted working tree): Lauf A git
-  `9498853` (branch `feat/settings-ollama-connector`, dirty), Lauf B git
-  `45bf322` (selber branch, dirty). Quelle: beide `summary.md` (Z.4) / `env.json`.
+- **CPU reranking untested.** The report states “On target hardware GPU reranking takes ~80–160 ms. On CPU it would cost 1–2 s, even harder to justify on quality grounds. Keep rerank=off for CPU-only users” (translated from `3-model-comparison-2026-05-20.md`, caveats, line 85). This agrees with mean reranking times of 47–159 ms (B) and 156–628 ms (A, deeper pools).
 
-- **Free-VRAM-werte unterscheiden sich zwischen den läufen** (Lauf A ~21.3-21.6 GB,
-  Lauf B ~19.2-25.2 GB) — gemessen während laufender judge/LLM-belegung, nicht
-  als reiner retrieval-footprint interpretierbar. Quelle: Tabellen 1, 2.
+- **Predominantly German dataset** with Nemotron 3 Nano 30B-A3B judge. German nuances may be difficult to distinguish. See `3-model-comparison-2026-05-20.md` (caveats, line 84).
 
-- **judge-spalte in Lauf A ist leer** (`-`, `llmEnabled` aus). Der composite in
-  Lauf A ist deshalb NICHT mit dem von Lauf B vergleichbar (A: ~0.19-0.51 ohne
-  judge-term; B: ~2.0-2.24 mit `2·judge`). Quelle: Lauf A `summary.md` (judge `-`)
-  / `ranking.md`.
+- **Both runs are `dirty`** (uncommitted working tree). Run A used git `9498853` (branch `feat/settings-ollama-connector`, dirty), B git `45bf322` (same branch, dirty). See both `summary.md` (line 4) / `env.json`.
 
-## Quell-Läufe (komplett)
+- **Free VRAM differs between runs** (A ~21.3–21.6 GB, B ~19.2–25.2 GB). Measurements include judge/LLM occupancy and cannot isolate retrieval memory. See tables 1 and 2.
 
-- Lauf A (retrieval-only, n=10): `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/`
-  (`summary.md`, `ranking.md`, `summary.json`, `dataset.json`, `env.json`,
-  `configs/<name>/result.json`).
-- Lauf B (Qwen3-8B + judge, n=30): `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/`
-  (`summary.md`, `ranking.md`, `summary.json`, `dataset.json`, `env.json`,
-  `configs/<name>/result.json`).
-- Synthese-report: `tests/evals/report/3-model-comparison-2026-05-20.md`
-  (retrieval/rerank/latenz-teile: Setup, Cross-Model Cell Comparison, Composite
-  Ranking, Per-Phase Latency, Findings #6, Production Recommendations, Caveats).
-- Schwester-läufe (nur in Tabellen 3a-3c zitiert, nicht selbst gelesen):
-  Granite-3.3-8B `tests/evals/report/runs/2026-05-20T20-49-53_45bf322_dirty/`;
-  Mistral-Nemo-12B `tests/evals/report/runs/2026-05-20T21-04-46_45bf322_dirty/`.
+- **Run A’s judge column is empty** (`-`, `llmEnabled` off). Composite scores cannot be compared directly (A ~0.19–0.51 without judge term, B ~2.0–2.24 with `2·judge`). See run A `summary.md` (judge `-`) / `ranking.md`.
+
+<a id="quell-läufe-komplett"></a>
+
+## Complete source runs
+
+- Run A (retrieval only, n=10) `tests/evals/report/runs/2026-05-20T18-31-49_9498853_dirty/` (`summary.md`, `ranking.md`, `summary.json`, `dataset.json`, `env.json`, `configs/<name>/result.json`).
+- Run B (Qwen3-8B + judge, n=30) `tests/evals/report/runs/2026-05-20T19-46-39_45bf322_dirty/` (`summary.md`, `ranking.md`, `summary.json`, `dataset.json`, `env.json`, `configs/<name>/result.json`).
+- Synthesis report `tests/evals/report/3-model-comparison-2026-05-20.md` (retrieval/reranking/latency sections covering Setup, Cross-Model Cell Comparison, Composite Ranking, Per-Phase Latency, Findings #6, Production Recommendations, Caveats).
+- Related runs cited only in tables 3a–3c without direct review are Granite-3.3-8B `tests/evals/report/runs/2026-05-20T20-49-53_45bf322_dirty/` and Mistral-Nemo-12B `tests/evals/report/runs/2026-05-20T21-04-46_45bf322_dirty/`.

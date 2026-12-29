@@ -1,107 +1,123 @@
-# Adaptive Top-K nach Query-Intent: Coverage-Gewinn für Broad- und Summary-Anfragen
+<a id="adaptive-top-k-nach-query-intent-coverage-gewinn-für-broad--und-summary-anfragen"></a>
 
-**Kurzfassung.** Dieses Paper misst , ob die `classifyQueryBreadth`-Heuristik in `QAService` — die Query-Intent auf Retrieval-Tiefe abbildet (`focused → topK=3` , `broad → topK=8` , `summary → topK=12`) — auf einem broad/summary-lastigen Datensatz tatsächlich mehr der relevanten Chunks an das LLM liefert als das vorherige fixe `topK=3`. Gemessen wird Multi-Relevant-Recall (`recall_req@K`) über 25 hand-kuratierte Fragen (6 focused , 13 broad , 6 summary) gegen einen 109-Chunk-Korpus aus 5 Sample-Dokumenten. Aggregiert hebt der Bump von `topK=3` auf `topK=12` die Coverage von `0.427` auf `0.592` (+39 %); der Per-Intent-Breakdown zeigt das eigentliche Signal: summary-Coverage steigt von `0.236` auf `0.468` (+98 %) , broad von `0.481` auf `0.615` (+28 %) , focused plateaut bei k=8 (`0.500 → 0.667`). Selbst bei `topK=12` werden für summary-Anfragen nur ~47 % der required Chunks erreicht — das ist das Coverage-Ceiling reiner Top-K-Skalierung. Der Lauf misst ausschließlich Retrieval-Recall (LLM-/Judge-Pass deaktiviert , `n` klein , git-state dirty) und ist als Coverage-Beleg , nicht als Antwort-Qualitäts-Beleg zu lesen.
+# Adaptive top-k by query intent — coverage gains for broad and summary queries
 
-## 1 Einleitung / Motivation
+**Abstract.** We test whether the `classifyQueryBreadth` heuristic in `QAService`, which maps query intent to retrieval depth (`focused → topK=3`, `broad → topK=8`, `summary → topK=12`), delivers more relevant chunks to the LLM than the previous fixed `topK=3` on a dataset dominated by broad and summary questions. We measure multi-relevant recall (`recall_req@K`) on 25 hand-curated questions (6 focused, 13 broad, 6 summary) against 109 chunks from 5 sample documents. Raising `topK=3` to `topK=12` increases aggregate coverage from `0.427` to `0.592` (+39%). The breakdown by intent reveals the main effect. Summary coverage rises from `0.236` to `0.468` (+98%), broad from `0.481` to `0.615` (+28%), and focused plateaus at k=8 (`0.500 → 0.667`). Even `topK=12` reaches only ~47% of required summary chunks, the observed limit of increasing top-k alone. This small, dirty run (LLM/judge disabled, small `n`) measures retrieval recall only. It establishes coverage gains without measuring answer quality.
 
-Ein Retrieval-Augmented-Generation-Pfad mit fester Retrieval-Tiefe behandelt jede Anfrage gleich: ob „Was ist Flash-Attention?" (ein einzelnes Faktoid) oder „Fasse die wichtigsten Chunking-Strategien für RAG zusammen" (eine Whole-Doc-Zusammenfassung) , in beiden Fällen landen dieselben `topK` Chunks im Prompt. Für Single-Chunk-Faktoide ist ein kleines `topK` korrekt — der eine richtige Chunk muss nur unter die Top-K geraten. Für broad/summary-Anfragen ist eine vollständige Antwort dagegen über mehrere Chunks verteilt , und ein zu kleines `topK` schneidet einen Teil der Belege systematisch ab , bevor das LLM sie sehen kann.
+<a id="1-einleitung--motivation"></a>
 
-Die `classifyQueryBreadth`-Heuristik in `src/main/services/qa/QAService.ts` adressiert genau das: sie klassifiziert den Query-Intent und routet die Retrieval-Tiefe entsprechend (`focused → topK=3` , `broad → topK=8` , `summary → topK=12`). Die Frage dieses Papers ist eng und falsifizierbar: liefert diese Intent-abhängige Tiefe auf einem broad/summary-lastigen Datensatz nachweisbar mehr der relevanten Chunks als das vorherige fixe `topK=3` — und wo liegt die obere Grenze dieses Gewinns?
+## 1 Introduction and motivation
 
-Was dieses Paper **nicht** beantwortet: ob die zusätzlichen Chunks die finale Antwort-Qualität verbessern. Coverage ≠ Antwort-Güte. Der Judge-Pass ist in diesem Lauf nicht gelaufen (siehe Abschnitt 6).
+Fixed-depth retrieval-augmented generation puts the same number of chunks (`topK`) into the prompt for “Was ist Flash-Attention?” (“What is Flash Attention?”, one fact) and “Fasse die wichtigsten Chunking-Strategien für RAG zusammen” (“Summarize the main chunking strategies for RAG”, a whole document). A small `topK` suits single-chunk facts because only one correct chunk needs to rank in the top k. Broad and summary answers span multiple chunks, so too small a `topK` systematically excludes evidence before the LLM can see it.
 
-Quelle der Fragestellung: `tests/evals/report/adaptive-topk-2026-05-21.md` (Intro) ; `papers/_evidence/adaptive-topk.md` (Abschnitt „What was tested").
+The `classifyQueryBreadth` heuristic in `src/main/services/qa/QAService.ts` classifies intent and adjusts depth accordingly (`focused → topK=3`, `broad → topK=8`, `summary → topK=12`). Our question is narrow and falsifiable. Does intent-dependent depth retrieve more relevant chunks than the previous fixed `topK=3` on a dataset heavy in broad and summary questions, and how large can that gain be?
 
-## 2 Aufbau & Methodik
+Whether extra chunks improve final answers **remains open**. Coverage ≠ answer quality. Judging did not run (section 6).
 
-### 2.1 Hardware (Dev-/Mess-Box)
+The question comes from `tests/evals/report/adaptive-topk-2026-05-21.md` (introduction) and `papers/_evidence/adaptive-topk.md` (“What was tested”).
 
-Erfasst automatisch via `tests/evals/runDir.ts` (`hardwareInfo()`) in `env.json` und im Report-Header.
+<a id="2-aufbau--methodik"></a>
 
-| Feld         | Wert                                          | Quelle                                        |
-| ------------ | --------------------------------------------- | --------------------------------------------- |
-| CPU          | Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz × 16 | env.json / summary.md                         |
-| RAM          | 31.9 GB                                       | env.json / summary.md                         |
-| GPU          | RTX 5090 (32 GB VRAM)                         | `papers/_evidence/methodology.md` Abschnitt 2 |
-| OS / release | win32 / 10.0.26200                            | env.json                                      |
-| node         | v22.15.1                                      | env.json                                      |
+## 2 Setup and methods
 
-Placement in diesem Lauf (mirrors prod default): **Embedder BGE-M3 auf CPU** , **Reranker bge-reranker-v2-m3 auf GPU**. Quelle: `papers/_evidence/adaptive-topk.md` (Lauf-Umgebung , Setup „Konfigurationen") ; `papers/_evidence/methodology.md` Abschnitt 2.
+<a id="21-hardware-dev-mess-box"></a>
+
+### 2.1 Hardware (development and measurement machine)
+
+`tests/evals/runDir.ts` (`hardwareInfo()`) automatically records hardware in `env.json` and the report header.
+
+| Field        | Value                                         | Source                                      |
+| ------------ | --------------------------------------------- | ------------------------------------------- |
+| CPU          | Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz × 16 | env.json / summary.md                       |
+| RAM          | 31.9 GB                                       | env.json / summary.md                       |
+| GPU          | RTX 5090 (32 GB VRAM)                         | `papers/_evidence/methodology.md` section 2 |
+| OS / release | win32 / 10.0.26200                            | env.json                                    |
+| node         | v22.15.1                                      | env.json                                    |
+
+Placement mirrors production defaults with **BGE-M3 embedding on CPU** and **bge-reranker-v2-m3 reranking on GPU**. See `papers/_evidence/adaptive-topk.md` (run environment and configuration) and `papers/_evidence/methodology.md` section 2.
 
 ### 2.2 Harness
 
-- **Eval-als-Säule**: Evals sind eine eigene Säule neben der Test-Pyramide. Sie liefern Zahlen (recall@k , MRR , nDCG) und vergleichen Configs miteinander; eine Eval „schlägt nicht fehl" , sie schneidet besser oder schlechter ab. Quelle: `tests/evals/README.md` Z. 10–13 (via `papers/_evidence/methodology.md` Abschnitt 1).
-- **Run-Dir / Provenienz**: ein Sweep-Lauf schreibt `report/runs/<stamp>_<git-sha>[_dirty]/` mit `env.json` (CPU/RAM/OS/git/node) , `dataset.json` (Pfad + sha256) , `summary.md`/`.json` (Vergleichstabelle) und `ranking.md` (nach Composite sortiert) ; pro Config zusätzlich `result.json` und `per-question.jsonl`. Folders werden nie überschrieben; das `_dirty`-Flag im Namen verhindert , dass ein dirty-Lauf als clean-Baseline gilt. Quelle: `tests/evals/runDir.ts` ; `tests/evals/README.md` Z. 127–142 (via `papers/_evidence/methodology.md` Abschnitt 7).
-- **Chunker**: `fixed-512-64` (512-Zeichen-Fenster , 64 overlap , `step = size − overlap`). `size` ist Zeichen , nicht Tokens. Quelle: `tests/evals/pipeline/Chunker.ts` (via `papers/_evidence/methodology.md` Abschnitt 5).
-- **Config-Set**: `adaptiveTopKConfigs()` — 3 Punkte k3/k8/k12 , alle `topKToRerank=20` , identisch außer `topKToLLM`. Quelle: `tests/evals/pipeline/configs.ts` (via `papers/_evidence/methodology.md` Abschnitt 6).
+- **Evaluation and testing.** Evaluations complement the test pyramid by comparing configurations on recall@k, MRR and nDCG. An evaluation scores better or worse without “failing.” See `tests/evals/README.md` lines 10–13 via `papers/_evidence/methodology.md` section 1.
+- **Run directory and provenance.** A sweep writes `report/runs/<stamp>_<git-sha>[_dirty]/` containing `env.json` (CPU/RAM/OS/git/node), `dataset.json` (path and SHA-256), `summary.md`/`.json` (comparison table) and `ranking.md` (sorted by composite), plus `result.json` and `per-question.jsonl` per configuration. Directories are never overwritten. The `_dirty` flag prevents mistaking a dirty run for a clean baseline. See `tests/evals/runDir.ts` and `tests/evals/README.md` lines 127–142 via `papers/_evidence/methodology.md` section 7.
+- **Chunker.** `fixed-512-64` uses 512-character windows with overlap 64 (`step = size − overlap`). `size` counts characters rather than tokens. See `tests/evals/pipeline/Chunker.ts` via `papers/_evidence/methodology.md` section 5.
+- **Configuration set.** `adaptiveTopKConfigs()` provides 3 settings k3/k8/k12, all with `topKToRerank=20` and differing only in `topKToLLM`. See `tests/evals/pipeline/configs.ts` via `papers/_evidence/methodology.md` section 6.
 
-### 2.3 Metrik-Definitionen
+<a id="23-metrik-definitionen"></a>
 
-Wörtlich aus `tests/evals/metrics.ts` (via `papers/_evidence/methodology.md` Abschnitt 3).
+### 2.3 Metric definitions
 
-| Metrik           | Definition                                                                                                                    | Formel im Code                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------- | --- | -------- | ------ |
-| **recall@k**     | Anteil der Queries , bei denen die richtige Antwort in den ersten k Ergebnissen ist (single-relevant)                         | `hits / results.length` , hit wenn `chunkIds.slice(0,k).includes(expected)`       |
-| **recall_req@k** | mittlerer Anteil der required-Chunks , die in den ersten k landen (multi-relevant) ; fehlt `required` → fallback `[expected]` | `Σ (                                                                              | required ∩ topK | /   | required | ) / N` |
-| **MRR**          | mean reciprocal rank , `1/rank` über alle Queries gemittelt                                                                   | `Σ (1/rank) / N` , `rank = indexOf(expected)+1`                                   |
-| **nDCG@k**       | normalized discounted cumulative gain auf k                                                                                   | `Σ (1/log2(rank+1)) / N` ; single-relevant ideal-DCG ist konstant `1/log2(2) = 1` |
+Taken directly from `tests/evals/metrics.ts` via `papers/_evidence/methodology.md` section 3.
 
-Kern-Metrik dieses Papers ist **`recall_req@K`** (Multi-Relevant-Recall):
+| Metric           | Definition                                                                                                  | Formula in code                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **recall@k**     | Fraction of queries with the correct answer among the first k results (single relevant)                     | `hits / results.length`, hit if `chunkIds.slice(0,k).includes(expected)`              |
+| **recall_req@k** | Mean fraction of required chunks in the first k (multi-relevant). If `required` is absent, use `[expected]` | `Σ (\|required ∩ topK\| / \|required\|) / N`                                          |
+| **MRR**          | Mean reciprocal rank, `1/rank` averaged over queries                                                        | `Σ (1/rank) / N`, `rank = indexOf(expected)+1`                                        |
+| **nDCG@k**       | Normalized discounted cumulative gain at k                                                                  | `Σ (1/log2(rank+1)) / N`, ideal DCG for one relevant result is always `1/log2(2) = 1` |
+
+Our primary metric is **`recall_req@K`** (multi-relevant recall).
 
 ```
 recall_req@K = mean_q( |required(q) ∩ retrieved_top-K(q)| / |required(q)| )
 ```
 
-`recall_req@K` reduziert sich exakt auf klassisches `recall@K` , wenn `|required| = 1`. Code-Beispiel aus `metrics.ts`: `required=[A,B,C,D] , top-K=[A,X,C,Y,B] → |{A,C,B}|/4 = 0.75`. Quelle: `tests/evals/metrics.ts` Z. 15–16 , 67–82 ; `papers/_evidence/adaptive-topk.md` (Methodik , „Metrik").
+`recall_req@K` reduces exactly to classical `recall@K` when `|required| = 1`. The example in `metrics.ts` gives `required=[A,B,C,D] , top-K=[A,X,C,Y,B] → |{A,C,B}|/4 = 0.75`. See `tests/evals/metrics.ts` lines 15–16 and 67–82 and `papers/_evidence/adaptive-topk.md` (methods, metric).
 
-**Ranking-Composite** (Sortierung in `ranking.md`):
+**Ranking composite** (sort key in `ranking.md`)
 
 ```
 composite = 2 × judge.score + 1 × recall@5 − 0.5 × (TTFT_p50_ms / 1000)
 ```
 
-In diesem Lauf ist `judge` leer (`llmEnabled:false` , `judgeAvg:null`) , der Composite reduziert sich also faktisch auf `recall@5 − 0.5 × ttft_sec`. Quelle: `tests/evals/judge/Judge.ts` Z. 226–255 (via `papers/_evidence/methodology.md` Abschnitt 4) ; `papers/_evidence/adaptive-topk.md` (Methodik , „Ranking-Composite").
+Here `judge` is empty (`llmEnabled:false`, `judgeAvg:null`), effectively reducing the composite to `recall@5 − 0.5 × ttft_sec`. See `tests/evals/judge/Judge.ts` lines 226–255 via `papers/_evidence/methodology.md` section 4 and `papers/_evidence/adaptive-topk.md` (methods, ranking composite).
 
-## 3 Datensatz
+<a id="3-datensatz"></a>
 
-Hand-kuratierter Multi-Relevant-Datensatz `handcrafted-adaptive-topk-2026-05-21T18-46-35.json`.
+## 3 Dataset
 
-| Feld                  | Wert                                    | Quelle                                    |
-| --------------------- | --------------------------------------- | ----------------------------------------- |
-| generator             | `manual-handcrafted:adaptive-topk-eval` | dataset JSON header (Z. 2)                |
-| generatedAt           | `2026-05-21T18:46:35.814Z`              | dataset JSON header (Z. 3)                |
-| chunker               | `fixed-512-64`                          | dataset JSON header (Z. 4)                |
-| numQuestions          | 25                                      | run dataset.json / summary.json `dataset` |
-| numChunks             | 109                                     | run dataset.json / summary.json `dataset` |
-| sha256 (erste 16 hex) | `7309d51bec624f6d`                      | run dataset.json / summary.json `dataset` |
-| library               | null                                    | run dataset.json                          |
+We use the hand-curated multi-relevant dataset `handcrafted-adaptive-topk-2026-05-21T18-46-35.json`.
 
-Quelle: `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json` (Header Z. 1–4) ; `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/dataset.json` ; `papers/_evidence/adaptive-topk.md` (Datensatz / Provenienz).
+| Field                        | Value                                   | Source                                    |
+| ---------------------------- | --------------------------------------- | ----------------------------------------- |
+| generator                    | `manual-handcrafted:adaptive-topk-eval` | dataset JSON header (line 2)              |
+| generatedAt                  | `2026-05-21T18:46:35.814Z`              | dataset JSON header (line 3)              |
+| chunker                      | `fixed-512-64`                          | dataset JSON header (line 4)              |
+| numQuestions                 | 25                                      | run dataset.json / summary.json `dataset` |
+| numChunks                    | 109                                     | run dataset.json / summary.json `dataset` |
+| sha256 (first 16 hex digits) | `7309d51bec624f6d`                      | run dataset.json / summary.json `dataset` |
+| library                      | null                                    | run dataset.json                          |
 
-**Korpus.** 5 Sample-Dokumente , 109 Chunks gesamt (fixed-512-64). Davon 2 neu für diesen Eval:
+See `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json` (header lines 1–4), `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/dataset.json` and `papers/_evidence/adaptive-topk.md` (dataset and provenance).
 
-- `chunking-strategien.txt` — 29 Chunks , ~1600 Wörter ;
-- `llm-inferenz-optimierung.txt` — 27 Chunks , ~1590 Wörter.
+**Corpus.** The 5 sample documents yield 109 chunks (fixed-512-64). Two were new for this evaluation.
 
-Die 3 existierenden Docs (eval-metriken , loklm-architektur , rag-grundlagen) bleiben als Distraktoren im Korpus.
+- `chunking-strategien.txt` — 29 chunks, ~1600 words
+- `llm-inferenz-optimierung.txt` — 27 chunks, ~1590 words
 
-**Fragen-Verteilung (Intent).** 25 hand-kuratierte Fragen über die 2 neuen Docs:
+The 3 existing documents (eval-metriken, loklm-architektur, rag-grundlagen) remain as distractors.
 
-| Intent  |   n | Charakter                               |
-| ------- | --: | --------------------------------------- |
-| focused |   6 | Single-Chunk-Faktoide (Kontroll-Gruppe) |
-| broad   |  13 | Listen / Vergleiche                     |
-| summary |   6 | Whole-Doc-Zusammenfassungen             |
+**Questions by intent.** We manually curated 25 questions about the 2 new documents.
 
-Jede Frage trägt ein hand-kuratiertes `requiredChunkIds`-Set , das alle für eine vollständige Antwort nötigen Chunks nennt. Quelle: `tests/evals/report/adaptive-topk-2026-05-21.md` (Setup , „Korpus" + „Fragen") ; `papers/_evidence/adaptive-topk.md` (Korpus + Fragen-Verteilung).
+| Intent  |   n | Type                               |
+| ------- | --: | ---------------------------------- |
+| focused |   6 | Single-chunk facts (control group) |
+| broad   |  13 | Lists / comparisons                |
+| summary |   6 | Whole-document summaries           |
 
-## 4 Ergebnisse
+Each question has a manually curated `requiredChunkIds` set listing all chunks needed for a complete answer. See `tests/evals/report/adaptive-topk-2026-05-21.md` (setup, corpus and questions) and `papers/_evidence/adaptive-topk.md` (corpus and question distribution).
 
-Alle Zahlen unten stammen aus dem Run-Dir `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/` (git `2208911` , dirty , branch `feat/settings-ollama-connector`) und dem narrativen Report `tests/evals/report/adaptive-topk-2026-05-21.md`. Quell-Datei ist je Tabelle benannt.
+<a id="4-ergebnisse"></a>
 
-### 4.1 Tabelle A — Headline
+## 4 Results
 
-Quelle: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
+Figures come from `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/` (git `2208911`, dirty, branch `feat/settings-ollama-connector`) and the narrative report `tests/evals/report/adaptive-topk-2026-05-21.md`. Each table identifies its source.
+
+<a id="41-tabelle-a--headline"></a>
+
+### 4.1 Table A — Headline
+
+See `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
 
 | Config            |   n |   r@5 | r_req@5 |  r_req@12 |
 | ----------------- | --: | ----: | ------: | --------: |
@@ -109,11 +125,13 @@ Quelle: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Headline).
 | adaptive_k8_rr20  |  25 | 0.520 |   0.507 |     0.527 |
 | adaptive_k12_rr20 |  25 | 0.520 |   0.507 | **0.592** |
 
-Aggregierter Befund (Report-Wortlaut): „Bump von topK=3 → topK=12 hebt Multi-Relevant-Coverage von 0.427 auf 0.592 (+39 %)."
+Aggregate finding (translated from the report) “Increasing topK=3 → topK=12 raises multi-relevant coverage from 0.427 to 0.592 (+39%).”
 
-### 4.2 Tabelle B — Per-Intent-Breakdown (das eigentliche Signal)
+<a id="42-tabelle-b--per-intent-breakdown-das-eigentliche-signal"></a>
 
-Quelle: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdown).
+### 4.2 Table B — breakdown by intent (the main signal)
+
+See `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdown).
 
 | Intent  |   n | k=3 r_req@12 | k=8 r_req@12 | k=12 r_req@12 | Δ (k=3→k=12) |
 | ------- | --: | -----------: | -----------: | ------------: | -----------: |
@@ -121,9 +139,11 @@ Quelle: `tests/evals/report/adaptive-topk-2026-05-21.md` (## Per-Intent-Breakdow
 | broad   |  13 |        0.481 |        0.558 |         0.615 |        +28 % |
 | summary |   6 |        0.236 |        0.319 |     **0.468** |    **+98 %** |
 
-### 4.3 Tabelle C — Quality + TTFT (per-Config)
+<a id="43-tabelle-c--quality--ttft-per-config"></a>
 
-Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` (## Quality + TTFT). `judge` , `TTFT` und `FullResp` sind `-` , weil der LLM-/Judge-Pass nicht lief (`llmEnabled:false`). `qEmb`/`retr`/`rerank` sind Phasen-Mittel in ms ; `rss-max` in MiB.
+### 4.3 Table C — quality and TTFT by configuration
+
+See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` (## Quality + TTFT). `judge`, `TTFT` and `FullResp` show `-` because generation and judging were disabled (`llmEnabled:false`). `qEmb`/`retr`/`rerank` are phase means in ms and `rss-max` is in MiB.
 
 | Config            |   n |   r@5 |  r@10 | r_req@5 | r_req@12 |   MRR | judge |  qEmb | retr | rerank | prefill | rss-max | cpu % | composite |
 | ----------------- | --: | ----: | ----: | ------: | -------: | ----: | ----: | ----: | ---: | -----: | ------: | ------: | ----: | --------: |
@@ -131,19 +151,23 @@ Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` (
 | adaptive_k8_rr20  |  25 | 0.520 | 0.520 |   0.507 |    0.527 | 0.388 |     - | 408.0 |  0.5 |  323.8 |       0 |    1352 |    95 |     0.156 |
 | adaptive_k12_rr20 |  25 | 0.520 | 0.600 |   0.507 |    0.592 | 0.400 |     - | 405.0 |  0.5 |  323.4 |       0 |    1479 |    96 |     0.159 |
 
-### 4.4 Tabelle D — Ranking nach Composite
+<a id="44-tabelle-d--ranking-nach-composite"></a>
 
-Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md`. `judge` , `TTFT`/`FullResp` `-` wie oben.
+### 4.4 Table D — ranking by composite
 
-| Rang | Config            | Composite | recall@5 |
+See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md`. `judge` and `TTFT`/`FullResp` show `-` as above.
+
+| Rank | Config            | Composite | recall@5 |
 | ---: | ----------------- | --------: | -------: |
 |    1 | adaptive_k12_rr20 |     0.159 |    0.520 |
 |    2 | adaptive_k8_rr20  |     0.156 |    0.520 |
 |    3 | adaptive_k3_rr20  |     0.114 |    0.480 |
 
-### 4.5 Tabelle E — Full-precision per-Config-Metriken
+<a id="45-tabelle-e--full-precision-per-config-metriken"></a>
 
-Diese ungerundeten Werte liegen hinter den Tabellen A , C und D. Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`results[]`).
+### 4.5 Table E — full-precision metrics by configuration
+
+These unrounded figures underlie tables A, C and D. See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`results[]`).
 
 | Config            |  nQ | recall@1 | recall@5 | recall@10 |             r_req@5 |            r_req@10 |            r_req@12 |                 MRR |             nDCG@10 |           composite | llmEnabled |
 | ----------------- | --: | -------: | -------: | --------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ---------- |
@@ -151,9 +175,11 @@ Diese ungerundeten Werte liegen hinter den Tabellen A , C und D. Quelle: `tests/
 | adaptive_k8_rr20  |  25 |     0.28 |     0.52 |      0.52 |  0.5066666666666666 |  0.5266666666666666 |  0.5266666666666666 | 0.38799999999999996 |  0.4216600630036732 | 0.15636754999999541 | false      |
 | adaptive_k12_rr20 |  25 |     0.28 |     0.52 |       0.6 |  0.5066666666666666 |                0.56 |  0.5923809523809525 | 0.39977777777777773 |  0.4452638558829479 |   0.158799399999989 | false      |
 
-### 4.6 Tabelle F — Phase-Timings + Ressourcen
+<a id="46-tabelle-f--phase-timings--ressourcen"></a>
 
-Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`results[].phased` , `results[].resourcePeak` , `results[].buildMs`). Werte in ms / MiB. `freeVramGBMin = null` (kein VRAM-Sampling in diesem Lauf). `prefill`/`firstDecode`/`fullResponse` durchgehend 0 (LLM-Pass deaktiviert). TTFT-Werte existieren als Mess-Stubs trotz `llmEnabled:false` ; die Headline/summary.md zeigen sie als `-`.
+### 4.6 Table F — phase timings and resources
+
+See `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` (`results[].phased`, `results[].resourcePeak`, `results[].buildMs`). Units are ms and MiB. `freeVramGBMin = null` because VRAM was not sampled. `prefill`/`firstDecode`/`fullResponse` are 0 throughout (LLM disabled). TTFT stubs exist despite `llmEnabled:false` and appear as `-` in the headline and summary.md.
 
 | Config            | qEmbed p50 | qEmbed p95 | retrieve p50 | rerank p50 | rerank p95 | ttft p50 (stub) | ttft p95 (stub) | rssMiBMax | rssMiBMean | cpuLoadMean |
 | ----------------- | ---------: | ---------: | -----------: | ---------: | ---------: | --------------: | --------------: | --------: | ---------: | ----------: |
@@ -161,92 +187,100 @@ Quelle: `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json`
 | adaptive_k8_rr20  |    406.069 |    673.115 |        0.467 |    323.511 |    333.071 |         727.265 |        1005.419 |      1352 |       1299 |       0.953 |
 | adaptive_k12_rr20 |    401.202 |    689.638 |        0.459 |    323.119 |    337.620 |         722.401 |        1018.732 |      1479 |       1329 |       0.963 |
 
-Hinweis zu `buildMs`: nur der erste Config-Lauf zahlt den Korpus-Embed-Aufwand (`adaptive_k3_rr20`: 271597.5674 ms ≈ 4.5 min) ; die beiden Folge-Configs treffen den Embedding-Cache (`adaptive_k8`: 0.0041 ms , `adaptive_k12`: 0.0027 ms). Quelle: `summary.json` (`results[].buildMs`).
+Only the first configuration incurs corpus embedding cost in `buildMs` (`adaptive_k3_rr20` took 271597.5674 ms ≈ 4.5 min). Both subsequent configurations hit the embedding cache (`adaptive_k8` took 0.0041 ms and `adaptive_k12` took 0.0027 ms). See `summary.json` (`results[].buildMs`).
 
-## 5 Diskussion / Befunde
+<a id="5-diskussion--befunde"></a>
 
-1. **Summary-Coverage verdoppelt sich nahezu** — von `topK=3` (`0.236`) auf `topK=12` (`0.468`) , Δ +98 %. Bei nur 3 Chunks im Prompt sieht das Modell durchschnittlich nicht mal ein Viertel der für eine vollständige Zusammenfassung nötigen Belege (24 %) ; bei 12 Chunks knapp die Hälfte (47 %). Das ist der stärkste Einzeleffekt der Heuristik und beruht auf 6 summary-Fragen. Quelle: `papers/_evidence/adaptive-topk.md` (Kern-Befund 1).
+## 5 Discussion and findings
 
-2. **Broad gewinnt klar im Bereich k=8 → k=12** (+10 % von `0.558` auf `0.615` ; gesamt `0.481 → 0.558 → 0.615`). Der Sweetspot für Vergleichs-/Listen-Fragen liegt bei k=8 oder höher. Quelle: `papers/_evidence/adaptive-topk.md` (Kern-Befund 2).
+1. **Summary coverage nearly doubles** from `topK=3` (`0.236`) to `topK=12` (`0.468`), Δ +98%. With 3 prompt chunks the model sees less than a quarter of the evidence needed for a complete summary on average (24%). With 12 it sees nearly half (47%). This strongest effect rests on 6 summary questions. See `papers/_evidence/adaptive-topk.md` (finding 1).
 
-3. **Focused plateaut bei k=8** (`0.500 → 0.667 → 0.667`): k=12 schadet nicht , bringt aber nichts mehr. Das ist die gewünschte Form — die extra-Chunks landen dort , wo sie wirken (summary/broad) , ohne focused-Anfragen unnötig zu vergrößern. Quelle: `papers/_evidence/adaptive-topk.md` (Kern-Befund 3).
+2. **Broad questions gain substantially from k=8 → k=12** (+10% from `0.558` to `0.615`, overall `0.481 → 0.558 → 0.615`). Comparisons and lists work best at k=8 or higher. See `papers/_evidence/adaptive-topk.md` (finding 2).
 
-4. **Aggregat-Gewinn** `r_req` von `0.427` (k3) auf `0.592` (k12) , +39 %. Im Composite-Ranking führt `adaptive_k12_rr20` (`0.159`) vor `adaptive_k8_rr20` (`0.156`) und `adaptive_k3_rr20` (`0.114`) — getrieben allein durch recall@5 , da `judge`/TTFT in diesem Lauf fehlen. Quelle: `papers/_evidence/adaptive-topk.md` (Kern-Befunde 4–5).
+3. **Focused coverage plateaus at k=8** (`0.500 → 0.667 → 0.667`). Raising k to 12 neither helps nor hurts. This is the desired pattern, allocating extra chunks where useful (summary/broad) while keeping focused queries small. See `papers/_evidence/adaptive-topk.md` (finding 3).
 
-5. **Coverage-Ceiling auf summary.** Selbst bei `topK=12` werden nur ~47 % der required Chunks für summary-Anfragen erreicht. Das ist die obere Grenze reiner Top-K-Skalierung auf diesem Korpus: weiteres Hochschrauben von `topK` würde zunehmend Distraktoren statt fehlender required-Chunks einsammeln. Höhere Coverage erfordert einen anderen Mechanismus (Map-Reduce über das ganze Dokument) , nicht mehr Tiefe. Quelle: `papers/_evidence/adaptive-topk.md` (Caveat „Ceiling auf summary").
+4. **Aggregate gain.** `r_req` rises from `0.427` (k3) to `0.592` (k12), +39%. Composite ranking puts `adaptive_k12_rr20` (`0.159`) ahead of `adaptive_k8_rr20` (`0.156`) and `adaptive_k3_rr20` (`0.114`), driven solely by recall@5 in the reported interpretation because `judge`/TTFT are absent. See `papers/_evidence/adaptive-topk.md` (findings 4–5).
 
-6. **`FOCUSED_TOP_K=3` evtl. zu konservativ.** Der focused-Gewinn k=3 → k=8 (+33 %) ist überraschend für eine angebliche Single-Chunk-Kontrollgruppe — vermutlich landen einige focused-Faktoide nach dem Rerank auf Rang 4–7 statt 1–3 , sodass `topK=3` sie verfehlt. Falls bestätigt , wäre die Baseline `FOCUSED_TOP_K=3` selbst zu konservativ und eine breitere Default-Baseline (k=5) könnte allen drei Intents helfen. Das verlangt eine eigene focused-Eval. Quelle: `papers/_evidence/adaptive-topk.md` (Caveat „FOCUSED_TOP_K=3").
+5. **Summary coverage ceiling.** Even `topK=12` reaches only ~47% of required summary chunks. This appears to limit depth scaling on this corpus. Further increasing `topK` would increasingly collect distractors in place of missing required chunks. Higher coverage calls for another mechanism such as whole-document MapReduce. See `papers/_evidence/adaptive-topk.md` (summary ceiling caveat).
 
-## 6 Limitationen & Threats to Validity
+6. **`FOCUSED_TOP_K=3` may be too conservative.** A +33% focused gain from k=3 → k=8 is surprising for a supposed single-chunk control. Some facts likely rank 4–7 after reranking, outside positions 1–3, so `topK=3` misses them. If confirmed, `FOCUSED_TOP_K=3` may be too conservative and a wider baseline (k=5) could help all three intents. This needs a dedicated focused evaluation. See `papers/_evidence/adaptive-topk.md` (FOCUSED_TOP_K=3 caveat).
 
-- **Coverage ≠ Antwort-Qualität.** Dieser Lauf misst ausschließlich Retrieval-Recall. Der Judge-Pass (Nemotron 30B-A3B XL) sollte parallel laufen , scheiterte aber an VRAM: 32 GB total auf RTX 5090 , aber nur ~19 GB frei zur Laufzeit ; Nemotron Q4 + KV-Cache braucht ~20–22 GB. Die 75 generierten Antworten liegen unter `2026-05-21T18-55-39_2208911_dirty/configs/*/per-question.jsonl` und können nach VRAM-Freigabe nachträglich gejudged werden. **TODO: Judge-Lauf nötig** , um Coverage→Qualität zu belegen. Quelle: `papers/_evidence/adaptive-topk.md` (Caveat „Coverage ≠ Antwort-Qualität") , bestätigt durch `llmEnabled:false`/`judgeAvg:null` in summary.json.
+<a id="6-limitationen--threats-to-validity"></a>
 
-- **Kleine n pro Intent.** focused n=6 , broad n=13 , summary n=6 — gesamt 25 Fragen. Der Headline-Effekt +98 % auf summary beruht auf 6 Fragen ; einzelne Hits/Misses verschieben die Prozent-Werte stark. Margins zwischen den Configs sind als Richtung , nicht als präzise Effektgröße zu lesen. **TODO: Lauf mit größerem n nötig** für belastbare Per-Intent-Effektgrößen. Quelle: `papers/_evidence/adaptive-topk.md` (Caveat „Kleine n pro Intent").
+## 6 Limitations and threats to validity
 
-- **Lauf ist `dirty`.** Uncommitted working tree zur Lauf-Zeit (git `2208911` , branch `feat/settings-ollama-connector`). Das `_dirty`-Flag im Run-Dir-Namen markiert das ; der Lauf gilt nicht als clean-Baseline. Quelle: env.json / summary.md (via `papers/_evidence/adaptive-topk.md` Lauf-Umgebung).
+- **Coverage ≠ answer quality.** This run measures retrieval recall alone. The planned parallel judge pass (Nemotron 30B-A3B XL) failed for lack of VRAM. Only ~19 GB of the RTX 5090’s 32 GB was free at runtime and Nemotron Q4 plus KV cache needs ~20–22 GB. The 75 generated answers in `2026-05-21T18-55-39_2208911_dirty/configs/*/per-question.jsonl` can be judged after freeing VRAM. **TODO: judge run needed** to establish whether coverage improves quality. See `papers/_evidence/adaptive-topk.md` (coverage caveat), confirmed by `llmEnabled:false`/`judgeAvg:null` in summary.json.
 
-- **GPU-Reranker vs. CPU-Embedder — kein Produktions-Timing.** Embedder läuft auf CPU (mirrors prod default) , Reranker auf GPU. Die gemessenen Phasen-Timings (Tabelle F) sind daher ein Misch-Profil und kein faithful CPU-only-End-User-Timing ; zudem ist der LLM-/Prefill-Anteil (TTFT-dominant) hier 0 , weil kein LLM lief. Die TTFT-Spalten in Tabelle C/F sind Mess-Stubs , keine echten Time-to-First-Token-Werte. Quelle: `papers/_evidence/methodology.md` Abschnitt 2 + Abschnitt 11 ; `papers/_evidence/adaptive-topk.md` (Tabelle 6 Note).
+- **Small samples per intent.** Of 25 questions, focused n=6, broad n=13 and summary n=6. With only 6 questions behind the +98% headline, individual hits and misses move percentages substantially. Margins indicate direction with limited precision. **TODO: larger run needed** for reliable effect sizes by intent. See `papers/_evidence/adaptive-topk.md` (sample size caveat).
 
-- **VRAM nicht gesampelt** in diesem Lauf (`freeVramGBMin = null` für alle Configs). Quelle: summary.json (`resourcePeak.freeVramGBMin`).
+- **Run marked `dirty`.** The working tree contained uncommitted changes (git `2208911`, branch `feat/settings-ollama-connector`). The `_dirty` directory suffix disqualifies this as a clean baseline. See env.json / summary.md via `papers/_evidence/adaptive-topk.md` (run environment).
 
-- **Eval umgeht die Produktions-RAG-Pipeline.** Gemessen wird isoliert Embedder + Reranker auf vorgefertigten Chunks ; übersprungen werden BM25+dense-Fusion , multi-query expansion , title-boost / short-chunk-penalty / recency-Heuristiken , doc-diversification , whole-doc-fallback , neighbour-expansion , DB-I/O und worker-IPC. Produktions-Coverage kann durch diese Schichten abweichen. Quelle: `papers/_evidence/methodology.md` Abschnitt 11.
+- **Mixed placement limits timing comparisons.** CPU embedding mirrors production defaults, with GPU reranking. Table F therefore cannot represent CPU-only user timing. LLM prefill, usually dominant in TTFT, is 0 because the LLM was disabled. Tables C/F contain TTFT stubs in place of real time-to-first-token measurements. See `papers/_evidence/methodology.md` sections 2 and 11 and `papers/_evidence/adaptive-topk.md` (table 6 note).
 
-- **`chunk-size` = Zeichen , nicht Tokens** im Eval-Chunker (`fixed-512-64` = 512 Zeichen). Beim Übersetzen in Token-Aussagen beachten. Quelle: `tests/evals/pipeline/Chunker.ts` Z. 9 (via `papers/_evidence/methodology.md` Abschnitt 5).
+- **VRAM was not sampled** (`freeVramGBMin = null` for all configurations). See summary.json (`resourcePeak.freeVramGBMin`).
 
-## 7 Reproduzierbarkeit
+- **Evaluation bypasses production RAG.** It isolates embedding and reranking on prepared chunks, skipping BM25+dense fusion, multi-query expansion, title boost, short-chunk penalty, recency heuristics, document diversification, whole-document fallback, neighbor expansion, database I/O and worker IPC. These can change production coverage. See `papers/_evidence/methodology.md` section 11.
 
-Der Lauf ist ein `--configs adaptive --no-llm`-Sweep gegen den committeten Datensatz. Exakte Kommandos (aus `package.json` `scripts` + `tests/evals/sweep.ts` CLI-Header):
+- **`chunk-size` counts characters** in the evaluation chunker (`fixed-512-64` = 512 characters). Account for this when estimating tokens. See `tests/evals/pipeline/Chunker.ts` line 9 via `papers/_evidence/methodology.md` section 5.
+
+<a id="7-reproduzierbarkeit"></a>
+
+## 7 Reproducibility
+
+Run a `--configs adaptive --no-llm` sweep against the committed dataset. Commands come from `package.json` (`scripts`) and the CLI header in `tests/evals/sweep.ts`.
 
 ```bash
-# 1) Modelle für Evals bereitstellen (Embedder bge-m3 , Reranker bge-reranker-v2-m3)
+# 1) Prepare evaluation models (Embedder bge-m3, Reranker bge-reranker-v2-m3)
 node scripts/download-models.mjs evals
 
-# 2) Adaptive-TopK-Sweep gegen den committeten Datensatz , retrieval-only (kein LLM/Judge)
+# 2) Adaptive top-k sweep on the committed dataset, retrieval-only (no LLM/Judge)
 pnpm evals:sweep -- \
   --dataset tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json \
   --configs adaptive \
   --no-llm
 
-# entspricht direkt:
+# Direct equivalent
 tsx tests/evals/sweep.ts \
   --dataset tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json \
   --configs adaptive \
   --no-llm
 ```
 
-Hinweise:
+Notes
 
-- `--configs adaptive` wählt `adaptiveTopKConfigs()` → 3 Punkte k3/k8/k12 , alle `topKToRerank=20`. Quelle: `tests/evals/sweep.ts` Z. 178–179 ; `tests/evals/pipeline/configs.ts`.
-- `--no-llm` überschreibt alle `config.llm` auf `null` (skip TTFT-/Judge-Pass) — exakt der hier dokumentierte Lauf. Quelle: `tests/evals/sweep.ts` Z. 22 , 838.
-- Ohne `--dataset` nimmt der Sweep das jüngste File unter `tests/evals/data/datasets/`. Quelle: `tests/evals/sweep.ts` Z. 19.
-- Der Sweep schreibt einen neuen `report/runs/<stamp>_<git-sha>[_dirty]/`-Ordner ; bestehende Ordner werden nie überschrieben. Quelle: `tests/evals/runDir.ts`.
-- **Coverage→Qualität nachholen** (nach VRAM-Freigabe): denselben Sweep mit `--judge` und gepinntem XL-Judge laufen lassen , z. B. `pnpm evals:sweep -- --dataset <…> --configs adaptive --judge --judge-context 8192`. Quelle: `tests/evals/sweep.ts` Z. 17 , 26–27 , 840.
+- `--configs adaptive` selects `adaptiveTopKConfigs()` with 3 points k3/k8/k12, all `topKToRerank=20`. See `tests/evals/sweep.ts` lines 178–179 and `tests/evals/pipeline/configs.ts`.
+- `--no-llm` sets every `config.llm` to `null` (skip TTFT/judge), matching this run. See `tests/evals/sweep.ts` lines 22 and 838.
+- Without `--dataset` the sweep selects the newest file in `tests/evals/data/datasets/`. See `tests/evals/sweep.ts` line 19.
+- Each sweep creates a new `report/runs/<stamp>_<git-sha>[_dirty]/` directory without overwriting existing ones. See `tests/evals/runDir.ts`.
+- **Test whether coverage improves quality** after freeing VRAM. Repeat with `--judge` and a pinned XL judge, e.g. `pnpm evals:sweep -- --dataset <…> --configs adaptive --judge --judge-context 8192`. See `tests/evals/sweep.ts` lines 17, 26–27 and 840.
 
-Datensatz-Integrität: `dataset.json` trägt sha256 (erste 16 hex) `7309d51bec624f6d` ; ein Re-Run muss denselben Hash erzeugen , sonst wurde der Datensatz verändert. Quelle: `tests/evals/runDir.ts` ; `papers/_evidence/adaptive-topk.md` (Datensatz / Provenienz).
+To check dataset integrity, compare the SHA-256 prefix (first 16 hex digits) in `dataset.json` against `7309d51bec624f6d`. A different hash on rerun indicates a dataset change. See `tests/evals/runDir.ts` and `papers/_evidence/adaptive-topk.md` (dataset provenance).
 
-## Referenzen
+<a id="referenzen"></a>
 
-**Quell-Dateien (workspace-relativ)**
+## References
 
-- `tests/evals/report/adaptive-topk-2026-05-21.md` — narrativer Report (Headline + Per-Intent-Breakdown + Interpretation + Fazit) → Tabellen A , B.
-- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` — Quality + TTFT → Tabelle C.
-- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` — full-precision Metriken + Phasen + Ressourcen → Tabellen E , F.
-- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md` — Composite-Ranking → Tabelle D.
-- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/dataset.json` — Dataset-Provenienz (sha256 `7309d51bec624f6d`).
-- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/env.json` — Lauf-Umgebung (CPU/RAM/git/node).
-- `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json` — Datensatz (Header Z. 1–4: generator/generatedAt/chunker).
-- `src/main/services/qa/QAService.ts` — `classifyQueryBreadth`-Heuristik (focused→3 / broad→8 / summary→12).
-- `tests/evals/metrics.ts` — `recall@k` / `recall_req@k` / `MRR` / `nDCG@k` Definitionen.
-- `tests/evals/pipeline/configs.ts` — `adaptiveTopKConfigs()` , LLM-Pin.
+**Source files relative to the workspace**
+
+- `tests/evals/report/adaptive-topk-2026-05-21.md` — narrative report (headline, breakdown by intent, interpretation and conclusion), tables A and B.
+- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.md` — quality and TTFT, table C.
+- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/summary.json` — full-precision metrics, phases and resources, tables E and F.
+- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/ranking.md` — composite ranking, table D.
+- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/dataset.json` — dataset provenance (SHA-256 `7309d51bec624f6d`).
+- `tests/evals/report/runs/2026-05-21T18-47-06_2208911_dirty/env.json` — run environment (CPU/RAM/git/node).
+- `tests/evals/data/datasets/handcrafted-adaptive-topk-2026-05-21T18-46-35.json` — dataset (header lines 1–4, generator/generatedAt/chunker).
+- `src/main/services/qa/QAService.ts` — `classifyQueryBreadth` heuristic (focused→3 / broad→8 / summary→12).
+- `tests/evals/metrics.ts` — `recall@k` / `recall_req@k` / `MRR` / `nDCG@k` definitions.
+- `tests/evals/pipeline/configs.ts` — `adaptiveTopKConfigs()` and LLM pinning.
 - `tests/evals/pipeline/Chunker.ts` — `FixedSizeChunker` (512/64).
-- `tests/evals/runDir.ts` — Run-Dir-Layout , env/git/dataset-Provenienz , sha256.
-- `tests/evals/judge/Judge.ts` — 3-Dimensions-Judge , Composite-Formel.
-- `papers/_evidence/adaptive-topk.md` — domain-Evidenz (alle Zahlen verbatim).
-- `papers/_evidence/methodology.md` — geteilte Methodik-Quelle.
+- `tests/evals/runDir.ts` — run directory layout, environment/git/dataset provenance, SHA-256.
+- `tests/evals/judge/Judge.ts` — three-dimensional judge and composite formula.
+- `papers/_evidence/adaptive-topk.md` — domain evidence (all figures verbatim).
+- `papers/_evidence/methodology.md` — shared methodology.
 
-**Externe Datensätze / Modelle (mit Lizenz)**
+**External datasets and models with licenses**
 
-- **BGE-M3** (Embedder , CPU-Placement) — BAAI ; MIT-Lizenz.
-- **bge-reranker-v2-m3** (Reranker , GPU-Placement) — BAAI ; Apache-2.0-Lizenz.
-- **Nemotron 3 Nano 30B-A3B** (XL-Judge , in diesem Lauf **nicht** geladen) — NVIDIA ; NVIDIA Open Model License.
-- Der `handcrafted-adaptive-topk`-Datensatz ist hand-kuratiert (`manual-handcrafted:adaptive-topk-eval`) und Teil dieses Repos ; keine externe Datensatz-Lizenz.
+- **BGE-M3** (CPU embedder) — BAAI, MIT license.
+- **bge-reranker-v2-m3** (GPU reranker) — BAAI, Apache-2.0 license.
+- **Nemotron 3 Nano 30B-A3B** (XL judge, **not** loaded for this run) — NVIDIA, NVIDIA Open Model License.
+- The `handcrafted-adaptive-topk` dataset was manually curated (`manual-handcrafted:adaptive-topk-eval`) and belongs to this repository. No external dataset license applies.

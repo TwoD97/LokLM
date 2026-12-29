@@ -1,17 +1,13 @@
-# Sample-Docs
+<a id="sample-docs"></a>
 
-Platzhalter-Dokumente für die eval-pipeline. Jede `.txt`-Datei in diesem Ordner
-wird vom `generate-dataset`-Script eingelesen, gechunkt und an den
-Question-Generator gefüttert.
+# Sample documents
 
-Diese drei Texte sind selbst geschrieben und dürfen ohne Lizenzbedenken im
-Repo liegen. Sobald LokLM einen echten Zielkorpus bekommt (z.B. interne
-Fach-PDFs, Lehrbücher), ersetzt man die Sample-Docs hier durch echte
-Auszüge oder zeigt das `generate-dataset`-Script auf einen externen Ordner.
+These documents are placeholders for the evaluation pipeline. The `generate-dataset` script reads every `.txt` file in this directory, splits it into chunks and passes them to the question generator.
 
-Was hier _nicht_ landen darf:
+The team wrote these three texts, so they can be stored in the repository without licensing concerns. Once LokLM has a target corpus (e.g. internal technical PDFs or textbooks), replace the samples here with actual excerpts or point `generate-dataset` at an external directory.
 
-- Urheberrechtlich geschützte Texte ohne Genehmigung.
-- Personenbezogene Daten.
-- Texte mit denen LokLM später in der Produktion arbeitet (gehören in den
-  echten Vault, nicht ins Repo).
+Keep the following out of this directory.
+
+- Copyrighted texts without permission.
+- Personal data.
+- Texts LokLM will use in production. These belong in the real vault, outside the repository.

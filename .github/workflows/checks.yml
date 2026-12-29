@@ -13,7 +13,6 @@ concurrency:
 jobs:
   tests:
     name: Application (types + unit + integration + tx)
-    # Keep the native Whisper Vulkan build on the tested toolchain.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -66,7 +65,6 @@ jobs:
 
   website:
     name: Website (types + tests + build)
-    # Playwright 1.60 cannot install Chromium dependencies on Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

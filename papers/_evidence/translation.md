@@ -1,252 +1,208 @@
-# Evidence — Domäne: translation (offline-übersetzungs-eval)
+<a id="evidence--domäne-translation-offline-übersetzungs-eval"></a>
 
-Frage des laufs: wo ist der sprach-cliff der ship-modelle (Qwen3.5 2B/4B/9B,
-Q4_K_M) und lohnt sich ein zweiter modell-download (Gemma-3-4B) als fallback —
-für welchen tier (lite/standard/pro)? Übersetzung ist proxy für die LokLM-
-fähigkeit "in der sprache des users antworten / dokumente in sprache X verstehen".
+# Evidence — offline translation evaluation
 
-Alle zahlen unten sind **wörtlich** aus den unten referenzierten dateien
-übernommen, nichts gerundet/abgeleitet außer wo explizit als delta markiert.
+Where does performance fall sharply for the shipped models (Qwen3.5 2B/4B/9B, Q4_K_M), and which tiers (lite/standard/pro) warrant downloading a second model (Gemma-3-4B) for fallback? Translation serves as a proxy for LokLM’s ability to answer in the user’s language and understand documents in language X.
+
+All figures come **directly** from the files below without rounding or derivation except explicitly labeled deltas.
 
 ---
 
-## 1. Methodik
+<a id="1-methodik"></a>
 
-- **Datensatz**: FLORES-200 **devtest**, mirror `haoranxu/FLORES-200` (ALMA-paper,
-  ungated; der originale meta-tarball ist tot, FLORES+ ist token-gated).
-  Quelle: `tests/evals/translation/README.md`, `tests/evals/translation/languages.ts`.
-- **Stichprobe**: 100 von 1012 devtest-sätzen pro richtung, deterministisch
-  gestrided (gleiche indizes über alle sprachen + läufe), `DEFAULT_SAMPLE_SIZE = 100`.
-  Quelle: `tests/evals/translation/languages.ts` (Z. 90-103).
-- **Richtungen**: beide pro sprache — `en→xx` ("kann das modell in sprache X
-  schreiben", der LokLM-antwort-fall) und `xx→en` ("versteht das modell sprache X").
-  Quelle: `languages.ts` (Z. 74-81), `README.md` (Z. 11-13).
-- **Sprach-achse definiert**: 35 sprachen in `languages.ts`. **Im hier
-  ausgewerteten run aber nur 17 sprachen** tatsächlich gelaufen (siehe Caveats).
-- **Modell-betrieb**: GGUF wie geshippt (Q4_K_M, identisch zu installer-buckets),
-  node-llama-cpp, noThink via thought-budget (`noThink: true`), greedy-default-
-  sampling, `contextSize: 4096`, `placement: "auto"` (GPU). Quelle: README Z. 15-18;
-  `result.json`-header jeder config.
-- **Serbisch-prompt** explizit "(Cyrillic script)" weil FLORES-referenz `srp_Cyrl`
-  ist; sonst schreibt ein kleines modell latein-serbisch → metrik wertet korrekte
-  übersetzung als totalausfall. Quelle: README Z. 84-86, `languages.ts` Z. 16-20, 57.
+## 1. Methods
 
-### Metriken & schwellen (Quelle: `tests/evals/translation/report.ts` Z. 28-35)
+- **Dataset.** FLORES-200 **devtest**, mirror `haoranxu/FLORES-200` (ALMA paper, ungated, original Meta tarball unavailable, FLORES+ token-gated). See `tests/evals/translation/README.md` and `tests/evals/translation/languages.ts`.
+- **Sample.** Deterministic stride sampling selects 100 of 1012 devtest sentences per direction at identical indices across languages and runs, `DEFAULT_SAMPLE_SIZE = 100`. See `tests/evals/translation/languages.ts` lines 90–103.
+- **Directions.** Each language uses `en→xx` (can the model write in language X, as required for LokLM answers?) and `xx→en` (does it understand language X?). See `languages.ts` lines 74–81 and `README.md` lines 11–13.
+- **Languages.** Of 35 defined in `languages.ts`, **only 17 were tested** (see caveats).
+- **Model execution.** Shipped GGUF (Q4_K_M matching installer tiers), node-llama-cpp, noThink via thought budget (`noThink: true`), default greedy sampling, `contextSize: 4096` and `placement: "auto"` (GPU). See README lines 15–18 and each configuration’s `result.json` header.
+- **Serbian prompt.** The explicit “(Cyrillic script)” matches FLORES reference `srp_Cyrl`. Otherwise a small model may write Serbian in Latin script and the metric may score a correct translation as a complete failure. See README lines 84–86 and `languages.ts` lines 16–20 and 57.
 
-- **chrF++** (TS-eigenbau, sofort): char-n-gramm-F-score. Faustregel im README:
-  `< 30 kaputt`, `45+ solide`, deltas `ab ~3 punkten real`.
-- **COMET** (`Unbabel/wmt22-comet-da`, optional): **in diesem run NICHT gelaufen** —
-  keine `comet-scores.json` in irgendeiner config; summary bestätigt
-  "COMET-pass fehlt noch". Verdicts beruhen daher auf chrF++.
-- Verdict-konstanten (`report.ts`):
-  | Konstante | Wert | Bedeutung |
-  | --- | ---: | --- |
-  | `COMET_DELTA` | 0.03 | baseline-vorsprung ab dem fallback gerechtfertigt (COMET) |
-  | `CHRF_DELTA` | 3 | dito für chrF++ |
-  | `COMET_FLOOR` | 0.75 | absolut-floor "kaputt unabhängig vom vergleich" (COMET) |
-  | `CHRF_FLOOR` | 30 | dito für chrF++ |
-- **Verdict-logik**: pro ship-tier gegen beste baseline (Gemma, **Q6 bevorzugt**)
-  in **en→xx**. Sprache = fallback-fall wenn baseline um > delta vorne; = kaputt
-  wenn tier-modell unter floor. Quelle: `report.ts` Z. 9-13, 214-251.
+<a id="metriken--schwellen-quelle-testsevalstranslationreportts-z-28-35"></a>
+
+### Metrics and thresholds (`tests/evals/translation/report.ts` lines 28–35)
+
+- **chrF++** (custom TypeScript, immediate) measures character n-gram F-score. README rules of thumb are `< 30 broken`, `45+ solid` and differences `meaningful from ~3 points`.
+- **COMET** (`Unbabel/wmt22-comet-da`, optional) **did not run**. No configuration contains `comet-scores.json` and the summary confirms the pass is pending. Decisions therefore use chrF++.
+- Decision constants (`report.ts`)
+
+| Constant      | Value | Meaning                                                  |
+| ------------- | ----: | -------------------------------------------------------- |
+| `COMET_DELTA` |  0.03 | Baseline lead required to justify fallback (COMET)       |
+| `CHRF_DELTA`  |     3 | Same for chrF++                                          |
+| `COMET_FLOOR` |  0.75 | Absolute failure floor independent of comparison (COMET) |
+| `CHRF_FLOOR`  |    30 | Same for chrF++                                          |
+
+- **Decision rule.** Compare each shipped tier with the best baseline (Gemma, **Q6 preferred**) for **en→xx**. A baseline lead > delta warrants fallback. A tier score below the floor indicates failure. See `report.ts` lines 9–13 and 214–251.
 
 ---
 
-## 2. Run-Metadaten
+<a id="2-run-metadaten"></a>
 
-Quelle: run-dir
-`tests/evals/report/translation-runs/2026-06-13T11-05-30_04b318d_dirty/`
-(`env.json`, `summary.md`, `pack.json`, `dataset.json`).
+## 2. Run metadata
 
-- Git: `04b318d`, branch `main`, **dirty**. `env.json`.
-- Hardware: Intel i9-9900K, 16 cpu, 31.9 GB RAM, win32 10.0.26200, node v22.15.1. `env.json`.
-- Datensatz-slice: `flores200-slice.json`, generator `haoranxu/FLORES-200`,
-  generatedAt `2026-06-12T19:43:41Z`, **numQuestions 3400** (= 17 sprachen × 100 × 2
-  richtungen), numChunks 17. `dataset.json`.
-- Sample: 100 sätze/richtung, noThink, greedy-default-sampling. `summary.md` Z. 4.
+See run directory `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b318d_dirty/` (`env.json`, `summary.md`, `pack.json`, `dataset.json`).
 
-### Konfigurationen / modelle (Quelle: `pack.json` + `summary.md` Z. 9-15)
+- Git `04b318d`, branch `main`, **dirty**. See `env.json`.
+- Intel i9-9900K, 16 CPUs, 31.9 GB RAM, win32 10.0.26200, Node v22.15.1. See `env.json`.
+- Dataset slice `flores200-slice.json`, generator `haoranxu/FLORES-200`, generatedAt `2026-06-12T19:43:41Z`, **numQuestions 3400** (= 17 languages × 100 × 2 directions), numChunks 17. See `dataset.json`.
+- Sample of 100 sentences/direction, noThink, default greedy sampling. See `summary.md` line 4.
 
-| Label         | Tier     | GGUF-Datei                     | Laufzeit (summary) | totalMs (result.json) |
-| ------------- | -------- | ------------------------------ | -----------------: | --------------------: |
-| qwen3.5-2b    | lite     | Qwen3.5-2B-Q4_K_M.gguf         |              0 min |                 733\* |
-| qwen3.5-4b    | standard | Qwen3.5-4B-Q4_K_M.gguf         |              0 min |                 764\* |
-| qwen3.5-9b    | pro      | Qwen3.5-9B-Q4_K_M.gguf         |             21 min |               1246914 |
-| gemma-3-4b-q4 | baseline | gemma-3-4b-it-Q4_K_M.gguf      |             14 min |                822691 |
-| gemma-3-4b-q6 | baseline | google_gemma-3-4b-it-Q6_K.gguf |             14 min |                837105 |
+<a id="konfigurationen--modelle-quelle-packjson--summarymd-z-9-15"></a>
 
-\* qwen3.5-2b/4b `totalMs` (733/764 ms) sind implausibel niedrig gegenüber 9B/Gemma
-(≈14-21 min) bei identischem 3400-segment-workload → vermutlich resume/skip-artefakt
-des wieder-aufgesetzten runs; chrF-werte selbst sind vollständig (n=100 je richtung).
-Caveat, keine erfindung — siehe `result.json` `totalMs`-felder. `meanMs` der ship-
-modelle sind ohnehin nicht als end-user-latenz zu lesen (placement=GPU, README Z. 81-83).
+### Configurations and models (`pack.json` and `summary.md` lines 9–15)
+
+| Label         | Tier     | GGUF file                      | Runtime (summary) | totalMs (result.json) |
+| ------------- | -------- | ------------------------------ | ----------------: | --------------------: |
+| qwen3.5-2b    | lite     | Qwen3.5-2B-Q4_K_M.gguf         |             0 min |                 733\* |
+| qwen3.5-4b    | standard | Qwen3.5-4B-Q4_K_M.gguf         |             0 min |                 764\* |
+| qwen3.5-9b    | pro      | Qwen3.5-9B-Q4_K_M.gguf         |            21 min |               1246914 |
+| gemma-3-4b-q4 | baseline | gemma-3-4b-it-Q4_K_M.gguf      |            14 min |                822691 |
+| gemma-3-4b-q6 | baseline | google_gemma-3-4b-it-Q6_K.gguf |            14 min |                837105 |
+
+\* For identical 3400-segment workloads, qwen3.5-2b/4b `totalMs` (733/764 ms) look implausibly low relative to 9B/Gemma (≈14–21 min), likely a resume/skip artifact of the restarted run. The chrF scores are complete (n=100 per direction). We retain the recorded values with this caveat. See `result.json` fields `totalMs`. Shipped models’ `meanMs` cannot represent end-user latency (placement=GPU, README lines 81–83).
 
 ---
 
-## 3. Ergebnis-Tabellen — chrF++ (EXAKT)
+<a id="3-ergebnis-tabellen--chrf-exakt"></a>
 
-Bestwert je zeile **fett** (wie im summary). Quelle der zahlen: jeweilige
-`configs/<label>/result.json`; matrix-form aus `summary.md`. en→xx-werte aus
-`result.json`-keys `en-<code>`, xx→en aus `<code>-en`.
+## 3. Exact chrF++ results
 
-### 3a. chrF++ — en→xx ("antwort-sprache des users", LokLM-fall)
+**Bold** marks the best score per row as in the summary. Figures come from each `configs/<label>/result.json`, with matrix layout from `summary.md`. For en→xx use `result.json` keys `en-<code>` and for xx→en use `<code>-en`.
 
-Quelle: `summary.md` Z. 17-37; gegengeprüft an `configs/*/result.json`.
+<a id="3a-chrf--enxx-antwort-sprache-des-users-loklm-fall"></a>
 
-| Sprache             | qwen3.5-2b (lite) | qwen3.5-4b (std) | qwen3.5-9b (pro) | gemma-3-4b-q4 | gemma-3-4b-q6 |
-| ------------------- | ----------------: | ---------------: | ---------------: | ------------: | ------------: |
-| Deutsch (de)        |              52.1 |             57.8 |         **59.7** |          56.1 |          57.1 |
-| Französisch (fr)    |              59.2 |             63.5 |         **65.3** |          63.0 |          63.4 |
-| Italienisch (it)    |              49.5 |             55.1 |         **56.5** |          54.3 |          54.4 |
-| Spanisch (es)       |              50.2 |             53.3 |         **54.0** |          52.2 |          51.7 |
-| Portugiesisch (pt)  |              59.8 |             64.6 |         **65.2** |          64.1 |          64.3 |
-| Niederländisch (nl) |              48.1 |             52.7 |         **52.8** |          51.4 |          51.0 |
-| Polnisch (pl)       |              36.4 |             44.7 |         **47.4** |          45.0 |          45.0 |
-| Tschechisch (cs)    |              40.5 |             48.4 |         **48.5** |          48.3 |          47.2 |
-| Ungarisch (hu)      |              35.5 |             45.1 |         **47.4** |          40.9 |          41.0 |
-| Rumänisch (ro)      |              46.6 |             54.7 |         **57.4** |          56.5 |          55.7 |
-| Bulgarisch (bg)     |              47.3 |             56.6 |         **59.0** |          56.3 |          57.8 |
-| Griechisch (el)     |              38.0 |             45.7 |         **48.2** |          47.9 |          47.8 |
-| Türkisch (tr)       |              36.1 |             48.3 |         **50.6** |          47.6 |          48.6 |
-| Serbisch (sr)       |              24.0 |         **45.6** |             31.6 |          42.8 |          44.1 |
-| Ukrainisch (uk)     |              43.2 |             48.0 |         **50.9** |          48.8 |          48.8 |
-| Russisch (ru)       |              46.0 |             49.5 |         **52.7** |          49.0 |          49.1 |
-| Arabisch (ar)       |              39.5 |             48.7 |         **48.7** |          46.2 |          47.6 |
+### 3a. chrF++ — en→xx (answering in the user’s language in LokLM)
 
-Volle dezimalstellen (aus `result.json`, falls präziser gebraucht): z.B. en-de
-9B=59.74 / 2b=52.13 / 4b=57.84 / q4=56.06 / q6=57.06; en-sr 2b=24.0 / 4b=45.59 /
-9B=31.61 / q4=42.79 / q6=44.13; en-ar 4b=48.69 / 9B=48.72.
+See `summary.md` lines 17–37, cross-checked against `configs/*/result.json`.
 
-### 3b. chrF++ — xx→en ("verständnis")
+| Language        | qwen3.5-2b (lite) | qwen3.5-4b (std) | qwen3.5-9b (pro) | gemma-3-4b-q4 | gemma-3-4b-q6 |
+| --------------- | ----------------: | ---------------: | ---------------: | ------------: | ------------: |
+| German (de)     |              52.1 |             57.8 |         **59.7** |          56.1 |          57.1 |
+| French (fr)     |              59.2 |             63.5 |         **65.3** |          63.0 |          63.4 |
+| Italian (it)    |              49.5 |             55.1 |         **56.5** |          54.3 |          54.4 |
+| Spanish (es)    |              50.2 |             53.3 |         **54.0** |          52.2 |          51.7 |
+| Portuguese (pt) |              59.8 |             64.6 |         **65.2** |          64.1 |          64.3 |
+| Dutch (nl)      |              48.1 |             52.7 |         **52.8** |          51.4 |          51.0 |
+| Polish (pl)     |              36.4 |             44.7 |         **47.4** |          45.0 |          45.0 |
+| Czech (cs)      |              40.5 |             48.4 |         **48.5** |          48.3 |          47.2 |
+| Hungarian (hu)  |              35.5 |             45.1 |         **47.4** |          40.9 |          41.0 |
+| Romanian (ro)   |              46.6 |             54.7 |         **57.4** |          56.5 |          55.7 |
+| Bulgarian (bg)  |              47.3 |             56.6 |         **59.0** |          56.3 |          57.8 |
+| Greek (el)      |              38.0 |             45.7 |         **48.2** |          47.9 |          47.8 |
+| Turkish (tr)    |              36.1 |             48.3 |         **50.6** |          47.6 |          48.6 |
+| Serbian (sr)    |              24.0 |         **45.6** |             31.6 |          42.8 |          44.1 |
+| Ukrainian (uk)  |              43.2 |             48.0 |         **50.9** |          48.8 |          48.8 |
+| Russian (ru)    |              46.0 |             49.5 |         **52.7** |          49.0 |          49.1 |
+| Arabic (ar)     |              39.5 |             48.7 |         **48.7** |          46.2 |          47.6 |
 
-Quelle: `summary.md` Z. 39-59; gegengeprüft an `configs/*/result.json`.
+Full precision examples from `result.json` include en-de 9B=59.74 / 2b=52.13 / 4b=57.84 / q4=56.06 / q6=57.06, en-sr 2b=24.0 / 4b=45.59 / 9B=31.61 / q4=42.79 / q6=44.13 and en-ar 4b=48.69 / 9B=48.72.
 
-| Sprache             | qwen3.5-2b (lite) | qwen3.5-4b (std) | qwen3.5-9b (pro) | gemma-3-4b-q4 | gemma-3-4b-q6 |
-| ------------------- | ----------------: | ---------------: | ---------------: | ------------: | ------------: |
-| Deutsch (de)        |              61.3 |             64.2 |         **65.5** |          63.6 |          62.2 |
-| Französisch (fr)    |              61.1 |             63.3 |         **63.7** |          62.0 |          63.2 |
-| Italienisch (it)    |              56.7 |             58.9 |         **59.3** |          57.4 |          57.3 |
-| Spanisch (es)       |              53.6 |             57.6 |         **58.1** |          55.7 |          56.1 |
-| Portugiesisch (pt)  |              61.3 |             67.0 |         **67.8** |          65.2 |          65.3 |
-| Niederländisch (nl) |              51.4 |             56.5 |         **56.7** |          56.3 |          56.6 |
-| Polnisch (pl)       |              49.8 |             52.4 |         **53.2** |          51.5 |          52.1 |
-| Tschechisch (cs)    |              56.6 |             60.4 |         **61.8** |          60.2 |          60.0 |
-| Ungarisch (hu)      |              50.1 |             55.0 |         **56.6** |          53.9 |          53.0 |
-| Rumänisch (ro)      |              57.5 |             61.7 |         **62.7** |          61.7 |          60.8 |
-| Bulgarisch (bg)     |              55.5 |             61.0 |         **61.8** |          59.4 |          60.2 |
-| Griechisch (el)     |              53.5 |             57.8 |         **59.1** |          56.5 |          57.6 |
-| Türkisch (tr)       |              50.2 |             57.0 |         **58.9** |          55.0 |          55.4 |
-| Serbisch (sr)       |              56.4 |             62.1 |         **62.7** |          58.5 |          59.9 |
-| Ukrainisch (uk)     |              55.4 |             59.9 |         **61.2** |          59.1 |          59.5 |
-| Russisch (ru)       |              53.7 |             55.9 |         **57.0** |          55.5 |          56.3 |
-| Arabisch (ar)       |              54.2 |             58.4 |         **61.4** |          59.2 |          59.3 |
+<a id="3b-chrf--xxen-verständnis"></a>
 
-Volle dezimalstellen wo summary rundet (aus `result.json`): pt-en 9B=67.85 /
-4b=66.97; sr-en 9B=62.70 / 2b=56.35; ar-en 9B=61.44.
+### 3b. chrF++ — xx→en (comprehension)
+
+See `summary.md` lines 39–59, cross-checked against `configs/*/result.json`.
+
+| Language        | qwen3.5-2b (lite) | qwen3.5-4b (std) | qwen3.5-9b (pro) | gemma-3-4b-q4 | gemma-3-4b-q6 |
+| --------------- | ----------------: | ---------------: | ---------------: | ------------: | ------------: |
+| German (de)     |              61.3 |             64.2 |         **65.5** |          63.6 |          62.2 |
+| French (fr)     |              61.1 |             63.3 |         **63.7** |          62.0 |          63.2 |
+| Italian (it)    |              56.7 |             58.9 |         **59.3** |          57.4 |          57.3 |
+| Spanish (es)    |              53.6 |             57.6 |         **58.1** |          55.7 |          56.1 |
+| Portuguese (pt) |              61.3 |             67.0 |         **67.8** |          65.2 |          65.3 |
+| Dutch (nl)      |              51.4 |             56.5 |         **56.7** |          56.3 |          56.6 |
+| Polish (pl)     |              49.8 |             52.4 |         **53.2** |          51.5 |          52.1 |
+| Czech (cs)      |              56.6 |             60.4 |         **61.8** |          60.2 |          60.0 |
+| Hungarian (hu)  |              50.1 |             55.0 |         **56.6** |          53.9 |          53.0 |
+| Romanian (ro)   |              57.5 |             61.7 |         **62.7** |          61.7 |          60.8 |
+| Bulgarian (bg)  |              55.5 |             61.0 |         **61.8** |          59.4 |          60.2 |
+| Greek (el)      |              53.5 |             57.8 |         **59.1** |          56.5 |          57.6 |
+| Turkish (tr)    |              50.2 |             57.0 |         **58.9** |          55.0 |          55.4 |
+| Serbian (sr)    |              56.4 |             62.1 |         **62.7** |          58.5 |          59.9 |
+| Ukrainian (uk)  |              55.4 |             59.9 |         **61.2** |          59.1 |          59.5 |
+| Russian (ru)    |              53.7 |             55.9 |         **57.0** |          55.5 |          56.3 |
+| Arabic (ar)     |              54.2 |             58.4 |         **61.4** |          59.2 |          59.3 |
+
+Where the summary rounds values, `result.json` gives pt-en 9B=67.85 / 4b=66.97, sr-en 9B=62.70 / 2b=56.35 and ar-en 9B=61.44.
 
 ---
 
 ## 4. Verdicts (chrF++, en→xx, vs gemma-3-4b-q6 baseline)
 
-Wörtlich aus `summary.md` Z. 61-97. Threshold `CHRF_DELTA = 3`, floor `CHRF_FLOOR = 30`.
+Translated from `summary.md` lines 61–97. Threshold `CHRF_DELTA = 3`, floor `CHRF_FLOOR = 30`.
 
-### lite (qwen3.5-2b) — fallback lohnt sich, baseline > 3 vorne bei **15 sprachen** (alle gelaufenen außer cs):
+<a id="lite-qwen35-2b--fallback-lohnt-sich-baseline--3-vorne-bei-15-sprachen-alle-gelaufenen-außer-cs"></a>
 
-| Sprache            | qwen3.5-2b | gemma-q6 (baseline) | delta |
-| ------------------ | ---------: | ------------------: | ----: |
-| Deutsch (de)       |       52.1 |                57.1 |   5.0 |
-| Französisch (fr)   |       59.2 |                63.4 |   4.2 |
-| Italienisch (it)   |       49.5 |                54.4 |   4.9 |
-| Portugiesisch (pt) |       59.8 |                64.3 |   4.5 |
-| Polnisch (pl)      |       36.4 |                45.0 |   8.6 |
-| Tschechisch (cs)\* |       40.5 |                47.2 |   6.7 |
-| Ungarisch (hu)     |       35.5 |                41.0 |   5.5 |
-| Rumänisch (ro)     |       46.6 |                55.7 |   9.1 |
-| Bulgarisch (bg)    |       47.3 |                57.8 |  10.5 |
-| Griechisch (el)    |       38.0 |                47.8 |   9.8 |
-| Türkisch (tr)      |       36.1 |                48.6 |  12.5 |
-| Serbisch (sr)      |       24.0 |                44.1 |  20.1 |
-| Ukrainisch (uk)    |       43.2 |                48.8 |   5.6 |
-| Russisch (ru)      |       46.0 |                49.1 |   3.1 |
-| Arabisch (ar)      |       39.5 |                47.6 |   8.1 |
+### Lite (qwen3.5-2b) — fallback warranted, baseline leads by > 3 in **15 languages**
 
-\* summary listet cs unter lite-fallback (Z. 72). Deltas sind aus den
-tabellen-werten gerechnet (markierung, keine quelldatei-zahl).
-**Unterm floor (30), quasi unbrauchbar (lite): Serbisch (sr) = 24.0.** (`summary.md` Z. 83-85)
+The original heading says “all tested languages except cs” (translated). See the conflicting note below.
 
-### standard (qwen3.5-4b) — `summary.md` Z. 87-89, wörtlich:
+| Language        | qwen3.5-2b | gemma-q6 (baseline) | delta |
+| --------------- | ---------: | ------------------: | ----: |
+| German (de)     |       52.1 |                57.1 |   5.0 |
+| French (fr)     |       59.2 |                63.4 |   4.2 |
+| Italian (it)    |       49.5 |                54.4 |   4.9 |
+| Portuguese (pt) |       59.8 |                64.3 |   4.5 |
+| Polish (pl)     |       36.4 |                45.0 |   8.6 |
+| Czech (cs)\*    |       40.5 |                47.2 |   6.7 |
+| Hungarian (hu)  |       35.5 |                41.0 |   5.5 |
+| Romanian (ro)   |       46.6 |                55.7 |   9.1 |
+| Bulgarian (bg)  |       47.3 |                57.8 |  10.5 |
+| Greek (el)      |       38.0 |                47.8 |   9.8 |
+| Turkish (tr)    |       36.1 |                48.6 |  12.5 |
+| Serbian (sr)    |       24.0 |                44.1 |  20.1 |
+| Ukrainian (uk)  |       43.2 |                48.8 |   5.6 |
+| Russian (ru)    |       46.0 |                49.1 |   3.1 |
+| Arabic (ar)     |       39.5 |                47.6 |   8.1 |
 
-> kein fallback nötig: keine sprache mit delta > 3, kein floor-breach.
+\* The summary lists cs for lite fallback (line 72). We calculated deltas from table values and marked them as derived. **Serbian (sr) scores 24.0 on lite, below the floor (30) and effectively unusable** (`summary.md` lines 83–85).
 
-### pro (qwen3.5-9b) — `summary.md` Z. 91-96:
+<a id="standard-qwen35-4b--summarymd-z-87-89-wörtlich"></a>
 
-fallback lohnt sich nur für **Serbisch (sr): 31.6 vs 44.1 (baseline)**. Kein floor-breach
-(31.6 > 30). Der 9B-sr-einbruch ist ein bekannter ausreißer (script/cyrillic-effekt,
-siehe `languages.ts` Z. 16-20) — 4B macht sr mit 45.6 deutlich besser als 9B mit 31.6.
+### Standard (qwen3.5-4b) — translated from `summary.md` lines 87–89
 
----
+> No fallback needed. No language has a delta > 3 or falls below the floor.
 
-## 5. Kern-Befunde
+<a id="pro-qwen35-9b--summarymd-z-91-96"></a>
 
-1. **standard (Qwen3.5-4B) braucht den Gemma-fallback NICHT.** Über alle 17
-   gelaufenen sprachen kein delta > 3 gegen Gemma-Q6 und kein floor-breach
-   (`summary.md` Z. 87-89). Für den standard-tier ist ein zweiter ~3 GB download
-   durch diese evidenz nicht gerechtfertigt.
-2. **lite (Qwen3.5-2B) ist der klare cliff-tier.** Gemma-Q6 schlägt es in 15 von
-   17 en→xx-richtungen um > 3 chrF; der einbruch wächst mit sprach-distanz/
-   morphologie: am größten bei sr (Δ20.1), tr (Δ12.5), bg (Δ10.5), el (Δ9.8),
-   ro (Δ9.1), pl (Δ8.6), ar (Δ8.1). sr fällt unter den floor (24.0). → Für lite
-   ist Gemma-3-4B als fallback-download am ehesten begründbar, besonders für
-   slawisch/cyrillisch/türkisch/arabisch/griechisch.
-3. **pro (Qwen3.5-9B) ist top außer bei Serbisch.** Best-in-row in fast jeder
-   richtung (en→xx und xx→en); einzige fallback-sprache ist sr (31.6), wo 9B
-   sogar hinter dem eigenen 4B (45.6) liegt — ein modell-/script-spezifischer
-   ausreißer, kein genereller cliff.
-4. **xx→en ist durchweg unkritisch.** Verständnis-richtung liegt für alle
-   tiers/sprachen klar über dem floor (niedrigster wert lite pl-en = 49.8); kein
-   verdict-block für xx→en, weil die verdict-logik nur en→xx prüft. Heißt:
-   dokument-verständnis in sprache X ist auch im lite-tier robust; das problem
-   ist das _schreiben_ in sprache X.
-5. **Q6 ≈ Q4 bei Gemma** → der lite-cliff ist modell-bedingt, nicht quant-bedingt.
-   Beispiele en→xx: en-pl Q4=45.03 / Q6=45.03 (identisch); en-de Q4=56.06 / Q6=57.06;
-   en-bg Q4=56.34 / Q6=57.83; en-sr Q4=42.79 / Q6=44.13. Differenzen meist < 1.5 chrF,
-   teils Q4 minimal vorn (de-en Q4=63.65 / Q6=62.24). Quelle: `gemma-3-4b-q4/result.json`
-   - `gemma-3-4b-q6/result.json`. → der **Q4-bucket aus dem bestehenden evals-pool
-     würde als fallback fast gleich gut tun**; Q6 bringt keinen tier-entscheidenden vorteil.
+### Pro (qwen3.5-9b) — `summary.md` lines 91–96
+
+Fallback is worthwhile only for **Serbian (sr), 31.6 vs 44.1 (baseline)**. It stays above the floor (31.6 > 30). This known 9B outlier (script/Cyrillic effect, `languages.ts` lines 16–20) leaves 9B at 31.6 well behind 4B at 45.6.
 
 ---
 
-## 6. Caveats / Limitationen
+<a id="5-kern-befunde"></a>
 
-- **COMET fehlt komplett.** Kein neuronaler score in diesem run; alle verdicts auf
-  chrF++ (gröber, nicht human-korreliert). README/report markieren COMET als das
-  empfohlene maß für die _finale_ fallback-entscheidung. Die zahlen oben sind
-  als ranking-/cliff-indikator robust, nicht als absolute qualitätsaussage.
-  Quelle: `summary.md` Z. 5, 97; `report.ts` Z. 143-148.
-- **Nur 17 von 35 sprachen gelaufen.** `languages.ts` definiert 35 (inkl. da/sv/no/
-  fi/is/et/lt/lv/mk/fa/ur/he/hi/zh/ja/ko/vi), aber `dataset.json` hat numQuestions=3400
-  = 17 sprachen × 200, und alle 5 `result.json` listen exakt dieselben 17 sprachen
-  (de fr it es pt nl pl cs hu ro bg el tr sr uk ru ar). **Keine evidenz für die
-  nicht-EU/asiatischen sprachen** (zh/ja/ko/ar-skript-familien teils, hi/fa/ur/he)
-  und die nordisch/baltischen — gerade dort wären kleine modelle vermutlich am
-  schwächsten. Lücke explizit benennen.
-- **chrF++ nicht bit-identisch zu sacrebleu** (vereinfachte wort-tokenisierung,
-  `chrf.ts`); vergleiche INNERHALB des runs sauber, paper-zahlen nicht direkt
-  vergleichbar. `README.md` Z. 78-80.
-- **`meanMs` ≠ end-user-latenz** (placement=GPU/auto). Nicht als CPU-latenz lesen.
-  `README.md` Z. 81-83.
-- **totalMs-anomalie** bei qwen 2b/4b (733/764 ms) — resume/skip-artefakt, siehe §2;
-  betrifft NICHT die chrF-werte (n=100 vollständig je richtung).
-- **Stichprobe 100/1012**, ±1-2 punkte am corpus-mittel; deltas < ~3 chrF sind
-  rauschen (genau warum CHRF_DELTA=3). `languages.ts` Z. 90-94, `README.md` Z. 75-77.
-- **Serbisch-9B-ausreißer**: trotz "(Cyrillic script)"-prompt fällt 9B auf 31.6
-  (hinter 2B-niveau-nahe / hinter eigenem 4B=45.6). Mit COMET zu verifizieren, ob
-  echte qualität oder metrik-artefakt. `languages.ts` Z. 16-20.
-- **Mirror-lücke**: sk/hr/sl/ga/mt (EU-amts) fehlen im `haoranxu/FLORES-200`-mirror —
-  keine evidenz für diese trotz EU-relevanz. `README.md` Z. 70-74.
+## 5. Key findings
+
+1. **Standard (Qwen3.5-4B) needs no Gemma fallback.** Across 17 languages no Gemma-Q6 advantage exceeds 3 and no score falls below the floor (`summary.md` lines 87–89). The evidence **does not justify** another ~3 GB download for standard.
+2. **Lite (Qwen3.5-2B) shows the sharpest drop.** Gemma-Q6 leads by > 3 chrF in 15 of 17 en→xx directions. Gaps grow with linguistic distance and morphology, peaking at sr (Δ20.1), tr (Δ12.5), bg (Δ10.5), el (Δ9.8), ro (Δ9.1), pl (Δ8.6) and ar (Δ8.1). Serbian falls below the floor (24.0). Lite has the strongest case for downloading Gemma-3-4B, particularly for Slavic languages, Cyrillic scripts, Turkish, Arabic and Greek.
+3. **Pro (Qwen3.5-9B) leads except in Serbian.** It wins almost every row in both directions. Only sr (31.6) warrants fallback, trailing even the related 4B (45.6). This outlier appears model- and script-specific.
+4. **xx→en is consistently sound.** All languages and tiers comfortably clear the floor for comprehension (minimum lite pl-en = 49.8). There is no xx→en verdict block because the rule checks only en→xx. Even lite appears robust at understanding documents. The difficulty lies in _writing_ in the target language.
+5. **Gemma Q6 ≈ Q4.** The lite drop appears model-specific and independent of quantization. Examples include en-pl Q4=45.03 / Q6=45.03 (identical), en-de Q4=56.06 / Q6=57.06, en-bg Q4=56.34 / Q6=57.83 and en-sr Q4=42.79 / Q6=44.13. Differences are usually < 1.5 chrF and Q4 sometimes leads slightly (de-en Q4=63.65 / Q6=62.24). The **existing evaluation Q4 model would work nearly as well for fallback**. Q6 offers no decisive tier advantage (`gemma-3-4b-q4/result.json` and `gemma-3-4b-q6/result.json`).
 
 ---
 
-## Quell-dateien (alle referenzen)
+<a id="6-caveats--limitationen"></a>
+
+## 6. Caveats and limitations
+
+- **COMET missing entirely.** All decisions rely on coarser chrF++ without a neural score correlated with human ratings. The README/report recommend COMET for the _final_ decision. Scores indicate ranks and sharp drops reliably but cannot establish absolute quality. See `summary.md` lines 5 and 97 and `report.ts` lines 143–148.
+- **Only 17 of 35 languages tested.** `languages.ts` defines 35 (including da/sv/no/fi/is/et/lt/lv/mk/fa/ur/he/hi/zh/ja/ko/vi). However, `dataset.json` has numQuestions=3400 = 17 languages × 200 and all 5 `result.json` list exactly the same 17 languages (de fr it es pt nl pl cs hu ro bg el tr sr uk ru ar). **No evidence covers the remaining non-EU/Asian languages** (zh/ja/ko, some Arabic-script families, hi/fa/ur/he) or Nordic/Baltic languages, where small models might struggle most. State this gap explicitly.
+- **chrF++ differs from sacrebleu at bit level** (simplified tokenization, `chrf.ts`). Within-run comparisons hold, but paper figures cannot be compared directly. See `README.md` lines 78–80.
+- **`meanMs` ≠ end-user latency** (placement=GPU/auto). This cannot establish CPU latency. See `README.md` lines 81–83.
+- **Anomalous totalMs** for qwen 2b/4b (733/764 ms) likely reflects resume/skip behavior (section 2). The chrF scores remain complete (n=100 per direction).
+- **Sample 100/1012**, ±1–2 points on the corpus mean. Deltas < ~3 chrF are noise, hence CHRF_DELTA=3. See `languages.ts` lines 90–94 and `README.md` lines 75–77.
+- **Serbian 9B outlier.** Despite “(Cyrillic script)” in the prompt, 9B drops to 31.6 (near 2B and behind its own 4B=45.6). Verify with COMET whether this reflects quality or a metric artifact. See `languages.ts` lines 16–20.
+- **Mirror gaps.** EU official languages sk/hr/sl/ga/mt are missing from `haoranxu/FLORES-200`, leaving no evidence despite EU relevance. See `README.md` lines 70–74.
+
+---
+
+<a id="quell-dateien-alle-referenzen"></a>
+
+## Source files (all references)
 
 - `tests/evals/translation/README.md`
 - `tests/evals/translation/languages.ts`
@@ -261,4 +217,4 @@ siehe `languages.ts` Z. 16-20) — 4B macht sr mit 45.6 deutlich besser als 9B m
 - `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b318d_dirty/configs/gemma-3-4b-q4/result.json`
 - `tests/evals/report/translation-runs/2026-06-13T11-05-30_04b318d_dirty/configs/gemma-3-4b-q6/result.json`
 
-(per-question.jsonl bewusst NICHT gelesen — zu groß, nicht benötigt.)
+We deliberately skipped per-question.jsonl because of its size and because it was unnecessary.

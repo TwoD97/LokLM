@@ -309,12 +309,12 @@ async function main(): Promise<void> {
   results.sort((a, b) => b.composite - a.composite)
 
   const headerLines = [
-    `# Pack-Run Aggregat`,
+    `# Pack run aggregate`,
     ``,
     `- Run-Dir: ${runRootDir}`,
     `- Pack: ${args.pack}${pack.name ? ` (${pack.name})` : ''}`,
     `- Dataset: ${datasetPath}`,
-    `- Modelle im pack: ${pack.models.length}${shard ? ` , dieser Shard: ${selectedModels.length}` : ''} , erfolgreich: ${results.length} , skipped: ${skipped.length} , failed: ${failures.length}`,
+    `- Models in pack: ${pack.models.length}${shard ? `, this shard: ${selectedModels.length}` : ''}, successful: ${results.length}, skipped: ${skipped.length}, failed: ${failures.length}`,
     ``,
   ]
   if (failures.length > 0) {
@@ -324,9 +324,9 @@ async function main(): Promise<void> {
     headerLines.push(``)
   }
   const ranking = [
-    `## Ranking (composite , höher = besser)`,
+    `## Ranking (composite score, higher is better)`,
     ``,
-    `| Rang | Modell | Composite | judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) | n |`,
+    `| Rank | Model | Composite | judge | recall@5 | TTFT p50 (ms) | FullResp p50 (ms) | n |`,
     `| -: | ------ | -: | -: | -: | -: | -: | -: |`,
     ...results.map(
       (r, i) =>
@@ -345,7 +345,7 @@ async function main(): Promise<void> {
     [
       `# Ranking`,
       ``,
-      `Pack-run: ${args.pack}. Composite = judge*2 + recall@5 − ttft_sec*0.5. Höher = besser.`,
+      `Pack-run: ${args.pack}. Composite = judge*2 + recall@5 − ttft_sec*0.5. Higher is better.`,
       `Run-Dir: ${runRootDir}`,
       ``,
       ...ranking.slice(2),

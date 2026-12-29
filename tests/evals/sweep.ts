@@ -722,10 +722,10 @@ function formatMarkdown(results: ConfigResult[], dataset: DatasetInfo, rootDir: 
     `- Git: ${env.git.shortSha} (${env.git.branch})${env.git.dirty ? ' **dirty**' : ''}`,
     `- Hardware: ${env.hardware.cpuModel} × ${env.hardware.cpuCount} , ${env.hardware.totalRamGB} GB RAM`,
     `- Dataset: ${dataset.path}`,
-    `- Dataset-hash: ${dataset.sha256} , ${dataset.numQuestions} Fragen , ${dataset.numChunks} Chunks`,
+    `- Dataset-hash: ${dataset.sha256}, ${dataset.numQuestions} questions, ${dataset.numChunks} chunks`,
     dataset.library
       ? `- Library: ${dataset.library.size} (${dataset.library.numChunks} chunks , hash ${dataset.library.sha256})`
-      : `- Library: keine`,
+      : `- Library: none`,
     ``,
     `## Quality + TTFT`,
     ``,
@@ -774,11 +774,11 @@ function formatRanking(results: ConfigResult[], rootDir: string): string {
   const lines = [
     `# Ranking`,
     ``,
-    `Sortiert nach composite-score (judge*2 + recall@5 - ttft_sec*0.5).`,
-    `Höher = besser. Volle daten in summary.md / configs/<name>/result.json.`,
+    `Sorted by composite score (judge*2 + recall@5 - ttft_sec*0.5).`,
+    `Higher is better. See the full results in summary.md / configs/<name>/result.json.`,
     `Run-Dir: ${rootDir}`,
     ``,
-    `| Rang | Config | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |`,
+    `| Rank | Config | Composite | recall@5 | judge | TTFT p50 (ms) | FullResp p50 (ms) |`,
     `| -: | ------ | -: | -: | -: | -: | -: |`,
   ]
   sorted.forEach((r, i) => {

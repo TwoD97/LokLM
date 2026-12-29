@@ -108,10 +108,10 @@ function formatMarkdown(reports: FullReport[], dataset: Dataset, library: Librar
     `- Dataset-Generator: ${dataset.generator}`,
     `- Dataset-Stamp: ${dataset.generatedAt}`,
     `- Chunker: ${dataset.chunker}`,
-    `- Anzahl Fragen: ${dataset.questions.length}`,
+    `- Questions: ${dataset.questions.length}`,
     library
       ? `- Library: ${library.size} , ${library.chunks.length} chunks , generator ${library.generator}`
-      : `- Library: keine`,
+      : `- Library: none`,
     ``,
     `| Config | n | recall@1 | recall@5 | recall@10 | MRR | nDCG@10 | query p50 ms | query p95 ms | build ms | mem MiB |`,
     `| ------ | -: | -: | -: | -: | -: | -: | -: | -: | -: | -: |`,

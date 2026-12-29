@@ -1,77 +1,89 @@
-# AP-1.1 — Projekt-Skelett & Build-Pipeline — Design
+<a id="ap-11--projekt-skelett--build-pipeline--design"></a>
+
+# AP-1.1 — Project skeleton and build pipeline — Design
 
 **Status:** draft
-**Datum:** 2026-05-13
+**Date:** 2026-05-13
 **Owner:** Denys
-**Bezug:** [LH] Lastenheft v1.0 §8, [PH] Pflichtenheft v1.1 §2.5, Anhang A, Anhang B
-**Aufwand:** ~8h
-**Vorgänger:** —
-**Nachfolger:** AP-2.1 (Auth), AP-3.x (Dokumentenimport), alle weiteren APs
+**References:** [LH] Requirements v1.0 §8, [PH] Functional specification v1.1 §2.5, Appendix A, Appendix B
+**Effort:** ~8h
+**Predecessor:** —
+**Successors:** AP-2.1 (Auth), AP-3.x (document import), all subsequent work packages
 
 ---
 
-## Ziel
+<a id="ziel"></a>
 
-Aufsetzen eines reproduzierbaren Electron-Skeletts mit funktionierender Build-Pipeline, das alle nachfolgenden APs (Auth, DB, Import, Indexierung, Retrieval, Chat, Settings) als Fundament nutzen können. Ergebnis am Ende:
+## Goal
 
-- `pnpm dev` startet die Anwendung mit leerem Renderer
-- `pnpm test` läuft grün
-- `pnpm typecheck`, `pnpm lint`, `pnpm build` und `pnpm doc` laufen ohne Fehler
-- Pre-commit-Hook formatiert + lintet automatisch
+Set up a reproducible Electron skeleton and working build pipeline for subsequent work packages (auth, DB, import, indexing, retrieval, chat, settings). Expected results:
 
-## Kontext
+- `pnpm dev` launches the app with an empty renderer
+- `pnpm test` passes
+- `pnpm typecheck`, `pnpm lint`, `pnpm build` and `pnpm doc` run without errors
+- Pre-commit hook formats and lints automatically
 
-Das Repo enthält bereits Teil-Arbeiten aus parallelen APs:
+<a id="kontext"></a>
+
+## Context
+
+The repository already contains partial work from parallel work packages:
 
 - `electron@^42.0.0`, `drizzle-orm`, `@electric-sql/pglite`, `argon2`, `tsx` in `package.json`
-- `src/main/db/{database,schema}.ts` — Drizzle-DB-Schicht (halb-fertig; separate Spec [drizzle-switch-design](2026-05-13-drizzle-switch-design.md) deckt Fertigstellung ab)
-- `src/main/services/auth/AuthService.ts` — AuthService in Arbeit
-- `src/preload/index.ts` — IPC-Bridge mit `window.api.auth.*`
-- `src/shared/authHelpers.ts` + `src/shared/passPhraseWords/{de,en}.ts` — Passwort-/Passphrase-Helper
-- `src/main/index.ts` — leer (Window-Lifecycle fehlt)
-- `drizzle/`, `drizzle.config.ts` — DB-Migrationen
-- `docs/specs/`, `docs/work/` — bestehende Dokumentation
+- `src/main/db/{database,schema}.ts` — Drizzle DB layer (partly complete, see separate [drizzle-switch-design](2026-05-13-drizzle-switch-design.md) for remaining work)
+- `src/main/services/auth/AuthService.ts` — AuthService in progress
+- `src/preload/index.ts` — IPC bridge with `window.api.auth.*`
+- `src/shared/authHelpers.ts` + `src/shared/passPhraseWords/{de,en}.ts` — Password/passphrase helpers
+- `src/main/index.ts` — Empty (missing window lifecycle)
+- `drizzle/`, `drizzle.config.ts` — DB migrations
+- `docs/specs/`, `docs/work/` — Existing documentation
 
-AP-1.1 berührt diese bestehenden Dateien **nicht semantisch**. Es fügt nur die fehlenden Skelett-Bestandteile hinzu (Build-Tooling, Renderer-Wurzel, Test-Setup, Lint/Format/Doku-Pipeline) und schreibt `src/main/index.ts` als minimalen Window-Lifecycle.
+AP-1.1 preserves the **semantics** of these files. It adds missing skeleton components (build tooling, renderer root, test setup, lint/format/docs pipeline) and implements minimal window lifecycle in `src/main/index.ts`.
 
-## Architektur-Entscheidungen
+<a id="architektur-entscheidungen"></a>
 
-### Build-System: `electron-vite`
+## Architectural decisions
 
-Pflichtenheft Anhang B pinnt `electron-vite ^2.3.0`. Das Tool bedient drei Bundles aus einer einzigen Config:
+### Build system: `electron-vite`
 
-| Bundle       | Quelle          | Ziel                   | Entry                     | Tsconfig             |
+Appendix B of the functional specification pins `electron-vite ^2.3.0`. One configuration serves three bundles:
+
+| Bundle       | Source          | Target                 | Entry                     | Tsconfig             |
 | ------------ | --------------- | ---------------------- | ------------------------- | -------------------- |
 | **main**     | `src/main/`     | `out/main/index.js`    | `src/main/index.ts`       | `tsconfig.node.json` |
 | **preload**  | `src/preload/`  | `out/preload/index.js` | `src/preload/index.ts`    | `tsconfig.node.json` |
 | **renderer** | `src/renderer/` | `out/renderer/`        | `src/renderer/index.html` | `tsconfig.web.json`  |
 
-`pnpm dev` startet alle drei mit HMR (Renderer hot-reload, Main/Preload Neustart bei Änderung).
+`pnpm dev` launches all three with HMR (renderer hot reload, main/preload restart on changes).
 
-### Electron-Version
+### Electron version
 
-Pflichtenheft Anhang B pinnt Electron 33, das Repo läuft auf Electron 42. **Entscheidung: 42 bleibt**, Pflichtenheft wird in v1.2 angepasst. Risiko (Inkompatibilität electron-vite 2.3 ↔ Electron 42) ist in den Risiken erfasst.
+Appendix B pins Electron 33 while the repository uses Electron 42. **Keep 42** and update the functional specification in v1.2. Risks below cover possible electron-vite 2.3 ↔ Electron 42 incompatibility.
 
-### Path-Aliase
+<a id="path-aliase"></a>
 
-In `electron.vite.config.ts` und beiden tsconfigs identisch:
+### Path aliases
+
+Identical in `electron.vite.config.ts` and both tsconfigs:
 
 - `@main/*` → `src/main/*`
 - `@preload/*` → `src/preload/*`
 - `@shared/*` → `src/shared/*`
 - `@renderer/*` → `src/renderer/src/*`
 
-### TypeScript: drei Konfigurationen via Project References
+<a id="typescript-drei-konfigurationen-via-project-references"></a>
 
-**`tsconfig.json` (Root, Referenz-Hub):**
+### TypeScript: three configurations via project references
+
+**`tsconfig.json` (root, reference hub):**
 
 - `references: [{ path: './tsconfig.node.json' }, { path: './tsconfig.web.json' }]`
-- `files: []` — selbst kompiliert nichts
-- `compilerOptions`: nur `baseUrl` + `paths` (Quelle für ESLint und IDE)
+- `files: []` — compiles nothing itself
+- `compilerOptions`: only `baseUrl` + `paths` (source for ESLint and IDE)
 
-**`tsconfig.node.json` (main + preload + shared + Configs):**
+**`tsconfig.node.json` (main + preload + shared + configs):**
 
-- `include`: `src/main/**/*`, `src/preload/**/*`, `src/shared/**/*`, `electron.vite.config.ts`, `vitest.workspace.ts`, `drizzle.config.ts` (Configs nur als TS-Files; `eslint.config.js` wird nicht type-checked, da `allowJs` aus bleibt)
+- `include`: `src/main/**/*`, `src/preload/**/*`, `src/shared/**/*`, `electron.vite.config.ts`, `vitest.workspace.ts`, `drizzle.config.ts` (TS config files only, `eslint.config.js` excluded from type checking because `allowJs` stays off)
 - `target: ES2022`, `module: ESNext`, `moduleResolution: Bundler`
 - `strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`, `exactOptionalPropertyTypes: true`, `verbatimModuleSyntax: true`
 - `types: ['node', 'electron']`
@@ -80,16 +92,16 @@ In `electron.vite.config.ts` und beiden tsconfigs identisch:
 **`tsconfig.web.json` (renderer):**
 
 - `include`: `src/renderer/**/*`, `src/shared/**/*`, `src/preload/index.d.ts`
-- Gleicher strict-Stack
+- Same strict settings
 - `lib: ['ES2022', 'DOM', 'DOM.Iterable']`, `jsx: 'react-jsx'`
-- `types: ['vite/client']` (kein `node`)
+- `types: ['vite/client']` (no `node`)
 - `composite: true`, `outDir: '.tsbuildinfo-web'`
 
-`pnpm typecheck` ruft `tsc -b` auf — beide Projekte parallel, incremental.
+`pnpm typecheck` invokes `tsc -b` for both projects in parallel with incremental builds.
 
-### Test-Setup: Vitest Workspaces
+### Test setup: Vitest workspaces
 
-**`vitest.workspace.ts`** definiert zwei Projekte mit unterschiedlichen Environments:
+**`vitest.workspace.ts`** defines two projects with different environments:
 
 ```ts
 export default defineWorkspace([
@@ -111,32 +123,32 @@ export default defineWorkspace([
 ])
 ```
 
-- Co-located Tests gemäß Anhang-A-Konvention (`*.test.ts`/`*.test.tsx` neben dem getesteten Modul)
-- `pnpm test` läuft beide Workspaces
-- Coverage über `pnpm test:cov` → `coverage/` (gitignored)
-- `setupTests.ts` füllt `globalThis.window.api` mit no-op Stubs, damit Renderer-Tests ohne preload laufen
+- Co-located tests per Appendix A (`*.test.ts`/`*.test.tsx` alongside the module under test)
+- `pnpm test` runs both workspaces
+- Coverage via `pnpm test:cov` → `coverage/` (gitignored)
+- `setupTests.ts` populates `globalThis.window.api` with no-op stubs so renderer tests run without preload
 
-**Zwei Smoke-Tests in AP-1.1** beweisen, dass beide Pipelines stehen:
+**Two smoke tests in AP-1.1** verify both pipelines:
 
-1. `src/shared/authHelpers.smoke.test.ts` — importiert ein Pure-Function-Util aus `authHelpers.ts` und asserted ein triviales Verhalten (node env)
-2. `src/renderer/src/App.smoke.test.tsx` — rendert `<App />` mit `@testing-library/react`, prüft `screen.getByRole('heading', { name: 'LokLM' })` (jsdom env)
+1. `src/shared/authHelpers.smoke.test.ts` — imports a pure utility function from `authHelpers.ts` and asserts trivial behavior (node environment)
+2. `src/renderer/src/App.smoke.test.tsx` — renders `<App />` with `@testing-library/react` and checks `screen.getByRole('heading', { name: 'LokLM' })` (jsdom environment)
 
 DevDeps: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `jsdom@^25`, `@testing-library/react@^16`, `@testing-library/jest-dom@^6`.
 
 ### ESLint: Flat Config v9
 
-**`eslint.config.js`** als einzige Quelle:
+**`eslint.config.js`** as the single source:
 
-- Basis: `@eslint/js` recommended
-- TypeScript: `typescript-eslint@^8` mit `recommendedTypeChecked` (nutzt `tsconfig.json` als project)
-- React (gegated auf `src/renderer/**`): `eslint-plugin-react`, `eslint-plugin-react-hooks@^5` (flat-config-bereit), `eslint-plugin-react-refresh`
-- Globals: `node` für `src/main`, `src/preload`, `src/shared`, Root-Configs; `browser` für `src/renderer`
-- `eslint-config-prettier` deaktiviert stilistische Regeln
+- Base: `@eslint/js` recommended
+- TypeScript: `typescript-eslint@^8` with `recommendedTypeChecked` (uses `tsconfig.json` as project)
+- React (limited to `src/renderer/**`): `eslint-plugin-react`, `eslint-plugin-react-hooks@^5` (flat-config ready), `eslint-plugin-react-refresh`
+- Globals: `node` for `src/main`, `src/preload`, `src/shared`, root configs and `browser` for `src/renderer`
+- `eslint-config-prettier` disables stylistic rules
 - Ignored: `out/`, `dist/`, `coverage/`, `drizzle/`, `docs/api/`, `node_modules/`, `.tsbuildinfo*`, `public/`
 
 ### Prettier 3
 
-`.prettierrc.json` mit projektweiten Defaults:
+`.prettierrc.json` with project-wide defaults:
 
 ```json
 {
@@ -147,212 +159,226 @@ DevDeps: `vitest@^2.1.8`, `@vitest/coverage-v8@^2.1.8`, `jsdom@^25`, `@testing-l
 }
 ```
 
-`.prettierignore` deckt dieselben Pfade ab wie ESLint-Ignored.
+`.prettierignore` covers the same paths as ESLint ignores.
 
-### Pre-commit-Hook (husky + lint-staged)
+### Pre-commit hook (husky + lint-staged)
 
-**`.husky/pre-commit`** läuft zwei Stufen:
+**`.husky/pre-commit`** runs two stages:
 
-1. `pnpm exec lint-staged` — auf staged Files:
+1. `pnpm exec lint-staged` — on staged files:
    - `*.{ts,tsx}`: `prettier --write` → `eslint --fix`
    - `*.{json,md,yml,yaml,css,html}`: `prettier --write`
-2. `pnpm typecheck` — `tsc -b` über das ganze Projekt (incremental, typisch <5s nach Erstlauf)
+2. `pnpm typecheck` — `tsc -b` across the project (incremental, typically <5s after first run)
 
-`prepare`-Script (`husky`) installiert den Hook bei `pnpm install`.
+The `prepare` script (`husky`) installs the hook during `pnpm install`.
 
 ### TypeDoc
 
 **`typedoc.json`:**
 
 - `entryPoints`: `['src/main/index.ts', 'src/preload/index.ts', 'src/shared/index.ts']`
-- `entryPointStrategy: 'expand'` — TypeDoc folgt Imports
+- `entryPointStrategy: 'expand'` — TypeDoc follows imports
 - `out: 'docs/api'`
 - `tsconfig: 'tsconfig.node.json'`
 - `excludePrivate: true`, `excludeInternal: true`
-- Default-Theme (kein Tuning in AP-1.1)
+- Default theme (no tuning in AP-1.1)
 
-AP-1.1 legt einen kleinen Re-Export `src/shared/index.ts` an, damit TypeDoc dort einsteigen kann (re-exportiert `authHelpers`).
+AP-1.1 adds a small re-export `src/shared/index.ts` as the TypeDoc entry point (re-exports `authHelpers`).
 
-`docs/api/` ist gitignored — Doku wird beim Release neu generiert.
+`docs/api/` is gitignored. Regenerate docs at release time.
 
-### Verzeichnis-Layout
+<a id="verzeichnis-layout"></a>
 
-Vollständige Repo-Struktur am Ende von AP-1.1:
+### Directory layout
+
+Complete repository structure after AP-1.1:
 
 ```
 LokLM/
-├── electron.vite.config.ts          [neu]
-├── vitest.workspace.ts              [neu]
-├── tsconfig.json                    [neu — Root, Project References]
-├── tsconfig.node.json               [neu — main + preload + shared]
-├── tsconfig.web.json                [neu — renderer]
-├── eslint.config.js                 [neu — flat config]
-├── .prettierrc.json                 [neu]
-├── .prettierignore                  [neu]
-├── typedoc.json                     [neu]
-├── .husky/pre-commit                [neu]
-├── package.json                     [überarbeitet — scripts, devDeps, packageManager]
-├── pnpm-lock.yaml                   [regeneriert]
-├── README.md                        [erweitert — Quickstart, Scripts-Tabelle]
-├── LICENSE                          [vorhanden]
-├── .gitignore                       [erweitert: out/, dist/, coverage/, docs/api/, .vite/, .tsbuildinfo*, models/]
-├── drizzle.config.ts                [vorhanden, unverändert]
-├── drizzle/                         [vorhanden, unverändert]
+├── electron.vite.config.ts          [new]
+├── vitest.workspace.ts              [new]
+├── tsconfig.json                    [new — Root, Project References]
+├── tsconfig.node.json               [new — main + preload + shared]
+├── tsconfig.web.json                [new — renderer]
+├── eslint.config.js                 [new — flat config]
+├── .prettierrc.json                 [new]
+├── .prettierignore                  [new]
+├── typedoc.json                     [new]
+├── .husky/pre-commit                [new]
+├── package.json                     [revised — scripts, devDeps, packageManager]
+├── pnpm-lock.yaml                   [regenerated]
+├── README.md                        [extended — Quickstart, scripts table]
+├── LICENSE                          [existing]
+├── .gitignore                       [extended: out/, dist/, coverage/, docs/api/, .vite/, .tsbuildinfo*, models/]
+├── drizzle.config.ts                [existing, unchanged]
+├── drizzle/                         [existing, unchanged]
 ├── docs/
-│   ├── adr/                         [neu, leer + README]
-│   ├── specs/                       [vorhanden]
-│   ├── work/                        [vorhanden]
-│   └── api/                         [neu, gitignored]
-├── scripts/                         [vorhanden, leer]
-├── tests/manual/                    [neu — README mit Verweis auf PH §8.3]
-├── public/                          [vorhanden]
+│   ├── adr/                         [new, empty + README]
+│   ├── specs/                       [existing]
+│   ├── work/                        [existing]
+│   └── api/                         [new, gitignored]
+├── scripts/                         [existing, empty]
+├── tests/manual/                    [new — README referencing PH §8.3]
+├── public/                          [existing]
 └── src/
     ├── main/
-    │   ├── index.ts                 [aktuell leer — wird befüllt: minimaler BrowserWindow-Bootstrap]
-    │   ├── env.d.ts                 [vorhanden]
-    │   ├── db/                      [vorhanden, unangetastet]
+    │   ├── index.ts                 [currently empty — add minimal BrowserWindow bootstrap]
+    │   ├── env.d.ts                 [existing]
+    │   ├── db/                      [existing, untouched]
     │   └── services/
-    │       └── auth/AuthService.ts  [vorhanden, unangetastet]
+    │       └── auth/AuthService.ts  [existing, untouched]
     ├── preload/
-    │   ├── index.ts                 [vorhanden, unverändert]
-    │   └── index.d.ts               [vorhanden]
+    │   ├── index.ts                 [existing, unchanged]
+    │   └── index.d.ts               [existing]
     ├── shared/
-    │   ├── index.ts                 [neu — TypeDoc-Entry, re-exportiert authHelpers]
-    │   ├── authHelpers.ts           [vorhanden, unverändert]
-    │   └── passPhraseWords/         [vorhanden, unverändert]
+    │   ├── index.ts                 [new — TypeDoc entry, re-exports authHelpers]
+    │   ├── authHelpers.ts           [existing, unchanged]
+    │   └── passPhraseWords/         [existing, unchanged]
     └── renderer/
-        ├── index.html               [neu]
+        ├── index.html               [new]
         └── src/
-            ├── main.tsx             [neu — React-Bootstrap]
-            ├── App.tsx              [neu — minimaler Inhalt]
-            ├── App.smoke.test.tsx   [neu]
-            ├── setupTests.ts        [neu — window.api-Stubs]
-            └── styles.css           [neu, minimal]
+            ├── main.tsx             [new — React bootstrap]
+            ├── App.tsx              [new — minimal content]
+            ├── App.smoke.test.tsx   [new]
+            ├── setupTests.ts        [new — window.api stubs]
+            └── styles.css           [new, minimal]
 ```
 
-### `src/main/index.ts` (Window-Lifecycle, AP-1.1-Inhalt)
+<a id="srcmainindexts-window-lifecycle-ap-11-inhalt"></a>
 
-Minimaler, AP-2.1-kompatibler Bootstrap. Lädt **noch keine** IPC-Handler — das macht AP-2.1.
+### `src/main/index.ts` (window lifecycle in AP-1.1)
 
-Verantwortlichkeiten:
+Minimal bootstrap compatible with AP-2.1. IPC handlers arrive in AP-2.1.
+
+Responsibilities:
 
 - `app.whenReady()` → `createWindow()`
-- `BrowserWindow` mit `webPreferences.preload` auf den preload-Build und `contextIsolation: true`, `nodeIntegration: false`
-- Im Dev: lädt die Vite-Dev-URL (`process.env.ELECTRON_RENDERER_URL`); im Prod: lädt `out/renderer/index.html`
-- `window-all-closed` → quit (außer auf macOS — Pflichtenheft sagt Windows-only, also egal, aber Standard-Pattern lassen)
-- `activate` (macOS) → ggf. neues Fenster
+- `BrowserWindow` with `webPreferences.preload` pointing to the preload build and `contextIsolation: true`, `nodeIntegration: false`
+- Load Vite dev URL (`process.env.ELECTRON_RENDERER_URL`) in development and `out/renderer/index.html` in production
+- `window-all-closed` → quit (except macOS, retaining the standard pattern despite Windows-only requirements)
+- `activate` (macOS) → create a new window if needed
 
-Renderer ruft beim Mount defensiv `window.api?.auth?.status()` mit try/catch auf — die Auth-Handler sind noch nicht registriert, der Catch fängt das.
+On mount, the renderer calls `window.api?.auth?.status()` defensively in try/catch to handle missing auth handlers.
 
-### `package.json` Scripts (Endstand)
+<a id="packagejson-scripts-endstand"></a>
 
-| Script         | Befehl                  | Zweck                                         |
-| -------------- | ----------------------- | --------------------------------------------- |
-| `dev`          | `electron-vite dev`     | Dev-Server mit HMR                            |
-| `build`        | `electron-vite build`   | Production-Build                              |
-| `start`        | `electron-vite preview` | Production-Build lokal testen                 |
-| `test`         | `vitest run`            | Test-Lauf beider Workspaces                   |
-| `test:watch`   | `vitest`                | Watch-Modus                                   |
-| `test:cov`     | `vitest run --coverage` | Mit Coverage-Report                           |
-| `lint`         | `eslint .`              | Lint ohne Auto-Fix                            |
-| `lint:fix`     | `eslint . --fix`        | Lint mit Auto-Fix                             |
-| `format`       | `prettier --write .`    | Prettier über alles                           |
-| `format:check` | `prettier --check .`    | Prettier-Check                                |
-| `typecheck`    | `tsc -b`                | Type-Check beide References                   |
-| `doc`          | `typedoc`               | API-Doku → `docs/api/`                        |
-| `doc:watch`    | `typedoc --watch`       | Doc-Watch                                     |
-| `prepare`      | `husky`                 | Husky-Setup                                   |
-| `db:generate`  | `drizzle-kit generate`  | [vorhanden]                                   |
-| `db:studio`    | `drizzle-kit studio`    | [vorhanden]                                   |
-| `db:check`     | `drizzle-kit check`     | [vorhanden]                                   |
-| `postinstall`  | `electron-rebuild -f`   | Native Module für Electron neu bauen (argon2) |
+### `package.json` scripts (final)
+
+| Script         | Command                 | Purpose                                      |
+| -------------- | ----------------------- | -------------------------------------------- |
+| `dev`          | `electron-vite dev`     | Dev server with HMR                          |
+| `build`        | `electron-vite build`   | Production build                             |
+| `start`        | `electron-vite preview` | Test production build locally                |
+| `test`         | `vitest run`            | Run both test workspaces                     |
+| `test:watch`   | `vitest`                | Watch mode                                   |
+| `test:cov`     | `vitest run --coverage` | Include coverage report                      |
+| `lint`         | `eslint .`              | Lint without autofix                         |
+| `lint:fix`     | `eslint . --fix`        | Lint with autofix                            |
+| `format`       | `prettier --write .`    | Run Prettier across project                  |
+| `format:check` | `prettier --check .`    | Prettier check                               |
+| `typecheck`    | `tsc -b`                | Type-check both references                   |
+| `doc`          | `typedoc`               | API docs → `docs/api/`                       |
+| `doc:watch`    | `typedoc --watch`       | Watch docs                                   |
+| `prepare`      | `husky`                 | Husky setup                                  |
+| `db:generate`  | `drizzle-kit generate`  | [existing]                                   |
+| `db:studio`    | `drizzle-kit studio`    | [existing]                                   |
+| `db:check`     | `drizzle-kit check`     | [existing]                                   |
+| `postinstall`  | `electron-rebuild -f`   | Rebuild native modules for Electron (argon2) |
 
 ## Definition of Done
 
-Vor commit/merge **manuell** durchlaufen:
+Run **manually** before committing/merging:
 
-1. `pnpm install` läuft fehlerfrei durch (inkl. `postinstall: electron-rebuild`)
-2. `pnpm dev` öffnet ein Electron-Fenster mit `<h1>LokLM</h1>` — keine Konsole-Errors
-3. `pnpm build` produziert `out/main/`, `out/preload/`, `out/renderer/` ohne Errors
-4. `pnpm test` läuft grün (beide Workspaces, ≥2 Tests)
-5. `pnpm typecheck` läuft grün
-6. `pnpm lint` läuft grün
-7. `pnpm format:check` läuft grün
-8. `pnpm doc` produziert `docs/api/index.html`
-9. Pre-commit-Hook: testweise schlecht formatierte Datei stagen + commit-Versuch → Hook formatiert sie
+1. `pnpm install` completes without errors (including `postinstall: electron-rebuild`)
+2. `pnpm dev` opens an Electron window showing `<h1>LokLM</h1>` without console errors
+3. `pnpm build` produces `out/main/`, `out/preload/`, `out/renderer/` without errors
+4. `pnpm test` passes (both workspaces, ≥2 tests)
+5. `pnpm typecheck` passes
+6. `pnpm lint` passes
+7. `pnpm format:check` passes
+8. `pnpm doc` produces `docs/api/index.html`
+9. Pre-commit hook: stage a poorly formatted file and attempt a commit → hook formats it
 
-## Anhang-A-Anpassungen (gehen ins Pflichtenheft v1.2)
+<a id="anhang-a-anpassungen-gehen-ins-pflichtenheft-v12"></a>
 
-Diffs gegen Anhang A v1.1, die nach AP-1.1 ins Pflichtenheft eingepflegt werden:
+## Appendix A updates (functional specification v1.2)
 
-1. `src/main/services/` darf Sub-Folder enthalten (z.B. `auth/`); AuthService bleibt unter `services/auth/AuthService.ts`
-2. `tests/manual/` als Heimat für PH §8.3-Szenarien
-3. Root-Configs erweitert um `vitest.workspace.ts`, `eslint.config.js`, `.prettierrc.json`, `typedoc.json`
-4. `docs/adr/` wird als leeres Skelett ergänzt
-5. `src/shared/index.ts` als TypeDoc-Entrypoint
-6. `src/main/db/schema.sql` → `schema.ts` (durch separate Drizzle-Switch-Spec abgedeckt, nur Querverweis)
-7. Electron-Version: 33 → 42
+Changes against Appendix A v1.1 to incorporate after AP-1.1:
 
-Diese Anpassungen werden **nicht** im AP-1.1-Spec selbst beschlossen — sie wandern in eine Note für AP-12 (Dokumentation).
+1. `src/main/services/` may contain subfolders (e.g. `auth/`). AuthService stays under `services/auth/AuthService.ts`
+2. `tests/manual/` for PH §8.3 scenarios
+3. Extend root configs with `vitest.workspace.ts`, `eslint.config.js`, `.prettierrc.json`, `typedoc.json`
+4. Add `docs/adr/` as an empty skeleton
+5. `src/shared/index.ts` as TypeDoc entry point
+6. `src/main/db/schema.sql` → `schema.ts` (covered by separate Drizzle switch spec, cross-reference only)
+7. Electron version: 33 → 42
 
-## Risiken & Mitigations
+AP-1.1 leaves these decisions open and records them for AP-12 (documentation).
 
-| #   | Risiko                                                                                                                                     | Mitigation                                                                                                                                                                                                                             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Electron 42 + electron-vite 2.3: electron-vite 2.x wurde primär gegen Electron 33 getestet. Mögliche ESM-Inkompatibilität im Main-Prozess. | Frühe Smoke-Aktion in der Implementierung: blanker `electron-vite create` Smoke-Test mit Electron 42. Falls bricht: entweder electron-vite 3-Beta oder Electron auf 33 zurück. Entscheidung ad hoc, im Implementierungs-Plan als Gate. |
-| 2   | `@node-rs/argon2` (in AuthService importiert) hat native Bindings, die für die Electron-Node-Version neu gebaut werden müssen.             | `electron-rebuild` als devDep + `postinstall`-Script.                                                                                                                                                                                  |
-| 3   | Flat-Config-ESLint-Plugins für React teils noch in Migration.                                                                              | Versionen im Plan exakt fixieren: `typescript-eslint@^8`, `eslint-plugin-react@^7.35`, `eslint-plugin-react-hooks@^5`. Fallback: `@eslint/compat`'s `fixupConfigRules`.                                                                |
-| 4   | `pnpm typecheck` im pre-commit kann auf langsamen Rechnern >15s dauern.                                                                    | `composite: true` für incremental builds. Erstlauf ~10s, Folgeläufe <2s. Eskalation: typecheck in pre-push verschieben.                                                                                                                |
-| 5   | Renderer-Smoke-Test braucht `window.api`-Mock.                                                                                             | `setupTests.ts` füllt `globalThis.window.api` mit no-op Stubs.                                                                                                                                                                         |
-| 6   | Anhang A hat kein `tests/manual/` — Konflikt mit AP-1.1-Wortlaut.                                                                          | Pragmatisch: Ordner mit README anlegen, Diff für v1.2-Pflichtenheft dokumentieren.                                                                                                                                                     |
+<a id="risiken--mitigations"></a>
 
-## Out of Scope für AP-1.1
+## Risks and mitigations
 
-- GitHub Actions CI (eigenes späteres AP)
-- `electron-builder` Installer-Config (AP-12 Verteilung)
+| #   | Risk                                                                                                                                    | Mitigation                                                                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Electron 42 + electron-vite 2.3: electron-vite 2.x was primarily tested against Electron 33. Possible main process ESM incompatibility. | Early implementation gate: blank `electron-vite create` smoke test with Electron 42. If it fails, choose electron-vite 3 beta or revert Electron to 33 at that point. |
+| 2   | `@node-rs/argon2` (imported in AuthService) has native bindings requiring a rebuild for Electron's Node version.                        | `electron-rebuild` as devDep and `postinstall` script.                                                                                                                |
+| 3   | Some React ESLint plugins still migrating to flat config.                                                                               | Pin exact versions in plan: `typescript-eslint@^8`, `eslint-plugin-react@^7.35`, `eslint-plugin-react-hooks@^5`. Fallback: `@eslint/compat`'s `fixupConfigRules`.     |
+| 4   | `pnpm typecheck` in pre-commit can exceed 15s on slower machines.                                                                       | `composite: true` for incremental builds. First run ~10s, subsequent runs <2s. If necessary move typecheck to pre-push.                                               |
+| 5   | Renderer smoke test requires `window.api` mock.                                                                                         | `setupTests.ts` populates `globalThis.window.api` with no-op stubs.                                                                                                   |
+| 6   | Appendix A lacks `tests/manual/`, conflicting with AP-1.1 wording.                                                                      | Create directory with README, document change for v1.2 specification.                                                                                                 |
+
+<a id="out-of-scope-für-ap-11"></a>
+
+## Out of scope for AP-1.1
+
+- GitHub Actions CI (separate later work package)
+- `electron-builder` installer configuration (AP-12 distribution)
 - Conventional Commits + commitlint
-- VS-Code-Workspace-Empfehlungen
-- Migration von `src/main/services/auth/` → `services/` (per Entscheidung Anhang A wird angepasst)
-- Migration von `schema.sql` → `schema.ts` (durch separate Drizzle-Spec abgedeckt)
-- Befüllung der IPC-Handler-Registrierung (AP-2.1)
-- Renderer-Routing, i18n, UI-Komponenten (kommt mit AP-2.x ff.)
+- VS Code workspace recommendations
+- Migration from `src/main/services/auth/` → `services/` (update Appendix A per decision)
+- Migration from `schema.sql` → `schema.ts` (covered by separate Drizzle spec)
+- Registering IPC handlers (AP-2.1)
+- Renderer routing, i18n, UI components (AP-2.x onward)
 
-## Dep-Liste (AP-1.1 installiert)
+<a id="dep-liste-ap-11-installiert"></a>
 
-**dependencies:** keine Änderungen — `@electric-sql/pglite`, `argon2`, `dotenv`, `drizzle-orm` bleiben wie sie sind.
+## Dependencies installed by AP-1.1
 
-**devDependencies (neu, mit gepinnten Ranges):**
+**dependencies:** `@electric-sql/pglite`, `argon2`, `dotenv`, `drizzle-orm` remain unchanged.
 
-| Paket                         | Range   | Rolle                                                         |
-| ----------------------------- | ------- | ------------------------------------------------------------- |
-| `electron-vite`               | ^2.3.0  | Build-Tooling                                                 |
-| `vite`                        | ^5.4.0  | (transitiv via electron-vite, aber explizit gepinnt für Lock) |
-| `electron-rebuild`            | ^3.2.9  | Native Module neu bauen                                       |
-| `typescript`                  | ^5.6.3  | strict mode                                                   |
-| `@types/node`                 | ^22     | Node-Typen für main/preload                                   |
-| `react`                       | ^18.3.1 | UI                                                            |
-| `react-dom`                   | ^18.3.1 | UI                                                            |
-| `@types/react`                | ^18.3   | React-Typen                                                   |
-| `@types/react-dom`            | ^18.3   | React-DOM-Typen                                               |
-| `@vitejs/plugin-react`        | ^4.3    | React-Plugin für Renderer-Build                               |
-| `vitest`                      | ^2.1.8  | Test-Runner                                                   |
-| `@vitest/coverage-v8`         | ^2.1.8  | Coverage                                                      |
-| `jsdom`                       | ^25     | DOM-Environment für Renderer-Tests                            |
-| `@testing-library/react`      | ^16     | Renderer-Test-Utils                                           |
-| `@testing-library/jest-dom`   | ^6      | DOM-Matcher                                                   |
-| `eslint`                      | ^9.15   | Linter                                                        |
-| `@eslint/js`                  | ^9.15   | ESLint Basis-Configs                                          |
-| `typescript-eslint`           | ^8.16   | TS-ESLint (flat-config)                                       |
-| `eslint-plugin-react`         | ^7.37   | React-Lint-Regeln                                             |
-| `eslint-plugin-react-hooks`   | ^5.0    | Hook-Regeln (flat-config-bereit)                              |
-| `eslint-plugin-react-refresh` | ^0.4    | Refresh-Regeln                                                |
-| `eslint-config-prettier`      | ^9.1    | Prettier-Integration                                          |
-| `prettier`                    | ^3.3    | Formatter                                                     |
-| `husky`                       | ^9.1    | Git-Hooks                                                     |
-| `lint-staged`                 | ^15.2   | Staged-File-Linter                                            |
-| `typedoc`                     | ^0.26   | Code-Doku                                                     |
-| `globals`                     | ^15     | ESLint-Globals-Set                                            |
+**devDependencies (new, pinned ranges):**
 
-**Bestehende devDeps:** `drizzle-kit`, `electron`, `tsx` bleiben (Electron-Version aber bestätigt: ^42.0.0).
+| Package                       | Range   | Role                                                         |
+| ----------------------------- | ------- | ------------------------------------------------------------ |
+| `electron-vite`               | ^2.3.0  | Build tooling                                                |
+| `vite`                        | ^5.4.0  | Transitive via electron-vite, explicitly pinned for lockfile |
+| `electron-rebuild`            | ^3.2.9  | Rebuild native modules                                       |
+| `typescript`                  | ^5.6.3  | strict mode                                                  |
+| `@types/node`                 | ^22     | Node types for main/preload                                  |
+| `react`                       | ^18.3.1 | UI                                                           |
+| `react-dom`                   | ^18.3.1 | UI                                                           |
+| `@types/react`                | ^18.3   | React types                                                  |
+| `@types/react-dom`            | ^18.3   | React DOM types                                              |
+| `@vitejs/plugin-react`        | ^4.3    | React plugin for renderer build                              |
+| `vitest`                      | ^2.1.8  | Test runner                                                  |
+| `@vitest/coverage-v8`         | ^2.1.8  | Coverage                                                     |
+| `jsdom`                       | ^25     | DOM environment for renderer tests                           |
+| `@testing-library/react`      | ^16     | Renderer test utilities                                      |
+| `@testing-library/jest-dom`   | ^6      | DOM matchers                                                 |
+| `eslint`                      | ^9.15   | Linter                                                       |
+| `@eslint/js`                  | ^9.15   | Base ESLint configs                                          |
+| `typescript-eslint`           | ^8.16   | TS-ESLint (flat-config)                                      |
+| `eslint-plugin-react`         | ^7.37   | React lint rules                                             |
+| `eslint-plugin-react-hooks`   | ^5.0    | Hook rules (flat-config ready)                               |
+| `eslint-plugin-react-refresh` | ^0.4    | Refresh rules                                                |
+| `eslint-config-prettier`      | ^9.1    | Prettier integration                                         |
+| `prettier`                    | ^3.3    | Formatter                                                    |
+| `husky`                       | ^9.1    | Git hooks                                                    |
+| `lint-staged`                 | ^15.2   | Staged file linter                                           |
+| `typedoc`                     | ^0.26   | Code documentation                                           |
+| `globals`                     | ^15     | ESLint globals set                                           |
 
-Versionen werden im Implementierungs-Plan endgültig festgenagelt und in `pnpm-lock.yaml` deterministisch gemacht.
+**Existing devDeps:** `drizzle-kit`, `electron`, `tsx` stay (Electron version confirmed at ^42.0.0).
+
+Finalize versions in the implementation plan and lock deterministically in `pnpm-lock.yaml`.
