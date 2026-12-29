@@ -75,8 +75,8 @@ prompt still huge?) from real data instead of guessed at.
 
 The reranker is **off on lite** (table above), but a **standard/pro install on an
 iGPU still reranks the whole pipeline** — and the live app surfaced it as a
-`Reranken — 40 reranked — 66.26 s` stage row for a single short query
-("Was ist ein Interpreter?"). Benchmarked against the bundled
+`Reranken — 40 reranked — 66.26 s` stage row (“Reranken” means reranking) for a single short query
+("Was ist ein Interpreter?" / "What is an interpreter?"). Benchmarked against the bundled
 `bge-reranker-v2-m3-Q4_K_M.gguf` at the app's `RERANK_CONTEXT_SIZE` (1024) on the
 worker's Vulkan backend (same call path as `modelsWorker.rerankerRank` →
 `createRankingContext` → `rankAll`):
@@ -151,7 +151,7 @@ Recorded so a future session does not re-derive these the hard way.
   it on the first query. Levers: keep the reranker warm, cap the rerank input to
   ~top-12–16, or tier-gate it off. A measured "perf class" probe (below) would let
   standard/pro auto-trim this on weak hardware.
-- **Changing the "Kontextgröße" setting does not reload the model** — it only binds
+- **Changing the "Kontextgröße" (context size) setting does not reload the model** — it only binds
   at load. Consider reloading the LLM on a context-choice change (mirrors placement).
 - **Coarse chunking** of multi-Q&A study sheets means one chunk holds several Q&As.
   Finer chunking would make retrieval precise even with whole-doc expansion on.

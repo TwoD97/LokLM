@@ -1,42 +1,34 @@
-# Integrationstests
+<a id="integrationstests"></a>
 
-Integrationstests verdrahten mehrere Module zusammen und prüfen, dass sie als
-Verbund das Erwartete tun. Es läuft kein Electron-Fenster und kein
-Playwright-Browser — alles passiert in-Process unter Vitest.
+# Integration tests
 
-## Wann ein Test hier reingehört
+Integration tests connect multiple modules and verify that they work together as expected. Everything runs in-process under Vitest without an Electron window or Playwright browser.
 
-- Der Test instanziiert mehr als ein eigenes Modul (z.B. `AuthService` _und_
-  `Database`).
-- Er benutzt echte Krypto oder verschlüsselte SQLite-Datenbanken, ohne
-  Electron-IPC.
-- Er braucht ein tmp-Verzeichnis fürs Filesystem.
+<a id="wann-ein-test-hier-reingehört"></a>
 
-Sobald der Test den vollen Vault-Disk-Round-Trip prüft, gehört er nach
-`tests/tx/vault/`. Sobald er die Electron-IPC ausfährt, gehört er nach
-`tests/e2e/`.
+## When a test belongs here
 
-## Konventionen
+- It instantiates more than one project module (e.g. `AuthService` _and_ `Database`).
+- It uses real cryptography or encrypted SQLite databases without Electron IPC.
+- It needs a temporary directory for filesystem operations.
 
-- Dateinamen: `*.test.ts`. Werden über `vitest.config.ts` als project
-  `integration` eingesammelt.
-- Jeder Test räumt seine tmp-Pfade in einem `afterEach` weg.
-- Keine globalen Singletons. Pro Test ein frischer `AuthService` mit eigenem
-  tmp-Verzeichnis.
+Tests of the full vault round trip on disk belong in `tests/tx/vault/`. Tests that exercise Electron IPC belong in `tests/e2e/`.
 
-## Native Modelle ausdrücklich aktivieren
+<a id="konventionen"></a>
 
-`pnpm test:integration` und `pnpm test:tx` wählen automatisch die Laufzeit,
-die zur installierten SQLite-Bindung passt: Node oder Electron im Node-Modus.
-Dabei wird kein Fenster geöffnet und kein natives Modul neu gebaut. So bleibt
-`pnpm dev` nach dem Testlauf funktionsfähig. Bei Bedarf lässt sich die Auswahl
-mit `LOKLM_TEST_RUNTIME=node` oder `LOKLM_TEST_RUNTIME=electron` festlegen.
+## Conventions
 
-Die vier älteren GGUF-Suites (`embedding-backfill`, `retrieval-pipeline`,
-`retrieval-corpus-e2e`, `qa-answer`) laufen nur mit
-`LOKLM_NATIVE_INTEGRATION=1` **und** vorhandenen Modelldateien. Ein lokaler
-Modell-Cache darf den normalen Datenbank-Testlauf nicht automatisch in einen
-mehrminütigen Inferenzlauf verwandeln.
+- Use `*.test.ts` filenames. The `integration` project in `vitest.config.ts` picks them up.
+- Remove temporary paths in `afterEach`.
+- Avoid global singletons. Give each test a fresh `AuthService` and its own temporary directory.
+
+<a id="native-modelle-ausdrücklich-aktivieren"></a>
+
+## Opting in to native models
+
+`pnpm test:integration` and `pnpm test:tx` automatically select the runtime that matches the installed SQLite binding, either Node or Electron in Node mode. They open no windows and rebuild no native modules, so `pnpm dev` still works afterward. Override the selection with `LOKLM_TEST_RUNTIME=node` or `LOKLM_TEST_RUNTIME=electron` if necessary.
+
+The four older GGUF suites (`embedding-backfill`, `retrieval-pipeline`, `retrieval-corpus-e2e`, `qa-answer`) require `LOKLM_NATIVE_INTEGRATION=1` **and** the model files. A local model cache alone should never turn a normal database test run into several minutes of inference.
 
 ```powershell
 $env:LOKLM_NATIVE_INTEGRATION = '1'
@@ -44,14 +36,10 @@ pnpm.cmd test:integration tests/integration/retrieval-pipeline.test.ts
 Remove-Item Env:LOKLM_NATIVE_INTEGRATION
 ```
 
-Diese älteren Tests verwenden einen In-Process-Modelladapter und prüfen nicht
-die GPU-Ressourcenverwaltung der Anwendung. Dafür dient der gesonderte native
-Electron-Testlauf unter `tests/e2e/`; Modellläufe müssen die Hardware exklusiv
-nutzen. Der normale Testlauf aktiviert diese Modelltests nicht.
+These older tests use an in-process model adapter. The separate native Electron suite under `tests/e2e/` checks the app's GPU resource management. Model runs require exclusive access to the hardware. The default run leaves these model tests disabled.
 
-## Beispiel
+<a id="beispiel"></a>
 
-[`auth-flow.test.ts`](./auth-flow.test.ts) zeigt den kompletten happy-path
-durch `AuthService` ohne Disk-Round-Trip-Assertion: register, status, lock,
-login. Vorlage für weitere Flows wie reset-mit-Passphrase oder Lockout nach 5
-Fehlversuchen.
+## Example
+
+[`auth-flow.test.ts`](./auth-flow.test.ts) covers the full `AuthService` happy path through registration, status, locking and login without asserting a disk round trip. Use it as a template for passphrase resets or lockout after 5 failed attempts.
