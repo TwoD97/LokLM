@@ -5,6 +5,8 @@ for (const path of ['/', '/en']) {
   test(`${path} shows the published release state`, async ({ page }) => {
     await page.goto(path)
     if (hasInstallers) {
+      await expect(page.locator('.hero__ctas .btn-primary')).toHaveAttribute('href', '#download')
+      await expect(page.locator('[data-download-card] time')).toHaveAttribute('datetime', currentRelease.releasedAt)
       await expect(page.locator('a[data-platform-link]')).toHaveCount(currentRelease.assets.length)
       const release = 'https://github.com/TwoD97/LokLM/releases'
       const tag = `v${currentRelease.version}`
@@ -18,6 +20,8 @@ for (const path of ['/', '/en']) {
     }
     const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
     await expect(page.locator('.hero__ctas a[href="#download"]')).not.toContainText(/download/i)
+    await expect(page.locator('.hero__ctas .btn-primary')).toHaveAttribute('href', '#how')
+    await expect(page.locator('[data-download-card] h3').first()).toContainText(/v\d+\.\d+\.\d+/)
     await page.locator('.hero__ctas a[href="#download"]').click()
     await expect(page.locator('#download h2')).toContainText(unavailable)
     await expect(page.locator('#download')).toContainText(/Prüfsumme|checksum/)
@@ -39,6 +43,7 @@ test.describe('verified GitHub installer fixture', () => {
 
   test('the #download section renders', async ({ page }) => {
     await expect(page.locator('#download')).toBeVisible()
+    await expect(page.locator('.hero__ctas .btn-primary')).toHaveAttribute('href', '#download')
     await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText(/download/i)
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents()
     expect(schema.join('')).toContain('https://github.com/TwoD97/LokLM/releases/download/v0.7.5/LokLM-x64.exe')
@@ -98,7 +103,8 @@ test.describe('verified GitHub installer fixture', () => {
   test('the card states version number and release date', async ({ page }) => {
     const card = page.locator('[data-download-card]')
     await expect(card).toContainText(/v\d+\.\d+\.\d+/)
-    await expect(card).toContainText(/\d{4}-\d{2}-\d{2}/)
+    await expect(card.locator('time')).toHaveAttribute('datetime', '2026-12-29')
+    await expect(card.locator('time')).toHaveText('29. Dezember 2026')
   })
 
   test('a Windows user agent gets the highlight ring on the windows card', async ({ page }) => {

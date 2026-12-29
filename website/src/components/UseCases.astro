@@ -39,7 +39,7 @@ const iconToPersona: Record<Case['icon'], PersonaKey> = {
 
     <ul class="cases__grid">
       {cases.map((c) => (
-        <li class="cases__card glass">
+        <li class="cases__card">
           <a class="cases__link" href={personaUrl(iconToPersona[c.icon], lang)}>
           <div class="cases__icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -74,8 +74,8 @@ const iconToPersona: Record<Case['icon'], PersonaKey> = {
             </svg>
           </div>
           <span class="cases__label">{t(lang, c.labelKey)}</span>
-          <p class="cases__q">&ldquo;{t(lang, c.questionKey)}&rdquo;</p>
-          <p class="cases__o">&rarr; {t(lang, c.outcomeKey)}</p>
+          <p class="cases__q">{t(lang, c.questionKey)}</p>
+          <p class="cases__o">{t(lang, c.outcomeKey)} <span aria-hidden="true">→</span></p>
           </a>
         </li>
       ))}
@@ -84,85 +84,31 @@ const iconToPersona: Record<Case['icon'], PersonaKey> = {
 </section>
 
 <style>
-  .cases { padding: 5rem 0; }
-  @media (min-width: 768px) { .cases { padding: 6rem 0; } }
-
+  .cases { padding-block: clamp(3rem, 6vw, 5rem); }
   .cases__inner {
     max-width: 72rem;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
-
-  .cases__head { max-width: 36rem; margin-bottom: 3rem; }
-  .cases__sub {
-    margin-top: 1rem;
-    color: var(--color-fg-2);
-    line-height: 1.6;
-  }
-
-  .cases__grid {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  @media (min-width: 640px) {
-    .cases__grid { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .cases__card:last-child { grid-column: 1 / -1; }
-  }
-
-  .cases__card {
-    padding: 0;
-    border-radius: var(--radius-lg);
-  }
-
+  .cases__head { max-width: 42rem; margin-bottom: 2rem; }
+  .cases__sub { margin-top: 1rem; color: var(--color-fg-1); line-height: 1.6; }
+  .cases__card { border-top: 1px solid var(--color-border-strong); }
+  .cases__card:last-child { border-bottom: 1px solid var(--color-border-strong); }
   .cases__link {
-    padding: 1.5rem;
-    height: 100%;
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-  .cases__link:hover .cases__q {
-    color: var(--color-accent-hover);
-  }
-
-  .cases__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.3);
-    color: var(--color-accent-hover);
     display: grid;
-    place-items: center;
-    margin-bottom: 1rem;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: .75rem 1rem;
+    align-items: center;
+    padding-block: 1.25rem;
   }
-
-  .cases__label {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-fg-3);
-    margin-bottom: 0.75rem;
-  }
-
-  .cases__q {
-    color: var(--color-fg-0);
-    font-size: 1.05rem;
-    line-height: 1.45;
-    font-weight: 500;
-  }
-
-  .cases__o {
-    margin-top: 0.75rem;
-    color: var(--color-accent-hover);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    line-height: 1.4;
+  .cases__link:hover .cases__o { text-decoration: underline; text-underline-offset: .25em; }
+  .cases__icon, .cases__o { color: var(--color-accent-hover); }
+  .cases__label { color: var(--color-fg-1); font-size: .9375rem; }
+  .cases__q { font-size: 1.0625rem; font-weight: 550; line-height: 1.45; }
+  .cases__o { font-size: .9375rem; }
+  .cases__q, .cases__o { grid-column: 1 / -1; }
+  @media (min-width: 850px) {
+    .cases__link { grid-template-columns: 1.5rem 1fr 2fr 1.5fr; gap: 1.25rem; }
+    .cases__q, .cases__o { grid-column: auto; }
   }
 </style>

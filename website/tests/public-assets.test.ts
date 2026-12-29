@@ -36,7 +36,8 @@ describe('screenshot set', () => {
   const STUB_CEILING_BYTES = 256
 
   for (const locale of ['de', 'en']) {
-    for (const shot of ['chat', 'citation', 'library', 'quiz', 'translation', 'writing', 'transcription', 'vault', 'settings']) {
+    const gallery = ['chat', 'citation', 'library', 'quiz', 'translation', 'writing', 'transcription']
+    for (const shot of [...gallery, ...gallery.map(name => name + '-full'), 'vault', 'settings']) {
       it(`${locale}/${shot} is a real WebP capture`, () => {
         const image = readFileSync(inPublic('screenshots', locale, shot + '.webp'))
         expect(image.toString('ascii', 8, 12)).toBe('WEBP')
