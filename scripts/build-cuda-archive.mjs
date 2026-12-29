@@ -1,13 +1,6 @@
-// Packs the @node-llama-cpp/<plat>-cuda + <plat>-cuda-ext binaries into
-// a .tar.zst whose entry layout mirrors what build-payload-archive would
-// have produced if the build hadn't stripped CUDA. Loaded by the wizard
-// on top of a stripped base payload to reconstruct a CUDA-augmented
-// install tree.
-//
-// Load-bearing invariant ( verified in vitest ) :
-//   stripped-payload + extracted-cuda-archive = unstripped-payload
-// bit-for-bit ( file paths and contents ; mtimes are not compared ).
-
+// CUDA is optional at install time. Electron cannot discover packages added
+// to app.asar.unpacked unless the ASAR index already includes them. Use the
+// next physical node_modules directory on node-llama-cpp's lookup path.
 import { readdir, stat, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -120,7 +113,7 @@ async function main() {
     const cudaSrc = stage
 
     const platformUnpackedDir = platform === 'win-x64' ? 'win-unpacked' : 'linux-unpacked'
-    const payloadRoot = `${platformUnpackedDir}/resources/app.asar.unpacked/node_modules/@node-llama-cpp`
+    const payloadRoot = `${platformUnpackedDir}/resources/node_modules/@node-llama-cpp`
 
     const result = await buildCudaArchive({
       platform,

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   server-2025:
     if: github.repository == 'TwoD97/LokLM' && github.ref == 'refs/heads/TwoD97/fix-076-cuda-data'
-    runs-on: windows-2025
+    runs-on: windows-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake git python3 libvulkan-dev binutils libwebkit2gtk-4.1-dev webkit2gtk-driver libayatana-appindicator3-dev librsvg2-dev patchelf xvfb libnss3 libasound2 libgbm1
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run tests/unit/data-dir.test.ts tests/unit/scripts/uninstall-data.test.mjs
+      - run: pnpm exec vitest run tests/unit/data-dir.test.ts tests/unit/cuda-package.test.ts tests/unit/scripts/build-cuda-archive.test.mjs tests/unit/scripts/uninstall-data.test.mjs
       - run: pnpm exec electron-rebuild -f -o argon2,better-sqlite3-multiple-ciphers
       # Version only the isolated test payload. No stub, tag, artifact or release.
       - run: npm pkg set version=0.7.6

@@ -149,6 +149,14 @@ export function LlmSection({ settings, update }: Props): JSX.Element {
                 })}
               </div>
             )}
+            {info?.state === 'ready' &&
+              info.cudaPackage &&
+              info.cudaPackage !== 'missing' &&
+              info.gpuBackend === 'vulkan' && (
+                <div role="status" className="settings-inline-warning" style={{ marginTop: 6 }}>
+                  {t('settings.llm.cudaFallback')}
+                </div>
+              )}
             {info && info.gpuName && info.pinnedDeviceVerified === false && (
               <div className="settings-inline-warning" style={{ marginTop: 6 }}>
                 <span>{t('settings.llm.deviceUnconfirmed')}</span>

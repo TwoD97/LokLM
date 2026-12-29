@@ -1,4 +1,5 @@
 import { totalmem } from 'node:os'
+import { cudaPackageStatus } from './cudaPackage'
 import {
   ResourcePlanner,
   ggufWeightBytes,
@@ -475,6 +476,8 @@ export class LlamaService {
       gpuKind: this.resolvedGpuKind,
       availableGpus: readGpuInventory().map((g) => ({ name: g.name, kind: g.kind })),
       pinnedDeviceVerified: this.pinnedDeviceVerified,
+      cudaPackage: cudaPackageStatus(),
+      gpuBackend: this.gpuLabel,
     }
   }
 

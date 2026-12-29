@@ -324,13 +324,18 @@ test('packaged app preserves encrypted organizer and generated sources across re
         )
         .toBe(true)
     }
-    await stop()
     if (migrated) {
+      expect(
+        await page!.evaluate(
+          async () => (await (globalThis as unknown as { api: Api }).api.llm.info()).cudaPackage,
+        ),
+      ).toBe('available')
       await access(join(launchProfile, 'data', 'loklm.vault'))
       expect(
         await readFile(join(launchProfile, 'data', 'workspaces', 'ws-1', '.fixture'), 'utf8'),
       ).toBe('sentinel')
     }
+    await stop()
     await start()
     expect(
       await page!.evaluate(

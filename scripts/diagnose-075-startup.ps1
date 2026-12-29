@@ -9,6 +9,9 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $root 'setup-webview'
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--disable-gpu --remote-debugging-address=127.0.0.1 --remote-debugging-port=0'
+foreach ($key in 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\*','HKCU:\Software\Microsoft\EdgeUpdate\Clients\*') {
+    Get-ItemProperty -Path $key -ErrorAction SilentlyContinue | Where-Object name -match 'WebView' | Select-Object name,pv
+}
 $start = Get-Date
 $process = Start-Process -FilePath $file -WorkingDirectory $root -PassThru -WindowStyle Hidden
 try {

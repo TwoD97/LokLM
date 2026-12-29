@@ -466,7 +466,23 @@ where
     progress(ProgressEvent { step: "copying-files".into(), percent: 32 });
     let mut update = super::transaction::PayloadUpdate::prepare(
         &install_dir, Path::new(APP_BIN), true,
-        |staged| copy_dir(&source, staged),
+        |staged| {
+            copy_dir(&source, staged)?;
+            // The .run bundles the base app, while CUDA is a separate verified
+            // archive. The download-only path already extracted both together.
+            let overlay = extracted.path().join("linux-unpacked");
+            if options.download_cuda && bundle.cuda.is_some() && overlay != source {
+                for variant in ["linux-x64-cuda", "linux-x64-cuda-ext"] {
+                    let subdir = Path::new("resources/node_modules/@node-llama-cpp").join(variant);
+                    let package = overlay.join(&subdir);
+                    if !std::fs::symlink_metadata(&package)?.is_dir() {
+                        return Err(std::io::Error::other("Missing CUDA package"));
+                    }
+                    copy_dir(&package, &staged.join(subdir))?;
+                }
+            }
+            Ok(())
+        },
     ).map_err(|e| format!("Preparing application update: {e}"))?;
     super::ensure_application_closed(&app_exe_path)?;
     drop(extracted);

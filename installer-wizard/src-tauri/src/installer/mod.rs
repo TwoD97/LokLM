@@ -333,8 +333,11 @@ async fn install_release_archives() {
     if options.download_cuda {
         for suffix in ["cuda", "cuda-ext"] {
             let folder = format!("{}-{suffix}", payload_manifest::current_platform_key());
-            assert!(std::path::Path::new(&result.install_dir)
+            assert!(!std::path::Path::new(&result.install_dir)
                 .join("resources/app.asar.unpacked/node_modules/@node-llama-cpp")
+                .join(&folder).exists());
+            assert!(std::path::Path::new(&result.install_dir)
+                .join("resources/node_modules/@node-llama-cpp")
                 .join(folder).is_dir());
         }
     }

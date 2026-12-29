@@ -5,7 +5,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-const CUDA_PACKAGES: &str = "resources/app.asar.unpacked/node_modules/@node-llama-cpp";
+const CUDA_PACKAGES: &str = "resources/node_modules/@node-llama-cpp";
 const CUDA_VARIANTS: [&str; 2] = ["win-x64-cuda", "win-x64-cuda-ext"];
 
 fn context(action: &str, path: &Path, error: io::Error) -> io::Error {

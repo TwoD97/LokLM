@@ -167,6 +167,13 @@ try {
   if (published) {
     if (manifest.version !== '0.7.6') throw new Error('Unexpected lifecycle test version')
     await installPublished(root, install, config)
+    const misplaced = join(
+      install,
+      'resources/app.asar.unpacked/node_modules/@node-llama-cpp',
+      platform + '-x64-cuda',
+    )
+    console.log('Published 0.7.5 has misplaced CUDA directory:', existsSync(misplaced))
+    if (windows && !existsSync(misplaced)) throw new Error('Legacy CUDA layout not reproduced')
     if (!readFileSync(registered('0.7.5'), 'utf8').includes(windows ? 'rmdir /s /q' : 'rm -rf'))
       throw new Error('Missing historical uninstaller')
   } else {
@@ -247,64 +254,73 @@ try {
     }
     baseline = snapshot(data)
     if (!existsSync(join(data, 'loklm.vault'))) throw new Error('Missing encrypted portable vault')
-    for (const installerVersion of ['0.7.5', '0.7.4']) {
-      const actual = published && installerVersion === '0.7.5'
-      if (!actual) {
-        config = join(root, installerVersion)
-        profile = join(config, 'loklm')
-        writeFileSync(marker, JSON.stringify({ ...metadata, installerVersion }))
-        writeFileSync(
-          uninstall,
-          windows
-            ? "# unsafe legacy\nNew-Item -Path (Join-Path $PSScriptRoot '../legacy-called') -ItemType File"
-            : '#!/bin/sh\n# unsafe legacy\ntouch "$(dirname "$0")/../legacy-called"\n',
-        )
-        chmodSync(uninstall, 0o755)
-      }
-      await runInstaller()
-      if (!readFileSync(registered(manifest.version), 'utf8').includes('Keeping all vaults'))
-        throw new Error('Old uninstaller still registered after upgrade')
-      console.log(
-        'Upgraded',
-        actual ? 'published' : 'synthetic',
-        installerVersion,
-        'to',
-        manifest.version,
-      )
-      await openVault()
-      checkData()
-    }
-    // Return to the real 0.7.5 account for self-update, interruption,
-    // reinstallation and both registered uninstall modes.
     if (published) {
+      for (const installerVersion of ['0.7.5', '0.7.4']) {
+        const actual = installerVersion === '0.7.5'
+        if (!actual) {
+          config = join(root, installerVersion)
+          profile = join(config, 'loklm')
+          writeFileSync(marker, JSON.stringify({ ...metadata, installerVersion }))
+          writeFileSync(
+            uninstall,
+            windows
+              ? "# unsafe legacy\nNew-Item -Path (Join-Path $PSScriptRoot '../legacy-called') -ItemType File"
+              : '#!/bin/sh\n# unsafe legacy\ntouch "$(dirname "$0")/../legacy-called"\n',
+          )
+          chmodSync(uninstall, 0o755)
+        }
+        await runInstaller()
+        if (!readFileSync(registered(manifest.version), 'utf8').includes('Keeping all vaults'))
+          throw new Error('Old uninstaller still registered after upgrade')
+        console.log(
+          'Upgraded',
+          actual ? 'published' : 'synthetic',
+          installerVersion,
+          'to',
+          manifest.version,
+        )
+        if (actual) verifyCuda()
+        await openVault()
+        checkData()
+      }
+      // Return to the real 0.7.5 account for self-update, interruption,
+      // reinstallation and both registered uninstall modes.
       config = join(root, 'config')
       profile = join(config, 'loklm')
-    }
-    const current = join(profile, 'data')
-    const before = snapshot(current)
-    await runInstaller()
-    mkdirSync(join(journal, 'previous'))
-    renameSync(data, join(journal, 'previous', 'data'))
-    writeFileSync(join(journal, 'state'), 'committed')
-    await runInstaller()
-    console.log('Recovered only portable copy from hidden previous directory')
-    for (const point of [
-      'prepared',
-      'switching',
-      'previous',
-      'data',
-      'models',
-      'published',
-      'active',
-      'committed',
-    ]) {
-      await runInstaller(point)
+      const current = join(profile, 'data')
+      const before = snapshot(current)
       await runInstaller()
-      if (snapshot(current) !== before) throw new Error('External profile altered during ' + point)
-      console.log('Verified every file after process exit at', point, 'and setup retry')
+      mkdirSync(join(journal, 'previous'))
+      renameSync(data, join(journal, 'previous', 'data'))
+      writeFileSync(join(journal, 'state'), 'committed')
+      await runInstaller()
+      console.log('Recovered only portable copy from hidden previous directory')
+      for (const point of [
+        'prepared',
+        'switching',
+        'previous',
+        'data',
+        'models',
+        'published',
+        'active',
+        'committed',
+      ]) {
+        await runInstaller(point)
+        await runInstaller()
+        if (snapshot(current) !== before)
+          throw new Error('External profile altered during ' + point)
+        console.log('Verified every file after process exit at', point, 'and setup retry')
+      }
+    } else {
+      verifyCuda()
     }
     await openVault()
     checkData()
+  }
+  function verifyCuda() {
+    execFileSync(windows ? 'python' : 'python3', ['scripts/verify-installed-cuda.py', root], {
+      stdio: 'inherit',
+    })
   }
   function remove(erase) {
     const command = mac ? uninstall : registered(manifest.version)

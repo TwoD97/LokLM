@@ -1,0 +1,7 @@
+# Disposable runner only. Order of hashes is Linux x86_64, Windows x64.
+nvidia-cublas==13.11.0.59 \
+    --hash=sha256:f174229685d908a1c98313d1ac6c9acb7e5072d6c8c3830c237deb8ea3789ad8 \
+    --hash=sha256:d588500dea1bbb55139862456cfb9d869c984ffd408a28f04351a47f19eec3b0
+nvidia-cuda-runtime==13.5.76 \
+    --hash=sha256:9b23c3a1cfd00e47ab730c5f74c5ae75521feb803bf4e65b7870e8b6bbff5f13 \
+    --hash=sha256:424d690b162ede9cfca058fb9f48a195d34cd67a424040a75fceb467b5caf9c8

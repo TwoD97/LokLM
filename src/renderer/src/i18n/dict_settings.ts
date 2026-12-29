@@ -230,6 +230,8 @@ export const settingsDict: DomainDict = {
     'settings.llm.activeDevice': 'Active: {device} — {kind}',
     'settings.llm.deviceUnconfirmed':
       'Requested device could not be confirmed — running on the device shown above.',
+    'settings.llm.cudaFallback':
+      'CUDA is installed, but this model uses Vulkan. Check the NVIDIA driver and CUDA runtime if you expected CUDA.',
 
     // EmbedderSection
     'settings.embedder.title': 'Embedder',
@@ -548,6 +550,8 @@ export const settingsDict: DomainDict = {
     'settings.llm.activeDevice': 'Aktiv: {device} — {kind}',
     'settings.llm.deviceUnconfirmed':
       'Angefordertes Gerät konnte nicht bestätigt werden — läuft auf dem oben gezeigten Gerät.',
+    'settings.llm.cudaFallback':
+      'CUDA ist installiert, aber dieses Modell nutzt Vulkan. Prüfe den NVIDIA-Treiber und die CUDA-Laufzeit, wenn du CUDA verwenden möchtest.',
     'settings.llm.contextSize': 'Kontextgröße',
     'settings.llm.contextSizeHint':
       'Auto bemisst sich am freien VRAM. Nur überschreiben, wenn du dein Budget kennst.',

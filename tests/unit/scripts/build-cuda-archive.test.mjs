@@ -33,6 +33,7 @@ beforeAll(async () => {
 
   fakePayload = join(work, 'full-payload')
   stripped = join(work, 'stripped-payload')
+  const cudaNode = 'win-unpacked/resources/node_modules/@node-llama-cpp'
   const baseNode = 'win-unpacked/resources/app.asar.unpacked/node_modules/@node-llama-cpp'
   for (const variant of ['win-x64', 'win-x64-vulkan']) {
     await mkdir(join(fakePayload, baseNode, variant, 'bins'), { recursive: true })
@@ -40,10 +41,10 @@ beforeAll(async () => {
     await writeFile(join(fakePayload, baseNode, variant, 'bins/llama.node'), `${variant}-binary`)
     await writeFile(join(stripped, baseNode, variant, 'bins/llama.node'), `${variant}-binary`)
   }
-  await mkdir(join(fakePayload, baseNode, 'win-x64-cuda/bins'), { recursive: true })
-  await mkdir(join(fakePayload, baseNode, 'win-x64-cuda-ext/bins'), { recursive: true })
-  await writeFile(join(fakePayload, baseNode, 'win-x64-cuda/bins/llama.node'), 'cuda-binary')
-  await writeFile(join(fakePayload, baseNode, 'win-x64-cuda-ext/bins/cublas.dll'), 'cublas-binary')
+  await mkdir(join(fakePayload, cudaNode, 'win-x64-cuda/bins'), { recursive: true })
+  await mkdir(join(fakePayload, cudaNode, 'win-x64-cuda-ext/bins'), { recursive: true })
+  await writeFile(join(fakePayload, cudaNode, 'win-x64-cuda/bins/llama.node'), 'cuda-binary')
+  await writeFile(join(fakePayload, cudaNode, 'win-x64-cuda-ext/bins/cublas.dll'), 'cublas-binary')
 })
 afterAll(() => rm(work, { recursive: true, force: true }))
 
@@ -52,7 +53,7 @@ it('cuda archive extracted onto stripped payload reproduces full payload bit-for
   await buildCudaArchive({
     platform: 'win-x64',
     cudaSourceRoot: cudaSrc,
-    payloadRoot: 'win-unpacked/resources/app.asar.unpacked/node_modules/@node-llama-cpp',
+    payloadRoot: 'win-unpacked/resources/node_modules/@node-llama-cpp',
     outFile: out,
   })
 
@@ -95,7 +96,7 @@ it('places extraFiles (additional runtime files) at their tar paths', async () =
   await buildCudaArchive({
     platform: 'win-x64',
     cudaSourceRoot: cudaSrc,
-    payloadRoot: 'win-unpacked/resources/app.asar.unpacked/node_modules/@node-llama-cpp',
+    payloadRoot: 'win-unpacked/resources/node_modules/@node-llama-cpp',
     outFile: out,
     extraFiles: [
       { full: join(extraSrc, 'runtime.dll'), tarPath: `${dest}/runtime.dll` },

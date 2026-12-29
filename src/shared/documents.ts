@@ -366,6 +366,8 @@ export interface SystemInfo extends ModelStatus {
    *  device pin couldn't be confirmed) — the UI surfaces a note. True before any
    *  load and whenever the requested device was confirmed. */
   pinnedDeviceVerified: boolean
+  cudaPackage?: 'missing' | 'invalid' | 'available'
+  gpuBackend?: string | null
 }
 
 export type RefusalReason = 'no_hits' | 'below_threshold' | 'context_limit'

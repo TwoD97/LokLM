@@ -11,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 // The same Lite install call runs in both published setup binaries.
 const begin = `dir => {
   window.installer.install({installDir:dir,createDesktopShortcut:false,
-    createStartMenuShortcut:false,enableAutostart:false,tier:'lite',downloadCuda:false,
+    createStartMenuShortcut:false,enableAutostart:false,tier:'lite',downloadCuda:true,
     enableOllamaConnector:false}).then(()=>window.result='ok',error=>window.result='failed: '+String(error))
 }`
 
