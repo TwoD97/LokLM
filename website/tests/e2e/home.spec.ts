@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { currentRelease } from '../../src/data/releases'
 
 test.describe('german landing page', () => {
   test.beforeEach(async ({ page }) => {
@@ -84,7 +85,7 @@ test.describe('english landing page', () => {
 for (const path of ['/', '/en']) {
   test(`${path} separates the native example from the stable release`, async ({ page }) => {
     await page.goto(path)
-    await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText('v0.7.4')
+    await expect(page.locator('[data-download-card]')).toContainText(`v${currentRelease.version}`)
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /native/i)
     await page.locator('.hero__ctas a[href="#how"]').click()
     await expect(page.locator('#how li')).toHaveCount(3)

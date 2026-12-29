@@ -22,14 +22,14 @@ export interface Release {
 
 const candidate: Release = {
   version: '0.7.5',
-  releasedAt: '',
+  releasedAt: '2026-12-29',
   assets: [
     {
       platform: 'windows',
       file: 'LokLM-x64.exe',
-      sizeBytes: 0,
-      sha256: '',
-      available: false,
+      sizeBytes: 420466312,
+      sha256: '5ca85422c1acbb3a73d9925799c4cfb9a0c76298320d5f851fccc1217b22a34a',
+      available: true,
     },
     {
       platform: 'macos',
@@ -42,17 +42,17 @@ const candidate: Release = {
       platform: 'linux',
       variant: 'run',
       file: 'LokLM-Setup-linux-x64.run',
-      sizeBytes: 0,
-      sha256: '',
-      available: false,
+      sizeBytes: 383223315,
+      sha256: 'c478d89f61b9691a8eff3a055affcb9f7a05f9ba9ea7fb826f37a22b213fbd8d',
+      available: true,
     },
     {
       platform: 'linux',
       variant: 'deb',
       file: 'LokLM-Setup-linux-x64.deb',
-      sizeBytes: 0,
-      sha256: '',
-      available: false,
+      sizeBytes: 3511128,
+      sha256: 'a4eea9e3f22a082b923433536325cfdec432bac743328e55ac3acf09858b48fd',
+      available: true,
     },
   ],
 }

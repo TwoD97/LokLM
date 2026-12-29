@@ -6,6 +6,14 @@ for (const path of ['/', '/en']) {
     await page.goto(path)
     if (hasInstallers) {
       await expect(page.locator('a[data-platform-link]')).toHaveCount(currentRelease.assets.length)
+      const release = 'https://github.com/TwoD97/LokLM/releases'
+      const tag = `v${currentRelease.version}`
+      await expect(page.locator(`#download a[href="${release}/tag/${tag}"]`)).toBeVisible()
+      for (const asset of currentRelease.assets) {
+        const row = page.locator(`#download [data-asset-file="${asset.file}"]`)
+        await expect(row.locator('a')).toHaveAttribute('href', `${release}/download/${tag}/${asset.file}`)
+        await expect(row.locator('[data-checksum]')).toHaveText(asset.sha256)
+      }
       return
     }
     const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
