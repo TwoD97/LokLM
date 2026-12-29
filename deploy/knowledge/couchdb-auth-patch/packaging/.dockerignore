@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!compile.eval
+!checksums.sha256
+!couchdb.ini
+!src/
+!src/fabric_db_meta.erl
+!licenses/
+!licenses/**

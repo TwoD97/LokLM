@@ -1,0 +1,4 @@
+864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac  /candidate/patched/src/fabric/src/fabric_db_meta.erl
+c630a4ceaf42240478d8cf9e00b8e346fb7cf9dc2e09faa4fdbfe43a12a45a0f  /opt/couchdb/lib/fabric-3.5.0/include/fabric.hrl
+c8b53352d1ba611e7dc506a53b89bccc9212293233c8a67f1f92bdda01eb8863  /opt/couchdb/lib/mem3-3.5.0/include/mem3.hrl
+bb6b2d5d2887d45ffd1f68fff78772d0372d492e4e53d4083b594c206ee71dd5  /opt/couchdb/lib/couch-3.5.0/include/couch_db.hrl

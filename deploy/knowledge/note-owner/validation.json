@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "validationDate": "2026-11-21",
+  "command": "node --test --test-concurrency=1 deploy/knowledge/note-owner/owner.test.mjs",
+  "passed": 28,
+  "failed": 0,
+  "durationMilliseconds": 134.0315,
+  "syntheticStorageDoubles": true,
+  "actualPouchDBWritten": false,
+  "filesystemReflectionVerified": false,
+  "encryptedPeerAcceptance": false,
+  "productionHookInstalled": false,
+  "sourceSha256": {
+    "mapper.mjs": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+    "state.mjs": "28231aa17ab3d76df212ee298ed07fa2ac31708416d698be8a18baa3e760ba0b",
+    "queue.mjs": "ba6e31b2a74e15db70259f11ac57ad1b6ac7d54037c347118e92af2d4ed7d9c4",
+    "owner.test.mjs": "0256e88c14f2f4442bfbbc2503da1a58eb9fcfe20206f66c83f9eccba5fbbc6e"
+  },
+  "notes": [
+    "Final lowercase UUID validator correction restored the standard 8-4-4-4-12 shape; full final test command passed.",
+    "Root owns separate actual cached commonlib service-contract evidence; it is not actual PouchDB or mirror acceptance."
+  ],
+  "independentRootValidation": {
+    "passed": 28,
+    "failed": 0,
+    "durationMilliseconds": 131.6503,
+    "sourceHashesVerified": true,
+    "command": "node --test --test-concurrency=1 deploy/knowledge/note-owner/owner.test.mjs"
+  }
+}

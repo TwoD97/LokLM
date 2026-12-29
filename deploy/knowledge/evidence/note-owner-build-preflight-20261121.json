@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "milestone": "cached-build-stage-preflight",
+  "sourceCommit": "dcf5b184",
+  "acceptedSourceChecks": 8,
+  "actualComposeConfigurationCases": 5,
+  "acceptedBuildResult": false,
+  "acceptedOwnerRuntimeResult": false,
+  "intendedRootContext": [
+    "wsl",
+    "-d",
+    "Ubuntu",
+    "-u",
+    "root",
+    "--",
+    "env",
+    "DOCKER_HOST=unix:///var/run/docker.sock"
+  ],
+  "intendedBuildArguments": [
+    "docker",
+    "build",
+    "--progress=plain",
+    "--network=none",
+    "--pull=false",
+    "--target",
+    "build",
+    "--tag",
+    "loklm-owner-build-stage:dcf5b184-<fresh-task-suffix>",
+    "--file",
+    "deploy/knowledge/LiveSync.Dockerfile",
+    "deploy/knowledge"
+  ],
+  "timeLimitSeconds": 120,
+  "attempts": [
+    {
+      "retainedPath": "C:/Users/denys/AppData/Local/Temp/loklm-owner-build-preflight-0b0e9081/report.json",
+      "sha256": "43f225f3ec416ee782ea0db43b79421fdb5400b28868fe14d73f27f3308a2fd0",
+      "report": {
+        "limitSeconds": 120,
+        "startedUtc": "2026-11-21T17:45:08Z",
+        "sourceHead": "dcf5b184",
+        "sourceHashes": {
+          "LiveSync.Dockerfile": "85d424159cbb7181d82abf140cc4fef5c1ac3ca1681782b33fc63c6a3db0bf61",
+          "compose.yaml": "3db834869df3f24cc383705b0822b5ea15fa800016aeffb3706c88499dc192d6",
+          "compose.note-owner.yaml": "b57202fab5cedb351da552a3901e5512db5f694088ef9a02b4c696737454c495"
+        },
+        "image": "sha256:d1f30b731e0c11872da330ff29941ef92ca9ee6572c2201f7b44e1fa6a785394",
+        "prechecks": [
+          {
+            "command": [
+              "docker",
+              "buildx",
+              "inspect",
+              "default"
+            ],
+            "exitCode": 0
+          },
+          {
+            "command": [
+              "docker",
+              "image",
+              "history",
+              "--no-trunc",
+              "--format",
+              "{{.CreatedBy}}",
+              "sha256:d1f30b731e0c11872da330ff29941ef92ca9ee6572c2201f7b44e1fa6a785394"
+            ],
+            "exitCode": 1
+          }
+        ],
+        "elapsedSeconds": 0.9664161,
+        "builder": [
+          "Name:   default",
+          "Driver:"
+        ],
+        "state": "terminal-precheck-failure",
+        "failure": "Default WSL user denied access to Docker socket; no build invoked."
+      },
+      "interpretation": "Default-user Docker socket permission failure before build invocation. buildx inspect returned 0 despite its error output; that exit code is not success."
+    },
+    {
+      "retainedPath": "C:/Users/denys/AppData/Local/Temp/loklm-owner-build-preflight-36b5e847/report.json",
+      "sha256": "faee6d85084d69ba7cf9f607831c73c280eb96647b0204623df63d2718801fa0",
+      "report": {
+        "schema": 1,
+        "state": "interrupted-unverified",
+        "buildStarted": "unknown",
+        "acceptedBuildResult": false,
+        "originalToolSession": "unavailable: truncated tool response at context handoff",
+        "observationUtc": "2026-11-21T17:48:31Z",
+        "evidenceDirectoryWasEmpty": true,
+        "ownedProcessesObservedAfterInterruption": 0,
+        "wslBootId": "eeab3750-4638-4151-a38a-d8f99099c730",
+        "dockerDaemonId": "dd68784e-3017-4c12-b5a6-e15883000b0a",
+        "dockerdStartedLocal": "2026-11-21 18:48:13",
+        "homeAssistantId": "06a7ef96aa418db0f12d50f73a8807778dbeead81c1a182e409ac0866ce512f5",
+        "homeAssistantStartedAt": "2026-11-21T17:48:16.040821359Z",
+        "homeAssistantRestartCount": 0,
+        "cause": "unproven",
+        "action": "No retry; no service or container mutation performed after observation; resource slot released",
+        "priorFailurePreserved": "loklm-owner-build-preflight-0b0e9081"
+      },
+      "interpretation": "Root-context tool response unavailable after context interruption. Evidence directory was empty on recovery, so actual build start, command progress, timeout enforcement and completion cannot be established. Recovery process inventory showed no owned build/supervisor."
+    }
+  ],
+  "limitations": [
+    "No cached compiler-stage image result was accepted.",
+    "No TypeScript, Vite, owner-image or real CLI composition acceptance follows from these attempts.",
+    "Daemon and HA startup timestamps are observations after interruption; the cause is unproven.",
+    "Unchanged HA container identity and RestartCount=0 do not establish unchanged uptime.",
+    "No further WSL/Docker queries or retries were performed for this documentation update."
+  ],
+  "resourceState": "Released; no follow-up runtime or build authorized by this record."
+}

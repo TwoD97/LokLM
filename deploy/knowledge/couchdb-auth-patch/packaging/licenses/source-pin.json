@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/apache/couchdb",
+  "tag": "3.5.0",
+  "tag_object": "d3d0bf7d5aa3d1a31c21584ac09a75980fbe54bb",
+  "commit": "11f0d36438afef9f2d30b4192d709feed908046e",
+  "source_url_template": "https://raw.githubusercontent.com/apache/couchdb/11f0d36438afef9f2d30b4192d709feed908046e/{path}",
+  "verification": "GitHub HTTPS tag object and exact-commit raw source; no independent local PGP verification",
+  "sha256": {
+    "src/fabric/src/fabric_db_meta.erl": "9e387edb31135b7ee6995a6cbb035dcc77b99ed9ee8c3214c60d879cf9f4619d",
+    "src/chttpd/test/eunit/chttpd_security_tests.erl": "0c3ab4d41c6bada43dac772b84658b5cf41fc9a98eaed841528bd1938403e6f2",
+    "LICENSE": "72dfae157734ac942e07679666c7aaf225340b2daa6cea456d08a955321411f7",
+    "NOTICE": "84ecf8a3b82f00e52a7858dfbf7e61eed8d997b062b17c623ecfd10b4522caf5"
+  }
+}

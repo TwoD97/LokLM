@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "date": "2026-11-21",
+  "scope": "isolated note enrollment primitive and actual pinned YAML parser",
+  "node": "v24.17.0",
+  "tests_passed": 27,
+  "tests_failed": 0,
+  "test_workers": 1,
+  "root_independent_rerun": true,
+  "upstream_files_verified": 5,
+  "installed_lock_verified": true,
+  "yaml_package_files_verified": 76,
+  "runtime_upstream_database_writes": false,
+  "daemon_installed": false,
+  "encrypted_two_peer_tested": false,
+  "real_user_vault_accessed": false,
+  "source_sha256": {
+    "identity.mjs": "be564928103e2b7f1b07f5fe923e086845875b863117eef72fe89676d151cc8f",
+    "verify-upstream.mjs": "024f514b23cb888276377a5d7583e75f8459897fea14bf3233a0230b396d31e1",
+    "yaml-header.test.mjs": "09044a333540ebb770712d5ee9821c3533e8532da7f1f666f7b45e88deee7d99",
+    "yaml-header.mjs": "323a3161155f09e71962bf562023189f653642688c3d22a1e73b6e7b3eac894b",
+    "yaml-provenance.json": "f2285ebd89c780bb60cb6b381477db524f30934a6739a2b646cda8930722215d",
+    "identity.test.mjs": "79b01bb7784e0db223be8e9579544650a67ecd455caef9681a963a177dc54e58",
+    "upstream-contract.json": "f467d59264619f47143a887f4a4844beaa0fcb041cd52b668a490bc9642dbfa4"
+  }
+}

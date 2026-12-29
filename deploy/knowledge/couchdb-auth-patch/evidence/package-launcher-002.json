@@ -1,0 +1,6 @@
+{
+  "stage": "packaged HTTP preflight before resource creation",
+  "error": "Historical compiler /tmp output no longer exists",
+  "runtime_started": false,
+  "correction": "Validate the permanently retained production BEAM against the same accepted compiler hash; the packaged fixture does not mount a BEAM"
+}

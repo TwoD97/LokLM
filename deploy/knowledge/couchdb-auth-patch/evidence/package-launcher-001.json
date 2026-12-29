@@ -1,0 +1,6 @@
+{
+  "stage": "source manifest verification before Docker build",
+  "error": "FileNotFoundError: Windows-generated relative manifest paths contained backslashes under WSL",
+  "build_started": false,
+  "correction": "Serialize manifest relative paths with Path.as_posix(); content hashes and build inputs unchanged"
+}

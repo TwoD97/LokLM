@@ -1,0 +1,60 @@
+{
+  "candidate_image_id": "sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b",
+  "local_repo_digests": [
+    "loklm-couchdb-auth-candidate@sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b"
+  ],
+  "candidate_tag": "loklm-couchdb-auth-candidate:72bd989f2b254dd4b0859d7f851b4d69",
+  "image_bytes": 430738581,
+  "original_fixture_image_id": "sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9",
+  "original_fixture_tag_preserved": true,
+  "configured_default_tag_absent_before_and_after": true,
+  "helper_eunit_passes": 13,
+  "packaged_http_passes": 17,
+  "packaged_gateway_livesync_passes": 38,
+  "beam_overlay_used": false,
+  "remaining_owned_project_resources": {
+    "container": false,
+    "network": false,
+    "volume": false
+  },
+  "remaining_owned_helpers": false,
+  "files": [
+    {
+      "path": "evidence/loklm-couchdb-auth-candidate-72bd989f2b254dd4b0859d7f851b4d69.json",
+      "sha256": "c4b3e2f2da4c809678103c8b7b755c0e40c5f25fd9468ccdaa4e6d22d39e4960"
+    },
+    {
+      "path": "evidence/packaged-http-003.json",
+      "sha256": "1165253cd2962e22da3c500c5afd767369ec6584750ccdfa4b163a542a574a1b"
+    },
+    {
+      "path": "evidence/packaged-gateway-loklm-tls-3428e820daab.json",
+      "sha256": "cb773463719f301544a1979f565eae8f402dbf32824e61a6e0fcd5ce0ae7f1d9"
+    },
+    {
+      "path": "package-source-manifest.json",
+      "sha256": "31ba3dd0ace3a2308d780af5aaf1b6e401adbdcafd3d116751d69d3674d5b1db"
+    },
+    {
+      "path": "packaged-fixture-provenance.json",
+      "sha256": "915862247d596efc0a57e553646a923e7cd26ee9ec4aefefbcda4553f1bb7cde"
+    },
+    {
+      "path": "../test_couchdb_authorization.py",
+      "sha256": "546cfcfa5f81f89634afed1f8289ada3f20d7a4c9deca3f3daf85d45dfff9a85"
+    },
+    {
+      "path": "../test_gateway.py",
+      "sha256": "6ac23876c7911acac3365b4aaa8aca49887a1220cccd665a147a13fea21cfa73"
+    },
+    {
+      "path": "../couchdb.ini",
+      "sha256": "9e48b0ef51abde3797976951b45e295528b25ecea752283ebd6f55232f74da50"
+    }
+  ],
+  "pushed": false,
+  "production_deployed": false,
+  "real_unraid_tested": false,
+  "obsidian_ui_tested": false,
+  "ordinary_note_automatic_identity_tested": false
+}

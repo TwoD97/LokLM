@@ -1,0 +1,6 @@
+{
+  "original_probe_sha256": "546cfcfa5f81f89634afed1f8289ada3f20d7a4c9deca3f3daf85d45dfff9a85",
+  "candidate_probe_sha256": "05bcc8b1a1507ed3f4a24e3474c5fbdd652db097ebb4dc24c153d534f1424f1a",
+  "original_probe_modified": false,
+  "boundary": "readonly verified production BEAM overlay plus strict status and named/role admin cases"
+}

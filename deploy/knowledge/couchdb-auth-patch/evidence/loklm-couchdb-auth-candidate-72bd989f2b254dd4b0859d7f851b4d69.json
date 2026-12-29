@@ -1,0 +1,28 @@
+{
+  "task": "loklm-couchdb-auth-candidate-72bd989f2b254dd4b0859d7f851b4d69",
+  "tag": "loklm-couchdb-auth-candidate:72bd989f2b254dd4b0859d7f851b4d69",
+  "base": "couchdb:3.5.0@sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b",
+  "started_utc": "2026-11-21T14:27:36.685029+00:00",
+  "source_manifest_sha256": "31ba3dd0ace3a2308d780af5aaf1b6e401adbdcafd3d116751d69d3674d5b1db",
+  "base_image_id": "sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b",
+  "default_image_before": null,
+  "build_exit": 0,
+  "stdout": "",
+  "stderr": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 1.56kB 0.0s done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/couchdb:3.5.0@sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b\n#2 DONE 0.0s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 154B 0.0s done\n#3 DONE 0.0s\n\n#4 [compiler 1/4] FROM docker.io/library/couchdb:3.5.0@sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b\n#4 resolve docker.io/library/couchdb:3.5.0@sha256:1c0a30a54535377bc9ae23f42efb1ca4e92abe796f78ec98b768ac1d5874cc1b 0.0s done\n#4 CACHED\n\n#5 [internal] load build context\n#5 transferring context: 137.82kB 0.1s done\n#5 DONE 0.1s\n\n#6 [stage-1 2/4] COPY --chown=couchdb:couchdb --chmod=0644 couchdb.ini /opt/couchdb/etc/local.d/loklm.ini\n#6 CACHED\n\n#7 [compiler 2/4] COPY src/fabric_db_meta.erl /candidate/patched/src/fabric/src/fabric_db_meta.erl\n#7 DONE 0.0s\n\n#8 [compiler 3/4] COPY compile.eval checksums.sha256 /build/\n#8 DONE 0.0s\n\n#9 [compiler 4/4] RUN --network=none sha256sum -c /build/checksums.sha256     && mkdir /out     && ROOTDIR=/opt/couchdb BINDIR=/opt/couchdb/erts-14.2.5.9/bin EMU=beam PROGNAME=erl        /opt/couchdb/erts-14.2.5.9/bin/erlexec +S 2:2 +SDcpu 1 +SDio 1 +A 1        -boot /opt/couchdb/releases/start_clean -noshell -noinput        -eval \"$(cat /build/compile.eval)\"     && echo 'c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc  /out/fabric_db_meta.beam' | sha256sum -c -\n#9 0.097 /candidate/patched/src/fabric/src/fabric_db_meta.erl: OK\n#9 0.100 /opt/couchdb/lib/fabric-3.5.0/include/fabric.hrl: OK\n#9 0.101 /opt/couchdb/lib/mem3-3.5.0/include/mem3.hrl: OK\n#9 0.101 /opt/couchdb/lib/couch-3.5.0/include/couch_db.hrl: OK\n#9 0.550 PRODUCTION_EXPORTS=[{get_all_security,2},\n#9 0.550                     {module_info,0},\n#9 0.550                     {module_info,1},\n#9 0.550                     {set_purge_infos_limit,3},\n#9 0.550                     {set_revs_limit,3},\n#9 0.550                     {set_security,3}]\n#9 0.554 /out/fabric_db_meta.beam: OK\n#9 DONE 0.6s\n\n#10 [stage-1 3/4] COPY --from=compiler --chown=couchdb:couchdb --chmod=0644 /out/fabric_db_meta.beam /opt/couchdb/lib/fabric-3.5.0/ebin/fabric_db_meta.beam\n#10 DONE 0.0s\n\n#11 [stage-1 4/4] COPY licenses/ /usr/share/doc/loklm-couchdb-auth-candidate/\n#11 DONE 0.0s\n\n#12 exporting to image\n#12 exporting layers 0.0s done\n#12 exporting manifest sha256:505c5fe60bedd490bbeb6c6bef281644768721b24cac4cf6ff5a1398b6ec0200 done\n#12 exporting config sha256:0ed3b7929f1746e3c489a3fe8dd278b119e8368e05a5811fea4c6c420d267a6a done\n#12 exporting attestation manifest sha256:e0f2cc56c62a6cf961d793170c5842e86117b002abc817eb4abc19a2da3fa219 done\n#12 exporting manifest list sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b done\n#12 naming to docker.io/library/loklm-couchdb-auth-candidate:72bd989f2b254dd4b0859d7f851b4d69 done\n#12 unpacking to docker.io/library/loklm-couchdb-auth-candidate:72bd989f2b254dd4b0859d7f851b4d69 0.0s done\n#12 DONE 0.1s\n",
+  "candidate_image_id": "sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b",
+  "repository_digests": [
+    "loklm-couchdb-auth-candidate@sha256:693fff8dde592d14714b4849b66947b78249f6cb55d55c7edd1c5f0d49b2a05b"
+  ],
+  "size": 430738581,
+  "labels": {
+    "maintainer": "CouchDB Developers dev@couchdb.apache.org",
+    "org.loklm.candidate": "couchdb-unanimous-security-denial",
+    "org.loklm.couchdb.beam.sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+    "org.loklm.couchdb.patch.sha256": "7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d",
+    "org.loklm.couchdb.source": "11f0d36438afef9f2d30b4192d709feed908046e"
+  },
+  "accepted": true,
+  "default_image_after": null,
+  "default_image_unchanged": true,
+  "finished_utc": "2026-11-21T14:27:39.725274+00:00"
+}

@@ -1,0 +1,37 @@
+{
+  "scope": "synthetic storage/service/private-dispatch tests only; actual composed CLI and encrypted interoperability unrun",
+  "baseCommit": "32835ac17bd4ff2a10ad4d4d8d57050ec275ec77",
+  "node": "v24.17.0",
+  "command": "node --test --test-concurrency=1 --test-timeout=5000 deploy/knowledge/note-owner/owner.test.mjs deploy/knowledge/note-owner/runtime.test.mjs deploy/knowledge/note-owner/socket.test.mjs",
+  "initial": {
+    "passed": 86,
+    "failed": 1,
+    "durationMs": 452.8803,
+    "exitCode": 1,
+    "failure": "late source-race test injected at refresh final id read (second), causing missing revision before approval; intended state-CAS preflight is third"
+  },
+  "final": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 452.581,
+    "exitCode": 0
+  },
+  "correction": "Two test raw.id trigger/count assertions changed to third call; no production change after initial failure",
+  "sourceSha256": {
+    "state.mjs": "d1dab92eb805822b7b4df188cac95741ce5761a3449a15014c2bbf021a24fac7",
+    "runtime.mjs": "c3bba89c227cf00891b1b7b584b96513f1ad7b0f817e5161bb1023dc68758d87",
+    "control.mjs": "fb637a3cacb3c1bb7e3bee3e724df25c799d03f065e9e1c2d52e07ac6159d177",
+    "owner.test.mjs": "542cee9a2d13ec4cbe8d8572dd66ad51421d803185636adc2964fc2a3a82cbf3",
+    "runtime.test.mjs": "6e68cab13af86288ec84b898f47e66fefbfd18601df3420c55c22e22d7870898",
+    "socket.test.mjs": "8f21b6edaf1c2d8911a74f9e36038c6e25a287ec94cedc9e53fc8e1704eaae2b",
+    "mapper.mjs": "2ee3af292520a4077a1a9cad8eb55f5e17d763fed6bc7dc01aba596038b0954b",
+    "queue.mjs": "581fd2f9cb94cb60fc1d2a62c9096c09425c1a86987bcb66b85f442f8c4b5673",
+    "inventory.mjs": "27162fddc886af43d3c0fdf03ab53ff2b5ec9867dfee8ecc8c7061553c1e5ee0"
+  },
+  "limitations": [
+    "one atomic queue CAS, not a cross-note/source transaction",
+    "per-note durable effects remain asynchronous",
+    "actual composed CLI/PouchDB/encrypted peer/Rust acceptance pending"
+  ]
+}

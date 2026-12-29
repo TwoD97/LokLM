@@ -1,0 +1,8 @@
+{
+  "stage": "first packaged gateway run after TLS/auth/CORS checks and encrypted peer push/sync",
+  "error": "Fixture forbidden-Docker-operation check incorrectly treated LiveSync's application-level pull argument as Docker image pull",
+  "semantic_failure": false,
+  "correction": "Inspect only Docker operation position; LiveSync pull remains permitted while Docker pull/build stay prohibited",
+  "additional_source_correction": "Decode original fixture explicitly as UTF-8 on Windows, pin original raw source SHA256, preserving exact Unicode test literals",
+  "cleanup": "Original gateway finally completed owned project/helper/synthetic-state cleanup before exit1; no semantic assertion weakened"
+}

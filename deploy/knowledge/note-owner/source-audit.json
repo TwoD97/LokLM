@@ -1,0 +1,18 @@
+{
+  "image": "sha256:d1f30b731e0c11872da330ff29941ef92ca9ee6572c2201f7b44e1fa6a785394",
+  "upstreamRevision": "5b57324bc72a6c7a330c280b876ae9c6f8e83221",
+  "commonlibVersion": "0.6.0",
+  "sourceInspectionOnly": true,
+  "files": {
+    "dist/pouchdb/LiveSyncLocalDB.d.ts": "a035f29fb3ba241b82ec7f5b34d753925f558945e61fa2381dfe279d5ca23eb9",
+    "dist/pouchdb/LiveSyncLocalDB.js": "47a032ef72839a3a6ca0f0a5ac3ee85854fe7e1a02345f6c97f4162ff6b305bf",
+    "dist/replication/couchdb/fastForward.js": "14ac6fce3f415c1f244c2166fb12f12dcd4b0f16facda779aeda1c3bae54e905",
+    "dist/platform/pathComparison.js": "24f100edbf8fa9dee7de0134c25f97457cac4016142bb35b679abc72c4c6f729",
+    "dist/platform/storagePath.js": "db984babc0319d6afe1ca2d236a1adc13a4106c04716ce6530536ea57b93bfb3",
+    "dist/serviceModules/ServiceFileHandlerBase.d.ts": "c0f15a3bf247b52cc89dca03b3f47b1326f442613bd4ff95f7e415607bd2e731",
+    "dist/serviceModules/ServiceFileHandlerBase/reflection.js": "872d882efe4b2100bbe8439d97d2dc7a5f6bb95a7d02764953772c98e6791384",
+    "dist/serviceModules/ServiceFileHandlerBase/protection.js": "c2923e73c5617adde460da7e629ccdc7d41601833279ca3595825340839ac665",
+    "dist/serviceModules/ServiceDatabaseFileAccessBase.js": "05c37297ab82bc9c606322ca82751b47ef2715827f651dfdb1bdb1315af667e7",
+    "dist/managers/EntryManager/EntryManagerImpls.js": "33899fdacbeffaafb46ef556cc7e4bff7d90ba31613f0609f62a63bc592559e3"
+  }
+}

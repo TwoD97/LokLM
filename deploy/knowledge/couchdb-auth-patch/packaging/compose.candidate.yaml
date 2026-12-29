@@ -1,0 +1,9 @@
+# Paths resolve against the FIRST Compose file (deploy/knowledge/compose.yaml).
+# This override is opt-in; use only a fresh synthetic project until adopted.
+services:
+  couchdb:
+    image: ${LOKLM_COUCHDB_CANDIDATE_IMAGE:?Set reviewed local candidate image identity}
+    pull_policy: never
+    build:
+      context: ./couchdb-auth-patch/packaging
+      dockerfile: Dockerfile

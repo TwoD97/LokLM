@@ -1,0 +1,52 @@
+{
+  "fixture": "loklm-auth-dd0440c67c5c48f5b17e8e9757ea5edc",
+  "image_id": "sha256:4018c37018bd1308562e6e85d3d3be2ecb7da764420daaa03d4043f5f664fdb9",
+  "started_utc": "2026-11-21T14:12:07.617102+00:00",
+  "runtime_accepted": false,
+  "checks": [
+    {
+      "case": "exact production BEAM verified inside stopped readonly candidate",
+      "passed": true
+    }
+  ],
+  "requests": [],
+  "cleanup": {
+    "container": "removed",
+    "volume": "removed",
+    "network": "removed"
+  },
+  "models_loaded": false,
+  "production_accessed": false,
+  "script_sha256": "6c0a623a35b67f52d0dc2e63c89d1cd96c861daf112e6b871fda37b06ef9214d",
+  "candidate_beam_sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc",
+  "candidate_source_sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac",
+  "compiler_report_sha256": "1fbd71597f6ccd9b1050f58bb0e00b7991ddf6d0a952c01e289ebf3f24961e7d",
+  "original_image_unchanged": true,
+  "upstream_http_eunit_run": false,
+  "startup": {
+    "status": "exited",
+    "exit_code": 1,
+    "ports": {},
+    "requested_ports": {
+      "5984/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": ""
+        }
+      ]
+    }
+  },
+  "failure": {
+    "stage": "resource creation",
+    "type": "ValueError",
+    "reason": "Unexpected published ports"
+  },
+  "scoped_logs": {
+    "command_succeeded": true,
+    "since": "2026-11-21T14:12:07.617102+00:00",
+    "tail_limit": 120,
+    "text": ""
+  },
+  "cleanup_complete": true,
+  "finished_utc": "2026-11-21T14:12:11.059679+00:00"
+}

@@ -1,0 +1,426 @@
+{
+  "scope": "new deploy/knowledge/couchdb-auth-patch directory only",
+  "files_excluding_this_inventory": 83,
+  "bytes": 812081,
+  "artifacts": [
+    {
+      "path": ".gitattributes",
+      "bytes": 163,
+      "sha256": "91eeafad9192a038e5abcf6a2df55db1bf45e826e1bd97052ba51f30c010de86"
+    },
+    {
+      "path": "build_package.py",
+      "bytes": 4303,
+      "sha256": "55b6ebade00fa210fc6d06278619d85a8c5b09d54937559d092813ffa2ac3153"
+    },
+    {
+      "path": "CACHED_IMAGE_PLAN.md",
+      "bytes": 8915,
+      "sha256": "f31417883c26b54bbdde9dc5170718685348c2f21405a0fae8dd378292b629f7"
+    },
+    {
+      "path": "candidate-fixture-provenance.json",
+      "bytes": 341,
+      "sha256": "7053c7d9b3a6bcac43695ee1bc3c743e64635bf2dc68c6d74e8fde7dc957b1b2"
+    },
+    {
+      "path": "candidate_http.py",
+      "bytes": 24960,
+      "sha256": "05bcc8b1a1507ed3f4a24e3474c5fbdd652db097ebb4dc24c153d534f1424f1a"
+    },
+    {
+      "path": "evidence/candidate-http-001.json",
+      "bytes": 1554,
+      "sha256": "69c0f711f750af7be3baee9aa551d1537f331122d34af9c83b61f016453b8865"
+    },
+    {
+      "path": "evidence/candidate-http-002.json",
+      "bytes": 19547,
+      "sha256": "8ccfd9a6d8dc4424d7912edc15df2229287f73cdc8cf31adf269bcaac4d22808"
+    },
+    {
+      "path": "evidence/loklm-auth-compile-2664328f4f21403fa72fcf46196bfc57.json",
+      "bytes": 965,
+      "sha256": "0cfd0cad734d54447dcb315784a78abd0da8c11aa72d8a4d7201dee823c65414"
+    },
+    {
+      "path": "evidence/loklm-auth-compile-b2f433684f784a32847c2fcb365c0081.json",
+      "bytes": 7323,
+      "sha256": "63008d9aab9adcedf0bb2b9165d262f601e94c06d61dd9aef476d0ab8b85bc9a"
+    },
+    {
+      "path": "evidence/loklm-auth-compile-fa9a4b32b5e84d8bb12ee8ae356b5edc.json",
+      "bytes": 8244,
+      "sha256": "1fbd71597f6ccd9b1050f58bb0e00b7991ddf6d0a952c01e289ebf3f24961e7d"
+    },
+    {
+      "path": "evidence/loklm-couchdb-auth-candidate-72bd989f2b254dd4b0859d7f851b4d69.json",
+      "bytes": 4567,
+      "sha256": "c4b3e2f2da4c809678103c8b7b755c0e40c5f25fd9468ccdaa4e6d22d39e4960"
+    },
+    {
+      "path": "evidence/package-launcher-001.json",
+      "bytes": 316,
+      "sha256": "0bb5d94c8f5d0327f257703d0b4fc5b24081036485fa02d43cff50d2ad61ad7c"
+    },
+    {
+      "path": "evidence/package-launcher-002.json",
+      "bytes": 310,
+      "sha256": "24580a6b13fd59586ecc48875b03d015eb74db8d4f41058ede57bb41bb4fdea3"
+    },
+    {
+      "path": "evidence/package-launcher-003.json",
+      "bytes": 433,
+      "sha256": "d53429fbe08a7023f04f7db0d156d133f1a5642601367ce4c4f356f502b27a48"
+    },
+    {
+      "path": "evidence/package-launcher-004.json",
+      "bytes": 704,
+      "sha256": "cbaf042d239f123bfa7b5836b0e3751b736218409103faeb4e3bf941c93a97a8"
+    },
+    {
+      "path": "evidence/packaged-candidate-closure.json",
+      "bytes": 2214,
+      "sha256": "9a56fb44594448eb88ac9987b80c0a4ed7c500551cc2382a387cb110ac83b664"
+    },
+    {
+      "path": "evidence/packaged-gateway-loklm-tls-3428e820daab.json",
+      "bytes": 5820,
+      "sha256": "cb773463719f301544a1979f565eae8f402dbf32824e61a6e0fcd5ce0ae7f1d9"
+    },
+    {
+      "path": "evidence/packaged-http-001.json",
+      "bytes": 8442,
+      "sha256": "b9f019958033c3e73da79227f1c88713c5ec046a2e951bc70f92f7bc84c7bbaf"
+    },
+    {
+      "path": "evidence/packaged-http-002.json",
+      "bytes": 7138,
+      "sha256": "bcb72bbaed3702daf24c0d432a86368be398c662dfd537974dc9f67795a2d67e"
+    },
+    {
+      "path": "evidence/packaged-http-003.json",
+      "bytes": 20249,
+      "sha256": "1165253cd2962e22da3c500c5afd767369ec6584750ccdfa4b163a542a574a1b"
+    },
+    {
+      "path": "evidence/production/fabric_db_meta.beam",
+      "bytes": 5220,
+      "sha256": "c79616939bd48e0269dcabfe6949038be533fa5bee79939264067cc9583c73bc"
+    },
+    {
+      "path": "evidence/retained-artifacts.json",
+      "bytes": 3848,
+      "sha256": "6a9f720ecfeb1817a72f5036330ff2684a39dddfcfbcccda6a409f4fefca651c"
+    },
+    {
+      "path": "finalize_package.py",
+      "bytes": 3907,
+      "sha256": "6a6a04d9900848be0acffa01e9b1a2a543b6137160aa5319d62eab12da94e406"
+    },
+    {
+      "path": "image-inspection.json",
+      "bytes": 41208,
+      "sha256": "76064c6b4ac765d0819d94d86842ff72c175a28457623d5e51c61d65384b16e1"
+    },
+    {
+      "path": "inspect_cached_image.py",
+      "bytes": 6910,
+      "sha256": "fe3b4f1be207ccc2f126fd225ab02b5ceb21227c40d75514420ec5f1110fe6aa"
+    },
+    {
+      "path": "package-source-manifest.json",
+      "bytes": 2313,
+      "sha256": "31ba3dd0ace3a2308d780af5aaf1b6e401adbdcafd3d116751d69d3674d5b1db"
+    },
+    {
+      "path": "packaged-fixture-provenance.json",
+      "bytes": 729,
+      "sha256": "915862247d596efc0a57e553646a923e7cd26ee9ec4aefefbcda4553f1bb7cde"
+    },
+    {
+      "path": "packaged_gateway.py",
+      "bytes": 23416,
+      "sha256": "7408d1eaaacb7ad825936e6315871485bd687ab1c890a5c5fdaafcd5d801db87"
+    },
+    {
+      "path": "packaged_http.py",
+      "bytes": 25010,
+      "sha256": "617a3366ce103c3babc0049174b7ee9a138b20dde78ee628e846f2252441bcf7"
+    },
+    {
+      "path": "PACKAGED_VALIDATION.md",
+      "bytes": 8554,
+      "sha256": "b28e4081a38c9f89d4b33e77a0dcfd78361334a5888b138224508bfad7b4cf5f"
+    },
+    {
+      "path": "packaging/.dockerignore",
+      "bytes": 114,
+      "sha256": "ac1771824f98780735b7f7bca30700b2e1f9f9dc24355c682a2294a026bba0c5"
+    },
+    {
+      "path": "packaging/checksums.sha256",
+      "bytes": 461,
+      "sha256": "39f97d0afd257f9204fee4ae19b3448f10cf1de550902749b07d291faf851750"
+    },
+    {
+      "path": "packaging/compile.eval",
+      "bytes": 870,
+      "sha256": "1db345ee9fabf190fa857e08d5433fbb30bb27a4f2dcd7b8f4a9cd726f3a2973"
+    },
+    {
+      "path": "packaging/compose.candidate.yaml",
+      "bytes": 376,
+      "sha256": "e8830c7b903e66b99230b1bc835904ceab4b9fbda5524583495465bee6d3035b"
+    },
+    {
+      "path": "packaging/couchdb.ini",
+      "bytes": 402,
+      "sha256": "9e48b0ef51abde3797976951b45e295528b25ecea752283ebd6f55232f74da50"
+    },
+    {
+      "path": "packaging/Dockerfile",
+      "bytes": 1522,
+      "sha256": "bbf1582434778cd42ef679d1877efe88479ea3717e9643796741e0b2ba8f3c97"
+    },
+    {
+      "path": "packaging/licenses/LICENSE-CouchDB",
+      "bytes": 110679,
+      "sha256": "72dfae157734ac942e07679666c7aaf225340b2daa6cea456d08a955321411f7"
+    },
+    {
+      "path": "packaging/licenses/MODIFICATIONS.txt",
+      "bytes": 767,
+      "sha256": "1cd70fa0dcf59605be767bcdada7fda25001c92ccee4d32312fcc3462d367083"
+    },
+    {
+      "path": "packaging/licenses/NOTICE-CouchDB",
+      "bytes": 4668,
+      "sha256": "84ecf8a3b82f00e52a7858dfbf7e61eed8d997b062b17c623ecfd10b4522caf5"
+    },
+    {
+      "path": "packaging/licenses/patch-manifest.json",
+      "bytes": 751,
+      "sha256": "c56e5b2f8f0b88452b9546fcd08813a5c365500117b2af0d29d0326ad9383d4e"
+    },
+    {
+      "path": "packaging/licenses/security-denial.patch",
+      "bytes": 7691,
+      "sha256": "7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d"
+    },
+    {
+      "path": "packaging/licenses/source-pin.json",
+      "bytes": 856,
+      "sha256": "db16375edf7fdaaddb9cae3facbb52decebd337546ce3a0f1b236ea94752624b"
+    },
+    {
+      "path": "packaging/src/fabric_db_meta.erl",
+      "bytes": 10080,
+      "sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac"
+    },
+    {
+      "path": "PACKAGING_PROPOSAL.md",
+      "bytes": 7331,
+      "sha256": "e2d78fa754fd39145c426fa873e5623865fa639d5aa0d2d1208a494f7ec89b12"
+    },
+    {
+      "path": "patch-manifest.json",
+      "bytes": 751,
+      "sha256": "c56e5b2f8f0b88452b9546fcd08813a5c365500117b2af0d29d0326ad9383d4e"
+    },
+    {
+      "path": "patched/src/chttpd/test/eunit/chttpd_security_tests.erl",
+      "bytes": 19463,
+      "sha256": "544ddf31a521c99bf9c7ac441bc3c9f896c0c6dc7b1414bb267037f20a343831"
+    },
+    {
+      "path": "patched/src/fabric/src/fabric_db_meta.erl",
+      "bytes": 10080,
+      "sha256": "864eb8961e9aeff293c20af8432c1926e70e3bbdec6dfebbb412ae723a2edeac"
+    },
+    {
+      "path": "prepare.py",
+      "bytes": 5395,
+      "sha256": "14d834b6584560cef3e001a168f208cc38b286fce2ac8e36e15b382bcf9e52f2"
+    },
+    {
+      "path": "prepare_candidate_fixture.py",
+      "bytes": 9184,
+      "sha256": "3211171b0389246e55e3c5e24017634e1571a4fa925771d064525cba89e8705b"
+    },
+    {
+      "path": "prepare_package.py",
+      "bytes": 2730,
+      "sha256": "104c8d3ea0616741a381241f864eba97ac22b53bbe2a251df247836767bd53c3"
+    },
+    {
+      "path": "prepare_packaged_fixtures.py",
+      "bytes": 10595,
+      "sha256": "2cbf0a2a3d9f794d02e54326e39687d93c157b2bea3311fe67dc8cefe2703cb3"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8122,
+      "sha256": "9d3eeb1cdb762e2aaf1a431703ad3ff0d5eca3aa1d7daa9e627dd1c5f143d57f"
+    },
+    {
+      "path": "retain_evidence.py",
+      "bytes": 2447,
+      "sha256": "5236341ea9bb56bbc13322922dd777b297924439b6b11fd996e2b9cfb7a49a80"
+    },
+    {
+      "path": "run_candidate.py",
+      "bytes": 9222,
+      "sha256": "d7520b200e200783c54a5ed689c7b70b5bc17dcff4bf068e6e9fd01f8b37c4d1"
+    },
+    {
+      "path": "security-denial.patch",
+      "bytes": 7691,
+      "sha256": "7616d7de3444472858da57a6b9796832c2c35012c3bacaf1ca25600141e8c35d"
+    },
+    {
+      "path": "source-pin.json",
+      "bytes": 856,
+      "sha256": "db16375edf7fdaaddb9cae3facbb52decebd337546ce3a0f1b236ea94752624b"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/ebin/eunit.app",
+      "bytes": 494,
+      "sha256": "10c60cdd1846d6274839ecc04d2102bdbe2c549c6bddb9b84156b26e24196838"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/include/eunit.hrl",
+      "bytes": 9862,
+      "sha256": "a3323109fc7dbca4ec5afe26f77b892f9851e7d8763fd41fcd9d0331aca3d4d5"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/LICENSE.txt",
+      "bytes": 10175,
+      "sha256": "809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit.app.src",
+      "bytes": 496,
+      "sha256": "afa255b3498e8c2d8ffee736ce6340977a8a6402cbe368a5ba6d944067cbc321"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit.erl",
+      "bytes": 8257,
+      "sha256": "4790c54b35b079476bc9f58479565a94aa83fd2276a662b859edcf143e6a02aa"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_autoexport.erl",
+      "bytes": 3670,
+      "sha256": "0a9173d4a926aa16c91df2e171947457215b4e39054cc1e16c4ca244aa06fa08"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_data.erl",
+      "bytes": 26834,
+      "sha256": "f0de5cd61ff200b5e0cb73478e7f40483943b390b26e706400ec8be338014206"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_internal.hrl",
+      "bytes": 2490,
+      "sha256": "1be0ed4d1da804220bb0666122ed181882d3ee55cf7b7529cfc647ea8d2071d6"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_lib.erl",
+      "bytes": 20010,
+      "sha256": "d41254514ea8c5d5f268fb324f97ae07fa445a3ccbaa2b59f10578101309b489"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_listener.erl",
+      "bytes": 6348,
+      "sha256": "a03f16e1b2069d6e9d0490ca42e7d45c222a4ee8e7ebf40a5b7dba29a04d94c6"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_proc.erl",
+      "bytes": 26223,
+      "sha256": "82e9c660c2597ed7a4af33153653e55ad34989a4f15cbbcf49a08f3b2f3a2241"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_serial.erl",
+      "bytes": 7229,
+      "sha256": "100c0750e44e0aa021a26aaa81cbae90a6dbe2dcf480aae2561e4ead0051668c"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_server.erl",
+      "bytes": 10419,
+      "sha256": "761fd6f90463341cb79adf9b50fddea6de7ddc512c6be60c234d2233f5e51fc8"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_striptests.erl",
+      "bytes": 2690,
+      "sha256": "db4beeecde09ca554bf6ec93399d60673b7862af0b72ee0c260403c7d6c01fdd"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_surefire.erl",
+      "bytes": 21074,
+      "sha256": "4acfad4d323084ffb3c2573f6ecb63bdec2cbd3717becf24b71ae530aa0120eb"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_test.erl",
+      "bytes": 11901,
+      "sha256": "47a30e182a9f609f3396ab25c09421ffab2304e41be8ac23839d243bc0f14bc5"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_tests.erl",
+      "bytes": 2074,
+      "sha256": "4e9575fbb653e7b652a05d0bbe1513aec55b4909daf35e0d3b7e51d80b3e8666"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/src/eunit_tty.erl",
+      "bytes": 8317,
+      "sha256": "eda79558e9c59d6fceda72a78db57804fe13ba2edd7a9f3d79f370ae640809dd"
+    },
+    {
+      "path": "test-dependencies/eunit-2.9/vsn.mk",
+      "bytes": 16,
+      "sha256": "97e17e0b96bcda9ce175a73dc1c39af72da64af97fa1b71a51600b06162052b3"
+    },
+    {
+      "path": "tests/fabric_denial_tests.erl.inc",
+      "bytes": 2323,
+      "sha256": "996f65c8aec2a793fcd0af79d28677ab559195dd9041742efef170c80ad7532b"
+    },
+    {
+      "path": "tests/http_security_tests.erl.inc",
+      "bytes": 1908,
+      "sha256": "41420378323ca2cd90a4be771df49c44a37e3837fa2306da1086b0463ee75733"
+    },
+    {
+      "path": "upstream/LICENSE",
+      "bytes": 110679,
+      "sha256": "72dfae157734ac942e07679666c7aaf225340b2daa6cea456d08a955321411f7"
+    },
+    {
+      "path": "upstream/NOTICE",
+      "bytes": 4668,
+      "sha256": "84ecf8a3b82f00e52a7858dfbf7e61eed8d997b062b17c623ecfd10b4522caf5"
+    },
+    {
+      "path": "upstream/src/chttpd/test/eunit/chttpd_security_tests.erl",
+      "bytes": 17218,
+      "sha256": "0c3ab4d41c6bada43dac772b84658b5cf41fc9a98eaed841528bd1938403e6f2"
+    },
+    {
+      "path": "upstream/src/fabric/src/fabric_db_meta.erl",
+      "bytes": 6817,
+      "sha256": "9e387edb31135b7ee6995a6cbb035dcc77b99ed9ee8c3214c60d879cf9f4619d"
+    },
+    {
+      "path": "VALIDATION.md",
+      "bytes": 7739,
+      "sha256": "657c753a407d7159b0171aca0344c9b9767df4fd761ec05c56e61d8c5fb6ae50"
+    },
+    {
+      "path": "write_inventory.py",
+      "bytes": 1423,
+      "sha256": "95ea6efad7405e8c105587d0ee51a554c2b10a60547e0886f1b234819d15d9bb"
+    }
+  ],
+  "sensitive_scope": "Official source/licenses, synthetic fixture reports, local image/build IDs, public certificate hashes; no generated private keys/passwords/settings/vault/transcripts",
+  "binary_artifact": "evidence/production/fabric_db_meta.beam (5220 bytes) only",
+  "original_files_modified": false,
+  "commit_created": false
+}
