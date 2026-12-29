@@ -9,6 +9,19 @@ import * as tier from '../../src/main/services/tier/TierMarker'
 vi.mock('../../installer-wizard/model-manifest.json', () => ({
   default: {
     tiers: {
+      // The desktop fallback also resolves the code embedder from the shared manifest.
+      standard: {
+        models: [
+          {
+            id: 'Qwen3-Embedding-0.6B-Q8_0',
+            role: 'embedder',
+            filename: 'code.gguf',
+            sizeBytes: 8,
+            url: 'https://example.invalid/code',
+            sha256: null,
+          },
+        ],
+      },
       lite: {
         models: [
           {
@@ -20,7 +33,7 @@ vi.mock('../../installer-wizard/model-manifest.json', () => ({
             sha256: null,
           },
           {
-            id: 'current-embedder',
+            id: 'bge-m3-Q4_K_M',
             role: 'embedder',
             filename: 'embedder.gguf',
             sizeBytes: 8,
@@ -28,7 +41,7 @@ vi.mock('../../installer-wizard/model-manifest.json', () => ({
             sha256: null,
           },
           {
-            id: 'current-reranker',
+            id: 'bge-reranker-v2-m3-Q4_K_M',
             role: 'reranker',
             filename: 'reranker.gguf',
             sizeBytes: 8,

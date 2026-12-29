@@ -18,13 +18,21 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { provisionRuntimeModels, runtimeModels } from './lib/model-provisioning.mjs'
+import { provisionModel, provisionRuntimeModels, runtimeModels } from './lib/model-provisioning.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const MODELS_DIR = resolve(__dirname, '..', 'models')
 
+// Evaluation pools can include shipped models. Reuse the same revision and verification.
+const shipped = new Map(runtimeModels('all').map((model) => [model.filename, model]))
+function shippedFile(filename) {
+  const model = shipped.get(filename)
+  if (!model) throw new Error(`Missing bundled model: ${filename}`)
+  return { filename, url: model.url, sizeGB: model.sizeBytes / 1e9 }
+}
+
 /**
- * Canonical bundle. `filename` is what the script writes; `skipPattern` is a
+ * Evaluation catalogue. `filename` is what the script writes; `skipPattern` is a
  * looser check so a manually-placed file (different repo / quantization /
  * filename casing) still counts as "already have one".
  */
@@ -32,24 +40,15 @@ const MODELS = [
   {
     tier: 'embedder',
     purpose: 'Embedder — BGE-M3 (Q4_K_M)',
-    filename: 'bge-m3-Q4_K_M.gguf',
-    url: 'https://huggingface.co/lm-kit/bge-m3-gguf/resolve/main/bge-m3-Q4_K_M.gguf',
-    sizeGB: 0.75,
+    ...shippedFile('bge-m3-Q4_K_M.gguf'),
     skipPattern: /bge[-_]?m3/i,
   },
   {
     tier: 'embedder',
     purpose: 'Reranker — BGE reranker v2-m3 (Q4_K_M)',
-    filename: 'bge-reranker-v2-m3-Q4_K_M.gguf',
-    url: 'https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF/resolve/main/bge-reranker-v2-m3-Q4_K_M.gguf',
-    sizeGB: 0.4,
+    ...shippedFile('bge-reranker-v2-m3-Q4_K_M.gguf'),
     skipPattern: /reranker.*v2.*m3|bge-reranker/i,
   },
-  // Ship-tier LLMs are the Qwen3.5 family ( see the Qwen3.5 block below , which
-  // carries the `lite` / `medium` / `pro` tags alongside the eval tiers ). They
-  // are the single source of truth shared with installer-wizard/model-manifest
-  // .json : lite=Qwen3.5-2B , medium=Qwen3.5-4B , pro=Qwen3.5-9B.
-
   // ---- evals tier ----------------------------------------------------------
   // For the 10-model RAG eval pack (tests/evals/answer/model-pack.json).
   // NOT shipped with the app. The pool covers Qwen / Llama / Phi / Gemma /
@@ -166,18 +165,14 @@ const MODELS = [
     // Ship MEDIUM ( "standard" ) LLM + eval. thinking-on default.
     tier: ['medium', 'evals', 'translation', 'matrix'],
     purpose: 'Medium LLM / Eval pool — Qwen3.5-4B Instruct (thinking-on default)',
-    filename: 'Qwen3.5-4B-Q4_K_M.gguf',
-    url: 'https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf',
-    sizeGB: 2.8,
+    ...shippedFile('Qwen3.5-4B-Q4_K_M.gguf'),
     skipPattern: /qwen3\.5.*4b/i,
   },
   {
     // Ship PRO LLM + eval. thinking-on default ( benchmark-winner 27/28 ).
     tier: ['pro', 'evals', 'translation', 'matrix'],
     purpose: 'Pro LLM / Eval pool — Qwen3.5-9B (base post-trained , thinking-on default)',
-    filename: 'Qwen3.5-9B-Q4_K_M.gguf',
-    url: 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf',
-    sizeGB: 5.7,
+    ...shippedFile('Qwen3.5-9B-Q4_K_M.gguf'),
     skipPattern: /qwen3\.5.*9b/i,
   },
   {
@@ -218,9 +213,7 @@ const MODELS = [
   {
     tier: 'matrix',
     purpose: 'Matrix embedder — Qwen3-Embedding-0.6B (Q8_0, 1024d, last-token pooling)',
-    filename: 'Qwen3-Embedding-0.6B-Q8_0.gguf',
-    url: 'https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf',
-    sizeGB: 0.64,
+    ...shippedFile('Qwen3-Embedding-0.6B-Q8_0.gguf'),
     skipPattern: /qwen3-embedding-0\.6b/i,
   },
   {
@@ -453,6 +446,11 @@ console.log('All models present.')
 
 async function ensureModel(m) {
   console.log(`▸ ${m.purpose}`)
+  const bundled = shipped.get(m.filename)
+  if (bundled) {
+    console.log('  ' + (await provisionModel(bundled)))
+    return
+  }
   const target = join(MODELS_DIR, m.filename)
 
   if (existsSync(target)) {
