@@ -17,10 +17,7 @@
 //   node scripts/verify-manifests.mjs models [--deep]               # every model URL reachable + correct
 //   node scripts/verify-manifests.mjs all [--deep]                  # both
 //
-// Exit code is non-zero when any FATAL check fails. Failures on hosts we
-// don't control ( HuggingFace , GitHub releases ) are WARN-only so a
-// transient upstream blip can't fail our release ; failures on our own S3
-// host are FATAL ( we just uploaded those — they must be right ).
+// Release assets always fail closed. Use --strict for third-party models.
 
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -33,17 +30,15 @@ const ROOT = join(__dirname, '..')
 const WIZ = join(ROOT, 'installer-wizard')
 
 const ZERO_SHA = '0'.repeat(64)
-// Our own object store. Failures here are fatal ; everywhere else is a warning.
-const S3_HOST = process.env.LOKLM_S3_HOST || 's3.ltwodl.com'
 // Above this, non-deep mode size-checks only ( a full streamed sha over a
 // multi-GB GGUF on every release is wasteful ). --deep hashes everything.
 const SHA_CAP_BYTES = 800 * 1024 * 1024
 
 // ---- pure helpers ( unit-tested ) ---------------------------------------
 
-export function isFatalHost(url, s3Host = S3_HOST) {
+export function isFatalHost(url) {
   try {
-    return new URL(url).host === s3Host
+    return new URL(url).href.startsWith('https://github.com/TwoD97/LokLM/releases/download/')
   } catch {
     return false
   }

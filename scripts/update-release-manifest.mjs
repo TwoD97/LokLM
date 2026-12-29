@@ -4,6 +4,7 @@ import { verifyReleaseArtifacts } from './release-artifacts.mjs'
 
 const previous = JSON.parse(await readFile('release/release-index.json', 'utf8'))
 const index = await verifyReleaseArtifacts('release', {
+  selection: process.env.RELEASE_PLATFORMS,
   version: process.env.RELEASE_VERSION,
   baseUrl: process.env.LOKLM_PAYLOAD_BASE_URL,
   sourceSha: process.env.GITHUB_SHA,
@@ -15,6 +16,7 @@ for (const [platform, filename] of [
   ['linux', 'LokLM-Setup-linux-x64.deb'],
   ['macos', 'LokLM-mac.dmg'],
 ]) {
+  if (!index.platforms.includes(platform)) continue
   const artifact = index.artifacts.find((entry) => entry.filename === filename)
   execFileSync(
     process.execPath,

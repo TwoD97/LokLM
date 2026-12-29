@@ -3,6 +3,7 @@ import { getLangFromUrl } from '~/i18n/utils'
 import { t, type UIKey } from '~/i18n/ui'
 import {
   currentRelease,
+  availablePlatforms,
   hasInstallers,
   downloadUrl,
   formatSize,
@@ -45,7 +46,8 @@ interface PlatformCard {
   anyAvailable: boolean
 }
 
-const orderedPlatforms: Platform[] = ['windows', 'macos', 'linux']
+const orderedPlatforms = availablePlatforms
+const includesMac = availablePlatforms.includes('macos')
 const cards: PlatformCard[] = orderedPlatforms.map((p) => {
   const assetsForPlatform = getAssets(p)
   return {
@@ -70,7 +72,7 @@ function primaryAsset(card: PlatformCard): ReleaseAsset | undefined {
 }
 
 const releaseHref = `https://github.com/TwoD97/LokLM/releases/tag/v${currentRelease.version}`
-const buildGuide = 'https://github.com/TwoD97/LokLM/blob/af4fdd26a68330c650b65434b91eadcdc7ee1477/README.md#quickstart'
+const buildGuide = 'https://github.com/TwoD97/LokLM/blob/main/README.md#quickstart'
 const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/local-ai-4gb-vram'
 ---
 
@@ -97,6 +99,8 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         <a class="btn-ghost" href={buildGuide} hreflang="en">{t(lang, 'download.guide')}</a>
       </div>
     )}
+
+    {!includesMac && <p class="mt-6 text-center" data-mac-notice>{t(lang, 'download.macPlan')}</p>}
 
     <aside class="download-fit" aria-labelledby="download-fit-title">
       <h3 id="download-fit-title"><a href={hardwareHref}>{t(lang, 'download.hardware')}</a></h3>
@@ -128,7 +132,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         </div>
       </div>
 
-      <div class="relative grid grid-cols-1 sm:grid-cols-3 gap-3" data-platform-grid>
+      <div class:list={['relative grid grid-cols-1 gap-3', includesMac ? 'sm:grid-cols-3' : 'sm:grid-cols-2']} data-platform-grid>
         {
           cards.map((card) => {
             const meta = platformMeta[card.platform]
@@ -140,7 +144,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
                   'relative rounded-[10px] p-4 transition-colors',
                   isAvailable
                     ? 'bg-white/[0.03] border border-[color:var(--color-border)] hover:border-[color:var(--color-accent)]/40'
-                    : 'bg-white/[0.015] border border-dashed border-white/[0.08] opacity-60',
+                    : 'bg-white/[0.015] border border-dashed border-white/[0.08]',
                 ]}
                 data-platform={card.platform}
               >
@@ -229,7 +233,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
                 </div>
 
                 <span
-                  class="absolute -top-2 left-4 hidden mono uppercase tracking-wider text-[0.6rem] px-2 py-0.5 rounded-full bg-[color:var(--color-accent)] text-white"
+                  class="absolute -top-2 left-4 hidden mono uppercase tracking-wider text-[0.6rem] px-2 py-0.5 rounded-full bg-[#1e40af] text-white"
                   data-detected-badge
                 >
                   {t(lang, 'download.detected')}
@@ -254,7 +258,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-2">
           {t(lang, 'download.requirements.title')}
         </p>
-        <p class="text-[color:var(--color-fg-1)]">{t(lang, 'download.requirements.windows')}</p>
+        <p class="text-[color:var(--color-fg-1)]">{t(lang, includesMac ? 'download.requirements.windows' : 'download.requirements.pc')}</p>
       </div>
       <div class="glass rounded-[10px] p-4">
         <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-2">
@@ -310,8 +314,8 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       (userAgent.includes('macintosh') && navigator.maxTouchPoints > 1)) return null
     const platformHint = (uaData?.platform ?? navigator.userAgent).toLowerCase()
 
-    if (platformHint.includes('win')) return 'windows'
     if (platformHint.includes('mac') || platformHint.includes('darwin')) return 'macos'
+    if (platformHint.includes('win')) return 'windows'
     if (platformHint.includes('linux') || platformHint.includes('x11')) return 'linux'
     return null
   }

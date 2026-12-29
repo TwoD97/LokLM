@@ -1,7 +1,7 @@
 // Builds installer-wizard/payload-manifest.json from the .tar.zst + .sha256
 // files in release/. The wizard's Rust code include_str!s this JSON at
 // compile time , so the hashes in the file are what gets baked into the
-// wizard binary , and they must match exactly what gets uploaded to Bunny.
+// wizard binary , and they must match exactly what gets uploaded to GitHub Releases.
 // Run AFTER package:<plat>:archive and BEFORE package:<plat>:wizard.
 
 import { readFile, writeFile, stat } from 'node:fs/promises'
@@ -52,14 +52,7 @@ export async function writePayloadManifest({ releaseDir, outFile, version, baseU
 async function main() {
   const ROOT = join(__dirname, '..')
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'))
-  // baseUrl is the public-facing CDN host. Flat /v<V>/ path matches the
-  // existing release-installer.yml workflow's pattern for the user-facing
-  // .exe upload , so installer + payload + cuda all live in one release-
-  // version folder on Bunny. CI sets LOKLM_PAYLOAD_BASE_URL to the real
-  // public CDN host ( e.g. ${PUBLIC_INSTALLER_BASE_URL}/v${V} ) before
-  // running this script.
-  const baseUrl =
-    process.env.LOKLM_PAYLOAD_BASE_URL || `https://cdn.loklm.ai/v${pkg.version}`
+  const baseUrl = `https://github.com/TwoD97/LokLM/releases/download/v${pkg.version}`
   await writePayloadManifest({
     releaseDir: join(ROOT, 'release'),
     outFile: join(ROOT, 'installer-wizard', 'payload-manifest.json'),

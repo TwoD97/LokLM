@@ -119,7 +119,7 @@ async function main() {
   const version = pkg.version
   // Version stays out of the filename ; it's embedded in the .exe's
   // VS_VERSION_INFO via stub.nsi ( VIProductVersion + VIAddVersionKey
-  // FileVersion / ProductVersion ). The URL path on Bunny still has the
+  // FileVersion / ProductVersion ). The URL path on GitHub Releases still has the
   // version folder so we can roll back , but the filename inside is
   // stable across releases ( matches the website's Download button URL ).
   // Filename matters : "Setup" trips Win11 IDT and forces UAC even with

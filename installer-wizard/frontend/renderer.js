@@ -84,7 +84,7 @@ function options() {
     // in Rust so we just pass through what we received.
     hardwareSnapshot: hardwareProfile,
     // v0.3.0+ : whether to additionally fetch the CUDA llama-cpp variant
-    // from Bunny. The checkbox is hidden ( hence .checked == false ) when
+    // from GitHub Releases. The checkbox is hidden ( hence .checked == false ) when
     // the wizard is built for mac , so this round-trips as false on mac
     // even if the user somehow toggled it.
     downloadCuda: els.cudaDownload?.checked === true,

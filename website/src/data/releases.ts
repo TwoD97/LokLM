@@ -1,6 +1,3 @@
-// version manifest , bei release bumpen + asset auf mirror schieben , dann
-// push auf main. action baut und deployt.
-
 export type Platform = 'windows' | 'macos' | 'linux'
 
 // Per platform optional , disambiguates assets when more than one is
@@ -23,59 +20,77 @@ export interface Release {
   assets: ReleaseAsset[]
 }
 
-export const currentRelease: Release = {
-  version: '0.7.4',
-  releasedAt: '2026-10-09',
+const candidate: Release = {
+  version: '0.7.5',
+  releasedAt: '',
   assets: [
     {
       platform: 'windows',
       file: 'LokLM-x64.exe',
-      sizeBytes: 420366073,
-      sha256: 'cdc416d82b7d2425531fb63593c82ee5e623b59b7fba69ddab297ad08744c527',
-      available: true,
+      sizeBytes: 0,
+      sha256: '',
+      available: false,
     },
     {
       platform: 'macos',
       file: 'LokLM-mac.dmg',
-      sizeBytes: 5982913,
-      sha256: '9f58662afcef1c8828a0fd755085204706aba1c29fe933cd319bde7f9c0440c1',
-      available: true,
+      sizeBytes: 0,
+      sha256: '',
+      available: false,
     },
     {
       platform: 'linux',
       variant: 'run',
       file: 'LokLM-Setup-linux-x64.run',
-      sizeBytes: 383233894,
-      sha256: '7606a6c6f56e19ed5f1a64c53922a77556de8c71f4b3136379f4997a47e97f31',
-      available: true,
+      sizeBytes: 0,
+      sha256: '',
+      available: false,
     },
     {
       platform: 'linux',
       variant: 'deb',
       file: 'LokLM-Setup-linux-x64.deb',
-      sizeBytes: 3431162,
-      sha256: '3fff3192dd9bdc3eb3cf55dc160a1916237bdd1d2d2b95440dc70e72aba8e2da',
-      available: true,
+      sizeBytes: 0,
+      sha256: '',
+      available: false,
     },
   ],
 }
 
-const BASE_URL =
-  (import.meta.env.PUBLIC_INSTALLER_BASE_URL?.replace(/\/$/, '') ?? '') ||
-  'https://downloads.loklm.example'
-
-// The published manifest records release identity, even when its host is offline.
-// Only configure a replacement base after checking every available file and checksum.
-export function isInstallerBaseEnabled(base: string): boolean {
-  if (!URL.canParse(base)) return false
-  const url = new URL(base)
-  const host = url.hostname.replace(/\.$/, '')
-  return url.protocol === 'https:' && !url.username && !url.password &&
-    !url.search && !url.hash && !host.endsWith('.example') && host !== 's3.ltwodl.com'
+export function platformsFor(version: string): readonly Platform[] {
+  return version === '0.7.5' ? ['windows', 'linux'] : ['windows', 'macos', 'linux']
 }
 
-export const hasInstallers = isInstallerBaseEnabled(BASE_URL) &&
-  currentRelease.assets.some((asset) => asset.available)
+export function selectedAssets(release: Release): ReleaseAsset[] {
+  const platforms = platformsFor(release.version)
+  return release.assets.filter(asset => platforms.includes(asset.platform))
+}
+
+export function completeRelease(release: Release): boolean {
+  const files = new Map<string, Platform>([
+    ['LokLM-x64.exe', 'windows'],
+    ['LokLM-Setup-linux-x64.run', 'linux'],
+    ['LokLM-Setup-linux-x64.deb', 'linux'],
+  ])
+  if (platformsFor(release.version).includes('macos')) files.set('LokLM-mac.dmg', 'macos')
+  const assets = selectedAssets(release)
+  return Boolean(release.releasedAt) && assets.length === files.size &&
+    assets.every(asset => files.get(asset.file) === asset.platform && files.delete(asset.file) &&
+      asset.available && Number.isSafeInteger(asset.sizeBytes) && asset.sizeBytes > 0 &&
+      asset.sizeBytes < 2 ** 31 && /^[a-f0-9]{64}$/.test(asset.sha256))
+}
+
+// Only switch the public release identity and download links together.
+export const hasInstallers = completeRelease(candidate)
+export const availablePlatforms = platformsFor(candidate.version)
+const assets = selectedAssets(candidate)
+export const currentRelease: Release = hasInstallers ? { ...candidate, assets } : {
+  version: '0.7.4',
+  releasedAt: '2026-10-09',
+  assets: assets.map(asset => ({...asset, sizeBytes: 0, sha256: '', available: false})),
+}
+
+const BASE_URL = 'https://github.com/TwoD97/LokLM/releases/download'
 
 export function downloadUrl(asset: ReleaseAsset, version = currentRelease.version): string {
   return `${BASE_URL}/v${version}/${asset.file}`

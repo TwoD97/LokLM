@@ -1,3 +1,4 @@
+import { currentRelease, hasInstallers } from '../../src/data/releases'
 import { test, expect } from '@playwright/test'
 
 // Executed with the Pixel 7 viewport (412×915) configured in playwright.config.
@@ -72,22 +73,21 @@ test.describe('Pixel 7 layout', () => {
 
   test('release information links stay tappable without installers', async ({ page }) => {
     const links = page.locator('[data-download-card] a')
-    await expect(links).toHaveCount(2)
+    await expect(links).toHaveCount(hasInstallers ? currentRelease.assets.length : 2)
     for (const link of await links.all()) {
       await expect(link).toBeVisible()
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)
     }
   })
 
-  test('the three platform cards fall into one column', async ({ page }) => {
+  test('the selected platform cards fall into one column', async ({ page }) => {
     await page.goto('http://127.0.0.1:4322/#download')
     const cards = page.locator('[data-platform]')
-    await expect(cards).toHaveCount(3)
+    await expect(cards).toHaveCount(2)
 
-    const boxes = await Promise.all(Array.from({ length: 3 }, (_, i) => cards.nth(i).boundingBox()))
+    const boxes = await Promise.all(Array.from({ length: 2 }, (_, i) => cards.nth(i).boundingBox()))
     // stacked column: every card starts below the one before it
     expect(boxes[0]!.y).toBeLessThan(boxes[1]!.y)
-    expect(boxes[1]!.y).toBeLessThan(boxes[2]!.y)
   })
 
   test('tapping the CTA brings #download into view', async ({ page }) => {

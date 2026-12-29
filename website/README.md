@@ -9,7 +9,6 @@ It has its own pnpm workspace and runs independently of the Electron app.
 
 ```bash
 cd website
-cp .env.example .env       # Set PUBLIC_INSTALLER_BASE_URL
 pnpm install
 pnpm dev                   # http://localhost:4321
 ```
@@ -84,33 +83,18 @@ necessary alongside automated checks.
 
 ## Publishing a release
 
-1. Build the installer for the Electron app.
-2. Upload it to `${PUBLIC_INSTALLER_BASE_URL}/v<version>/<asset>` with
-   the matching `.sha256` file alongside it.
-3. Update `version`, `releasedAt`, `sizeBytes`, `sha256` and `available`
-   in `src/data/releases.ts`.
-4. Push to `main`. The GitHub Action builds the site and deploys it via rsync.
-
-The site links to installers hosted elsewhere.
+Use the [release workflow](../docs/releases/README.md). After public verification,
+submit the generated `verified-website-data` artifact as a separate reviewed
+change to `src/data/releases.ts`. Downloads use GitHub Releases directly.
 
 <a id="plattform-verfügbarkeit"></a>
 
 ## Platform availability
 
-The site shows release information without installer links or a structured
-download URL when the base is absent, a placeholder, or the offline host
-`s3.ltwodl.com`. Asset hashes and sizes stay in the manifest.
-
-Before configuring a replacement HTTPS base, verify all available files under
-`/v0.7.4/` against the manifest sizes and SHA-256 values, including the
-corresponding checksum files. Check the setup payloads and model endpoints
-in the [release procedure](../docs/releases/README.md). If restoring the same
-host, remove the hostname exclusion in `src/data/releases.ts` after verification
-and update the outage tests. Rebuild the static pages. Each asset still needs
-`available: true` to produce a download link.
-
-Playwright runs a second local build on port 4322 with a reserved test host
-to check the restored installer buttons and checksums without fetching binaries.
+Only a complete verified set enables installer links. While 0.7.5 is pending,
+the site retains the last published release information and omits binary
+links. Playwright builds a second site on loopback with fixture metadata to
+check the Windows EXE and both Linux links without fetching binaries. Mac visitors see the plan for 0.7.6. That version requires all four installers, including the Mac DMG.
 
 OS detection in the download component only adds an “Erkannt für dein System”
 (“Detected for your system”) badge to the matching card. Everything still renders without JavaScript.
@@ -132,7 +116,6 @@ In the repository settings, go to **Secrets and variables → Actions**.
 | `HETZNER_USER`              | SSH user (e.g. `deploy`)                                               |
 | `HETZNER_PATH`              | Web root (e.g. `/var/www/loklm`)                                       |
 | `HETZNER_SSH_KEY`           | Private key in full PEM format, including BEGIN/END                    |
-| `PUBLIC_INSTALLER_BASE_URL` | Base URL such as `https://downloads.loklm.example` (no trailing slash) |
 
 <a id="ssh-key"></a>
 
