@@ -70,7 +70,7 @@ function primaryAsset(card: PlatformCard): ReleaseAsset | undefined {
 }
 
 const releaseHref = `https://github.com/TwoD97/LokLM/releases/tag/v${currentRelease.version}`
-const buildGuide = 'https://github.com/TwoD97/LokLM/blob/af4fdd26a68330c650b65434b91eadcdc7ee1477/README.md#quickstart'
+const buildGuide = 'https://github.com/TwoD97/LokLM/blob/main/README.md#quickstart'
 const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/local-ai-4gb-vram'
 ---
 
@@ -140,7 +140,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
                   'relative rounded-[10px] p-4 transition-colors',
                   isAvailable
                     ? 'bg-white/[0.03] border border-[color:var(--color-border)] hover:border-[color:var(--color-accent)]/40'
-                    : 'bg-white/[0.015] border border-dashed border-white/[0.08] opacity-60',
+                    : 'bg-white/[0.015] border border-dashed border-white/[0.08]',
                 ]}
                 data-platform={card.platform}
               >
@@ -229,7 +229,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
                 </div>
 
                 <span
-                  class="absolute -top-2 left-4 hidden mono uppercase tracking-wider text-[0.6rem] px-2 py-0.5 rounded-full bg-[color:var(--color-accent)] text-white"
+                  class="absolute -top-2 left-4 hidden mono uppercase tracking-wider text-[0.6rem] px-2 py-0.5 rounded-full bg-[#1e40af] text-white"
                   data-detected-badge
                 >
                   {t(lang, 'download.detected')}

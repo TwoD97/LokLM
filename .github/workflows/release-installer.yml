@@ -82,8 +82,8 @@ jobs:
       - run: Copy-Item installer-wizard/payload-manifest.json release/manifest-windows.json
       - run: pnpm package:win:wizard
       - run: pnpm package:win:stub
-      - name: Download and install real archives through the wizard backend on loopback
-        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
+      - name: Install Lite and applicable CUDA packages on the disposable runner
+        run: node scripts/test-release-install.mjs
       - run: node scripts/release-artifacts.mjs stamp windows
       - uses: actions/upload-artifact@v4
         with:
@@ -157,8 +157,8 @@ jobs:
         run: |
           test "$(dpkg-deb --field release/LokLM-Setup-linux-x64.deb Version)" = "$RELEASE_VERSION"
           node -e "const {execFileSync} = require('node:child_process'); const deps = execFileSync('dpkg-deb', ['--field', 'release/LokLM-Setup-linux-x64.deb', 'Depends'], {encoding:'utf8'}).split(',').map(value => value.trim().split(/[ (]/)[0]); for (const name of ['libvulkan1', 'libwebkit2gtk-4.1-0']) if (!deps.includes(name)) throw new Error('Missing Debian dependency: ' + name)"
-      - name: Download and install real archives through the wizard backend on loopback
-        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
+      - name: Install Lite and applicable CUDA packages on the disposable runner
+        run: node scripts/test-release-install.mjs
       - run: node scripts/release-artifacts.mjs stamp linux
       - uses: actions/upload-artifact@v4
         with:
@@ -226,6 +226,9 @@ jobs:
           LOKLM_PACKAGED_EXE: ${{ github.workspace }}/release/mac-${{ matrix.arch }}/LokLM.app/Contents/MacOS/LokLM
         run: pnpm exec playwright test --config tests/e2e/playwright.config.ts tests/e2e/packaged-windows.spec.ts --retries=0 --reporter=list
       - run: node scripts/build-payload-archive.mjs mac-${{ matrix.arch }}
+      - run: node scripts/write-payload-manifest.mjs
+      - name: Install Lite and applicable CUDA packages on the disposable runner
+        run: node scripts/test-release-install.mjs
       - name: Verify delivered archive preserves bundle signatures and architecture
         run: node scripts/verify-mac-payload-archive.mjs ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
@@ -267,8 +270,6 @@ jobs:
       - name: Test native Mac installer recovery and extraction
         run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked
       - run: node scripts/build-installer-dmg.mjs
-      - name: Download and install real archives through the wizard backend on loopback
-        run: cargo test --manifest-path installer-wizard/src-tauri/Cargo.toml --locked install_release_archives -- --ignored
       - run: node scripts/release-artifacts.mjs stamp macos
       - uses: actions/upload-artifact@v4
         with:
@@ -331,7 +332,7 @@ jobs:
           pattern: release-*
           path: release
           merge-multiple: true
-      - run: node scripts/verify-manifests.mjs models --strict
+      - run: node scripts/verify-manifests.mjs models --strict --deep
       - name: Require approved merged PR at current main and publish once
         env:
           GH_TOKEN: ${{ github.token }}
@@ -341,6 +342,7 @@ jobs:
           pr=$(gh api "repos/{owner}/{repo}/commits/$GITHUB_SHA/pulls" |
             jq -er --arg sha "$GITHUB_SHA" 'first(.[] | select(.base.ref=="main" and .merged_at and .merge_commit_sha==$sha) | .number)')
           test "$(gh pr view "$pr" --json reviewDecision --jq .reviewDecision)" = APPROVED
+          test -s "docs/releases/v$RELEASE_VERSION.md"
           node scripts/release-artifacts.mjs publish
       - run: node scripts/verify-release-downloads.mjs
       - run: node scripts/update-release-manifest.mjs

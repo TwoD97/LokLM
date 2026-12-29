@@ -1,25 +1,30 @@
+import { hasInstallers } from '../../src/data/releases'
 import { test, expect } from '@playwright/test'
 
 for (const path of ['/', '/en']) {
-  test(`${path} explains the outage without advertising a binary`, async ({ page }) => {
+  test(`${path} shows the published release state`, async ({ page }) => {
     await page.goto(path)
+    if (hasInstallers) {
+      await expect(page.locator('a[data-platform-link]')).toHaveCount(4)
+      return
+    }
     const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
     await expect(page.locator('.hero__availability')).toContainText(unavailable)
     await expect(page.locator('.hero__ctas a[href="#download"]')).not.toContainText(/download/i)
     await page.locator('.hero__ctas a[href="#download"]').click()
     await expect(page.locator('#download h2')).toContainText(unavailable)
     await expect(page.locator('#download')).toContainText(/Prüfsumme|checksum/)
-    await expect(page.locator('a[data-platform-link], a[href*="s3.ltwodl.com"]')).toHaveCount(0)
+    await expect(page.locator('a[data-platform-link]')).toHaveCount(0)
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents()
     expect(schema.join('')).not.toContain('downloadUrl')
     const links = page.locator('[data-download-card] a')
     await expect(links).toHaveCount(2)
     await expect(links.first()).toHaveAttribute('href', 'https://github.com/TwoD97/LokLM/releases/tag/v0.7.4')
-    await expect(links.last()).toHaveAttribute('href', /^https:\/\/github\.com\/TwoD97\/LokLM\/blob\/[0-9a-f]{40}\/README\.md#quickstart$/)
+    await expect(links.last()).toHaveAttribute('href', /^https:\/\/github\.com\/TwoD97\/LokLM\/blob\/main\/README\.md#quickstart$/)
   })
 }
 
-test.describe('configured installer mirror', () => {
+test.describe('verified GitHub installer fixture', () => {
   test.use({ baseURL: 'http://127.0.0.1:4322' })
   test.beforeEach(async ({ page }) => {
     await page.goto('/#download')
@@ -29,7 +34,7 @@ test.describe('configured installer mirror', () => {
     await expect(page.locator('#download')).toBeVisible()
     await expect(page.locator('.hero__ctas a[href="#download"]')).toContainText(/download/i)
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents()
-    expect(schema.join('')).toContain('https://mirror.test/installers/v0.7.4/LokLM-x64.exe')
+    expect(schema.join('')).toContain('https://github.com/TwoD97/LokLM/releases/download/v0.7.5/LokLM-x64.exe')
   })
 
   test('windows card offers a versioned .exe download', async ({ page }) => {
@@ -76,7 +81,7 @@ test.describe('configured installer mirror', () => {
     await expect(assets).toHaveCount(4)
     for (const asset of await assets.all()) {
       const file = await asset.getAttribute('data-asset-file')
-      await expect(asset.locator('a')).toHaveAttribute('href', `https://mirror.test/installers/v0.7.4/${file}`)
+      await expect(asset.locator('a')).toHaveAttribute('href', `https://github.com/TwoD97/LokLM/releases/download/v0.7.5/${file}`)
       await asset.locator('summary').click()
       const code = asset.locator('[data-checksum]')
       await expect(code).toBeVisible()

@@ -1,3 +1,4 @@
+import { hasInstallers } from '../../src/data/releases'
 import { test, expect } from '@playwright/test'
 
 // Executed with the Pixel 7 viewport (412×915) configured in playwright.config.
@@ -72,7 +73,7 @@ test.describe('Pixel 7 layout', () => {
 
   test('release information links stay tappable without installers', async ({ page }) => {
     const links = page.locator('[data-download-card] a')
-    await expect(links).toHaveCount(2)
+    await expect(links).toHaveCount(hasInstallers ? 4 : 2)
     for (const link of await links.all()) {
       await expect(link).toBeVisible()
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)

@@ -22,6 +22,7 @@ async function digest(path) {
   const info = await lstat(path)
   if (!info.isFile() || info.size <= 0)
     throw new Error(`Missing/nonregular/empty artifact: ${path}`)
+  if (info.size >= 2 ** 31) throw new Error('GitHub release asset must be under 2 GiB: ' + path)
   const hash = createHash('sha256')
   for await (const chunk of createReadStream(path)) hash.update(chunk)
   return { sha256: hash.digest('hex'), sizeBytes: info.size }
@@ -95,27 +96,51 @@ export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha 
   return { version, baseUrl, sourceSha, artifacts }
 }
 
-// A version prefix is never reused, even after a partial upload. Failed uploads
-// remain unadvertised; use a new patch version rather than invalidating installers
-// that have already baked these URLs and digests. Global workflow concurrency
-// serializes this repository's publisher; storage access must remain exclusive.
-export function requireEmptyListing(output) {
-  if (output.trim()) throw new Error('Release prefix already contains objects; refusing overwrite')
-}
-
+// A failed attempt can leave a tag or draft. Never reuse either.
 export async function publishArtifacts(dir, index, run = execFileSync) {
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(index.version))
-    throw new Error('Invalid version')
-  const destination = `s3target/loklm-installers/v${index.version}/`
-  // A failed list command throws, including authentication/network failures.
-  requireEmptyListing(run('mc', ['ls', '--json', '--recursive', destination], { encoding: 'utf8' }))
+  if (!/^\d+\.\d+\.\d+$/.test(index.version) || !/^[a-f0-9]{40}$/.test(index.sourceSha))
+    throw new Error('Invalid release identity')
+  const tag = 'v' + index.version
+  const files = [join(dir, 'release-index.json')]
   for (const { filename } of index.artifacts) {
     if (!Object.values(artifactGroups).flat().includes(filename))
       throw new Error('Unexpected artifact')
-    for (const suffix of ['', '.sha256'])
-      run('mc', ['cp', join(dir, filename + suffix), destination], { stdio: 'inherit' })
+    files.push(join(dir, filename), join(dir, filename + '.sha256'))
   }
-  run('mc', ['cp', join(dir, 'release-index.json'), destination], { stdio: 'inherit' })
+  const repo = 'repos/TwoD97/LokLM'
+  const existing = run(
+    'gh',
+    [
+      'api',
+      '--paginate',
+      repo + '/releases',
+      '--jq',
+      '.[] | select(.tag_name == "' + tag + '") | .id',
+    ],
+    { encoding: 'utf8' },
+  )
+  if (existing.trim()) throw new Error('Release already exists')
+  // POST creates a new ref atomically. An existing tag fails even at the same SHA.
+  run(
+    'gh',
+    ['api', repo + '/git/refs', '-f', 'ref=refs/tags/' + tag, '-f', 'sha=' + index.sourceSha],
+    { stdio: 'inherit' },
+  )
+  run(
+    'gh',
+    [
+      'release',
+      'create',
+      tag,
+      '--verify-tag',
+      '--title',
+      'LokLM ' + tag,
+      '--notes-file',
+      'docs/releases/' + tag + '.md',
+      ...files,
+    ],
+    { stdio: 'inherit' },
+  )
 }
 
 async function main() {

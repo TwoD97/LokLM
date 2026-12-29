@@ -16,6 +16,8 @@ pub mod archive;
 pub mod download;
 pub mod hardware;
 pub mod models;
+#[cfg(any(target_os = "windows", test))]
+mod payload_copy;
 pub mod payload_manifest;
 pub mod transaction;
 pub use hardware::{HardwareProfile, Tier};
@@ -65,7 +67,7 @@ pub struct InstallOptions {
     #[serde(default)]
     pub hardware_snapshot: Option<serde_json::Value>,
     // v0.3.0+ : whether the wizard should additionally fetch the CUDA
-    // llama-cpp variant from Bunny and extract it on top of the base
+    // llama-cpp variant from GitHub Releases and extract it on top of the base
     // payload. Default false ; renderer flips it on when hardware probe
     // detects an NVIDIA Pascal+ card. Hidden on mac entirely.
     #[serde(default)]
@@ -197,10 +199,16 @@ async fn download_and_extract_archive<F>(
 where
     F: FnMut(u64, u64) + Send,
 {
-    #[cfg(not(test))]
     if !url.starts_with(&format!("https://github.com/TwoD97/LokLM/releases/download/v{}/", payload_manifest::manifest().version)) {
         return Err(format!("Unexpected {} release URL", label));
     }
+    #[cfg(test)]
+    let local_url = std::env::var("LOKLM_TEST_PORT").ok().map(|port| {
+        let port = port.parse::<u16>().unwrap();
+        format!("http://127.0.0.1:{port}/{}", url.rsplit('/').next().unwrap())
+    });
+    #[cfg(test)]
+    let url = local_url.as_deref().unwrap_or(url);
     const MAX_ATTEMPTS: u32 = 5;
     let mut attempt = 0u32;
     loop {
@@ -296,33 +304,31 @@ pub fn probe_hardware() -> HardwareProfile {
 
 #[cfg(test)]
 #[tokio::test]
-#[ignore = "requires packaged archives and freshly baked manifest"]
+#[ignore = "writes OS settings on disposable GitHub runners only"]
 async fn install_release_archives() {
-    use std::{fs, io::{BufRead, BufReader, Write}, net::TcpListener};
+    assert_eq!(std::env::var("GITHUB_ACTIONS").as_deref(), Ok("true"));
+    assert_eq!(std::env::var("RUNNER_ENVIRONMENT").as_deref(), Ok("github-hosted"));
+    assert!(std::env::var("LOKLM_TEST_PORT").is_ok());
     let temp = tempfile::tempdir().unwrap();
-    let bundle = payload_manifest::current_bundle();
-    for entry in std::iter::once(&bundle.payload).chain(bundle.cuda.iter()) {
-        let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../release").join(&entry.filename);
-        let mut file = fs::File::open(source).unwrap();
-        let size = file.metadata().unwrap().len();
-        let server = TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!("http://{}/{}", server.local_addr().unwrap(), entry.filename);
-        let sender = std::thread::spawn(move || {
-            let (mut socket, _) = server.accept().unwrap();
-            for line in BufReader::new(&socket).lines() {
-                if line.unwrap().is_empty() { break; }
-            }
-            write!(socket, "HTTP/1.1 200 OK\r\nContent-Length: {size}\r\nConnection: close\r\n\r\n").unwrap();
-            std::io::copy(&mut file, &mut socket).unwrap();
-        });
-        download_and_extract_archive(&download::build_client(), &url, &temp.path().join(&entry.filename),
-            &entry.sha256, entry.size_bytes, temp.path(), &entry.filename, |_, _| {}).await.unwrap();
-        sender.join().unwrap();
-    }
-    let exe = match payload_manifest::current_platform_key() {
-        "win-x64" => "win-unpacked/LokLM.exe",
-        "linux-x64" => "linux-unpacked/loklm",
-        _ => "LokLM.app/Contents/MacOS/LokLM",
+    let options = InstallOptions {
+        install_dir: temp.path().join("Test install").display().to_string(),
+        create_desktop_shortcut: false,
+        create_start_menu_shortcut: false,
+        enable_autostart: false,
+        tier: Tier::Lite,
+        hardware_snapshot: None,
+        download_cuda: !cfg!(target_os = "macos"),
+        enable_ollama_connector: false,
     };
-    assert!(temp.path().join(exe).is_file());
+    let result = install(&options, &payload_manifest::manifest().version, |_| {})
+        .await.expect("Lite installation failed");
+    assert!(std::path::Path::new(&result.app_exe_path).exists());
+    if options.download_cuda {
+        for suffix in ["cuda", "cuda-ext"] {
+            let folder = format!("{}-{suffix}", payload_manifest::current_platform_key());
+            assert!(std::path::Path::new(&result.install_dir)
+                .join("resources/app.asar.unpacked/node_modules/@node-llama-cpp")
+                .join(folder).is_dir());
+        }
+    }
 }

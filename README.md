@@ -5,9 +5,9 @@ LokLM is a desktop app for students reading course notes, teams checking project
 plans and developers exploring code. With the bundled models, you can work
 offline after setup on Windows, Linux or macOS with a supported GPU.
 
-**Can I install it today?** As of 29 December 2026, there is no working
-installer for [Electron v0.7.4](docs/releases/v0.7.4.md). The installer host
-`s3.ltwodl.com` does not resolve and the [GitHub release](https://github.com/TwoD97/LokLM/releases/tag/v0.7.4)
+**Installation** [Electron v0.7.5](docs/releases/v0.7.5.md) is a release candidate.
+Use the [GitHub Releases page](https://github.com/TwoD97/LokLM/releases)
+when installers are published. The old v0.7.4 host is offline and the release
 has no attached installers. You can [build and test from source](#quickstart).
 For a fresh development setup, [download the models](#model-setup) from the
 current source tree. The [Rust/Tauri preview](#native-preview) is unreleased.
@@ -240,8 +240,8 @@ node-llama-cpp (Qwen3.5 GGUF, BGE-M3 embeddings, BGE reranker).
 
 ## Status
 
-LokLM is in active development. See the [release notes](docs/releases/v0.7.4.md)
-for **v0.7.4** (Windows, Linux, macOS).
+LokLM is in active development. See the [release notes](docs/releases/v0.7.5.md)
+for **v0.7.5** (Windows, Linux, macOS).
 
 **Query routing (ADR-0003)** checks regular expressions first to select one of
 three routes. Only the retrieval route requires fetching chunks.

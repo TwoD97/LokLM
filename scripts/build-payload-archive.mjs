@@ -141,7 +141,7 @@ async function main() {
   const cfg = PLATFORM_DEFAULTS[platform]
   const ROOT = join(__dirname, '..')
 
-  // Sign the app launcher before it's packed into the Bunny payload, so the
+  // Sign the app launcher before it's packed into the GitHub Releases payload, so the
   // exe users actually run is signed. No-op unless LOKLM_SIGN=1.
   if (platform === 'win-x64') {
     await signWindows([join(ROOT, cfg.sourceDir, 'LokLM.exe')], { label: 'app exe' })

@@ -97,7 +97,7 @@ export const ui = {
     'download.unavailable': 'Installer derzeit nicht verfügbar',
     'download.status': 'Für Windows, macOS und Linux sind derzeit keine Installer abrufbar. Auf GitHub findest du die Versionshinweise und den Quellcode.',
     'download.build': 'Aus dem Quellcode bauen',
-    'download.setup': 'Unter Windows lassen sich die App bauen und die Tests ausführen. Die Ersteinrichtung aller Editionen stoppt jedoch, weil die Prüfsumme einer benötigten Modelldatei abweicht. Lass die Prüfung aktiviert.',
+    'download.setup': 'Die neue Einrichtung prüft die SHA-256-Prüfsumme jeder Modelldatei. Verwende den aktuellen Quellcode, da die alten Installer den Downloadserver nicht mehr erreichen.',
     'download.guide': 'Build-Anleitung (Englisch)',
     'download.subtitle':
       'Stabile Desktop-Version. Verifiziere die SHA-256-Prüfsumme vor der Installation.',
@@ -459,7 +459,7 @@ export const ui = {
     'download.unavailable': 'Installers currently unavailable',
     'download.status': 'Windows, macOS and Linux installers are currently unavailable. GitHub has the release notes and source code.',
     'download.build': 'Build from source',
-    'download.setup': 'You can build and test the app on Windows. Fresh setup stops for all editions because a required model file fails checksum verification. Keep verification enabled.',
+    'download.setup': 'Setup checks the SHA-256 checksum of every model. Use the current source code because the old installers point to an offline server.',
     'download.guide': 'Windows build instructions',
     'download.subtitle': 'Stable desktop release. Verify the SHA-256 checksum before installing.',
     'download.version': 'Version',

@@ -1,28 +1,18 @@
 # Desktop release procedure
 
-Use a new stable patch version for reliability/security fixes; use a minor version for a new product capability. Complete the application, dependency, native RAG and installer gates; explicitly record validation results, remaining limitations and any approved exceptions in the release notes. Updating the website alone does not update desktop installations.
+1. Set the stable version in the root `package.json` and write `docs/releases/vX.Y.Z.md`. Tauri inherits the package version. Leave the website downloads disabled until the public hashes are verified.
+2. In Actions, run **Release installer** on the candidate branch with the matching version and **publish unchecked**. This mode requires no publishing secrets. Keep the ten assets, checksum files, manifests and verified index from the same run together. Platform artifacts expire after seven days.
+3. Review the application and website checks, packaged restart tests, installer recovery tests and Lite installations on disposable Windows, Ubuntu and native Apple Silicon and Intel runners. The installation tests serve the app and applicable CUDA archives over loopback and download the pinned models from upstream. They exercise the installer backend without clicking through the outer installers. Check publisher trust, GPU functionality and upgrades separately.
+4. After approval and merge, run **Release installer** on **main**, enter the matching version and explicitly check **publish**. This rebuilds from main. The publisher requires an approved merged PR for the current tip, verifies the complete artifact set against all baked manifests and checks model endpoints. Only this job receives repository write access. It refuses existing releases and creates the tag once using the GitHub refs API. Never push a tag manually.
+5. The publisher downloads every public file, including the index and checksum sidecars, and compares byte counts and SHA-256. Review the generated `verified-website-data` artifact and submit its `releases.ts` as a separate website PR. Only the normal website process deploys that change.
 
-1. Finish review and the required application/native validation. Update root `package.json` to the agreed version and commit the reviewed sources to `main`. Tauri reads this same package version; do not independently bump its Cargo package metadata.
-2. Push `vX.Y.Z` for that exact main commit, or dispatch **Release installer** on it with matching `X.Y.Z`. The workflow validates the version and runs the reusable application/website checks before any packaging.
-3. All platforms must build successfully. Windows, Linux and both native Mac runners execute the packaged persistence/restart/shutdown smoke without models or a personal vault. All three installer platforms run their Rust tests. Mac ARM and Intel payloads are built on separate native runners and checked for active native-addon architecture; the shared wizard must contain both Mach-O architectures. The extracted Mac archive must retain its signature. Linux verifies the Debian package version.
-4. The publisher verifies all ten installers/archives, their checksums and the three manifests baked into the installers. Required model endpoints must be reachable. Only then are the files uploaded to a new version prefix, and every public artifact is downloaded and hashed.
-5. The verified website release manifest is committed to `main` using the existing deploy key. That push starts the normal website deployment, including its checks. Confirm its success and the public download links before announcing availability. A successful upload alone is not a deployed website.
+## Recovery
 
-## Recovery and concurrency
+If a tag or draft already exists, investigate and use a new patch version. Never replace a file whose hash is baked into an installer. A public verification failure can leave a visible release. Withhold website links and announcements until it is resolved.
 
-Partial platform releases and overwrites of an existing version prefix are rejected. A failed upload remains unadvertised; fix the cause and use a new patch version. Never replace files beneath a URL baked into an already downloaded installer. The workflow serializes its own publishers; restrict other storage writers as well. This is not a storage-level object-lock guarantee.
+## Signing
 
-Publication requires `main` still to point to the reviewed release commit. If it advances while builders run, publishing fails rather than force-pushing or deploying stale source. If it advances after artifact upload, the non-forced manifest push fails safely; preserve the uploaded artifacts and reconcile the manifest in a reviewed commit, without overwriting the version prefix.
-
-## Signing and configuration
-
-Required existing repository secret names are `PUBLIC_INSTALLER_BASE_URL`, `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and `MANIFEST_DEPLOY_KEY`. Website hosting uses the normal website workflow's configuration. Never print secret values during readiness checks.
-
-Windows uses the optional existing `WIN_CSC_LINK` and `WIN_CSC_KEY_PASSWORD` to sign the app, embedded wizard and outer installer before checksums are recorded. Missing configuration produces unsigned artifacts and is explicitly reported. No certificate identity is created by the workflow.
-
-As of 2026-10-08, the repository's secret-name inventory contains hosting/release credentials but no Windows or Apple signing credentials, and no repository environments or organization inheritance supply them. Without new publisher credentials, this release remains unsigned on Windows and ad-hoc signed on Mac. Do not describe it as an identified-publisher or notarized release.
-
-Mac payloads currently receive an ad-hoc signature with the existing Electron JIT entitlements at build time. This is **not** a Developer ID signature or notarization. The installer preserves downloaded signatures and OS quarantine; it must not re-sign or bypass Gatekeeper during installation. Trusted public Mac distribution still requires the publisher's actual Developer ID/notarization configuration and platform verification. Native architecture and a valid ad-hoc signature do not establish publisher trust.
+Windows and Linux installers are unsigned. The macOS app has an ad-hoc signature without Developer ID or notarization. Preserve OS trust checks. A checksum verifies file integrity but cannot establish publisher identity.
 
 ## Local Mac packaging
 

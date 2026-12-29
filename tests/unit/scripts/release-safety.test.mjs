@@ -125,7 +125,7 @@ describe('complete immutable release artifacts', () => {
     expect(() => sidecarDigest(`${hash}  other`, 'payload.tar.zst')).toThrow()
     expect(() => sidecarDigest('deadbeef', 'payload.tar.zst')).toThrow()
   })
-  it('refuses any existing prefix or unavailable listing without writes', async () => {
+  it('refuses any existing release or unavailable listing without writes', async () => {
     const dir = await releaseFixture()
     const index = await verifyReleaseArtifacts(dir, identity)
     for (const run of [
@@ -136,7 +136,11 @@ describe('complete immutable release artifacts', () => {
     ]) {
       await expect(publishArtifacts(dir, index, run)).rejects.toThrow()
       expect(run).toHaveBeenCalledTimes(1)
-      expect(run.mock.calls[0][1].slice(0, 3)).toEqual(['ls', '--json', '--recursive'])
+      expect(run.mock.calls[0][1].slice(0, 3)).toEqual([
+        'api',
+        '--paginate',
+        'repos/TwoD97/LokLM/releases',
+      ])
     }
   })
   it('uploads only all allowlisted files and index after an empty successful listing', async () => {
@@ -144,10 +148,14 @@ describe('complete immutable release artifacts', () => {
     const index = await verifyReleaseArtifacts(dir, identity)
     const run = vi.fn(() => '')
     await publishArtifacts(dir, index, run)
-    expect(run).toHaveBeenCalledTimes(22)
-    expect(run.mock.calls.slice(1).every((call) => call[1][0] === 'cp')).toBe(true)
+    expect(run).toHaveBeenCalledTimes(3)
+    expect(run.mock.calls[1][1]).toContain('ref=refs/tags/v0.7.1')
+    const args = run.mock.calls[2][1]
+    expect(args.slice(0, 4)).toEqual(['release', 'create', 'v0.7.1', '--verify-tag'])
+    expect(args.filter((arg) => arg.startsWith(dir))).toHaveLength(21)
+    expect(args).not.toContain('--clobber')
   })
-  it('propagates upload failure and never proceeds to later files', async () => {
+  it('propagates tag creation failure and never proceeds to later files', async () => {
     const run = vi
       .fn()
       .mockReturnValueOnce('')
@@ -155,11 +163,7 @@ describe('complete immutable release artifacts', () => {
         throw new Error('upload failed')
       })
     await expect(
-      publishArtifacts(
-        'unused',
-        { version: identity.version, artifacts: [{ filename: 'LokLM-x64.exe' }] },
-        run,
-      ),
+      publishArtifacts('unused', { ...identity, artifacts: [{ filename: 'LokLM-x64.exe' }] }, run),
     ).rejects.toThrow(/upload failed/)
     expect(run).toHaveBeenCalledTimes(2)
   })
@@ -375,5 +379,31 @@ describe('public release verification', () => {
     })
     expect(fetcher.mock.calls[1][1].headers.Range).toBe('bytes=0-0')
     expect(cancel).toHaveBeenCalledOnce()
+  })
+})
+
+describe('GitHub release redirect policy', () => {
+  it('only follows secure release redirects and verifies their body', async () => {
+    const url = 'https://github.com/TwoD97/LokLM/releases/download/v1.0.0/file'
+    const asset = {
+      filename: 'file',
+      sizeBytes: 2,
+      sha256: createHash('sha256').update('ok').digest('hex'),
+    }
+    for (const host of [
+      'http://github.com',
+      'https://github.com.example',
+      'https://admin@github.com',
+    ]) {
+      const request = vi.fn(async () => Response.redirect(host))
+      await expect(verifyDownload(url, asset, request)).rejects.toThrow(/redirect/)
+      expect(request).toHaveBeenCalledTimes(1)
+    }
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(Response.redirect('https://release-assets.githubusercontent.com/file'))
+      .mockResolvedValueOnce(new Response('ok'))
+    await verifyDownload(url, asset, request)
+    expect(request).toHaveBeenCalledTimes(2)
   })
 })

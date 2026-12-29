@@ -72,7 +72,7 @@ async function main() {
   await requireFile(wizardBin, 'wizard binary ( cargo build first )')
   await requireFile(licenseFile, 'LICENSE')
 
-  // Version stays out of the filename ; the Bunny URL path still has the
+  // Version stays out of the filename ; the GitHub Releases URL path still has the
   // version folder so we can serve specific versions for rollback / pinning.
   const outputFile = join(ROOT, 'release', 'LokLM-Setup-linux-x64.run')
 

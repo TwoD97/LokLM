@@ -1,7 +1,7 @@
 // Builds installer-wizard/payload-manifest.json from the .tar.zst + .sha256
 // files in release/. The wizard's Rust code include_str!s this JSON at
 // compile time , so the hashes in the file are what gets baked into the
-// wizard binary , and they must match exactly what gets uploaded to Bunny.
+// wizard binary , and they must match exactly what gets uploaded to GitHub Releases.
 // Run AFTER package:<plat>:archive and BEFORE package:<plat>:wizard.
 
 import { readFile, writeFile, stat } from 'node:fs/promises'

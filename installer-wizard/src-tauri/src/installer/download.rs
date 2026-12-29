@@ -16,7 +16,7 @@
 //                                        retries at the install() level
 //   * 5%-tolerance size verification   : models.rs only , because HF
 //                                        sometimes re-quantizes and the
-//                                        size drifts ; Bunny payloads are
+//                                        size drifts ; GitHub Releases payloads are
 //                                        exact-byte from a known upload
 
 use futures_util::StreamExt;
@@ -77,8 +77,7 @@ pub struct DownloadSpec<'a> {
     /// download ( deleting the partial ). When None , the digest is still
     /// computed and returned but never compared.
     pub expected_sha256: Option<&'a str>,
-    /// Used only to seed the progress callback's total when the server
-    /// doesn't send a Content-Length. Not used for verification.
+    /// Exact byte count for release archives, progress hint for model files.
     pub expected_size: Option<u64>,
 }
 
@@ -199,6 +198,9 @@ where
         .await
         .map_err(|e| format!("open {} : {}", partial.display(), e))?;
 
+    let archive_size = spec
+        .expected_size
+        .filter(|_| spec.url.ends_with(".tar.zst"));
     let total_hint = exact_total.or(spec.expected_size);
 
     // Pre-hash the bytes we already have on disk so the final digest
@@ -229,6 +231,14 @@ where
         let next = written
             .checked_add(chunk.len() as u64)
             .ok_or("Download length overflow")?;
+        if archive_size.is_some_and(|size| next > size) {
+            drop(file);
+            let _ = tokio::fs::remove_file(&partial).await;
+            return Err(format!(
+                "Archive size mismatch for {}: too many bytes",
+                spec.url
+            ));
+        }
         if exact_total.is_some_and(|total| next > total) {
             return Err("Download body exceeds the declared byte range".into());
         }
@@ -246,7 +256,7 @@ where
         return Err("Download body ended before the declared byte range was complete".into());
     }
 
-    if spec.url.ends_with(".tar.zst") && spec.expected_size.is_some_and(|n| n != written) {
+    if archive_size.is_some_and(|n| n != written) {
         let _ = tokio::fs::remove_file(&partial).await;
         return Err(format!(
             "Archive size mismatch for {}: got {} bytes",

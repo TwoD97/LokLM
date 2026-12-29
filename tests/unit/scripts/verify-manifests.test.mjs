@@ -36,18 +36,17 @@ describe('verdictForProbe', () => {
 })
 
 describe('isFatalHost', () => {
-  it('is fatal for our own S3 host ( we control + just uploaded those )', () => {
-    expect(isFatalHost('https://s3.ltwodl.com/loklm-installers/models/x.gguf')).toBe(true)
+  it('is fatal for our own releases ( we control + just uploaded those )', () => {
+    expect(isFatalHost('https://github.com/TwoD97/LokLM/releases/download/v0.7.5/x.gguf')).toBe(
+      true,
+    )
   })
 
   it('is warn-only for upstream hosts we do not control', () => {
     expect(isFatalHost('https://huggingface.co/buckets/LokLM/x.gguf?download=true')).toBe(false)
-    expect(isFatalHost('https://github.com/k2-fsa/sherpa-onnx/releases/download/x.onnx')).toBe(false)
-  })
-
-  it('honours an overridden s3 host', () => {
-    expect(isFatalHost('https://cdn.example.test/x', 'cdn.example.test')).toBe(true)
-    expect(isFatalHost('https://s3.ltwodl.com/x', 'cdn.example.test')).toBe(false)
+    expect(isFatalHost('https://github.com/k2-fsa/sherpa-onnx/releases/download/x.onnx')).toBe(
+      false,
+    )
   })
 
   it('does not throw on a malformed url', () => {

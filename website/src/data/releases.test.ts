@@ -1,34 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import {
   currentRelease,
+  hasInstallers,
   downloadUrl,
   checksumUrl,
   formatSize,
   getAsset,
-  isInstallerBaseEnabled,
   type ReleaseAsset,
 } from './releases'
 
-const BASE = import.meta.env.PUBLIC_INSTALLER_BASE_URL?.replace(/\/$/, '') || 'https://downloads.loklm.example'
-
-describe('installer hosting', () => {
-  it.each([
-    '',
-    'https://downloads.loklm.example',
-    'https://s3.ltwodl.com/loklm-installers',
-    'https://S3.LTWODL.COM./',
-    'http://mirror.test',
-    'https://mirror.test/?token=demo',
-    'https://user@mirror.test',
-    'https://mirror.test/#fragment',
-  ])('does not advertise %s', (url) => {
-    expect(isInstallerBaseEnabled(url)).toBe(false)
-  })
-
-  it('accepts a configured HTTPS mirror with a path prefix', () => {
-    expect(isInstallerBaseEnabled('https://mirror.test/installers')).toBe(true)
-  })
-})
+const BASE = 'https://github.com/TwoD97/LokLM/releases/download'
 
 const stubAsset = (patch: Partial<ReleaseAsset> = {}): ReleaseAsset => ({
   platform: 'windows',
@@ -76,7 +57,7 @@ describe('downloadUrl', () => {
     )
   })
 
-  it('leaves special characters in file names untouched — encoding is the caller\'s job', () => {
+  it("leaves special characters in file names untouched — encoding is the caller's job", () => {
     expect(downloadUrl(stubAsset({ file: 'has space.exe' }), '0.1.0')).toBe(
       `${BASE}/v0.1.0/has space.exe`,
     )
@@ -112,6 +93,11 @@ describe('getAsset', () => {
 })
 
 describe('currentRelease metadata', () => {
+  it('keeps the published version until every installer is available', () => {
+    expect(hasInstallers).toBe(currentRelease.assets.every(a => a.available))
+    if (!hasInstallers) expect(currentRelease.version).toBe('0.7.4')
+  })
+
   it('carries a plain semver version', () => {
     expect(currentRelease.version).toMatch(/^\d+\.\d+\.\d+$/)
   })

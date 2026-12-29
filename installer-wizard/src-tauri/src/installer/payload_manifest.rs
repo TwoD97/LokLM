@@ -6,7 +6,7 @@
 // The build pipeline regenerates payload-manifest.json from the .sha256
 // sidecars in release/ AFTER `package:<plat>:archive` and BEFORE
 // `package:<plat>:wizard` , so the hashes baked into the wizard binary
-// match what was just uploaded to Bunny exactly.
+// match what was just uploaded to GitHub Releases exactly.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
