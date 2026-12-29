@@ -163,6 +163,17 @@ test('packaged app preserves encrypted organizer and generated sources across re
     })
     await page.evaluate(() => (globalThis as unknown as { api: Api }).api.window.minimize())
     if (installed) {
+      // With real weights, background model setup can show a modal on CPU-only
+      // runners. Use its normal browsing action before interacting with Notes.
+      await page.addLocatorHandler(page.locator('dialog.model-activity[open]'), async (dialog) => {
+        const activity = await page!.evaluate(() =>
+          (globalThis as unknown as { api: Api }).api.models.activity(),
+        )
+        console.log('Model activity during installed startup', activity.phase, activity.target)
+        if (activity.error) console.log(safeLog(activity.error).slice(0, 512))
+        // Setup may also complete and dismiss this dialog while we read the status.
+        if (await dialog.isVisible()) await page!.keyboard.press('Escape')
+      })
       expect(
         await page.evaluate(() => (globalThis as unknown as { api: Api }).api.tier.get()),
       ).toBe('lite')

@@ -158,6 +158,7 @@ jobs:
           test "$(dpkg-deb --field release/LokLM-Setup-linux-x64.deb Version)" = "$RELEASE_VERSION"
           node -e "const {execFileSync} = require('node:child_process'); const deps = execFileSync('dpkg-deb', ['--field', 'release/LokLM-Setup-linux-x64.deb', 'Depends'], {encoding:'utf8'}).split(',').map(value => value.trim().split(/[ (]/)[0]); for (const name of ['libvulkan1', 'libwebkit2gtk-4.1-0']) if (!deps.includes(name)) throw new Error('Missing Debian dependency: ' + name)"
       - name: Install Lite, verify models, start twice and uninstall
+        timeout-minutes: 20
         run: xvfb-run -a node scripts/test-release-install.mjs
       - run: node scripts/release-artifacts.mjs stamp linux
       - uses: actions/upload-artifact@v4
@@ -202,7 +203,8 @@ jobs:
         run: bash scripts/install-mac-protoc.sh
       - name: Cache the pinned Intel vector database build
         if: matrix.arch == 'x64'
-        uses: actions/cache@v4
+        id: intel-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
@@ -215,6 +217,16 @@ jobs:
         run: node scripts/verify-whisper-native.mjs
       - name: Verify native vector storage and persistence
         run: node scripts/verify-lancedb-native.mjs
+      # Keep the verified native build even if a later hosted download fails.
+      - name: Save verified Intel build
+        if: matrix.arch == 'x64' && steps.intel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            out/native-lancedb
+          key: ${{ steps.intel-cache.outputs.cache-primary-key }}
       - name: Test real framework symlink preservation on the native filesystem
         run: pnpm exec vitest run --project scripts tests/unit/scripts/build-payload-archive.test.mjs tests/unit/scripts/release-safety.test.mjs
       - run: pnpm tessdata

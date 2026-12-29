@@ -98,7 +98,7 @@ export const ui = {
     'download.status': 'Für Windows, macOS und Linux sind derzeit keine Installer abrufbar. Auf GitHub findest du die Versionshinweise und den Quellcode.',
     'download.build': 'Aus dem Quellcode bauen',
     'download.setup': 'Die neue Einrichtung prüft die SHA-256-Prüfsumme jeder Modelldatei. Verwende den aktuellen Quellcode, da die alten Installer den Downloadserver nicht mehr erreichen.',
-    'download.guide': 'Build-Anleitung (Englisch)',
+    'download.guide': 'Zur Anleitung auf GitHub (Englisch)',
     'download.subtitle':
       'Stabile Desktop-Version. Verifiziere die SHA-256-Prüfsumme vor der Installation.',
     'download.version': 'Version',
@@ -460,7 +460,7 @@ export const ui = {
     'download.status': 'Windows, macOS and Linux installers are currently unavailable. GitHub has the release notes and source code.',
     'download.build': 'Build from source',
     'download.setup': 'Setup checks the SHA-256 checksum of every model. Use the current source code because the old installers point to an offline server.',
-    'download.guide': 'Windows build instructions',
+    'download.guide': 'Read the build guide on GitHub',
     'download.subtitle': 'Stable desktop release. Verify the SHA-256 checksum before installing.',
     'download.version': 'Version',
     'download.released': 'Released',
