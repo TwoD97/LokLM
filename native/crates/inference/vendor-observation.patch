@@ -1,0 +1,3207 @@
+--- a/llama-cpp-2-0.1.161/src/context.rs
++++ b/llama-cpp-2-0.1.161/src/context.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! Safe wrapper around `llama_context`.
+ 
+ use std::cell::Cell;
+@@ -29,6 +30,9 @@
+     pub(crate) context: Ptr<llama_cpp_sys_2::llama_context>,
+     /// Backend samplers kept alive for the context's lifetime.
+     _backend_samplers: Vec<(i32, LlamaSampler)>,
++    // Stable callback allocation; context Drop runs before this field is freed.
++    #[cfg(feature = "common")]
++    pub(crate) gpu_observer: Option<crate::gpu_observation::Observer>,
+     /// The context internally holds a reference to the model, which can be
+     /// retrieved with `llama_get_model`.
+     model: PhantomData<&'a LlamaModel>,
+@@ -56,6 +60,8 @@
+         Self {
+             context: llama_context,
+             _backend_samplers: Vec::new(),
++            #[cfg(feature = "common")]
++            gpu_observer: None,
+             model: PhantomData,
+             data: PhantomData,
+         }
+@@ -68,6 +74,8 @@
+         Self {
+             context: llama_context,
+             _backend_samplers: backend_samplers,
++            #[cfg(feature = "common")]
++            gpu_observer: None,
+             model: PhantomData,
+             data: PhantomData,
+         }
+@@ -106,8 +114,26 @@
+     ///
+     /// - the returned [`std::ffi::c_int`] from llama-cpp does not fit into a i32 (this should never happen on most systems)
+     pub fn decode(&mut self, batch: &mut LlamaBatch) -> Result<(), DecodeError> {
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            if !observer.begin() {
++                return Err(DecodeError::Unknown(
++                    crate::gpu_observation::GPU_OBSERVATION_ERROR,
++                ));
++            }
++        }
+         let result =
+             unsafe { llama_cpp_sys_2::llama_decode(self.context.as_mut_ptr(), batch.llama_batch) };
++
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            // Later graph failure invalidates earlier successful callbacks too.
++            if !observer.finish(result) && result == 0 {
++                return Err(DecodeError::Unknown(
++                    crate::gpu_observation::GPU_OBSERVATION_ERROR,
++                ));
++            }
++        }
+ 
+         match NonZeroI32::new(result) {
+             None => Ok(()),
+@@ -125,6 +151,14 @@
+     ///
+     /// - the returned [`std::ffi::c_int`] from llama-cpp does not fit into a i32 (this should never happen on most systems)
+     pub fn encode(&mut self, batch: &mut LlamaBatch) -> Result<(), EncodeError> {
++        #[cfg(feature = "common")]
++        if let Some(observer) = self.gpu_observer.as_mut() {
++            // No alternative compute path can bypass the observed decode gate.
++            observer.finish(crate::gpu_observation::GPU_OBSERVATION_ERROR);
++            return Err(EncodeError::Unknown(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         let result =
+             unsafe { llama_cpp_sys_2::llama_encode(self.context.as_mut_ptr(), batch.llama_batch) };
+ 
+@@ -159,6 +193,24 @@
+     /// and is not necessary to call it explicitly in most cases.
+     pub fn synchronize(&self) {
+         unsafe { llama_cpp_sys_2::llama_synchronize(self.synchronizable_ptr()) }
++    }
++
++    /// Read-only vocabulary borrowing this context's pinned model. This does not
++    /// expose a model handle capable of creating a competing context.
++    #[must_use]
++    pub fn vocab(&self) -> crate::vocab::LlamaVocab<'_> {
++        let ptr = unsafe { llama_cpp_sys_2::llama_model_get_vocab(self.model_ptr()) };
++        crate::vocab::LlamaVocab::new(ptr).expect("context model must have vocabulary")
++    }
++
++    /// Latest successful observed decode, invalidated before the next attempt.
++    /// Borrowing the report prevents mutation/drop of the context while it lives.
++    #[cfg(feature = "common")]
++    #[must_use]
++    pub fn gpu_execution(&self) -> Option<&crate::gpu_observation::GpuExecution> {
++        self.gpu_observer
++            .as_ref()
++            .and_then(crate::gpu_observation::Observer::latest)
+     }
+ 
+     /// Get the embeddings for the `i`th sequence in the current context.
+@@ -444,6 +496,20 @@
+     pub fn print_memory_breakdown(&self) {
+         unsafe { llama_cpp_sys_2::llama_rs_memory_breakdown_print(self.context.as_ptr()) }
+     }
++
++    /// Selected-device and host accounting, tagged as simulation or owned buffers.
++    /// This is not execution evidence or a measurement of total driver peak.
++    ///
++    /// # Errors
++    /// Rejects unknown/foreign nonhost buffers and invalid/overflowing accounting.
++    #[cfg(feature = "common")]
++    pub fn gpu_memory(
++        &self,
++        device_index: usize,
++    ) -> Result<crate::gpu_observation::GpuMemory, crate::gpu_observation::GpuObservationError>
++    {
++        unsafe { crate::gpu_observation::memory(self.context.as_ptr(), device_index) }
++    }
+ }
+ 
+ impl Drop for LlamaContext<'_> {
+--- a/llama-cpp-2-0.1.161/src/lib.rs
++++ b/llama-cpp-2-0.1.161/src/lib.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! Bindings to the llama.cpp library.
+ //!
+ //! As llama.cpp is a very fast moving target, this crate does not attempt to create a stable API
+@@ -26,12 +27,16 @@
+ 
+ pub mod context;
+ pub mod gguf;
++#[cfg(feature = "common")]
++pub mod gpu_observation;
+ pub mod llama_backend;
+ pub mod llama_batch;
+ #[cfg(feature = "llguidance")]
+ pub(crate) mod llguidance_sampler;
+ mod log;
+ pub mod model;
++#[cfg(feature = "common")]
++mod model_file;
+ #[cfg(feature = "mtmd")]
+ pub mod mtmd;
+ mod ptr;
+--- a/llama-cpp-2-0.1.161/src/model.rs
++++ b/llama-cpp-2-0.1.161/src/model.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ //! A safe wrapper around `llama_model`.
+ use std::ffi::{c_char, CStr, CString};
+ use std::os::raw::c_int;
+@@ -20,13 +21,19 @@
+ pub mod params;
+ // For backwards compat.
+ pub use crate::vocab::{LlamaTokenTypeFromIntError, VocabType};
++#[cfg(feature = "common")]
++pub use crate::model_file::OpenModelFileError;
+ 
+ /// A safe wrapper around `llama_model`.
+ #[derive(Debug)]
+-#[repr(transparent)]
++// Windows common builds also retain their owned native file stream. This is
++// an opaque Rust owner, never layout-cast to a native model pointer.
++#[cfg_attr(not(all(windows, feature = "common")), repr(transparent))]
+ #[allow(clippy::module_name_repetitions)]
+ pub struct LlamaModel {
+     pub(crate) model: Ptr<llama_cpp_sys_2::llama_model>,
++    #[cfg(all(windows, feature = "common"))]
++    _model_file: Option<crate::model_file::NativeModelFile>,
+ }
+ 
+ // SAFETY: The model is immutable except for methods where it's passed as `&mut`.
+@@ -362,7 +369,42 @@
+         let model = Ptr::new(llama_model).ok_or(LlamaModelLoadError::NullResult)?;
+ 
+         tracing::debug!(?path, "Loaded model");
+-        Ok(LlamaModel { model })
++        Ok(LlamaModel {
++            model,
++            #[cfg(all(windows, feature = "common"))]
++            _model_file: None,
++        })
++    }
++
++    /// Load from the same open object using a private, retained CRT stream.
++    /// No pathname or companion split is opened. The native duplicate shares
++    /// the `File` cursor: callers must serialize all source-handle cursor use.
++    /// The caller supplies file immutability/hash policy; this API does not.
++    ///
++    /// # Errors
++    /// Rejects unsupported targets, invalid files/streams, split metadata and
++    /// native load failures. No CPU/device fallback is performed here.
++    #[cfg(feature = "common")]
++    pub fn load_from_open_file(
++        _: &LlamaBackend,
++        source: &mut std::fs::File,
++        params: &LlamaModelParams,
++    ) -> Result<Self, OpenModelFileError> {
++        #[cfg(windows)]
++        {
++            let mut stream = crate::model_file::NativeModelFile::open(source)?;
++            let raw = stream.load(params.params)?;
++            let model = Ptr::new(raw.as_ptr()).ok_or(OpenModelFileError::State)?;
++            Ok(Self {
++                model,
++                _model_file: Some(stream),
++            })
++        }
++        #[cfg(not(windows))]
++        {
++            let _ = (source, params);
++            Err(OpenModelFileError::Unsupported)
++        }
+     }
+ 
+     /// Initializes a lora adapter from a file.
+@@ -397,6 +439,8 @@
+     }
+ 
+     /// Create a new context from this model.
++    ///
++    /// The LokLM observed alternative requires an exclusive model borrow.
+     ///
+     /// # Errors
+     ///
+@@ -425,6 +469,84 @@
+         Ok(LlamaContext::new(context))
+     }
+ 
++    /// Count actual allocated nonhost weights on an explicitly selected GPU.
++    /// This is placement only, not proof of successful GPU execution.
++    ///
++    /// # Errors
++    /// Fails on missing/non-GPU devices or unaccountable/absent placement.
++    #[cfg(feature = "common")]
++    pub fn gpu_placement(
++        &self,
++        device_index: usize,
++    ) -> Result<crate::gpu_observation::GpuPlacement, crate::gpu_observation::GpuObservationError>
++    {
++        unsafe { crate::gpu_observation::placement(self.model.as_ptr(), device_index) }
++    }
++
++    /// Create a context that requires selected-device synchronized matrix work
++    /// on every successful decode. Encodes are explicitly rejected.
++    ///
++    /// Exclusive model borrowing prevents concurrent context construction/use;
++    /// prepare chat templates and samplers first, then use `context.vocab()`.
++    /// Callback pointers only enter a private local parameter copy. Context drop
++    /// frees/synchronizes llama before the stable observer allocation is freed.
++    ///
++    /// # Errors
++    /// Rejects existing callbacks, unknown devices, allocation/attachment failure.
++    ///
++    /// A competing context cannot be constructed while the exclusive loan lives:
++    /// ```compile_fail
++    /// use llama_cpp_2::{model::LlamaModel, llama_backend::LlamaBackend,
++    ///     context::params::LlamaContextParams};
++    /// fn competing(model: &mut LlamaModel, backend: &LlamaBackend) {
++    ///     let context = model.new_context_observed(backend, LlamaContextParams::default(), 0).unwrap();
++    ///     let competing = model.new_context(backend, LlamaContextParams::default());
++    ///     drop(context);
++    /// }
++    /// ```
++    #[cfg(feature = "common")]
++    #[allow(clippy::needless_pass_by_value)]
++    pub fn new_context_observed<'a>(
++        &'a mut self,
++        _: &LlamaBackend,
++        params: LlamaContextParams,
++        device_index: usize,
++    ) -> Result<LlamaContext<'a>, crate::gpu_observation::GpuObservationError> {
++        use crate::gpu_observation::{GpuObservationError as E, Observer};
++        let mut local_params = params.context_params;
++        if local_params.cb_eval.is_some() || !local_params.cb_eval_user_data.is_null() {
++            return Err(E::ExistingCallback);
++        }
++        let mut observer = Observer::new(device_index)?;
++        if !observer.set_params(&mut local_params) {
++            return Err(E::ExistingCallback);
++        }
++        crate::gpu_observation::finish_construction(
++            observer,
++            || {
++                // Unlike the upstream &self constructor, this holds &mut model.
++                let raw = unsafe {
++                    llama_cpp_sys_2::llama_new_context_with_model(
++                        self.model.as_mut_ptr(),
++                        local_params,
++                    )
++                };
++                Ok(LlamaContext::new(Ptr::new(raw).ok_or(E::ContextCreation)?))
++            },
++            |context, observer| context.gpu_observer = Some(observer),
++            |context| {
++                let raw = context.context.as_mut_ptr();
++                unsafe {
++                    context
++                        .gpu_observer
++                        .as_mut()
++                        .expect("observer was installed")
++                        .attach(raw)
++                }
++            },
++        )
++    }
++
+     /// Create a new context bound to another context via llama.cpp's `ctx_other` field.
+     ///
+     /// This is required for MTP speculative decoding when the target model's
+@@ -441,6 +563,11 @@
+         params: LlamaContextParams,
+         ctx_other: &LlamaContext<'_>,
+     ) -> Result<LlamaContext<'a>, LlamaContextLoadError> {
++        #[cfg(feature = "common")]
++        if ctx_other.gpu_observer.is_some() {
++            // Do not expose an observed context to an unobserved native peer.
++            return Err(LlamaContextLoadError::NullReturn);
++        }
+         let mut context_params = params.context_params;
+         // FIXME(madsmtm): Use `.as_ptr()` after:
+         // https://github.com/ggml-org/llama.cpp/pull/28316
+@@ -637,6 +764,8 @@
+ 
+ impl Drop for LlamaModel {
+     fn drop(&mut self) {
++        // Native context/model/mapping cleanup MUST precede the field destructor
++        // that closes our private FILE/descriptor/duplicate in its owning CRT.
+         unsafe { llama_cpp_sys_2::llama_free_model(self.model.as_mut_ptr()) }
+     }
+ }
+--- a/llama-cpp-2-0.1.161/src/mtmd.rs
++++ b/llama-cpp-2-0.1.161/src/mtmd.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: reject observed-context compute bypass; see GPU_OBSERVATION.md.
+ //! Safe wrapper around multimodal (MTMD) functionality in llama.cpp.
+ //!
+ //! This module provides Rust bindings for llama.cpp's multimodal support,
+@@ -779,6 +780,14 @@
+         n_batch: i32,
+         logits_last: bool,
+     ) -> Result<llama_cpp_sys_2::llama_pos, MtmdEvalError> {
++        // LokLM: this helper decodes through native code outside the Rust gate.
++        #[cfg(feature = "common")]
++        if let Some(observer) = llama_ctx.gpu_observer.as_mut() {
++            observer.finish(crate::gpu_observation::GPU_OBSERVATION_ERROR);
++            return Err(MtmdEvalError::EvalFailure(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         let mut new_n_past: llama_cpp_sys_2::llama_pos = 0;
+ 
+         let result = unsafe {
+--- a/llama-cpp-2-0.1.161/src/speculative.rs
++++ b/llama-cpp-2-0.1.161/src/speculative.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: reject observed-context compute bypass; see GPU_OBSERVATION.md.
+ //! Experimental wrappers for llama.cpp speculative decoding helpers.
+ 
+ use crate::context::LlamaContext;
+@@ -73,6 +74,13 @@
+         mut draft_context: LlamaContext<'model>,
+         params: MtpSpeculativeParams,
+     ) -> Result<Self, MtpSpeculativeError> {
++        // Native speculative helpers decode without the per-decode Rust gate.
++        // Owned contexts drop safely on rejection; nonobserved behavior is unchanged.
++        if target_context.gpu_observer.is_some() || draft_context.gpu_observer.is_some() {
++            return Err(MtpSpeculativeError::Status(
++                crate::gpu_observation::GPU_OBSERVATION_ERROR,
++            ));
++        }
+         if params.n_max <= 0 || params.n_min < 0 || params.n_min > params.n_max {
+             return Err(MtpSpeculativeError::InvalidParams);
+         }
+--- a/llama-cpp-sys-2-0.1.161/Cargo.toml
++++ b/llama-cpp-sys-2-0.1.161/Cargo.toml
+@@ -1,3 +1,4 @@
++# LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ # THIS FILE IS AUTOMATICALLY GENERATED BY CARGO
+ #
+ # When uploading crates to the registry Cargo will automatically
+@@ -16,10 +17,24 @@
+ build = "build.rs"
+ links = "llama"
+ include = [
++    "LICENSE-MIT",
++    "LICENSE-APACHE",
+     "README.md",
+     "wrapper.h",
+     "wrapper_common.h",
+     "wrapper_common.cpp",
++    "gpu_observer_state.h",
++    "gpu_observer_impl.h",
++    "gpu_memory_impl.h",
++    "model_file_impl.h",
++    "model_file_crt.h",
++    "model_file_state.h",
++    "model_file_build_policy.rs",
++    "tests/model_file_state.cpp",
++    "tests/model_file_windows.cpp",
++    "tests/gpu_memory_native.cpp",
++    "tests/gpu_observer_state.cpp",
++    "tests/gpu_observer_native.cpp",
+     "wrapper_utils.h",
+     "wrapper_mtmd.h",
+     "build.rs",
+--- a/llama-cpp-sys-2-0.1.161/build.rs
++++ b/llama-cpp-sys-2-0.1.161/build.rs
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ use std::env;
+ use std::num::NonZeroUsize;
+ use std::path::{Path, PathBuf};
+@@ -7,6 +8,7 @@
+ use cmake::Config;
+ use glob::glob;
+ use walkdir::DirEntry;
++mod model_file_build_policy;
+ 
+ enum WindowsVariant {
+     Msvc,
+@@ -501,6 +503,29 @@
+     let static_crt = env::var("LLAMA_STATIC_CRT")
+         .map(|v| v == "1")
+         .unwrap_or(false);
++
++    let file_bridge = cfg!(feature = "common")
++        && matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc));
++    let file_crt_flag = format!("/FI\"{}\"", PathBuf::from(&manifest_dir).join("model_file_crt.h").display());
++    if file_bridge {
++        for key in ["CMAKE_MSVC_RUNTIME_LIBRARY", "CMAKE_BUILD_TYPE", "CARGO_CFG_TARGET_FEATURE"] {
++            println!("cargo:rerun-if-env-changed={key}");
++        }
++        let crt_flags: Vec<_> = env::vars().filter(|(key, _)|
++            key.contains("CXXFLAGS") || (key.starts_with("CMAKE_") && key.contains("FLAGS")))
++            .map(|(key, value)| {
++                println!("cargo:rerun-if-env-changed={key}");
++                value
++            }).collect();
++        model_file_build_policy::validate(static_crt, build_shared_libs, &profile,
++            &env::var("CARGO_CFG_TARGET_FEATURE").unwrap_or_default(),
++            env::var("CMAKE_MSVC_RUNTIME_LIBRARY").ok().as_deref(), &crt_flags)
++            .expect("Unsupported LokLM open-file bridge CRT/linkage configuration");
++        if let Ok(requested) = env::var("CMAKE_BUILD_TYPE") {
++            model_file_build_policy::validate(false, false, &requested, "", None, &[])
++                .expect("Unsupported explicit native build type for FILE bridge");
++        }
++    }
+ 
+     println!("cargo:rerun-if-env-changed=LLAMA_LIB_PROFILE");
+     println!("cargo:rerun-if-env-changed=LLAMA_BUILD_SHARED_LIBS");
+@@ -708,6 +733,13 @@
+     println!("cargo:rerun-if-changed=wrapper.h");
+     println!("cargo:rerun-if-changed=wrapper_common.h");
+     println!("cargo:rerun-if-changed=wrapper_common.cpp");
++    println!("cargo:rerun-if-changed=gpu_observer_state.h");
++    println!("cargo:rerun-if-changed=gpu_observer_impl.h");
++    println!("cargo:rerun-if-changed=gpu_memory_impl.h");
++    println!("cargo:rerun-if-changed=model_file_impl.h");
++    println!("cargo:rerun-if-changed=model_file_crt.h");
++    println!("cargo:rerun-if-changed=model_file_state.h");
++    println!("cargo:rerun-if-changed=model_file_build_policy.rs");
+     println!("cargo:rerun-if-changed=wrapper_utils.h");
+     println!("cargo:rerun-if-changed=wrapper_mtmd.h");
+ 
+@@ -728,6 +760,12 @@
+ 
+         if matches!(target_os, TargetOs::Windows(WindowsVariant::Msvc)) {
+             common_wrapper_build.flag("/std:c++17");
++            // Already validated rather than silently overriding static/debug CRT.
++            common_wrapper_build.static_crt(false);
++            let tool = common_wrapper_build.get_compiler();
++            let flags = tool.args().iter().map(|a| a.to_string_lossy().into_owned()).collect::<Vec<_>>();
++            model_file_build_policy::validate(false, false, &profile, "", None, &flags)
++                .expect("Unsupported effective common-wrapper CRT flags");
+         }
+ 
+         // Suppress cc's automatic C++ stdlib link when this build script already
+@@ -772,6 +810,13 @@
+     // Pass CMAKE_ environment variables down to CMake
+     for (key, value) in env::vars() {
+         if key.starts_with("CMAKE_") {
++            // cmake 0.1.58 skips its cflag/cxxflag accumulation when a matching
++            // explicit definition exists. Retain the guard in that path too.
++            let value = if file_bridge {
++                model_file_build_policy::guarded_definition(&key, &value, &file_crt_flag)
++            } else {
++                value
++            };
+             config.define(&key, &value);
+         }
+     }
+@@ -915,6 +960,13 @@
+     }
+ 
+     config.static_crt(static_crt);
++    if file_bridge {
++        // Check the actual GGUF/llama translation units as well as the wrapper.
++        // Flags/toolchain cache cannot silently select a different CRT variant.
++        // This header only asserts configuration and emits a linker mismatch tag.
++        config.cflag(&file_crt_flag);
++        config.cxxflag(&file_crt_flag);
++    }
+ 
+     if matches!(target_os, TargetOs::Android) {
+         if cfg!(feature = "shared-stdcxx") && cfg!(feature = "static-stdcxx") {
+@@ -1242,7 +1294,10 @@
+     config
+         .profile(&profile)
+         .very_verbose(std::env::var("CMAKE_VERBOSE").is_ok()) // Not verbose by default
+-        .always_configure(false);
++        // A surviving cache otherwise skips ALL new definitions/cflags, even
++        // after this build script changed. Reconfigure the guarded bridge only;
++        // preserve other configurations' historical behavior, never delete cache.
++        .always_configure(file_bridge);
+ 
+     let build_dir = config.build();
+ 
+--- a/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
++++ b/llama-cpp-sys-2-0.1.161/wrapper_common.cpp
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ #include "wrapper_common.h"
+ 
+ #include <cstdlib>
+@@ -7,6 +8,15 @@
+ #include <string>
+ #include <stdint.h>
+ #include <vector>
++#include <atomic>
++#include <limits>
++#include <iterator>
++#include <map>
++#include <mutex>
++#include <set>
++#include "gpu_observer_state.h"
++#include "llama.cpp/src/llama-context.h"
++#include "llama.cpp/src/llama-model.h"
+ 
+ #include "llama.cpp/common/common.h"
+ #include "llama.cpp/common/fit.h"
+@@ -151,6 +161,11 @@
+     common_memory_breakdown_print(ctx);
+ }
+ 
++#include "gpu_observer_impl.h"
++#include "llama.cpp/src/llama-ext.h"
++#include "gpu_memory_impl.h"
++#include "model_file_impl.h"
++
+ struct llama_rs_mtp_speculative {
+     common_params_speculative params;
+     common_speculative * spec = nullptr;
+--- a/llama-cpp-sys-2-0.1.161/wrapper_common.h
++++ b/llama-cpp-sys-2-0.1.161/wrapper_common.h
+@@ -1,3 +1,4 @@
++// LokLM modification: counts-only GPU observation; see LokLM GPU_OBSERVATION.md and VENDOR_SOURCES.json.
+ #pragma once
+ 
+ #include "llama.cpp/include/llama.h"
+@@ -61,6 +62,66 @@
+ 
+ void llama_rs_memory_breakdown_print(const struct llama_context * ctx);
+ 
++// Windows-only same-object model transport. No FILE pointer crosses into Rust.
++enum llama_rs_model_file_status {
++    LLAMA_RS_FILE_OK = 0,
++    LLAMA_RS_FILE_INVALID_HANDLE = 1,
++    LLAMA_RS_FILE_DUPLICATE_FAILED = 2,
++    LLAMA_RS_FILE_CRT_OPEN_FAILED = 3,
++    LLAMA_RS_FILE_STREAM_FAILED = 4,
++    LLAMA_RS_FILE_SEEK_FAILED = 5,
++    LLAMA_RS_FILE_INVALID_GGUF = 6,
++    LLAMA_RS_FILE_SPLIT_UNSUPPORTED = 7,
++    LLAMA_RS_FILE_MODEL_FAILED = 8,
++    LLAMA_RS_FILE_UNSUPPORTED = 9,
++    LLAMA_RS_FILE_EXCEPTION = 10,
++    LLAMA_RS_FILE_STATE = 11
++};
++struct llama_rs_model_file;
++enum llama_rs_model_file_status llama_rs_model_file_open_win32(
++    void * borrowed_handle, struct llama_rs_model_file ** out);
++enum llama_rs_model_file_status llama_rs_model_file_load(
++    struct llama_rs_model_file *, struct llama_model_params,
++    struct llama_model ** out);
++// Caller frees the native model/contexts first. Never frees the original handle.
++void llama_rs_model_file_free(struct llama_rs_model_file *);
++
++// Counts-only memory accounting. kind: 1 = no_alloc estimate, 2 = owned
++// buffers. Neither includes total driver peak nor proves execution.
++struct llama_rs_memory_counts_v1 {
++    uint64_t model, context, compute;
++};
++struct llama_rs_gpu_memory_v1 {
++    uint32_t abi_version, kind;
++    struct llama_rs_memory_counts_v1 selected, host;
++};
++bool llama_rs_gpu_memory(const struct llama_context *, ggml_backend_dev_t,
++                         struct llama_rs_gpu_memory_v1 *);
++
++// LokLM counts-only observation ABI v1. These are not requested layer counts.
++struct llama_rs_gpu_placement_v1 {
++    uint32_t abi_version;
++    uint64_t allocated_buffer_bytes;
++    uint64_t logical_weight_bytes;
++    uint64_t weight_tensor_count;
++};
++struct llama_rs_gpu_execution_v1 {
++    uint32_t abi_version;
++    uint64_t decode_generation;
++    uint64_t completed_matrix_operations;
++};
++struct llama_rs_gpu_observer;
++bool llama_rs_gpu_model_placement(const struct llama_model *, ggml_backend_dev_t,
++                                  struct llama_rs_gpu_placement_v1 *);
++struct llama_rs_gpu_observer * llama_rs_gpu_observer_new(ggml_backend_dev_t);
++bool llama_rs_gpu_observer_set_params(struct llama_rs_gpu_observer *, struct llama_context_params *);
++bool llama_rs_gpu_observer_attach(struct llama_rs_gpu_observer *, struct llama_context *);
++bool llama_rs_gpu_observer_begin(struct llama_rs_gpu_observer *);
++bool llama_rs_gpu_observer_finish(struct llama_rs_gpu_observer *, int decode_status,
++                                  struct llama_rs_gpu_execution_v1 *);
++// Caller MUST free/synchronize the llama context first, including attach failure.
++void llama_rs_gpu_observer_free(struct llama_rs_gpu_observer *);
++
+ struct llama_rs_mtp_speculative * llama_rs_mtp_speculative_init(
+     struct llama_context * ctx_tgt,
+     struct llama_context * ctx_dft,
+--- /dev/null
++++ b/llama-cpp-2-0.1.161/LICENSE-APACHE
+@@ -0,0 +1,176 @@
++                              Apache License
++                        Version 2.0, January 2004
++                     http://www.apache.org/licenses/
++
++TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++1. Definitions.
++
++   "License" shall mean the terms and conditions for use, reproduction,
++   and distribution as defined by Sections 1 through 9 of this document.
++
++   "Licensor" shall mean the copyright owner or entity authorized by
++   the copyright owner that is granting the License.
++
++   "Legal Entity" shall mean the union of the acting entity and all
++   other entities that control, are controlled by, or are under common
++   control with that entity. For the purposes of this definition,
++   "control" means (i) the power, direct or indirect, to cause the
++   direction or management of such entity, whether by contract or
++   otherwise, or (ii) ownership of fifty percent (50%) or more of the
++   outstanding shares, or (iii) beneficial ownership of such entity.
++
++   "You" (or "Your") shall mean an individual or Legal Entity
++   exercising permissions granted by this License.
++
++   "Source" form shall mean the preferred form for making modifications,
++   including but not limited to software source code, documentation
++   source, and configuration files.
++
++   "Object" form shall mean any form resulting from mechanical
++   transformation or translation of a Source form, including but
++   not limited to compiled object code, generated documentation,
++   and conversions to other media types.
++
++   "Work" shall mean the work of authorship, whether in Source or
++   Object form, made available under the License, as indicated by a
++   copyright notice that is included in or attached to the work
++   (an example is provided in the Appendix below).
++
++   "Derivative Works" shall mean any work, whether in Source or Object
++   form, that is based on (or derived from) the Work and for which the
++   editorial revisions, annotations, elaborations, or other modifications
++   represent, as a whole, an original work of authorship. For the purposes
++   of this License, Derivative Works shall not include works that remain
++   separable from, or merely link (or bind by name) to the interfaces of,
++   the Work and Derivative Works thereof.
++
++   "Contribution" shall mean any work of authorship, including
++   the original version of the Work and any modifications or additions
++   to that Work or Derivative Works thereof, that is intentionally
++   submitted to Licensor for inclusion in the Work by the copyright owner
++   or by an individual or Legal Entity authorized to submit on behalf of
++   the copyright owner. For the purposes of this definition, "submitted"
++   means any form of electronic, verbal, or written communication sent
++   to the Licensor or its representatives, including but not limited to
++   communication on electronic mailing lists, source code control systems,
++   and issue tracking systems that are managed by, or on behalf of, the
++   Licensor for the purpose of discussing and improving the Work, but
++   excluding communication that is conspicuously marked or otherwise
++   designated in writing by the copyright owner as "Not a Contribution."
++
++   "Contributor" shall mean Licensor and any individual or Legal Entity
++   on behalf of whom a Contribution has been received by Licensor and
++   subsequently incorporated within the Work.
++
++2. Grant of Copyright License. Subject to the terms and conditions of
++   this License, each Contributor hereby grants to You a perpetual,
++   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++   copyright license to reproduce, prepare Derivative Works of,
++   publicly display, publicly perform, sublicense, and distribute the
++   Work and such Derivative Works in Source or Object form.
++
++3. Grant of Patent License. Subject to the terms and conditions of
++   this License, each Contributor hereby grants to You a perpetual,
++   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++   (except as stated in this section) patent license to make, have made,
++   use, offer to sell, sell, import, and otherwise transfer the Work,
++   where such license applies only to those patent claims licensable
++   by such Contributor that are necessarily infringed by their
++   Contribution(s) alone or by combination of their Contribution(s)
++   with the Work to which such Contribution(s) was submitted. If You
++   institute patent litigation against any entity (including a
++   cross-claim or counterclaim in a lawsuit) alleging that the Work
++   or a Contribution incorporated within the Work constitutes direct
++   or contributory patent infringement, then any patent licenses
++   granted to You under this License for that Work shall terminate
++   as of the date such litigation is filed.
++
++4. Redistribution. You may reproduce and distribute copies of the
++   Work or Derivative Works thereof in any medium, with or without
++   modifications, and in Source or Object form, provided that You
++   meet the following conditions:
++
++   (a) You must give any other recipients of the Work or
++       Derivative Works a copy of this License; and
++
++   (b) You must cause any modified files to carry prominent notices
++       stating that You changed the files; and
++
++   (c) You must retain, in the Source form of any Derivative Works
++       that You distribute, all copyright, patent, trademark, and
++       attribution notices from the Source form of the Work,
++       excluding those notices that do not pertain to any part of
++       the Derivative Works; and
++
++   (d) If the Work includes a "NOTICE" text file as part of its
++       distribution, then any Derivative Works that You distribute must
++       include a readable copy of the attribution notices contained
++       within such NOTICE file, excluding those notices that do not
++       pertain to any part of the Derivative Works, in at least one
++       of the following places: within a NOTICE text file distributed
++       as part of the Derivative Works; within the Source form or
++       documentation, if provided along with the Derivative Works; or,
++       within a display generated by the Derivative Works, if and
++       wherever such third-party notices normally appear. The contents
++       of the NOTICE file are for informational purposes only and
++       do not modify the License. You may add Your own attribution
++       notices within Derivative Works that You distribute, alongside
++       or as an addendum to the NOTICE text from the Work, provided
++       that such additional attribution notices cannot be construed
++       as modifying the License.
++
++   You may add Your own copyright statement to Your modifications and
++   may provide additional or different license terms and conditions
++   for use, reproduction, or distribution of Your modifications, or
++   for any such Derivative Works as a whole, provided Your use,
++   reproduction, and distribution of the Work otherwise complies with
++   the conditions stated in this License.
++
++5. Submission of Contributions. Unless You explicitly state otherwise,
++   any Contribution intentionally submitted for inclusion in the Work
++   by You to the Licensor shall be under the terms and conditions of
++   this License, without any additional terms or conditions.
++   Notwithstanding the above, nothing herein shall supersede or modify
++   the terms of any separate license agreement you may have executed
++   with Licensor regarding such Contributions.
++
++6. Trademarks. This License does not grant permission to use the trade
++   names, trademarks, service marks, or product names of the Licensor,
++   except as required for reasonable and customary use in describing the
++   origin of the Work and reproducing the content of the NOTICE file.
++
++7. Disclaimer of Warranty. Unless required by applicable law or
++   agreed to in writing, Licensor provides the Work (and each
++   Contributor provides its Contributions) on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++   implied, including, without limitation, any warranties or conditions
++   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++   PARTICULAR PURPOSE. You are solely responsible for determining the
++   appropriateness of using or redistributing the Work and assume any
++   risks associated with Your exercise of permissions under this License.
++
++8. Limitation of Liability. In no event and under no legal theory,
++   whether in tort (including negligence), contract, or otherwise,
++   unless required by applicable law (such as deliberate and grossly
++   negligent acts) or agreed to in writing, shall any Contributor be
++   liable to You for damages, including any direct, indirect, special,
++   incidental, or consequential damages of any character arising as a
++   result of this License or out of the use or inability to use the
++   Work (including but not limited to damages for loss of goodwill,
++   work stoppage, computer failure or malfunction, or any and all
++   other commercial damages or losses), even if such Contributor
++   has been advised of the possibility of such damages.
++
++9. Accepting Warranty or Additional Liability. While redistributing
++   the Work or Derivative Works thereof, You may choose to offer,
++   and charge a fee for, acceptance of support, warranty, indemnity,
++   or other liability obligations and/or rights consistent with this
++   License. However, in accepting such obligations, You may act only
++   on Your own behalf and on Your sole responsibility, not on behalf
++   of any other Contributor, and only if You agree to indemnify,
++   defend, and hold each Contributor harmless for any liability
++   incurred by, or claims asserted against, such Contributor by reason
++   of your accepting any such warranty or additional liability.
++
++END OF TERMS AND CONDITIONS
+--- /dev/null
++++ b/llama-cpp-2-0.1.161/LICENSE-MIT
+@@ -0,0 +1,25 @@
++Copyright (c) Dial AI
++
++Permission is hereby granted, free of charge, to any
++person obtaining a copy of this software and associated
++documentation files (the "Software"), to deal in the
++Software without restriction, including without
++limitation the rights to use, copy, modify, merge,
++publish, distribute, sublicense, and/or sell copies of
++the Software, and to permit persons to whom the Software
++is furnished to do so, subject to the following
++conditions:
++
++The above copyright notice and this permission notice
++shall be included in all copies or substantial portions
++of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
++ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
++TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
++PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
++SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
++OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
++IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++DEALINGS IN THE SOFTWARE.
+--- /dev/null
++++ b/llama-cpp-2-0.1.161/src/gpu_observation.rs
+@@ -0,0 +1,662 @@
++//! LokLM's counts-only, per-context observation extension for the pinned runtime.
++//! Allocation is distinct from successful selected-device matrix computation.
++//! No public constructor can mint an execution observation from a snapshot.
++
++use std::cell::Cell;
++use std::marker::PhantomData;
++use std::ptr::NonNull;
++
++use llama_cpp_sys_2 as sys;
++
++/// Existing decode/encode error signatures use `Unknown` with this value when
++/// the observed context cannot prove its required GPU computation.
++pub const GPU_OBSERVATION_ERROR: i32 = -32_001;
++
++/// Failures contain no paths, prompt contents, addresses or tensor names.
++#[derive(Debug, Eq, PartialEq, thiserror::Error)]
++pub enum GpuObservationError {
++    /// Explicit device index is absent or is not a GPU.
++    #[error("Selected GPU is unavailable")]
++    DeviceUnavailable,
++    /// Counts could not establish actual nonhost weight placement.
++    #[error("GPU model placement could not be verified")]
++    PlacementUnavailable,
++    /// Allocation of the observer failed.
++    #[error("GPU observer allocation failed")]
++    ObserverAllocation,
++    /// Existing callbacks must not be overwritten or leaked.
++    #[error("Context already has an evaluation callback")]
++    ExistingCallback,
++    /// Native context creation failed.
++    #[error("Observed context creation failed")]
++    ContextCreation,
++    /// Binding context and observer failed.
++    #[error("GPU observer attachment failed")]
++    ObserverAttachment,
++    /// Native per-buffer memory accounting is unavailable or inconsistent.
++    #[error("GPU memory accounting is unavailable")]
++    MemoryUnavailable,
++}
++
++/// Whether counts describe a no-allocation simulation or owned native buffers.
++/// Neither variant represents driver peak memory or successful computation.
++#[derive(Debug, Clone, Copy, Eq, PartialEq)]
++pub enum GpuMemoryKind {
++    /// Model loaded with no_alloc; context graph reserve supplies estimates.
++    Estimate,
++    /// Model/context/scheduler owned-buffer accounting.
++    OwnedBuffers,
++}
++
++/// Model, persistent context and temporary computation bytes, kept separate.
++#[derive(Debug, Clone, Copy)]
++pub struct GpuMemoryCounts {
++    /// Model allocation bytes.
++    pub model: u64,
++    /// Persistent context allocation bytes.
++    pub context: u64,
++    /// Temporary graph computation allocation bytes.
++    pub compute: u64,
++}
++
++/// Counts from the native context, not an admission decision or execution proof.
++#[derive(Debug)]
++pub struct GpuMemory {
++    /// Simulation versus owned-buffer accounting, from native model state.
++    pub kind: GpuMemoryKind,
++    /// Explicitly selected device's nonhost buffers.
++    pub selected: GpuMemoryCounts,
++    /// CPU and pinned-host buffers, never counted as GPU placement.
++    pub host: GpuMemoryCounts,
++}
++
++/// Fresh memory observation for the captured, validated native device.
++#[derive(Debug)]
++pub struct GpuDeviceMemory {
++    /// Currently available bytes; not reserved.
++    pub free: u64,
++    /// Total device memory bytes.
++    pub total: u64,
++}
++
++/// Opaque registry binding, borrowing the initialized backend for its lifetime.
++/// A public device snapshot cannot construct this value. No raw handle escapes.
++///
++/// ```compile_fail
++/// use llama_cpp_2::{llama_backend::LlamaBackend, gpu_observation::RegisteredGpu};
++/// fn backend_must_outlive_binding() {
++///     let backend = LlamaBackend::init().unwrap();
++///     let gpu = RegisteredGpu::bind(&backend, 0, "CUDA").unwrap();
++///     drop(backend);
++///     let _ = gpu.current();
++/// }
++/// ```
++pub struct RegisteredGpu<'backend> {
++    device: NonNull<sys::ggml_backend_device>,
++    registry: NonNull<sys::ggml_backend_reg>,
++    index: usize,
++    backend_name: String,
++    name: String,
++    description: String,
++    hardware_id: String,
++    integrated: bool,
++    total: u64,
++    _backend: PhantomData<&'backend crate::llama_backend::LlamaBackend>,
++}
++
++impl std::fmt::Debug for RegisteredGpu<'_> {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("RegisteredGpu")
++            .field("index", &self.index)
++            .field("backend", &self.backend_name)
++            .finish_non_exhaustive()
++    }
++}
++
++// SAFETY: these immutable registry handles have the borrowed backend lifetime.
++// Only thread-safe public ggml device-property queries are called; no model,
++// context, callback or mutable native allocation is owned/shared by this token.
++unsafe impl Send for RegisteredGpu<'_> {}
++unsafe impl Sync for RegisteredGpu<'_> {}
++
++fn native_string(ptr: *const std::ffi::c_char) -> Result<String, GpuObservationError> {
++    if ptr.is_null() {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    // SAFETY: strings returned by ggml device/registry APIs live with the backend.
++    unsafe { std::ffi::CStr::from_ptr(ptr) }
++        .to_str()
++        .map(str::to_owned)
++        .map_err(|_| GpuObservationError::DeviceUnavailable)
++}
++
++fn same_registration<T, U>(
++    expected_device: *mut T,
++    current_device: *mut T,
++    expected_registry: *mut U,
++    current_registry: *mut U,
++) -> bool {
++    !expected_device.is_null()
++        && !expected_registry.is_null()
++        && expected_device == current_device
++        && expected_registry == current_registry
++}
++
++impl<'backend> RegisteredGpu<'backend> {
++    /// Bind the actual registered GPU and exact backend name (CUDA or Vulkan).
++    /// This queries the backend, and must not be used in a no-initialization test.
++    ///
++    /// # Errors
++    /// Rejects absent/non-GPU devices, unknown backends and invalid memory data.
++    pub fn bind(
++        _backend: &'backend crate::llama_backend::LlamaBackend,
++        index: usize,
++        backend_name: &str,
++    ) -> Result<Self, GpuObservationError> {
++        if !matches!(backend_name, "CUDA" | "Vulkan")
++            || unsafe { sys::ggml_backend_dev_count() } > 64
++        {
++            return Err(GpuObservationError::DeviceUnavailable);
++        }
++        let dev = NonNull::new(device(index)?).ok_or(GpuObservationError::DeviceUnavailable)?;
++        let registry = NonNull::new(unsafe { sys::ggml_backend_dev_backend_reg(dev.as_ptr()) })
++            .ok_or(GpuObservationError::DeviceUnavailable)?;
++        let actual = native_string(unsafe { sys::ggml_backend_reg_name(registry.as_ptr()) })?;
++        if actual != backend_name {
++            return Err(GpuObservationError::DeviceUnavailable);
++        }
++        let mut props = unsafe { std::mem::zeroed::<sys::ggml_backend_dev_props>() };
++        unsafe { sys::ggml_backend_dev_get_props(dev.as_ptr(), &raw mut props) };
++        let value = Self {
++            device: dev,
++            registry,
++            index,
++            backend_name: actual,
++            name: native_string(props.name)?,
++            description: native_string(props.description)?,
++            hardware_id: if props.device_id.is_null() {
++                String::new()
++            } else {
++                native_string(props.device_id)?
++            },
++            integrated: props.type_ == sys::GGML_BACKEND_DEVICE_TYPE_IGPU,
++            total: props.memory_total as u64,
++            _backend: PhantomData,
++        };
++        value.current()?;
++        Ok(value)
++    }
++
++    /// Registry-local index used by explicit model device selection.
++    #[must_use]
++    pub fn index(&self) -> usize {
++        self.index
++    }
++    /// Exact registered backend name.
++    #[must_use]
++    pub fn backend_name(&self) -> &str {
++        &self.backend_name
++    }
++    /// Exact registered device name; not a requested or inferred device.
++    #[must_use]
++    pub fn name(&self) -> &str {
++        &self.name
++    }
++    /// Backend-provided hardware description, retained for identity checks.
++    #[must_use]
++    pub fn description(&self) -> &str {
++        &self.description
++    }
++    /// Native hardware ID if the backend provides one; may be empty.
++    #[must_use]
++    pub fn hardware_id(&self) -> &str {
++        &self.hardware_id
++    }
++    /// Whether the registered device reports integrated GPU memory semantics.
++    #[must_use]
++    pub fn is_integrated(&self) -> bool {
++        self.integrated
++    }
++
++    /// Revalidate the captured native device and registry, then read free memory.
++    ///
++    /// # Errors
++    /// Rejects changed/foreign handles, identity or invalid memory observations.
++    pub fn current(&self) -> Result<GpuDeviceMemory, GpuObservationError> {
++        if !same_registration(
++            self.device.as_ptr(),
++            device(self.index)?,
++            self.registry.as_ptr(),
++            unsafe { sys::ggml_backend_dev_backend_reg(self.device.as_ptr()) },
++        ) || native_string(unsafe { sys::ggml_backend_reg_name(self.registry.as_ptr()) })?
++            != self.backend_name
++        {
++            return Err(GpuObservationError::DeviceUnavailable);
++        }
++        let mut props = unsafe { std::mem::zeroed::<sys::ggml_backend_dev_props>() };
++        unsafe { sys::ggml_backend_dev_get_props(self.device.as_ptr(), &raw mut props) };
++        let id = if props.device_id.is_null() {
++            String::new()
++        } else {
++            native_string(props.device_id)?
++        };
++        if native_string(props.name)? != self.name
++            || native_string(props.description)? != self.description
++            || id != self.hardware_id
++            || (props.type_ == sys::GGML_BACKEND_DEVICE_TYPE_IGPU) != self.integrated
++            || props.memory_total as u64 != self.total
++            || self.total == 0
++            || props.memory_free > props.memory_total
++        {
++            return Err(GpuObservationError::DeviceUnavailable);
++        }
++        Ok(GpuDeviceMemory {
++            free: props.memory_free as u64,
++            total: self.total,
++        })
++    }
++}
++
++pub(crate) unsafe fn memory(
++    ctx: *const sys::llama_context,
++    index: usize,
++) -> Result<GpuMemory, GpuObservationError> {
++    let mut raw = unsafe { std::mem::zeroed::<sys::llama_rs_gpu_memory_v1>() };
++    if !unsafe { sys::llama_rs_gpu_memory(ctx, device(index)?, &raw mut raw) }
++        || raw.abi_version != 1
++    {
++        return Err(GpuObservationError::MemoryUnavailable);
++    }
++    let kind = match raw.kind {
++        1 => GpuMemoryKind::Estimate,
++        2 => GpuMemoryKind::OwnedBuffers,
++        _ => return Err(GpuObservationError::MemoryUnavailable),
++    };
++    let counts = |n: sys::llama_rs_memory_counts_v1| GpuMemoryCounts {
++        model: n.model,
++        context: n.context,
++        compute: n.compute,
++    };
++    Ok(GpuMemory {
++        kind,
++        selected: counts(raw.selected),
++        host: counts(raw.host),
++    })
++}
++
++/// Counts of actual selected-device nonhost weight buffers, not a layer claim.
++#[derive(Debug)]
++pub struct GpuPlacement {
++    allocated_buffer_bytes: u64,
++    logical_weight_bytes: u64,
++    weight_tensor_count: u64,
++}
++
++impl GpuPlacement {
++    /// Actual unique backing buffer allocations; distinct from logical weights.
++    #[must_use]
++    pub fn allocated_buffer_bytes(&self) -> u64 {
++        self.allocated_buffer_bytes
++    }
++    /// Logical bytes deduplicated across tied/viewed weights.
++    #[must_use]
++    pub fn logical_weight_bytes(&self) -> u64 {
++        self.logical_weight_bytes
++    }
++    /// Unique selected-device weight regions, excluding views/ties.
++    #[must_use]
++    pub fn weight_tensor_count(&self) -> u64 {
++        self.weight_tensor_count
++    }
++}
++
++/// Borrowed from a context; cannot be constructed, cloned or supplied as proof
++/// to another context. Generation is local to that context, not a global ID.
++#[derive(Debug)]
++pub struct GpuExecution {
++    decode_generation: u64,
++    completed_matrix_operations: u64,
++}
++
++impl GpuExecution {
++    /// Monotonic decode generation in the owning context.
++    #[must_use]
++    pub fn decode_generation(&self) -> u64 {
++        self.decode_generation
++    }
++    /// Number of specifically observed completed operations (currently one),
++    /// NOT total GPU operations or a performance/utilization metric.
++    #[must_use]
++    pub fn completed_matrix_operations(&self) -> u64 {
++        self.completed_matrix_operations
++    }
++}
++
++pub(crate) fn device(index: usize) -> Result<sys::ggml_backend_dev_t, GpuObservationError> {
++    // Registry/device handles remain live for the backend lifetime, just as in
++    // the existing with_devices API. Never expose a raw handle through safe API.
++    if index >= unsafe { sys::ggml_backend_dev_count() } {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    let dev = unsafe { sys::ggml_backend_dev_get(index) };
++    if dev.is_null() {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    let kind = unsafe { sys::ggml_backend_dev_type(dev) };
++    if kind != sys::GGML_BACKEND_DEVICE_TYPE_GPU && kind != sys::GGML_BACKEND_DEVICE_TYPE_IGPU {
++        return Err(GpuObservationError::DeviceUnavailable);
++    }
++    Ok(dev)
++}
++
++pub(crate) unsafe fn placement(
++    model: *const sys::llama_model,
++    index: usize,
++) -> Result<GpuPlacement, GpuObservationError> {
++    let dev = device(index)?;
++    let mut raw = sys::llama_rs_gpu_placement_v1 {
++        abi_version: 0,
++        allocated_buffer_bytes: 0,
++        logical_weight_bytes: 0,
++        weight_tensor_count: 0,
++    };
++    if !unsafe { sys::llama_rs_gpu_model_placement(model, dev, &raw mut raw) }
++        || raw.abi_version != 1
++        || raw.allocated_buffer_bytes == 0
++        || raw.logical_weight_bytes == 0
++        || raw.weight_tensor_count == 0
++    {
++        return Err(GpuObservationError::PlacementUnavailable);
++    }
++    Ok(GpuPlacement {
++        allocated_buffer_bytes: raw.allocated_buffer_bytes,
++        logical_weight_bytes: raw.logical_weight_bytes,
++        weight_tensor_count: raw.weight_tensor_count,
++    })
++}
++
++pub(crate) struct Observer {
++    ptr: NonNull<sys::llama_rs_gpu_observer>,
++    latest: Option<GpuExecution>,
++    // Context and observer can move between threads, but cannot be shared.
++    _not_sync: PhantomData<Cell<()>>,
++}
++
++/// Shared construction choreography, tested with drop sentinels. The observer
++/// stays owned through creation and is moved into the context BEFORE attach.
++pub(crate) fn finish_construction<O, C>(
++    observer: O,
++    create: impl FnOnce() -> Result<C, GpuObservationError>,
++    install: impl FnOnce(&mut C, O),
++    attach: impl FnOnce(&mut C) -> bool,
++) -> Result<C, GpuObservationError> {
++    let mut context = create()?;
++    install(&mut context, observer);
++    if !attach(&mut context) {
++        return Err(GpuObservationError::ObserverAttachment);
++    }
++    Ok(context)
++}
++
++// SAFETY: stable heap allocation; native callback state has a mutex. No callback
++// can run after the owning context has synchronized/freed. Access is serialized
++// by the owning !Sync context, and mutation requires its exclusive Rust borrow.
++unsafe impl Send for Observer {}
++
++impl Observer {
++    pub(crate) fn new(index: usize) -> Result<Self, GpuObservationError> {
++        let dev = device(index)?;
++        let ptr = NonNull::new(unsafe { sys::llama_rs_gpu_observer_new(dev) })
++            .ok_or(GpuObservationError::ObserverAllocation)?;
++        Ok(Self {
++            ptr,
++            latest: None,
++            _not_sync: PhantomData,
++        })
++    }
++
++    // Only a private local params copy receives the callback. It never escapes
++    // through the public clonable LlamaContextParams wrapper.
++    pub(crate) fn set_params(&mut self, params: &mut sys::llama_context_params) -> bool {
++        unsafe { sys::llama_rs_gpu_observer_set_params(self.ptr.as_ptr(), params) }
++    }
++
++    pub(crate) unsafe fn attach(&mut self, context: *mut sys::llama_context) -> bool {
++        unsafe { sys::llama_rs_gpu_observer_attach(self.ptr.as_ptr(), context) }
++    }
++
++    pub(crate) fn begin(&mut self) -> bool {
++        self.latest = None;
++        unsafe { sys::llama_rs_gpu_observer_begin(self.ptr.as_ptr()) }
++    }
++
++    pub(crate) fn finish(&mut self, result: i32) -> bool {
++        self.latest = None;
++        let mut raw = sys::llama_rs_gpu_execution_v1 {
++            abi_version: 0,
++            decode_generation: 0,
++            completed_matrix_operations: 0,
++        };
++        let ok =
++            unsafe { sys::llama_rs_gpu_observer_finish(self.ptr.as_ptr(), result, &raw mut raw) };
++        if !ok
++            || raw.abi_version != 1
++            || raw.decode_generation == 0
++            || raw.completed_matrix_operations != 1
++        {
++            return false;
++        }
++        self.latest = Some(GpuExecution {
++            decode_generation: raw.decode_generation,
++            completed_matrix_operations: raw.completed_matrix_operations,
++        });
++        true
++    }
++
++    pub(crate) fn latest(&self) -> Option<&GpuExecution> {
++        self.latest.as_ref()
++    }
++}
++
++impl Drop for Observer {
++    fn drop(&mut self) {
++        // Owning LlamaContext::drop frees the context BEFORE Rust drops fields.
++        unsafe { sys::llama_rs_gpu_observer_free(self.ptr.as_ptr()) }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{cell::RefCell, rc::Rc};
++
++    // Negative trait assertions using type-inference ambiguity; no uncached
++    // upstream dev-dependency is needed by the isolated validation harness.
++    macro_rules! assert_not_impl {
++        ($type:ty, $bound:path) => {
++            const _: fn() = || {
++                trait Unambiguous<A> {
++                    fn marker() {}
++                }
++                impl<T: ?Sized> Unambiguous<()> for T {}
++                struct Implemented;
++                impl<T: ?Sized + $bound> Unambiguous<Implemented> for T {}
++                let _ = <$type as Unambiguous<_>>::marker;
++            };
++        };
++    }
++    assert_not_impl!(Observer, Sync);
++    assert_not_impl!(Observer, Clone);
++    assert_not_impl!(Observer, Copy);
++    assert_not_impl!(GpuExecution, Clone);
++    assert_not_impl!(GpuExecution, Copy);
++    assert_not_impl!(crate::context::LlamaContext<'static>, Sync);
++
++    #[test]
++    fn observed_owner_and_context_are_send() {
++        fn require_send<T: Send>() {}
++        require_send::<Observer>();
++        require_send::<crate::context::LlamaContext<'static>>();
++        require_send::<RegisteredGpu<'static>>();
++    }
++
++    #[test]
++    fn null_and_foreign_registration_cannot_match() {
++        let mut dev = 1u8;
++        let mut other = 2u8;
++        let mut reg = 3u8;
++        let mut foreign = 4u8;
++        assert!(same_registration(
++            &raw mut dev,
++            &raw mut dev,
++            &raw mut reg,
++            &raw mut reg
++        ));
++        assert!(!same_registration(
++            &raw mut dev,
++            &raw mut other,
++            &raw mut reg,
++            &raw mut reg
++        ));
++        assert!(!same_registration(
++            &raw mut dev,
++            &raw mut dev,
++            &raw mut reg,
++            &raw mut foreign
++        ));
++        assert!(!same_registration::<u8, u8>(
++            std::ptr::null_mut(),
++            std::ptr::null_mut(),
++            &raw mut reg,
++            &raw mut reg
++        ));
++        assert!(!same_registration::<u8, u8>(
++            &raw mut dev,
++            &raw mut dev,
++            std::ptr::null_mut(),
++            std::ptr::null_mut()
++        ));
++    }
++
++    type Trace = Rc<RefCell<Vec<&'static str>>>;
++    struct MockObserver(Trace);
++    impl Drop for MockObserver {
++        fn drop(&mut self) {
++            self.0.borrow_mut().push("observer-free");
++        }
++    }
++    struct MockContext {
++        trace: Trace,
++        observer: Option<MockObserver>,
++    }
++    impl Drop for MockContext {
++        fn drop(&mut self) {
++            assert!(
++                self.observer.is_some(),
++                "callback owner must outlive context cleanup"
++            );
++            self.trace.borrow_mut().push("context-synchronize-free");
++        }
++    }
++
++    #[test]
++    fn construction_failure_keeps_observer_alive_until_native_returns() {
++        let trace = Trace::default();
++        let result: Result<MockContext, _> = finish_construction(
++            MockObserver(trace.clone()),
++            || {
++                assert!(trace.borrow().is_empty());
++                Err(GpuObservationError::ContextCreation)
++            },
++            |ctx: &mut MockContext, observer| ctx.observer = Some(observer),
++            |_| panic!("attach cannot run after constructor failure"),
++        );
++        assert!(matches!(result, Err(GpuObservationError::ContextCreation)));
++        assert_eq!(*trace.borrow(), ["observer-free"]);
++    }
++
++    #[test]
++    fn attachment_success_failure_and_unwind_free_context_before_observer() {
++        for outcome in [0, 1, 2] {
++            let trace = Trace::default();
++            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                finish_construction(
++                    MockObserver(trace.clone()),
++                    || {
++                        Ok(MockContext {
++                            trace: trace.clone(),
++                            observer: None,
++                        })
++                    },
++                    |ctx: &mut MockContext, observer| ctx.observer = Some(observer),
++                    |ctx| {
++                        assert!(ctx.observer.is_some());
++                        assert!(trace.borrow().is_empty());
++                        assert!(outcome != 2, "synthetic attach unwind");
++                        outcome == 1
++                    },
++                )
++            }));
++            if outcome == 1 {
++                assert!(trace.borrow().is_empty());
++                drop(result.unwrap().unwrap());
++            } else if outcome == 0 {
++                assert!(matches!(
++                    result,
++                    Ok(Err(GpuObservationError::ObserverAttachment))
++                ));
++            } else {
++                assert!(result.is_err());
++            }
++            assert_eq!(
++                *trace.borrow(),
++                ["context-synchronize-free", "observer-free"]
++            );
++        }
++    }
++
++    #[test]
++    fn null_native_handles_never_create_observations() {
++        // No backend initialization, model or device enumeration.
++        unsafe {
++            assert!(sys::llama_rs_gpu_observer_new(std::ptr::null_mut()).is_null());
++            assert!(!sys::llama_rs_gpu_observer_begin(std::ptr::null_mut()));
++            let mut output = sys::llama_rs_gpu_execution_v1 {
++                abi_version: 9,
++                decode_generation: 9,
++                completed_matrix_operations: 9,
++            };
++            assert!(!sys::llama_rs_gpu_observer_finish(
++                std::ptr::null_mut(),
++                0,
++                &raw mut output
++            ));
++            assert_eq!(output.abi_version, 0);
++            assert_eq!(output.decode_generation, 0);
++            assert_eq!(output.completed_matrix_operations, 0);
++            let mut placement = sys::llama_rs_gpu_placement_v1 {
++                abi_version: 9,
++                allocated_buffer_bytes: 9,
++                logical_weight_bytes: 9,
++                weight_tensor_count: 9,
++            };
++            assert!(!sys::llama_rs_gpu_model_placement(
++                std::ptr::null(),
++                std::ptr::null_mut(),
++                &raw mut placement
++            ));
++            assert_eq!(placement.abi_version, 0);
++            assert_eq!(placement.allocated_buffer_bytes, 0);
++            sys::llama_rs_gpu_observer_free(std::ptr::null_mut());
++            let mut memory = std::mem::zeroed::<sys::llama_rs_gpu_memory_v1>();
++            memory.abi_version = 9;
++            assert!(!sys::llama_rs_gpu_memory(
++                std::ptr::null(),
++                std::ptr::null_mut(),
++                &raw mut memory
++            ));
++            assert_eq!(memory.abi_version, 0);
++            assert_eq!(memory.kind, 0);
++        }
++    }
++}
+--- /dev/null
++++ b/llama-cpp-2-0.1.161/src/model_file.rs
+@@ -0,0 +1,220 @@
++//! Private Windows CRT-stream ownership. Rust never owns or dereferences FILE.
++#[cfg(any(windows, test))]
++use llama_cpp_sys_2 as sys;
++
++/// Typed same-object load failures without paths, handles or model contents.
++#[derive(Debug, Clone, Copy, Eq, PartialEq, thiserror::Error)]
++pub enum OpenModelFileError {
++    /// Source must be a live, nondirectory disk file.
++    #[error("Invalid open model file")]
++    InvalidHandle,
++    /// Native handle duplication failed.
++    #[error("Model file duplication failed")]
++    Duplicate,
++    /// The native CRT could not adopt the duplicate.
++    #[error("Model file descriptor creation failed")]
++    Descriptor,
++    /// Stream creation or unbuffered configuration failed.
++    #[error("Model stream creation failed")]
++    Stream,
++    /// Seeking to the required beginning failed.
++    #[error("Model stream rewind failed")]
++    Seek,
++    /// Metadata could not be parsed as GGUF.
++    #[error("Invalid GGUF metadata")]
++    InvalidGguf,
++    /// Any split metadata is unsupported; no companion is reopened.
++    #[error("Split GGUF is not supported by the open-file loader")]
++    SplitUnsupported,
++    /// Native model creation failed or was cancelled.
++    #[error("Native open-file model load failed")]
++    Model,
++    /// Target/CRT configuration is unsupported.
++    #[error("Open-file model loader is unsupported")]
++    Unsupported,
++    /// A native exception was caught at the bridge boundary.
++    #[error("Native open-file loader exception")]
++    NativeException,
++    /// Invalid state or inconsistent output, including second load attempt.
++    #[error("Invalid open-file loader state")]
++    State,
++}
++
++#[cfg(any(windows, test))]
++fn status(value: sys::llama_rs_model_file_status) -> Result<(), OpenModelFileError> {
++    use OpenModelFileError as E;
++    Err(match value {
++        sys::LLAMA_RS_FILE_OK => return Ok(()),
++        sys::LLAMA_RS_FILE_INVALID_HANDLE => E::InvalidHandle,
++        sys::LLAMA_RS_FILE_DUPLICATE_FAILED => E::Duplicate,
++        sys::LLAMA_RS_FILE_CRT_OPEN_FAILED => E::Descriptor,
++        sys::LLAMA_RS_FILE_STREAM_FAILED => E::Stream,
++        sys::LLAMA_RS_FILE_SEEK_FAILED => E::Seek,
++        sys::LLAMA_RS_FILE_INVALID_GGUF => E::InvalidGguf,
++        sys::LLAMA_RS_FILE_SPLIT_UNSUPPORTED => E::SplitUnsupported,
++        sys::LLAMA_RS_FILE_MODEL_FAILED => E::Model,
++        sys::LLAMA_RS_FILE_UNSUPPORTED => E::Unsupported,
++        sys::LLAMA_RS_FILE_EXCEPTION => E::NativeException,
++        _ => E::State,
++    })
++}
++
++#[cfg(windows)]
++pub(crate) struct NativeModelFile {
++    owner: std::ptr::NonNull<sys::llama_rs_model_file>,
++}
++
++#[cfg(windows)]
++impl std::fmt::Debug for NativeModelFile {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("NativeModelFile").finish_non_exhaustive()
++    }
++}
++
++// SAFETY: the native stream is owned, not tied to the creating thread; all
++// operations require &mut and its opaque pointer never escapes. No public shared
++// operation touches the FILE. Model destruction frees native weights first.
++#[cfg(windows)]
++unsafe impl Send for NativeModelFile {}
++#[cfg(windows)]
++unsafe impl Sync for NativeModelFile {}
++
++#[cfg(windows)]
++impl NativeModelFile {
++    pub(crate) fn open(file: &mut std::fs::File) -> Result<Self, OpenModelFileError> {
++        use std::os::windows::io::AsRawHandle;
++        let mut owner = std::ptr::null_mut();
++        // SAFETY: std File owns the borrowed live OS handle for this call. The
++        // bridge adopts only its own duplicate, never the original Rust handle.
++        status(unsafe {
++            sys::llama_rs_model_file_open_win32(file.as_raw_handle(), &raw mut owner)
++        })?;
++        Ok(Self {
++            owner: std::ptr::NonNull::new(owner).ok_or(OpenModelFileError::State)?,
++        })
++    }
++
++    pub(crate) fn load(
++        &mut self,
++        params: sys::llama_model_params,
++    ) -> Result<std::ptr::NonNull<sys::llama_model>, OpenModelFileError> {
++        let mut model = std::ptr::null_mut();
++        status(unsafe {
++            sys::llama_rs_model_file_load(self.owner.as_ptr(), params, &raw mut model)
++        })?;
++        std::ptr::NonNull::new(model).ok_or(OpenModelFileError::State)
++    }
++}
++
++#[cfg(windows)]
++impl Drop for NativeModelFile {
++    fn drop(&mut self) {
++        unsafe { sys::llama_rs_model_file_free(self.owner.as_ptr()) }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn status_preserves_split_and_unknown_errors() {
++        assert_eq!(
++            status(sys::LLAMA_RS_FILE_SPLIT_UNSUPPORTED),
++            Err(OpenModelFileError::SplitUnsupported)
++        );
++        assert_eq!(status(999), Err(OpenModelFileError::State));
++        assert_eq!(status(sys::LLAMA_RS_FILE_OK), Ok(()));
++    }
++    #[test]
++    fn null_owner_is_rejected_without_crt_or_model_access() {
++        unsafe {
++            let mut owner = std::ptr::null_mut();
++            let error = sys::llama_rs_model_file_open_win32(std::ptr::null_mut(), &raw mut owner);
++            assert_ne!(error, sys::LLAMA_RS_FILE_OK);
++            assert!(owner.is_null());
++            let mut model = std::ptr::null_mut();
++            let error = sys::llama_rs_model_file_load(
++                std::ptr::null_mut(),
++                sys::llama_model_default_params(),
++                &raw mut model,
++            );
++            assert_ne!(error, sys::LLAMA_RS_FILE_OK);
++            assert!(model.is_null());
++            sys::llama_rs_model_file_free(std::ptr::null_mut());
++        }
++    }
++
++    #[cfg(windows)]
++    #[test]
++    fn real_metadata_preflight_rejects_splits_and_preserves_original() {
++        use std::os::windows::fs::OpenOptionsExt;
++        use std::{
++            fs::OpenOptions,
++            io::{Read, Seek, SeekFrom, Write},
++        };
++        // No backend/model initialization; only actual GGUF metadata parser.
++        let params = unsafe { sys::llama_model_default_params() };
++        let unique = std::time::SystemTime::now()
++            .duration_since(std::time::UNIX_EPOCH)
++            .unwrap()
++            .as_nanos();
++        let path =
++            std::env::temp_dir().join(format!("loklm-file-{}-{unique}-ä.gguf", std::process::id()));
++        struct Cleanup(std::path::PathBuf);
++        impl Drop for Cleanup {
++            fn drop(&mut self) {
++                let _ = std::fs::remove_file(&self.0);
++            }
++        }
++        let cleanup = Cleanup(path.clone());
++        for key in [
++            None,
++            Some("split.count"),
++            Some("split.no"),
++            Some("split.tensors.count"),
++        ] {
++            let mut bytes = b"GGUF".to_vec();
++            bytes.extend_from_slice(&3u32.to_le_bytes());
++            bytes.extend_from_slice(&0u64.to_le_bytes()); // no tensors
++            bytes.extend_from_slice(&1u64.to_le_bytes()); // deliberately truncated if no key
++            if let Some(key) = key {
++                bytes.extend_from_slice(&(key.len() as u64).to_le_bytes());
++                bytes.extend_from_slice(key.as_bytes());
++                bytes.extend_from_slice(&7u32.to_le_bytes()); // BOOL: wrong type for split count
++                bytes.push(0);
++                bytes.resize(bytes.len().div_ceil(32) * 32, 0);
++            }
++            let mut writer = OpenOptions::new()
++                .write(true)
++                .create_new(true)
++                .open(&path)
++                .unwrap();
++            writer.write_all(&bytes).unwrap();
++            drop(writer);
++            let mut original = OpenOptions::new()
++                .read(true)
++                .share_mode(1)
++                .open(&path)
++                .unwrap();
++            assert!(OpenOptions::new().write(true).open(&path).is_err());
++            assert!(std::fs::remove_file(&path).is_err());
++            original.seek(SeekFrom::End(0)).unwrap();
++            let mut stream = NativeModelFile::open(&mut original).unwrap();
++            let expected = if key.is_some() {
++                OpenModelFileError::SplitUnsupported
++            } else {
++                OpenModelFileError::InvalidGguf
++            };
++            assert_eq!(stream.load(params), Err(expected));
++            assert_eq!(stream.load(params), Err(OpenModelFileError::State));
++            drop(stream);
++            original.seek(SeekFrom::Start(0)).unwrap();
++            let mut recovered = Vec::new();
++            original.read_to_end(&mut recovered).unwrap();
++            assert_eq!(recovered, bytes);
++            drop(original);
++            std::fs::remove_file(&path).unwrap();
++        }
++        drop(cleanup);
++    }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/gpu_memory_impl.h
+@@ -0,0 +1,48 @@
++// LokLM counts-only bridge, shared verbatim with dependency-mocked tests.
++#pragma once
++#include <limits>
++#include <initializer_list>
++
++static bool llama_rs_memory_add(uint64_t & dst, uint64_t amount) {
++    if (amount > std::numeric_limits<uint64_t>::max() - dst) { return false; }
++    dst += amount;
++    return true;
++}
++
++extern "C" bool llama_rs_gpu_memory(const llama_context * ctx,
++        ggml_backend_dev_t selected, llama_rs_gpu_memory_v1 * out) {
++    if (!out) { return false; }
++    *out = {};
++    try {
++        if (!ctx || !selected) { return false; }
++        const auto type = ggml_backend_dev_type(selected);
++        if (type != GGML_BACKEND_DEVICE_TYPE_GPU && type != GGML_BACKEND_DEVICE_TYPE_IGPU) { return false; }
++        llama_rs_gpu_memory_v1 value{};
++        value.kind = ctx->get_model().hparams.no_alloc ? 1 : 2;
++        for (const auto & [buft, counts] : llama_get_memory_breakdown(ctx)) {
++            if (!buft) { return false; }
++            llama_rs_memory_counts_v1 * dst = nullptr;
++            if (ggml_backend_buft_is_host(buft)) {
++                dst = &value.host;
++            } else if (ggml_backend_buft_get_device(buft) == selected) {
++                dst = &value.selected;
++            } else {
++                // Unknown/nonselected nonhost buffers cannot be accounted as CPU.
++                return false;
++            }
++            if (!llama_rs_memory_add(dst->model, counts.model) ||
++                !llama_rs_memory_add(dst->context, counts.context) ||
++                !llama_rs_memory_add(dst->compute, counts.compute)) { return false; }
++        }
++        // Detect overflow of each aggregate as well as individual categories.
++        for (const auto & counts : {value.selected, value.host}) {
++            uint64_t total = counts.model;
++            if (!llama_rs_memory_add(total, counts.context) ||
++                !llama_rs_memory_add(total, counts.compute)) { return false; }
++        }
++        if (!value.selected.model) { return false; }
++        value.abi_version = 1;
++        *out = value;
++        return true;
++    } catch (...) { return false; }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/gpu_observer_impl.h
+@@ -0,0 +1,193 @@
++// LokLM production implementation, shared verbatim with dependency-mocked tests.
++// Including translation unit supplies actual pinned types or explicit test doubles.
++#pragma once
++#include <atomic>
++#include <iterator>
++#include <limits>
++#include <map>
++#include <mutex>
++#include <set>
++#include "gpu_observer_state.h"
++
++// LokLM observer: no text, tensor contents, tensor names or global counters.
++struct llama_rs_gpu_observer {
++    std::mutex mutex;
++    std::atomic<bool> fatal{false};
++    llama_rs_gpu_state state;
++    ggml_backend_dev_t device;
++    llama_context * context = nullptr;
++    bool params_bound = false;
++    explicit llama_rs_gpu_observer(ggml_backend_dev_t dev) : device(dev) {}
++};
++
++static bool llama_rs_is_gpu(ggml_backend_dev_t device) {
++    if (!device) { return false; }
++    const auto type = ggml_backend_dev_type(device);
++    return type == GGML_BACKEND_DEVICE_TYPE_GPU || type == GGML_BACKEND_DEVICE_TYPE_IGPU;
++}
++
++static bool llama_rs_add_count(uint64_t & count, uint64_t amount) {
++    if (amount > std::numeric_limits<uint64_t>::max() - count) { return false; }
++    count += amount;
++    return true;
++}
++
++extern "C" bool llama_rs_gpu_model_placement(
++        const llama_model * model, ggml_backend_dev_t device, llama_rs_gpu_placement_v1 * out) {
++    if (!out) { return false; }
++    *out = {};
++    try {
++        if (!model || !llama_rs_is_gpu(device)) { return false; }
++        llama_rs_gpu_placement_v1 result{};
++        result.abi_version = 1;
++        std::set<const ggml_tensor *> roots;
++        std::set<ggml_backend_buffer_t> buffers;
++        std::map<uintptr_t, uintptr_t> regions;
++        for (const auto & entry : model->tensors_by_name) {
++            const ggml_tensor * root = entry.second;
++            if (!root) { return false; }
++            // Follow views without reading contents; reject cycles/excessive depth.
++            size_t depth = 0;
++            while (root->view_src) {
++                if (++depth > 64) { return false; }
++                root = root->view_src;
++            }
++            if (!roots.insert(root).second) { continue; }
++            const auto buffer = root->buffer;
++            if (!buffer || !root->data) { return false; } // no_alloc is not placement
++            if (ggml_backend_buffer_is_host(buffer)) { continue; } // includes pinned host
++            if (ggml_backend_buffer_get_usage(buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS) {
++                return false;
++            }
++            const auto buft = ggml_backend_buffer_get_type(buffer);
++            if (!buft || ggml_backend_buft_get_device(buft) != device) { continue; }
++            // Roots/tied views and actual backing buffers are deduplicated separately.
++            const size_t bytes = ggml_nbytes(root);
++            const uintptr_t start = reinterpret_cast<uintptr_t>(root->data);
++            if (!bytes || bytes > std::numeric_limits<uintptr_t>::max() - start) { return false; }
++            const uintptr_t end = start + bytes;
++            const auto next = regions.lower_bound(start);
++            const bool duplicate = next != regions.end() && next->first == start && next->second == end;
++            if (!duplicate && ((next != regions.end() && next->first < end) ||
++                (next != regions.begin() && std::prev(next)->second > start))) {
++                return false; // unknown partial overlap must not double-count
++            }
++            if (!duplicate &&
++                (!llama_rs_add_count(result.logical_weight_bytes, bytes) ||
++                 !llama_rs_add_count(result.weight_tensor_count, 1))) { return false; }
++            regions.emplace(start, end);
++            if (buffers.insert(buffer).second &&
++                !llama_rs_add_count(result.allocated_buffer_bytes, ggml_backend_buffer_get_size(buffer))) {
++                return false;
++            }
++        }
++        if (!result.weight_tensor_count || !result.allocated_buffer_bytes || !result.logical_weight_bytes) {
++            return false;
++        }
++        *out = result;
++        return true;
++    } catch (...) { return false; }
++}
++
++static bool llama_rs_gpu_eval(ggml_tensor * node, bool ask, void * userdata) noexcept {
++    auto * observer = static_cast<llama_rs_gpu_observer *>(userdata);
++    // In the post callback false only breaks a scheduler loop; it is NOT an error.
++    // Always return true for post, even on poison; finish rejects the whole decode.
++    if (!observer) { return !ask; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || !observer->context) { return !ask; }
++        const bool matrix = node && (node->op == GGML_OP_MUL_MAT || node->op == GGML_OP_MUL_MAT_ID);
++        if (ask && (!matrix || !observer->state.active || observer->state.poisoned || observer->state.completed)) {
++            return false;
++        }
++        const auto sched = observer->context->get_sched();
++        const auto backend = sched && node ? ggml_backend_sched_get_tensor_backend(sched, node) : nullptr;
++        const auto device = backend ? ggml_backend_get_device(backend) : nullptr;
++        const auto ctx_id = reinterpret_cast<uintptr_t>(observer->context);
++        const auto dev_id = reinterpret_cast<uintptr_t>(device);
++        const auto node_id = reinterpret_cast<uintptr_t>(node);
++        const auto backend_id = reinterpret_cast<uintptr_t>(backend);
++        if (ask) {
++            return observer->state.ask(ctx_id, dev_id, node_id, backend_id, matrix);
++        }
++        // Pinned scheduler calls this only after successful compute and synchronize.
++        observer->state.post(ctx_id, dev_id, node_id, backend_id, matrix);
++        return true;
++    } catch (...) {
++        observer->fatal.store(true);
++        return !ask;
++    }
++}
++
++extern "C" llama_rs_gpu_observer * llama_rs_gpu_observer_new(ggml_backend_dev_t device) {
++    try {
++        if (!llama_rs_is_gpu(device)) { return nullptr; }
++        return new llama_rs_gpu_observer(device);
++    } catch (...) { return nullptr; }
++}
++
++extern "C" bool llama_rs_gpu_observer_set_params(llama_rs_gpu_observer * observer, llama_context_params * params) {
++    if (!observer) { return false; }
++    if (!params) { observer->fatal.store(true); return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || observer->params_bound || params->cb_eval || params->cb_eval_user_data) {
++            observer->fatal.store(true);
++            return false;
++        }
++        params->cb_eval = llama_rs_gpu_eval;
++        params->cb_eval_user_data = observer;
++        observer->params_bound = true;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_attach(llama_rs_gpu_observer * observer, llama_context * context) {
++    if (!observer) { return false; }
++    if (!context) { observer->fatal.store(true); return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        if (observer->fatal.load() || !observer->params_bound || observer->context ||
++            context->get_cparams().cb_eval != llama_rs_gpu_eval ||
++            context->get_cparams().cb_eval_user_data != observer ||
++            !observer->state.attach(reinterpret_cast<uintptr_t>(context), reinterpret_cast<uintptr_t>(observer->device))) {
++            observer->fatal.store(true);
++            return false;
++        }
++        observer->context = context;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_begin(llama_rs_gpu_observer * observer) {
++    if (!observer) { return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        return !observer->fatal.load() && observer->state.begin();
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" bool llama_rs_gpu_observer_finish(
++        llama_rs_gpu_observer * observer, int decode_status, llama_rs_gpu_execution_v1 * out) {
++    if (!out) {
++        if (observer) { observer->fatal.store(true); }
++        return false;
++    }
++    *out = {};
++    if (!observer) { return false; }
++    try {
++        std::lock_guard<std::mutex> lock(observer->mutex);
++        const bool completed = observer->state.finish(decode_status);
++        if (observer->fatal.load() || !completed) { return false; }
++        out->abi_version = 1;
++        out->decode_generation = observer->state.generation;
++        out->completed_matrix_operations = observer->state.completed;
++        return true;
++    } catch (...) { observer->fatal.store(true); return false; }
++}
++
++extern "C" void llama_rs_gpu_observer_free(llama_rs_gpu_observer * observer) {
++    // Safe wrapper destroys llama_context (including synchronization) before us.
++    delete observer;
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/gpu_observer_state.h
+@@ -0,0 +1,66 @@
++// LokLM addition. Pure lifecycle state; externally synchronized by the observer.
++// Numeric identities are internal comparisons only, never diagnostics/telemetry.
++#pragma once
++#include <cstdint>
++#include <limits>
++
++struct llama_rs_gpu_state {
++    uintptr_t context = 0;
++    uintptr_t device = 0;
++    uintptr_t armed_node = 0;
++    uintptr_t armed_backend = 0;
++    uint64_t generation = 0;
++    uint64_t armed_generation = 0;
++    uint64_t completed = 0;
++    bool active = false;
++    bool poisoned = false;
++
++    bool attach(uintptr_t ctx, uintptr_t dev) {
++        if (context || !ctx || !dev || active) { invalidate(); return false; }
++        context = ctx;
++        device = dev;
++        return true;
++    }
++    void invalidate() {
++        poisoned = true;
++        completed = 0;
++        armed_node = armed_backend = 0;
++    }
++    bool begin() {
++        if (!context || active || generation == std::numeric_limits<uint64_t>::max()) {
++            invalidate();
++            return false;
++        }
++        ++generation;
++        completed = 0;
++        armed_node = armed_backend = 0;
++        poisoned = false;
++        active = true;
++        return true;
++    }
++    bool ask(uintptr_t ctx, uintptr_t dev, uintptr_t node, uintptr_t backend, bool matrix) {
++        // Constructor/reservation callbacks cannot establish evidence.
++        if (!active || poisoned || completed || !matrix || dev != device) { return false; }
++        if (ctx != context || !node || !backend || armed_node) { invalidate(); return false; }
++        armed_node = node;
++        armed_backend = backend;
++        armed_generation = generation;
++        return true;
++    }
++    void post(uintptr_t ctx, uintptr_t dev, uintptr_t node, uintptr_t backend, bool matrix) {
++        if (!active || poisoned || !matrix || ctx != context || dev != device ||
++            !armed_node || node != armed_node || backend != armed_backend ||
++            armed_generation != generation || completed) {
++            invalidate();
++            return;
++        }
++        completed = 1;
++        armed_node = armed_backend = 0;
++    }
++    bool finish(int decode_status) {
++        const bool ok = active && !poisoned && decode_status == 0 && completed == 1 && !armed_node;
++        active = false;
++        if (!ok) { invalidate(); }
++        return ok;
++    }
++};
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/LICENSE-APACHE
+@@ -0,0 +1,176 @@
++                              Apache License
++                        Version 2.0, January 2004
++                     http://www.apache.org/licenses/
++
++TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++1. Definitions.
++
++   "License" shall mean the terms and conditions for use, reproduction,
++   and distribution as defined by Sections 1 through 9 of this document.
++
++   "Licensor" shall mean the copyright owner or entity authorized by
++   the copyright owner that is granting the License.
++
++   "Legal Entity" shall mean the union of the acting entity and all
++   other entities that control, are controlled by, or are under common
++   control with that entity. For the purposes of this definition,
++   "control" means (i) the power, direct or indirect, to cause the
++   direction or management of such entity, whether by contract or
++   otherwise, or (ii) ownership of fifty percent (50%) or more of the
++   outstanding shares, or (iii) beneficial ownership of such entity.
++
++   "You" (or "Your") shall mean an individual or Legal Entity
++   exercising permissions granted by this License.
++
++   "Source" form shall mean the preferred form for making modifications,
++   including but not limited to software source code, documentation
++   source, and configuration files.
++
++   "Object" form shall mean any form resulting from mechanical
++   transformation or translation of a Source form, including but
++   not limited to compiled object code, generated documentation,
++   and conversions to other media types.
++
++   "Work" shall mean the work of authorship, whether in Source or
++   Object form, made available under the License, as indicated by a
++   copyright notice that is included in or attached to the work
++   (an example is provided in the Appendix below).
++
++   "Derivative Works" shall mean any work, whether in Source or Object
++   form, that is based on (or derived from) the Work and for which the
++   editorial revisions, annotations, elaborations, or other modifications
++   represent, as a whole, an original work of authorship. For the purposes
++   of this License, Derivative Works shall not include works that remain
++   separable from, or merely link (or bind by name) to the interfaces of,
++   the Work and Derivative Works thereof.
++
++   "Contribution" shall mean any work of authorship, including
++   the original version of the Work and any modifications or additions
++   to that Work or Derivative Works thereof, that is intentionally
++   submitted to Licensor for inclusion in the Work by the copyright owner
++   or by an individual or Legal Entity authorized to submit on behalf of
++   the copyright owner. For the purposes of this definition, "submitted"
++   means any form of electronic, verbal, or written communication sent
++   to the Licensor or its representatives, including but not limited to
++   communication on electronic mailing lists, source code control systems,
++   and issue tracking systems that are managed by, or on behalf of, the
++   Licensor for the purpose of discussing and improving the Work, but
++   excluding communication that is conspicuously marked or otherwise
++   designated in writing by the copyright owner as "Not a Contribution."
++
++   "Contributor" shall mean Licensor and any individual or Legal Entity
++   on behalf of whom a Contribution has been received by Licensor and
++   subsequently incorporated within the Work.
++
++2. Grant of Copyright License. Subject to the terms and conditions of
++   this License, each Contributor hereby grants to You a perpetual,
++   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++   copyright license to reproduce, prepare Derivative Works of,
++   publicly display, publicly perform, sublicense, and distribute the
++   Work and such Derivative Works in Source or Object form.
++
++3. Grant of Patent License. Subject to the terms and conditions of
++   this License, each Contributor hereby grants to You a perpetual,
++   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++   (except as stated in this section) patent license to make, have made,
++   use, offer to sell, sell, import, and otherwise transfer the Work,
++   where such license applies only to those patent claims licensable
++   by such Contributor that are necessarily infringed by their
++   Contribution(s) alone or by combination of their Contribution(s)
++   with the Work to which such Contribution(s) was submitted. If You
++   institute patent litigation against any entity (including a
++   cross-claim or counterclaim in a lawsuit) alleging that the Work
++   or a Contribution incorporated within the Work constitutes direct
++   or contributory patent infringement, then any patent licenses
++   granted to You under this License for that Work shall terminate
++   as of the date such litigation is filed.
++
++4. Redistribution. You may reproduce and distribute copies of the
++   Work or Derivative Works thereof in any medium, with or without
++   modifications, and in Source or Object form, provided that You
++   meet the following conditions:
++
++   (a) You must give any other recipients of the Work or
++       Derivative Works a copy of this License; and
++
++   (b) You must cause any modified files to carry prominent notices
++       stating that You changed the files; and
++
++   (c) You must retain, in the Source form of any Derivative Works
++       that You distribute, all copyright, patent, trademark, and
++       attribution notices from the Source form of the Work,
++       excluding those notices that do not pertain to any part of
++       the Derivative Works; and
++
++   (d) If the Work includes a "NOTICE" text file as part of its
++       distribution, then any Derivative Works that You distribute must
++       include a readable copy of the attribution notices contained
++       within such NOTICE file, excluding those notices that do not
++       pertain to any part of the Derivative Works, in at least one
++       of the following places: within a NOTICE text file distributed
++       as part of the Derivative Works; within the Source form or
++       documentation, if provided along with the Derivative Works; or,
++       within a display generated by the Derivative Works, if and
++       wherever such third-party notices normally appear. The contents
++       of the NOTICE file are for informational purposes only and
++       do not modify the License. You may add Your own attribution
++       notices within Derivative Works that You distribute, alongside
++       or as an addendum to the NOTICE text from the Work, provided
++       that such additional attribution notices cannot be construed
++       as modifying the License.
++
++   You may add Your own copyright statement to Your modifications and
++   may provide additional or different license terms and conditions
++   for use, reproduction, or distribution of Your modifications, or
++   for any such Derivative Works as a whole, provided Your use,
++   reproduction, and distribution of the Work otherwise complies with
++   the conditions stated in this License.
++
++5. Submission of Contributions. Unless You explicitly state otherwise,
++   any Contribution intentionally submitted for inclusion in the Work
++   by You to the Licensor shall be under the terms and conditions of
++   this License, without any additional terms or conditions.
++   Notwithstanding the above, nothing herein shall supersede or modify
++   the terms of any separate license agreement you may have executed
++   with Licensor regarding such Contributions.
++
++6. Trademarks. This License does not grant permission to use the trade
++   names, trademarks, service marks, or product names of the Licensor,
++   except as required for reasonable and customary use in describing the
++   origin of the Work and reproducing the content of the NOTICE file.
++
++7. Disclaimer of Warranty. Unless required by applicable law or
++   agreed to in writing, Licensor provides the Work (and each
++   Contributor provides its Contributions) on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++   implied, including, without limitation, any warranties or conditions
++   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++   PARTICULAR PURPOSE. You are solely responsible for determining the
++   appropriateness of using or redistributing the Work and assume any
++   risks associated with Your exercise of permissions under this License.
++
++8. Limitation of Liability. In no event and under no legal theory,
++   whether in tort (including negligence), contract, or otherwise,
++   unless required by applicable law (such as deliberate and grossly
++   negligent acts) or agreed to in writing, shall any Contributor be
++   liable to You for damages, including any direct, indirect, special,
++   incidental, or consequential damages of any character arising as a
++   result of this License or out of the use or inability to use the
++   Work (including but not limited to damages for loss of goodwill,
++   work stoppage, computer failure or malfunction, or any and all
++   other commercial damages or losses), even if such Contributor
++   has been advised of the possibility of such damages.
++
++9. Accepting Warranty or Additional Liability. While redistributing
++   the Work or Derivative Works thereof, You may choose to offer,
++   and charge a fee for, acceptance of support, warranty, indemnity,
++   or other liability obligations and/or rights consistent with this
++   License. However, in accepting such obligations, You may act only
++   on Your own behalf and on Your sole responsibility, not on behalf
++   of any other Contributor, and only if You agree to indemnify,
++   defend, and hold each Contributor harmless for any liability
++   incurred by, or claims asserted against, such Contributor by reason
++   of your accepting any such warranty or additional liability.
++
++END OF TERMS AND CONDITIONS
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/LICENSE-MIT
+@@ -0,0 +1,25 @@
++Copyright (c) Dial AI
++
++Permission is hereby granted, free of charge, to any
++person obtaining a copy of this software and associated
++documentation files (the "Software"), to deal in the
++Software without restriction, including without
++limitation the rights to use, copy, modify, merge,
++publish, distribute, sublicense, and/or sell copies of
++the Software, and to permit persons to whom the Software
++is furnished to do so, subject to the following
++conditions:
++
++The above copyright notice and this permission notice
++shall be included in all copies or substantial portions
++of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
++ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
++TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
++PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
++SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
++OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
++IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++DEALINGS IN THE SOFTWARE.
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/model_file_build_policy.rs
+@@ -0,0 +1,107 @@
++// LokLM Windows FILE-bridge build policy, independently testable without Cargo.
++pub fn guarded_definition(key: &str, value: &str, forced_include: &str) -> String {
++    // Covers generic flags, per-profile flags and initialization flags. Do not
++    // reinterpret compiler paths, linker flags or other unrelated CMake values.
++    if ["CMAKE_C_FLAGS", "CMAKE_CXX_FLAGS"].iter().any(|prefix| {
++        key == *prefix
++            || key
++                .strip_prefix(*prefix)
++                .is_some_and(|tail| tail.starts_with('_'))
++    }) {
++        format!("{value} {forced_include}")
++    } else {
++        value.to_owned()
++    }
++}
++
++pub fn validate(
++    static_crt: bool,
++    shared: bool,
++    profile: &str,
++    target_features: &str,
++    runtime_override: Option<&str>,
++    flags: &[String],
++) -> Result<(), &'static str> {
++    if static_crt || shared || target_features.split(',').any(|f| f == "crt-static") {
++        return Err("LokLM FILE bridge requires static llama libraries and dynamic MSVC CRT");
++    }
++    if !["release", "relwithdebinfo"].contains(&profile.to_ascii_lowercase().as_str()) {
++        return Err("LokLM FILE bridge requires Release or RelWithDebInfo native profile");
++    }
++    if runtime_override.is_some_and(|r| r != "MultiThreadedDLL") {
++        return Err("Unsupported MSVC runtime override for LokLM FILE bridge");
++    }
++    for value in flags {
++        for arg in value.split_whitespace() {
++            let arg = arg.trim_matches('"').to_ascii_uppercase();
++            if ["/MT", "-MT", "/MTD", "-MTD", "/MDD", "-MDD"].contains(&arg.as_str())
++                || arg.contains("_DEBUG")
++                || arg.contains("_CRT_GLOBAL_STATE_ISOLATION")
++            {
++                return Err("Unsupported CRT/compiler flags for LokLM FILE bridge");
++            }
++        }
++    }
++    Ok(())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{guarded_definition, validate};
++    #[test]
++    fn explicit_c_and_cpp_flags_cannot_discard_forced_guard() {
++        let guard = "/FI\"C:/synthetic space/model_file_crt.h\"";
++        for key in [
++            "CMAKE_C_FLAGS",
++            "CMAKE_CXX_FLAGS",
++            "CMAKE_C_FLAGS_RELWITHDEBINFO",
++            "CMAKE_CXX_FLAGS_RELEASE",
++            "CMAKE_C_FLAGS_INIT",
++        ] {
++            assert_eq!(
++                guarded_definition(key, "/MD /O2", guard),
++                format!("/MD /O2 {guard}")
++            );
++            assert_eq!(guarded_definition(key, "", guard), format!(" {guard}"));
++        }
++        for key in [
++            "CMAKE_C_COMPILER",
++            "CMAKE_CXX_COMPILER",
++            "CMAKE_EXE_LINKER_FLAGS",
++        ] {
++            assert_eq!(guarded_definition(key, "unchanged", guard), "unchanged");
++        }
++        assert_eq!(
++            guarded_definition("CMAKE_C_FLAGSNOT_A_FLAG", "unchanged", guard),
++            "unchanged"
++        );
++    }
++    #[test]
++    fn accepted_profile_never_implies_static_or_debug_crt() {
++        for p in ["Release", "RelWithDebInfo"] {
++            assert!(validate(false, false, p, "sse2", None, &["/MD /Z7".into()]).is_ok());
++        }
++        assert!(validate(true, false, "Release", "", None, &[]).is_err());
++        assert!(validate(false, true, "Release", "", None, &[]).is_err());
++        assert!(validate(false, false, "Debug", "", None, &[]).is_err());
++        assert!(validate(false, false, "Release", "sse2,crt-static", None, &[]).is_err());
++        assert!(validate(
++            false,
++            false,
++            "Release",
++            "",
++            Some("MultiThreadedDebugDLL"),
++            &[]
++        )
++        .is_err());
++        for f in [
++            "/MDd",
++            "-MT",
++            "/MTd",
++            "/D_DEBUG",
++            "-D_CRT_GLOBAL_STATE_ISOLATION",
++        ] {
++            assert!(validate(false, false, "Release", "", None, &[f.into()]).is_err());
++        }
++    }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/model_file_crt.h
+@@ -0,0 +1,7 @@
++// Forced into both the FILE bridge and its native C/C++ dependency compilation.
++// Fail this configuration; never silently switch another caller's CRT choice.
++#pragma once
++#if !defined(_WIN32) || !defined(_MSC_VER) || !defined(_DLL) || defined(_DEBUG) || defined(_CRT_GLOBAL_STATE_ISOLATION)
++#error "LokLM FILE bridge requires reviewed MSVC dynamic non-debug application CRT"
++#endif
++#pragma detect_mismatch("LokLM_FILE_CRT", "MD-application-v1")
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/model_file_impl.h
+@@ -0,0 +1,98 @@
++// LokLM same-open-object transport. CRT stream never leaves this native module.
++#pragma once
++#include "model_file_state.h"
++#include <initializer_list>
++#if defined(_WIN32)
++#include "model_file_crt.h"
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#include <io.h>
++#include <fcntl.h>
++#include <cstdio>
++#include "llama.cpp/ggml/include/gguf.h"
++
++struct llama_rs_win_file_ops {
++    using Handle = HANDLE;
++    using Stream = FILE;
++    static Handle invalid() { return INVALID_HANDLE_VALUE; }
++    static bool valid_source(Handle h) {
++        if (!h || h == INVALID_HANDLE_VALUE || GetFileType(h) != FILE_TYPE_DISK) { return false; }
++        BY_HANDLE_FILE_INFORMATION info{};
++        return GetFileInformationByHandle(h, &info) && !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY);
++    }
++    static bool duplicate(Handle source, Handle & out) {
++        HANDLE copy = INVALID_HANDLE_VALUE;
++        if (!DuplicateHandle(GetCurrentProcess(), source, GetCurrentProcess(), &copy,
++                0, FALSE, DUPLICATE_SAME_ACCESS)) { return false; }
++        out = copy;
++        return true;
++    }
++    static bool same_object(Handle a, Handle b) {
++        BY_HANDLE_FILE_INFORMATION x{}, y{};
++        return valid_source(b) && GetFileInformationByHandle(a, &x) && GetFileInformationByHandle(b, &y)
++            && x.dwVolumeSerialNumber == y.dwVolumeSerialNumber
++            && x.nFileIndexHigh == y.nFileIndexHigh && x.nFileIndexLow == y.nFileIndexLow;
++    }
++    static int open_descriptor(Handle h) {
++        // Only a successfully duplicated, type-checked live disk handle arrives.
++        return _open_osfhandle(reinterpret_cast<intptr_t>(h), _O_RDONLY | _O_BINARY);
++    }
++    static Stream * open_stream(int fd) { return _fdopen(fd, "rb"); }
++    static bool unbuffered(Stream * fp) { return setvbuf(fp, nullptr, _IONBF, 0) == 0; }
++    static bool rewind(Stream * fp) {
++        clearerr(fp);
++        return _fseeki64(fp, 0, SEEK_SET) == 0;
++    }
++    static void close_handle(Handle h) noexcept { CloseHandle(h); }
++    static void close_descriptor(int fd) noexcept { _close(fd); }
++    static void close_stream(Stream * fp) noexcept { fclose(fp); }
++    static llama_rs_model_file_status check_gguf(Stream * fp) {
++        const gguf_init_params params{true, nullptr};
++        std::unique_ptr<gguf_context, decltype(&gguf_free)> metadata(
++            gguf_init_from_file_ptr(fp, params), gguf_free);
++        if (!metadata) { return LLAMA_RS_FILE_INVALID_GGUF; }
++        // Reject the metadata itself, regardless of type/value. Never use a typed
++        // getter on an unvalidated type, or infer/reopen companion filenames.
++        for (const char * key : {"split.count", "split.no", "split.tensors.count"}) {
++            if (gguf_find_key(metadata.get(), key) >= 0) { return LLAMA_RS_FILE_SPLIT_UNSUPPORTED; }
++        }
++        return LLAMA_RS_FILE_OK;
++    }
++    static llama_model * load_model(Stream * fp, llama_model_params params) {
++        return llama_model_load_from_file_ptr(fp, params);
++    }
++};
++
++struct llama_rs_model_file { std::unique_ptr<llama_rs_file_owner<llama_rs_win_file_ops>> owner; };
++
++extern "C" llama_rs_model_file_status llama_rs_model_file_open_win32(void * source, llama_rs_model_file ** out) {
++    if (!out) { return LLAMA_RS_FILE_STATE; }
++    *out = nullptr;
++    try {
++        auto value = std::make_unique<llama_rs_model_file>();
++        const auto status = llama_rs_file_open<llama_rs_win_file_ops>(source, value->owner);
++        if (status != LLAMA_RS_FILE_OK) { return status; }
++        *out = value.release();
++        return LLAMA_RS_FILE_OK;
++    } catch (...) { return LLAMA_RS_FILE_EXCEPTION; }
++}
++extern "C" llama_rs_model_file_status llama_rs_model_file_load(
++        llama_rs_model_file * source, llama_model_params params, llama_model ** out) {
++    return llama_rs_file_load<llama_rs_win_file_ops>(source ? source->owner.get() : nullptr, params, out);
++}
++extern "C" void llama_rs_model_file_free(llama_rs_model_file * source) { delete source; }
++#else
++// Unsupported targets keep historical APIs, but cannot call this bridge.
++extern "C" llama_rs_model_file_status llama_rs_model_file_open_win32(void *, llama_rs_model_file ** out) {
++    if (out) { *out = nullptr; }
++    return LLAMA_RS_FILE_UNSUPPORTED;
++}
++extern "C" llama_rs_model_file_status llama_rs_model_file_load(
++        llama_rs_model_file *, llama_model_params, llama_model ** out) {
++    if (out) { *out = nullptr; }
++    return LLAMA_RS_FILE_UNSUPPORTED;
++}
++extern "C" void llama_rs_model_file_free(llama_rs_model_file *) {}
++#endif
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/model_file_state.h
+@@ -0,0 +1,63 @@
++// LokLM private ownership algorithm. Tests substitute dependencies, never CRT state.
++#pragma once
++#include <memory>
++
++template<class Ops> struct llama_rs_file_owner {
++    using Handle = typename Ops::Handle;
++    using Stream = typename Ops::Stream;
++    Handle duplicate = Ops::invalid();
++    int descriptor = -1;
++    Stream * stream = nullptr;
++    bool consumed = false;
++
++    llama_rs_file_owner() = default;
++    llama_rs_file_owner(const llama_rs_file_owner &) = delete;
++    llama_rs_file_owner & operator=(const llama_rs_file_owner &) = delete;
++    ~llama_rs_file_owner() noexcept {
++        // Exactly one owner per transition. fclose owns fd and duplicate;
++        // _close owns duplicate; neither path ever closes the borrowed original.
++        if (stream) { Ops::close_stream(stream); }
++        else if (descriptor >= 0) { Ops::close_descriptor(descriptor); }
++        else if (duplicate != Ops::invalid()) { Ops::close_handle(duplicate); }
++    }
++};
++
++template<class Ops> static llama_rs_model_file_status llama_rs_file_open(
++        typename Ops::Handle source, std::unique_ptr<llama_rs_file_owner<Ops>> & out) {
++    out.reset();
++    try {
++        if (!Ops::valid_source(source)) { return LLAMA_RS_FILE_INVALID_HANDLE; }
++        auto owner = std::make_unique<llama_rs_file_owner<Ops>>();
++        if (!Ops::duplicate(source, owner->duplicate)) { return LLAMA_RS_FILE_DUPLICATE_FAILED; }
++        if (!Ops::same_object(source, owner->duplicate)) { return LLAMA_RS_FILE_INVALID_HANDLE; }
++        owner->descriptor = Ops::open_descriptor(owner->duplicate);
++        if (owner->descriptor < 0) { return LLAMA_RS_FILE_CRT_OPEN_FAILED; }
++        owner->duplicate = Ops::invalid(); // descriptor owns it, including fd 0
++        owner->stream = Ops::open_stream(owner->descriptor);
++        if (!owner->stream) { return LLAMA_RS_FILE_STREAM_FAILED; }
++        owner->descriptor = -1; // stream owns descriptor
++        if (!Ops::unbuffered(owner->stream)) { return LLAMA_RS_FILE_STREAM_FAILED; }
++        if (!Ops::rewind(owner->stream)) { return LLAMA_RS_FILE_SEEK_FAILED; }
++        out = std::move(owner);
++        return LLAMA_RS_FILE_OK;
++    } catch (...) { return LLAMA_RS_FILE_EXCEPTION; }
++}
++
++template<class Ops> static llama_rs_model_file_status llama_rs_file_load(
++        llama_rs_file_owner<Ops> * owner, llama_model_params params, llama_model ** out) {
++    if (!out) { return LLAMA_RS_FILE_STATE; }
++    *out = nullptr;
++    try {
++        if (!owner || !owner->stream || owner->consumed) { return LLAMA_RS_FILE_STATE; }
++        // Success and failure both consume this stream's one load attempt.
++        owner->consumed = true;
++        if (!Ops::rewind(owner->stream)) { return LLAMA_RS_FILE_SEEK_FAILED; }
++        const auto checked = Ops::check_gguf(owner->stream);
++        if (checked != LLAMA_RS_FILE_OK) { return checked; }
++        if (!Ops::rewind(owner->stream)) { return LLAMA_RS_FILE_SEEK_FAILED; }
++        auto * model = Ops::load_model(owner->stream, params);
++        if (!model) { return LLAMA_RS_FILE_MODEL_FAILED; }
++        *out = model;
++        return LLAMA_RS_FILE_OK;
++    } catch (...) { return LLAMA_RS_FILE_EXCEPTION; }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/gpu_memory_native.cpp
+@@ -0,0 +1,73 @@
++// Exact production accounting with explicit native dependency doubles.
++// No GPU, engine, tensor data or backend initialization is linked or executed.
++#include "../wrapper_common.h"
++#include "../llama.cpp/ggml/src/ggml-backend-impl.h"
++#include <cassert>
++#include <initializer_list>
++#include <limits>
++#include <map>
++#ifdef NDEBUG
++#error "Memory accounting mocks require assertions enabled"
++#endif
++
++struct llama_model { struct { bool no_alloc = false; } hparams; };
++struct Counts { uint64_t model = 0, context = 0, compute = 0; };
++struct llama_context {
++    llama_model model;
++    std::map<ggml_backend_buffer_type_t, Counts> counts;
++    const llama_model & get_model() const { return model; }
++};
++static auto llama_get_memory_breakdown(const llama_context * ctx) { return ctx->counts; }
++extern "C" enum ggml_backend_dev_type ggml_backend_dev_type(ggml_backend_dev_t dev) {
++    return *static_cast<enum ggml_backend_dev_type *>(dev->context);
++}
++extern "C" bool ggml_backend_buft_is_host(ggml_backend_buffer_type_t buft) { return buft->context != nullptr; }
++extern "C" ggml_backend_dev_t ggml_backend_buft_get_device(ggml_backend_buffer_type_t buft) { return buft->device; }
++#include "../gpu_memory_impl.h"
++
++int main() {
++    auto gpu_type = GGML_BACKEND_DEVICE_TYPE_GPU;
++    auto cpu_type = GGML_BACKEND_DEVICE_TYPE_CPU;
++    ggml_backend_device gpu{}, other{}, cpu{};
++    gpu.context = &gpu_type; other.context = &gpu_type; cpu.context = &cpu_type;
++    ggml_backend_buffer_type a{}, b{}, pinned{}, foreign{}, unknown{};
++    a.device = &gpu; b.device = &gpu;
++    pinned.device = &gpu; pinned.context = &gpu_type; // pinned HOST even when device is GPU
++    foreign.device = &other;
++    llama_context ctx;
++    ctx.counts[&a] = {100, 20, 30};
++    ctx.counts[&b] = {50, 10, 15};
++    ctx.counts[&pinned] = {7, 8, 9};
++    llama_rs_gpu_memory_v1 result{};
++    for (bool dry : {true, false}) {
++        ctx.model.hparams.no_alloc = dry;
++        assert(llama_rs_gpu_memory(&ctx, &gpu, &result));
++        assert(result.abi_version == 1 && result.kind == (dry ? 1U : 2U));
++        assert(result.selected.model == 150 && result.selected.context == 30 && result.selected.compute == 45);
++        assert(result.host.model == 7 && result.host.context == 8 && result.host.compute == 9);
++    }
++    assert(!llama_rs_gpu_memory(nullptr, &gpu, &result));
++    assert(result.abi_version == 0 && result.selected.model == 0);
++    assert(!llama_rs_gpu_memory(&ctx, nullptr, &result));
++    assert(!llama_rs_gpu_memory(&ctx, &cpu, &result));
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, nullptr));
++    assert(!llama_rs_gpu_memory(&ctx, &other, &result));
++    ctx.counts[&foreign] = {1, 0, 0};
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result));
++    assert(result.abi_version == 0 && result.selected.model == 0);
++    ctx.counts.erase(&foreign);
++    ctx.counts[&unknown] = {0, 0, 0};
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result));
++    ctx.counts.erase(&unknown);
++    ctx.counts[nullptr] = {0, 0, 0};
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result));
++    ctx.counts.erase(nullptr);
++    ctx.counts[&a].model = std::numeric_limits<uint64_t>::max();
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result)); // same-category overflow
++    ctx.counts.erase(&b);
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result)); // total overflow
++    ctx.counts[&a] = {1, 0, 1};
++    assert(llama_rs_gpu_memory(&ctx, &gpu, &result)); // clean retry, zero KV valid
++    ctx.counts[&a].model = 0;
++    assert(!llama_rs_gpu_memory(&ctx, &gpu, &result)); // no selected model
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/gpu_observer_native.cpp
+@@ -0,0 +1,247 @@
++// Native dependency-mocked tests of the SAME implementation included by wrapper_common.cpp.
++// No backend/model/runtime library is linked. These are not engine/driver ABI tests.
++#include "../wrapper_common.h"
++#include "../llama.cpp/ggml/src/ggml-backend-impl.h"
++#include <array>
++#include <cassert>
++#include <memory>
++#include <string>
++#include <thread>
++#include <unordered_map>
++#include <vector>
++#ifdef NDEBUG
++#error "Observer native mocks require assertions enabled"
++#endif
++
++struct ggml_backend_sched { std::unordered_map<ggml_tensor *, ggml_backend_t> assigned; };
++struct llama_model { std::vector<std::pair<std::string, ggml_tensor *>> tensors_by_name; };
++struct llama_context {
++    llama_context_params params{};
++    ggml_backend_sched sched;
++    bool * destroyed = nullptr;
++    const llama_context_params & get_cparams() const { return params; }
++    ggml_backend_sched_t get_sched() { return &sched; }
++    ~llama_context() {
++        // Test double for synchronous native teardown: callback storage must live.
++        if (params.cb_eval) { assert(params.cb_eval(nullptr, false, params.cb_eval_user_data)); }
++        if (destroyed) { *destroyed = true; }
++    }
++};
++
++extern "C" enum ggml_backend_dev_type ggml_backend_dev_type(ggml_backend_dev_t dev) {
++    return *static_cast<enum ggml_backend_dev_type *>(dev->context);
++}
++extern "C" bool ggml_backend_buffer_is_host(ggml_backend_buffer_t buffer) {
++    return buffer->buft->context != nullptr; // test host/pinned-host marker
++}
++extern "C" ggml_backend_buffer_usage ggml_backend_buffer_get_usage(ggml_backend_buffer_t buffer) {
++    return buffer->usage;
++}
++extern "C" ggml_backend_buffer_type_t ggml_backend_buffer_get_type(ggml_backend_buffer_t buffer) { return buffer->buft; }
++extern "C" ggml_backend_dev_t ggml_backend_buft_get_device(ggml_backend_buffer_type_t buft) { return buft->device; }
++extern "C" size_t ggml_backend_buffer_get_size(ggml_backend_buffer_t buffer) { return buffer->size; }
++extern "C" size_t ggml_nbytes(const ggml_tensor * tensor) { return tensor->nb[0]; } // explicit byte budget
++extern "C" ggml_backend_dev_t ggml_backend_get_device(ggml_backend_t backend) { return backend->device; }
++extern "C" ggml_backend_t ggml_backend_sched_get_tensor_backend(ggml_backend_sched_t sched, ggml_tensor * node) {
++    auto found = sched->assigned.find(node);
++    return found == sched->assigned.end() ? nullptr : found->second;
++}
++
++#include "../gpu_observer_impl.h"
++
++using Observer = std::unique_ptr<llama_rs_gpu_observer, decltype(&llama_rs_gpu_observer_free)>;
++static Observer make_observer(ggml_backend_dev_t dev) {
++    Observer observer(llama_rs_gpu_observer_new(dev), llama_rs_gpu_observer_free);
++    assert(observer);
++    return observer;
++}
++static bool unrelated_callback(ggml_tensor *, bool, void *) { return true; }
++
++static void callback_tests(ggml_backend_dev_t gpu, ggml_backend_dev_t other) {
++    {
++        auto observer = make_observer(gpu);
++        llama_context_params params{};
++        params.cb_eval = unrelated_callback;
++        assert(!llama_rs_gpu_observer_set_params(observer.get(), &params));
++        assert(params.cb_eval == unrelated_callback);
++        assert(!params.cb_eval_user_data);
++        assert(!llama_rs_gpu_observer_begin(observer.get()));
++    }
++    {
++        auto observer = make_observer(gpu);
++        bool destroyed = false;
++        auto context = std::make_unique<llama_context>();
++        context->destroyed = &destroyed;
++        assert(llama_rs_gpu_observer_set_params(observer.get(), &context->params));
++        context->params.cb_eval = unrelated_callback; // attach rejects changed constructor params
++        assert(!llama_rs_gpu_observer_attach(observer.get(), context.get()));
++        context.reset();
++        assert(destroyed);
++        observer.reset();
++    }
++    {
++        int existing = 1;
++        auto observer = make_observer(gpu);
++        llama_context_params params{};
++        params.cb_eval_user_data = &existing;
++        assert(!llama_rs_gpu_observer_set_params(observer.get(), &params));
++        assert(params.cb_eval_user_data == &existing && !params.cb_eval);
++    }
++    {
++        auto observer = make_observer(gpu);
++        llama_context_params params{};
++        assert(llama_rs_gpu_observer_set_params(observer.get(), &params));
++        assert(!llama_rs_gpu_observer_attach(observer.get(), nullptr)); // constructor failed
++        assert(!llama_rs_gpu_observer_begin(observer.get()));
++    }
++    {
++        auto observer = make_observer(gpu);
++        llama_context_params params{};
++        assert(llama_rs_gpu_observer_set_params(observer.get(), &params));
++        llama_context wrong;
++        assert(!llama_rs_gpu_observer_attach(observer.get(), &wrong));
++        assert(!llama_rs_gpu_observer_begin(observer.get()));
++    }
++    {
++        auto observer = make_observer(gpu);
++        bool destroyed = false;
++        auto context = std::make_unique<llama_context>();
++        context->destroyed = &destroyed;
++        assert(llama_rs_gpu_observer_set_params(observer.get(), &context->params));
++        // Constructor/reservation callback cannot establish evidence before attach.
++        ggml_tensor node{}; node.op = GGML_OP_MUL_MAT;
++        const auto callback = context->params.cb_eval;
++        auto * userdata = context->params.cb_eval_user_data;
++        assert(!callback(&node, true, userdata));
++        assert(llama_rs_gpu_observer_attach(observer.get(), context.get()));
++        ggml_backend backend{}; backend.device = gpu;
++        ggml_backend wrong_backend{}; wrong_backend.device = other;
++        context->sched.assigned[&node] = &backend;
++        llama_rs_gpu_execution_v1 output{};
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(callback(&node, true, userdata));
++        assert(callback(&node, false, userdata)); // must be true after completion
++        assert(llama_rs_gpu_observer_finish(observer.get(), 0, &output));
++        assert(output.decode_generation == 1 && output.completed_matrix_operations == 1);
++        assert(!llama_rs_gpu_observer_finish(observer.get(), 0, &output));
++        assert(output.abi_version == 0); // duplicate cannot return previous proof
++
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(callback(&node, true, userdata));
++        context->sched.assigned[&node] = &wrong_backend;
++        assert(callback(&node, false, userdata)); // poisoned post still returns true
++        assert(!llama_rs_gpu_observer_finish(observer.get(), 0, &output));
++        assert(output.abi_version == 0);
++
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(!callback(&node, true, userdata)); // wrong device cannot arm
++        assert(!llama_rs_gpu_observer_finish(observer.get(), 0, &output));
++        context->sched.assigned[&node] = &backend;
++        node.op = GGML_OP_CPY;
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(!callback(&node, true, userdata)); // copy does not qualify
++        assert(!llama_rs_gpu_observer_finish(observer.get(), 0, &output));
++
++        node.op = GGML_OP_MUL_MAT_ID;
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(callback(&node, true, userdata));
++        assert(callback(&node, false, userdata));
++        assert(!llama_rs_gpu_observer_finish(observer.get(), -1, &output)); // later error
++        assert(llama_rs_gpu_observer_begin(observer.get()));
++        assert(callback(&node, true, userdata));
++        assert(callback(&node, false, userdata));
++        assert(llama_rs_gpu_observer_finish(observer.get(), 0, &output)); // clean retry
++
++        context.reset(); // its mock teardown executes the actual callback while owner lives
++        assert(destroyed);
++        observer.reset(); // no pointers/callbacks used after this
++    }
++}
++
++static ggml_tensor weight(void * data, size_t bytes, ggml_backend_buffer_t buffer) {
++    ggml_tensor tensor{};
++    tensor.data = data;
++    tensor.nb[0] = bytes;
++    tensor.buffer = buffer;
++    return tensor;
++}
++
++static void placement_tests(ggml_backend_dev_t gpu, ggml_backend_dev_t other) {
++    std::array<unsigned char, 128> data{};
++    ggml_backend_buffer_type buft{}; buft.device = gpu;
++    ggml_backend_buffer buffer{};
++    buffer.buft = &buft; buffer.size = data.size(); buffer.usage = GGML_BACKEND_BUFFER_USAGE_WEIGHTS;
++    auto first = weight(data.data(), 16, &buffer);
++    auto second = weight(data.data() + 16, 16, &buffer);
++    auto tied = weight(data.data(), 16, &buffer); // distinct tensor, same data region
++    ggml_tensor view{}; view.view_src = &first;
++    llama_model model;
++    model.tensors_by_name = {{"first", &first}, {"same-root", &first}, {"tied", &tied}, {"view", &view}, {"second", &second}};
++    llama_rs_gpu_placement_v1 output{};
++    assert(llama_rs_gpu_model_placement(&model, gpu, &output));
++    assert(output.allocated_buffer_bytes == 128 && output.logical_weight_bytes == 32 && output.weight_tensor_count == 2);
++    assert(!llama_rs_gpu_model_placement(&model, other, &output));
++    assert(output.abi_version == 0);
++
++    buft.context = &data; // pinned-host buffer still names GPU: excluded
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    buft.context = nullptr;
++    buffer.usage = GGML_BACKEND_BUFFER_USAGE_COMPUTE;
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    buffer.usage = GGML_BACKEND_BUFFER_USAGE_WEIGHTS;
++    second.data = data.data() + 8; // partial overlap
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    second.data = data.data() + 16;
++    tied.nb[0] = 8; // same start, different end also ambiguous
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    tied.nb[0] = 16;
++    view.view_src = &view; // cycle
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    view.view_src = &first;
++    first.data = nullptr; // metadata-only no_alloc is not placement
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    first.data = data.data();
++    first.buffer = nullptr;
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output));
++    first.buffer = &buffer;
++    first.data = reinterpret_cast<void *>(std::numeric_limits<uintptr_t>::max() - 3);
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output)); // never dereferenced
++    first.data = data.data();
++    ggml_backend_buffer second_buffer = buffer;
++    second.buffer = &second_buffer;
++    buffer.size = std::numeric_limits<size_t>::max();
++    assert(!llama_rs_gpu_model_placement(&model, gpu, &output)); // backing count overflow
++    buffer.size = data.size(); second.buffer = &buffer;
++    assert(llama_rs_gpu_model_placement(&model, gpu, &output)); // clean recovery
++}
++
++int main() {
++    enum ggml_backend_dev_type gpu_kind = GGML_BACKEND_DEVICE_TYPE_GPU;
++    enum ggml_backend_dev_type cpu_kind = GGML_BACKEND_DEVICE_TYPE_CPU;
++    ggml_backend_device gpu{}; gpu.context = &gpu_kind;
++    ggml_backend_device other{}; other.context = &gpu_kind;
++    ggml_backend_device cpu{}; cpu.context = &cpu_kind;
++    assert(!llama_rs_gpu_observer_new(&cpu));
++    callback_tests(&gpu, &other);
++    placement_tests(&gpu, &other);
++    // Independent contexts may run concurrently without shared observation state.
++    auto concurrent = [&gpu]() {
++        auto observer = make_observer(&gpu);
++        auto context = std::make_unique<llama_context>();
++        assert(llama_rs_gpu_observer_set_params(observer.get(), &context->params));
++        assert(llama_rs_gpu_observer_attach(observer.get(), context.get()));
++        ggml_backend backend{}; backend.device = &gpu;
++        ggml_tensor node{}; node.op = GGML_OP_MUL_MAT;
++        context->sched.assigned[&node] = &backend;
++        for (uint64_t generation = 1; generation <= 100; ++generation) {
++            assert(llama_rs_gpu_observer_begin(observer.get()));
++            assert(context->params.cb_eval(&node, true, observer.get()));
++            assert(context->params.cb_eval(&node, false, observer.get()));
++            llama_rs_gpu_execution_v1 result{};
++            assert(llama_rs_gpu_observer_finish(observer.get(), 0, &result));
++            assert(result.decode_generation == generation);
++        }
++    };
++    std::thread first(concurrent), second(concurrent);
++    first.join(); second.join();
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/gpu_observer_state.cpp
+@@ -0,0 +1,107 @@
++// Standalone synthetic lifecycle tests. No llama/ggml link, device or model.
++// Build with assertions enabled (no NDEBUG); not a GPU execution test.
++#include "../gpu_observer_state.h"
++#include <cassert>
++#ifdef NDEBUG
++#error "GPU observer lifecycle tests require assertions enabled"
++#endif
++
++static llama_rs_gpu_state ready() {
++    llama_rs_gpu_state state;
++    assert(state.attach(1, 2));
++    return state;
++}
++static void complete(llama_rs_gpu_state & state) {
++    assert(state.ask(1, 2, 3, 4, true));
++    state.post(1, 2, 3, 4, true);
++}
++int main() {
++    {
++        llama_rs_gpu_state state;
++        assert(!state.begin());
++        assert(!state.finish(0));
++        assert(!state.attach(0, 2));
++    }
++    {
++        auto state = ready();
++        assert(!state.ask(1, 2, 3, 4, true)); // constructor callbacks
++        assert(!state.finish(0));
++        assert(state.begin());
++        assert(state.generation == 1);
++        complete(state);
++        assert(state.finish(0));
++        assert(state.completed == 1);
++        assert(!state.finish(0)); // stale/duplicate finish clears proof
++        assert(state.completed == 0);
++        assert(state.begin());
++        assert(state.generation == 2);
++        assert(!state.finish(0)); // previous generation not reusable
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(!state.begin()); // duplicate begin poisons current decode
++        assert(!state.finish(0));
++        assert(state.begin());
++        complete(state);
++        assert(!state.finish(-1)); // later error invalidates completed GPU work
++        assert(state.completed == 0);
++        assert(state.begin());
++        complete(state);
++        assert(!state.finish(2)); // abort invalidates it too
++        assert(state.begin());
++        complete(state);
++        assert(state.finish(0)); // rejected attempt does not poison clean retry
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(!state.ask(1, 99, 3, 4, true)); // CPU/wrong device
++        assert(!state.ask(1, 2, 3, 4, false)); // copies/views cannot qualify
++        assert(!state.finish(0));
++    }
++    for (int mismatch = 0; mismatch < 6; ++mismatch) {
++        auto state = ready();
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        if (mismatch == 5) { ++state.armed_generation; }
++        state.post(mismatch == 0 ? 9 : 1, mismatch == 1 ? 9 : 2,
++                   mismatch == 2 ? 9 : 3, mismatch == 3 ? 9 : 4, mismatch != 4);
++        assert(!state.finish(0));
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        state.post(1, 2, 3, 4, true); // unarmed completion
++        assert(!state.finish(0));
++        assert(state.begin());
++        complete(state);
++        state.post(1, 2, 3, 4, true); // duplicate completion
++        assert(!state.finish(0));
++    }
++    {
++        auto state = ready();
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        assert(!state.ask(1, 2, 5, 4, true)); // overlapping armed observations
++        assert(!state.finish(0));
++        assert(state.begin());
++        assert(state.ask(1, 2, 3, 4, true));
++        assert(!state.finish(0)); // no post-sync callback
++    }
++    {
++        auto state = ready();
++        assert(!state.attach(5, 2)); // cannot transfer observer to a new context
++        state.generation = std::numeric_limits<uint64_t>::max();
++        assert(!state.begin());
++    }
++    {
++        auto first = ready();
++        auto second = ready();
++        assert(first.begin());
++        complete(first);
++        assert(second.begin());
++        assert(!second.finish(0)); // no cross-context proof
++        assert(first.finish(0));
++    }
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/model_file_state.cpp
+@@ -0,0 +1,104 @@
++// Production ownership algorithm with dependency doubles, never fake CRT fds.
++#include "../wrapper_common.h"
++#include "../model_file_state.h"
++#include <cassert>
++#include <stdexcept>
++#ifdef NDEBUG
++#error "Ownership fixtures require assertions"
++#endif
++
++struct llama_model {};
++struct Fake {
++    using Handle = int;
++    struct Stream {};
++    static inline Stream stream;
++    static inline llama_model model;
++    static inline int fault = 0, handles = 0, descriptors = 0, streams = 0;
++    static inline int closes = 0, loads = 0, seeks = 0;
++    static inline bool model_alive = false;
++    static Handle invalid() { return -1; }
++    static bool valid_source(Handle h) { return h == 42; }
++    static bool duplicate(Handle, Handle & out) {
++        if (fault == 1) { return false; }
++        out = 43; ++handles; return true;
++    }
++    static bool same_object(Handle, Handle) { return fault != 2; }
++    static int open_descriptor(Handle h) {
++        assert(h == 43 && handles == 1);
++        if (fault == 3) { return -1; }
++        if (fault == 4) { throw std::runtime_error("synthetic"); }
++        --handles; ++descriptors; return 0; // fd zero is a successful adoption
++    }
++    static Stream * open_stream(int fd) {
++        assert(fd == 0 && descriptors == 1);
++        if (fault == 5) { return nullptr; }
++        if (fault == 6) { throw std::runtime_error("synthetic"); }
++        --descriptors; ++streams; return &stream;
++    }
++    static bool unbuffered(Stream *) { return fault != 7; }
++    static bool rewind(Stream *) {
++        ++seeks;
++        return !((fault == 8 && seeks == 1) || (fault == 9 && seeks == 2)
++            || (fault == 10 && seeks == 3));
++    }
++    static void close_handle(Handle h) noexcept { assert(h == 43 && handles == 1); --handles; ++closes; }
++    static void close_descriptor(int fd) noexcept { assert(fd == 0 && descriptors == 1); --descriptors; ++closes; }
++    static void close_stream(Stream * s) noexcept {
++        assert(s == &stream && streams == 1 && !model_alive); --streams; ++closes;
++    }
++    static llama_rs_model_file_status check_gguf(Stream *) {
++        if (fault == 11) { return LLAMA_RS_FILE_INVALID_GGUF; }
++        if (fault == 12) { return LLAMA_RS_FILE_SPLIT_UNSUPPORTED; }
++        if (fault == 13) { throw std::runtime_error("synthetic"); }
++        return LLAMA_RS_FILE_OK;
++    }
++    static llama_model * load_model(Stream *, llama_model_params) {
++        ++loads;
++        if (fault == 14) { return nullptr; }
++        if (fault == 15) { throw std::runtime_error("synthetic"); }
++        model_alive = true; return &model;
++    }
++    static void reset(int f) {
++        assert(handles == 0 && descriptors == 0 && streams == 0 && !model_alive);
++        fault = f; closes = loads = seeks = 0;
++    }
++};
++
++int main() {
++    using Owner = llama_rs_file_owner<Fake>;
++    std::unique_ptr<Owner> owner;
++    assert(llama_rs_file_open<Fake>(-1, owner) == LLAMA_RS_FILE_INVALID_HANDLE);
++    assert(!owner && Fake::closes == 0);
++    const llama_rs_model_file_status expected[] = {
++        LLAMA_RS_FILE_OK, LLAMA_RS_FILE_DUPLICATE_FAILED, LLAMA_RS_FILE_INVALID_HANDLE,
++        LLAMA_RS_FILE_CRT_OPEN_FAILED, LLAMA_RS_FILE_EXCEPTION, LLAMA_RS_FILE_STREAM_FAILED,
++        LLAMA_RS_FILE_EXCEPTION, LLAMA_RS_FILE_STREAM_FAILED, LLAMA_RS_FILE_SEEK_FAILED,
++        LLAMA_RS_FILE_SEEK_FAILED, LLAMA_RS_FILE_SEEK_FAILED, LLAMA_RS_FILE_INVALID_GGUF,
++        LLAMA_RS_FILE_SPLIT_UNSUPPORTED, LLAMA_RS_FILE_EXCEPTION, LLAMA_RS_FILE_MODEL_FAILED,
++        LLAMA_RS_FILE_EXCEPTION
++    };
++    for (int fault = 0; fault <= 15; ++fault) {
++        Fake::reset(fault);
++        auto status = llama_rs_file_open<Fake>(42, owner);
++        if (status == LLAMA_RS_FILE_OK) {
++            llama_model * model = nullptr;
++            assert(llama_rs_file_load<Fake>(owner.get(), {}, nullptr) == LLAMA_RS_FILE_STATE);
++            status = llama_rs_file_load<Fake>(owner.get(), {}, &model);
++            if (status == LLAMA_RS_FILE_OK) {
++                assert(model == &Fake::model && Fake::model_alive);
++                // Simulated model destructor must precede stream destruction.
++                Fake::model_alive = false;
++            } else { assert(model == nullptr); }
++            model = &Fake::model;
++            assert(llama_rs_file_load<Fake>(owner.get(), {}, &model) == LLAMA_RS_FILE_STATE);
++            assert(model == nullptr);
++            owner.reset();
++        }
++        assert(status == expected[fault]);
++        assert(!owner && Fake::handles == 0 && Fake::descriptors == 0 && Fake::streams == 0);
++        assert(Fake::closes == (fault == 1 ? 0 : 1));
++        assert(Fake::loads == ((fault == 0 || fault >= 14) ? 1 : 0));
++    }
++    llama_model * model = &Fake::model;
++    assert(llama_rs_file_load<Fake>(nullptr, {}, &model) == LLAMA_RS_FILE_STATE && !model);
++}
+--- /dev/null
++++ b/llama-cpp-sys-2-0.1.161/tests/model_file_windows.cpp
+@@ -0,0 +1,126 @@
++// REAL Win32 + CRT transport; metadata/model dependency doubles explicitly below.
++// This is not a GGUF parser, model, mmap or GPU integration test.
++#define _CRT_SECURE_NO_WARNINGS
++#include "../wrapper_common.h"
++#include "../model_file_impl.h"
++#include <cassert>
++#include <cstring>
++#include <string>
++#ifdef NDEBUG
++#error "Transport fixtures require assertions"
++#endif
++
++static constexpr unsigned char content[] = {'G','G','U','F',0,13,10,0xc3,0xa4,0xf0,0x9f,0x8c,0x8d};
++struct gguf_context {};
++struct llama_model { FILE * borrowed; };
++static int metadata_mode = 0, model_mode = 0, model_calls = 0;
++static void verify_bytes(FILE * fp) {
++    unsigned char actual[sizeof(content)]{};
++    assert(fread(actual, 1, sizeof(actual), fp) == sizeof(actual));
++    assert(std::memcmp(actual, content, sizeof(content)) == 0);
++}
++extern "C" gguf_context * gguf_init_from_file_ptr(FILE * fp, gguf_init_params params) {
++    assert(params.no_alloc && params.ctx == nullptr);
++    verify_bytes(fp);
++    return metadata_mode == 1 ? nullptr : new gguf_context;
++}
++extern "C" void gguf_free(gguf_context * value) { delete value; }
++extern "C" int64_t gguf_find_key(const gguf_context *, const char * key) {
++    const char * keys[] = {"split.count", "split.no", "split.tensors.count"};
++    return metadata_mode >= 2 && metadata_mode <= 4 && std::strcmp(key, keys[metadata_mode - 2]) == 0 ? 0 : -1;
++}
++extern "C" llama_model * llama_model_load_from_file_ptr(FILE * fp, llama_model_params) {
++    ++model_calls;
++    verify_bytes(fp);
++    return model_mode == 1 ? nullptr : new llama_model{fp};
++}
++static void destroy_model(llama_model * model) {
++    // Native model cleanup can still use the borrowed stream. No earlier fclose.
++    assert(_fseeki64(model->borrowed, 0, SEEK_SET) == 0);
++    verify_bytes(model->borrowed);
++    delete model;
++}
++static void write_new(const std::wstring & path, const void * bytes, DWORD len) {
++    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
++    assert(h != INVALID_HANDLE_VALUE);
++    DWORD written = 0;
++    assert(WriteFile(h, bytes, len, &written, nullptr) && written == len);
++    assert(CloseHandle(h));
++}
++int main() {
++    wchar_t temp[MAX_PATH]{};
++    assert(GetTempPathW(MAX_PATH, temp) > 0);
++    const auto root = std::wstring(temp) + L"loklm-file-" + std::to_wstring(GetCurrentProcessId())
++        + L"-" + std::to_wstring(GetTickCount64());
++    const auto slot = root + L"/Quelle-ä", moved = root + L"/Original-🌍";
++    const auto path = slot + L"/synthetic.gguf", retained = moved + L"/synthetic.gguf";
++    assert(CreateDirectoryW(root.c_str(), nullptr));
++    assert(CreateDirectoryW(slot.c_str(), nullptr));
++    write_new(path, content, static_cast<DWORD>(sizeof(content)));
++    HANDLE original = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
++        FILE_ATTRIBUTE_NORMAL, nullptr);
++    assert(original != INVALID_HANDLE_VALUE);
++    // Ancestor rebinding is a separate actual OS check, never assumed possible.
++    const bool renamed = MoveFileExW(slot.c_str(), moved.c_str(), 0) != 0;
++    if (renamed) {
++        assert(CreateDirectoryW(slot.c_str(), nullptr));
++        write_new(path, "replacement", 11);
++        puts("actual ancestor rebind exercised");
++    } else { puts("SKIP ancestor rename: filesystem denied; same-handle CRT tests still run"); }
++
++    llama_rs_model_file * owner = nullptr;
++    assert(llama_rs_model_file_open_win32(nullptr, &owner) == LLAMA_RS_FILE_INVALID_HANDLE && !owner);
++    assert(llama_rs_model_file_open_win32(INVALID_HANDLE_VALUE, &owner) == LLAMA_RS_FILE_INVALID_HANDLE);
++    assert(llama_rs_model_file_open_win32(original, nullptr) == LLAMA_RS_FILE_STATE);
++    HANDLE read_pipe = nullptr, write_pipe = nullptr;
++    assert(CreatePipe(&read_pipe, &write_pipe, nullptr, 0));
++    assert(llama_rs_model_file_open_win32(read_pipe, &owner) == LLAMA_RS_FILE_INVALID_HANDLE);
++    assert(CloseHandle(read_pipe) && CloseHandle(write_pipe));
++
++    for (int mode = 0; mode < 6; ++mode) {
++        metadata_mode = mode <= 4 ? mode : 0;
++        model_mode = mode == 5 ? 1 : 0;
++        const int before = model_calls;
++        assert(llama_rs_model_file_open_win32(original, &owner) == LLAMA_RS_FILE_OK && owner);
++        llama_model * model = nullptr;
++        const auto status = llama_rs_model_file_load(owner, {}, &model);
++        if (mode == 0) {
++            assert(status == LLAMA_RS_FILE_OK && model);
++            destroy_model(model);
++        } else {
++            const auto expected = mode == 1 ? LLAMA_RS_FILE_INVALID_GGUF
++                : mode == 5 ? LLAMA_RS_FILE_MODEL_FAILED : LLAMA_RS_FILE_SPLIT_UNSUPPORTED;
++            assert(status == expected && !model);
++        }
++        assert(model_calls - before == (mode == 0 || mode == 5 ? 1 : 0));
++        assert(llama_rs_model_file_load(owner, {}, &model) == LLAMA_RS_FILE_STATE && !model);
++        llama_rs_model_file_free(owner);
++        owner = nullptr;
++        LARGE_INTEGER start{};
++        assert(SetFilePointerEx(original, start, nullptr, FILE_BEGIN));
++        unsigned char read[sizeof(content)]{}; DWORD count = 0;
++        assert(ReadFile(original, read, static_cast<DWORD>(sizeof(read)), &count, nullptr));
++        assert(count == sizeof(content) && std::memcmp(read, content, sizeof(content)) == 0);
++    }
++    // Warmed, isolated process: repeated metadata-only failures must not retain
++    // native handles. CRT descriptor zero itself is covered by injected Ops.
++    DWORD before_handles = 0, after_handles = 0;
++    assert(GetProcessHandleCount(GetCurrentProcess(), &before_handles));
++    metadata_mode = 2;
++    for (int n = 0; n < 32; ++n) {
++        assert(llama_rs_model_file_open_win32(original, &owner) == LLAMA_RS_FILE_OK);
++        llama_model * model = nullptr;
++        assert(llama_rs_model_file_load(owner, {}, &model) == LLAMA_RS_FILE_SPLIT_UNSUPPORTED && !model);
++        llama_rs_model_file_free(owner);
++        owner = nullptr;
++    }
++    assert(GetProcessHandleCount(GetCurrentProcess(), &after_handles));
++    assert(before_handles == after_handles);
++    llama_rs_model_file_free(nullptr);
++    assert(CloseHandle(original));
++    assert(DeleteFileW(path.c_str()));
++    assert(RemoveDirectoryW(slot.c_str()));
++    if (renamed) { assert(DeleteFileW(retained.c_str())); assert(RemoveDirectoryW(moved.c_str())); }
++    assert(RemoveDirectoryW(root.c_str()));
++    puts("real Win32/CRT ownership passed; GGUF and model calls are doubles");
++}

@@ -1,0 +1,983 @@
+{
+  "date": "2026-11-21",
+  "source_head": "6f7b24931cd6dafa98d7c4a7d4e0cd25c7485017",
+  "scope": "Actual synthetic CUDA model operations, not desktop or release acceptance",
+  "runs": {
+    "inventory": {
+      "result": "query_completed_no_selection",
+      "admission_sha256": "36f006693c4377dddc08be638fb4285a05a6d05995736349081394f6ff98931e",
+      "source_head": "6f7b24931cd6dafa98d7c4a7d4e0cd25c7485017",
+      "supervisor_sha256": "a907de35618874aa864cffd0c47a86b67f7634f5ce5e67a431f00c7c682cd62a",
+      "deadline_seconds": 60,
+      "output_limit_per_stream": 262144,
+      "commands": [
+        {
+          "name": "capabilities",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\capabilities.exe"
+          ],
+          "exit_code": 0,
+          "stdout_bytes": 861,
+          "stderr_bytes": 0,
+          "json_validated": true
+        },
+        {
+          "name": "gpu_inventory",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\gpu_inventory.exe",
+            "--allow-device-query"
+          ],
+          "exit_code": 0,
+          "stdout_bytes": 1096,
+          "stderr_bytes": 0,
+          "json_validated": true
+        }
+      ],
+      "model_loaded": false,
+      "device_selected": null,
+      "execution_proof": "not_observed",
+      "module_load_paths_observed": false,
+      "owned_active_processes": 0,
+      "registered_device_count": 1,
+      "telemetry": {
+        "dropped": 0,
+        "errors": 0,
+        "delivered": 4,
+        "pending": 0,
+        "writer_alive": false
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 2.312000000005355
+    },
+    "qwen": {
+      "result": "synthetic_generation_and_checked_passed",
+      "source_head": "6f7b24931cd6dafa98d7c4a7d4e0cd25c7485017",
+      "supervisor_sha256": "b276b875734a56e6a2045218de040f00825fe4ff854f41c0e38f9e788d21b513",
+      "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "model_bytes": 2740937888,
+      "device_registry_index": 0,
+      "requested_layers": 33,
+      "layer_basis": "Read-only GGUF metadata observed qwen35.block_count=32; request 32+1",
+      "inventory_result_sha256": "1c5ae02b4f236bca03b05eef4a5f9d05635808b0e4bdc6381cd834f0b3ebae5a",
+      "inventory_stdout_sha256": "8da01ba0e142a07aadb880fc2a6933e25dddb86bc5484f56aec8e17fab4b9519",
+      "device_admission_sha256": "36f006693c4377dddc08be638fb4285a05a6d05995736349081394f6ff98931e",
+      "execution_deadline_seconds": 300,
+      "ram_floor_bytes": 6442450944,
+      "cpu_affinity": 3,
+      "commands": [
+        {
+          "name": "synthetic",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\synthetic.exe",
+            "generation",
+            "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+            "0",
+            "33"
+          ],
+          "pid": 29436,
+          "exit_code": 0,
+          "minimum_available_ram": 16030687232,
+          "elapsed_from_window_start": 41.75,
+          "stdout_bytes": 2547,
+          "stderr_bytes": 0,
+          "json_validated": true
+        },
+        {
+          "name": "checked",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\checked.exe",
+            "generate",
+            "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3.5-4B-Q4_K_M.gguf",
+            "0",
+            "33"
+          ],
+          "pid": 27864,
+          "exit_code": 0,
+          "minimum_available_ram": 16078127104,
+          "elapsed_from_window_start": 94.375,
+          "stdout_bytes": 2761,
+          "stderr_bytes": 0,
+          "json_validated": true
+        }
+      ],
+      "owned_active_processes": 0,
+      "full_offload_proven": false,
+      "runtime_module_paths_observed": false,
+      "training_started": false,
+      "exit_code": 0,
+      "elapsed_seconds": 100.84399999999732,
+      "telemetry": {
+        "dropped": 0,
+        "errors": 0,
+        "delivered": 4,
+        "pending": 0,
+        "writer_alive": false
+      }
+    },
+    "vectors": {
+      "result": "bge_qwen_embeddings_and_bilingual_rerank_passed",
+      "source_head": "6f7b24931cd6dafa98d7c4a7d4e0cd25c7485017",
+      "supervisor_sha256": "240b0a6ca3af63ac8d58d1ba20d5412e763f4dbd38b99e3e15be32e4b4fcd33b",
+      "models": [
+        {
+          "mode": "embedding",
+          "file": "bge-m3-Q4_K_M.gguf",
+          "bytes": 437778592,
+          "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+          "block_count": 24,
+          "layers": 25
+        },
+        {
+          "mode": "embedding-qwen",
+          "file": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+          "bytes": 639150592,
+          "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+          "block_count": 28,
+          "layers": 29
+        },
+        {
+          "mode": "rerank",
+          "file": "bge-reranker-v2-m3-Q4_K_M.gguf",
+          "bytes": 438376864,
+          "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+          "block_count": 24,
+          "layers": 25
+        }
+      ],
+      "device_registry_index": 0,
+      "layer_basis": "Bounded metadata: BGE24+1, Qwen3Embedding28+1, reranker24+1; no achieved-layer claim",
+      "inventory_result_sha256": "1c5ae02b4f236bca03b05eef4a5f9d05635808b0e4bdc6381cd834f0b3ebae5a",
+      "inventory_stdout_sha256": "8da01ba0e142a07aadb880fc2a6933e25dddb86bc5484f56aec8e17fab4b9519",
+      "device_admission_sha256": "36f006693c4377dddc08be638fb4285a05a6d05995736349081394f6ff98931e",
+      "execution_deadline_seconds": 300,
+      "ram_floor_bytes": 6442450944,
+      "cpu_affinity": 3,
+      "commands": [
+        {
+          "name": "embedding",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\synthetic.exe",
+            "embedding",
+            "E:\\Projects\\4Ie\\LokLM\\models\\bge-m3-Q4_K_M.gguf",
+            "0",
+            "25"
+          ],
+          "pid": 35908,
+          "exit_code": 0,
+          "minimum_available_ram": 18226728960,
+          "elapsed_from_window_start": 25.71799999999348,
+          "stdout_bytes": 2037,
+          "stderr_bytes": 0,
+          "json_validated": true
+        },
+        {
+          "name": "embedding-qwen",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\synthetic.exe",
+            "embedding-qwen",
+            "E:\\Projects\\4Ie\\LokLM\\models\\Qwen3-Embedding-0.6B-Q8_0.gguf",
+            "0",
+            "29"
+          ],
+          "pid": 37196,
+          "exit_code": 0,
+          "minimum_available_ram": 17858043904,
+          "elapsed_from_window_start": 52.07799999999406,
+          "stdout_bytes": 2163,
+          "stderr_bytes": 0,
+          "json_validated": true
+        },
+        {
+          "name": "rerank",
+          "argv": [
+            "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121\\release\\examples\\synthetic.exe",
+            "rerank",
+            "E:\\Projects\\4Ie\\LokLM\\models\\bge-reranker-v2-m3-Q4_K_M.gguf",
+            "0",
+            "25"
+          ],
+          "pid": 36096,
+          "exit_code": 0,
+          "minimum_available_ram": 18329870336,
+          "elapsed_from_window_start": 76.625,
+          "stdout_bytes": 2012,
+          "stderr_bytes": 0,
+          "json_validated": true
+        }
+      ],
+      "owned_active_processes": 0,
+      "full_offload_proven": false,
+      "runtime_module_paths_observed": false,
+      "training_started": false,
+      "exit_code": 0,
+      "elapsed_seconds": 81.0,
+      "telemetry": {
+        "dropped": 0,
+        "errors": 0,
+        "delivered": 5,
+        "pending": 0,
+        "writer_alive": false
+      }
+    }
+  },
+  "files": {
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/capabilities.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/capabilities.stdout": {
+      "bytes": 861,
+      "sha256": "4a6d84688d479cf7b7d2ac9559e8e865b4efcd2303b048020d010755d88f28c3"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/gpu_inventory.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/gpu_inventory.stdout": {
+      "bytes": 1096,
+      "sha256": "8da01ba0e142a07aadb880fc2a6933e25dddb86bc5484f56aec8e17fab4b9519"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/result.json": {
+      "bytes": 1451,
+      "sha256": "1c5ae02b4f236bca03b05eef4a5f9d05635808b0e4bdc6381cd834f0b3ebae5a"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/run-8043ddf3811247dcb080400b57503c8c/timing.jsonl": {
+      "bytes": 650,
+      "sha256": "e0f5e4d4a475389202078a2e9af11229c4f33882b235422a28b912729c5199fa"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/supervise.py": {
+      "bytes": 12644,
+      "sha256": "a907de35618874aa864cffd0c47a86b67f7634f5ce5e67a431f00c7c682cd62a"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/admission.json": {
+      "bytes": 997,
+      "sha256": "9fb8fa49b82b019ced3795fef701216d3451148f00e8db7ef8e42870bb5a5add"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/checked.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/checked.stdout": {
+      "bytes": 2761,
+      "sha256": "d5fbbe8f684ef20aea7bf1fde53b4a62c7d6227999fe967927e6ffce60070449"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/result.json": {
+      "bytes": 2308,
+      "sha256": "40c7fa4d79d18a98f7beea45474b71e14c5d131c9d81699878058b6b8ced55a3"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/synthetic.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/synthetic.stdout": {
+      "bytes": 2547,
+      "sha256": "0401412252fcdfc3c7738db5d440b214c332dae0916da079c02b107dc3c7a852"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/timing.jsonl": {
+      "bytes": 654,
+      "sha256": "a696e2a02ca8e41eeedfc0808cc8efaca4b2693e54640296a6fd7b32a1d0d021"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/run-567a782fc14d40f7b1934b417501f765/verification.json": {
+      "bytes": 3847,
+      "sha256": "f78c57785870389567bb496ad5669fe14201ede0e132a7edbee950f4fa3a6c51"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/supervise.py": {
+      "bytes": 10381,
+      "sha256": "b276b875734a56e6a2045218de040f00825fe4ff854f41c0e38f9e788d21b513"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/admission.json": {
+      "bytes": 1629,
+      "sha256": "04cfe7337db833f7d7c6adbfb725f4185353d4c0c2e99effc14fd6ffabcf1249"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/embedding-qwen.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/embedding-qwen.stdout": {
+      "bytes": 2163,
+      "sha256": "222bce997a5c78710ac25209bdf62650c746787b76a8c4e82481ee4b9d614f50"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/embedding.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/embedding.stdout": {
+      "bytes": 2037,
+      "sha256": "b4a3c6e44133179b553633a4ee9a79d3896c27bc459748af9adb24f90fe4fbfd"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/rerank.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/rerank.stdout": {
+      "bytes": 2012,
+      "sha256": "9ca0e0f778efebd6cc0a2dd1677e3ba78536a4cc6eec48db2d9f8044e0b6f749"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/result.json": {
+      "bytes": 3526,
+      "sha256": "799f591df5b55ed6e073217b20057558827caf855a98cd860baebc81739267bf"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/run-454a1816540148a5943519ed6d662099/timing.jsonl": {
+      "bytes": 807,
+      "sha256": "90c8658aa473aa00ecd0db3c4776538de93f80716d9d75173c229b19e94bdd2f"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/supervise.py": {
+      "bytes": 12811,
+      "sha256": "240b0a6ca3af63ac8d58d1ba20d5412e763f4dbd38b99e3e15be32e4b4fcd33b"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/admission.json": {
+      "bytes": 2350,
+      "sha256": "36f006693c4377dddc08be638fb4285a05a6d05995736349081394f6ff98931e"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/dll-resolution-review.json": {
+      "bytes": 2762,
+      "sha256": "5eb39335e579ea88c1258e9fca616449f4e6b8954b01eed836e553f642f6686a"
+    },
+    "native/artifacts/gpu-qwen-acceptance-20261121/PLAN.json": {
+      "bytes": 1420,
+      "sha256": "cd12e134ce0d0cd80b2d32880a256006cae207fbc3f534ad8275a162503c4795"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/PLAN.json": {
+      "bytes": 4240,
+      "sha256": "429690d1aeb5f5023bb36379c9a1b62e6566c1d1eba5dabfe943087db05b2bda"
+    },
+    "native/artifacts/gpu-vectors-acceptance-20261121/qwen-to-vectors.patch": {
+      "bytes": 10364,
+      "sha256": "3e50efe303cb56549b592bfb89d3fcfe4f9b4eee6cc88f5d40ae7e90bfacdb2d"
+    },
+    "native/crates/inference/src/llama.rs": {
+      "bytes": 34979,
+      "sha256": "4e1fff3a5a5d43d2a06605f77d1990825d381d9472199a77deff9a41751fa9ae"
+    },
+    "native/crates/inference/src/llama_gpu.rs": {
+      "bytes": 24420,
+      "sha256": "f6c08a8ab2c79e6153df68d8da53a2c414319b26c6dee0a71d748b23945f817b"
+    },
+    "native/crates/inference/examples/synthetic.rs": {
+      "bytes": 7179,
+      "sha256": "9741433c09dc0bb04c364ef1404163e8a3f376f0310c17206afd8309d2e78753"
+    },
+    "native/crates/inference/examples/checked.rs": {
+      "bytes": 11452,
+      "sha256": "95a7c095de7700052e7524e9e0f03e9ad3f656c7fa23ad8c5e90bba3936cf27a"
+    },
+    "native/crates/inference/examples/gpu_inventory.rs": {
+      "bytes": 1763,
+      "sha256": "25c88baa2e57c63a72f9457d1e514e7c0e51355171ca3ead2ded8da5a06932a1"
+    },
+    "native/artifacts/cuda-compile-20261121-attempt5/status.json": {
+      "bytes": 747440,
+      "sha256": "41d5d01fd99e4a436d2948c71757c2bc7d6e417e8f423764b1940cab619b3ddb"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/dll-audit/review.json": {
+      "bytes": 972,
+      "sha256": "5bd3c564c10f85c1fe82c01e81c1abc33370cca07a9a615e1a7256b42393c79b"
+    },
+    "native/artifacts/gpu-device-admission-20261121-plan/dll-audit/REVIEW.txt": {
+      "bytes": 4896,
+      "sha256": "8fcf4d5d48b720d58b612908f39aa7050f31843e01c224070762ea66a23cbbf1"
+    }
+  },
+  "model_outputs": {
+    "inventory/capabilities.stdout": {
+      "cloud_fallback": false,
+      "compiled_gpu_backend": "cuda",
+      "cpu_fallback": false,
+      "engine": "llama.cpp",
+      "execution_proof": "not_observed",
+      "load_blocker": null,
+      "model_loaded": false,
+      "operations": [
+        {
+          "adapter_built": true,
+          "operation": "generate"
+        },
+        {
+          "adapter_built": true,
+          "operation": "generate_checked"
+        },
+        {
+          "adapter_built": true,
+          "operation": "embed"
+        },
+        {
+          "adapter_built": true,
+          "operation": "rerank"
+        }
+      ],
+      "required_at_load": [
+        "explicit_device",
+        "pinned_model_digest",
+        "native_memory_admission",
+        "observed_weight_placement"
+      ],
+      "required_per_request": [
+        "model_operation_compatibility",
+        "current_ticket",
+        "fresh_decode_execution_proof"
+      ],
+      "runtime_status": "not_probed",
+      "version": "loklm-engine-capabilities-v1"
+    },
+    "inventory/gpu_inventory.stdout": {
+      "backend_initialized": true,
+      "build": {
+        "cloud_fallback": false,
+        "compiled_gpu_backend": "cuda",
+        "cpu_fallback": false,
+        "engine": "llama.cpp",
+        "execution_proof": "not_observed",
+        "load_blocker": null,
+        "model_loaded": false,
+        "operations": [
+          {
+            "adapter_built": true,
+            "operation": "generate"
+          },
+          {
+            "adapter_built": true,
+            "operation": "generate_checked"
+          },
+          {
+            "adapter_built": true,
+            "operation": "embed"
+          },
+          {
+            "adapter_built": true,
+            "operation": "rerank"
+          }
+        ],
+        "required_at_load": [
+          "explicit_device",
+          "pinned_model_digest",
+          "native_memory_admission",
+          "observed_weight_placement"
+        ],
+        "required_per_request": [
+          "model_operation_compatibility",
+          "current_ticket",
+          "fresh_decode_execution_proof"
+        ],
+        "runtime_status": "not_probed",
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "device_selection": "explicit_ggml_registry_index_required",
+      "devices": [
+        {
+          "backend": "CUDA",
+          "description": "NVIDIA GeForce RTX 5090",
+          "free_bytes": 32499564544,
+          "ggml_registry_index": 0,
+          "hardware_id": "0000:01:00.0",
+          "integrated": false,
+          "memory_is_reserved": false,
+          "name": "CUDA0",
+          "total_bytes": 34162343936
+        }
+      ],
+      "execution_proof": "not_observed",
+      "model_loaded": false,
+      "version": "loklm-registered-gpu-inventory-v1"
+    },
+    "qwen/checked.stdout": {
+      "basic_answer": "The library access code is ALPHA-47 [doc:7, chunk:11].",
+      "basic_stream_matches_final": true,
+      "cancel_elapsed_ms": 176,
+      "cancelled": true,
+      "cpu_threads": 2,
+      "gpu_layers": {
+        "achieved": null,
+        "full_offload_proven": false,
+        "requested": 33
+      },
+      "language_mismatch_rejected": true,
+      "load_capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 2729969664,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 401408000,
+            "model_bytes": 3412462080,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 101844224
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 2729969664,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=33:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 33,
+          "weight_regions": 426
+        },
+        "model_loaded": true,
+        "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+        "supported_operations": {
+          "embed": false,
+          "generate": true,
+          "generate_checked": true,
+          "rerank": false
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "lock_elapsed_ms": 160,
+      "lock_revoked": true,
+      "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "observed_device_name": "CUDA0",
+      "results": [
+        {
+          "elapsed_ms": 15534,
+          "forced_closing_tokens": 2,
+          "language": "en",
+          "natural_closing_tokens": 0,
+          "output_tokens": 212,
+          "parsed": {
+            "answer": "The library access code is ALPHA-47. [doc:7, chunk:11]",
+            "derivations": [],
+            "displaySpans": [],
+            "mode": "answered",
+            "spans": []
+          },
+          "prompt_tokens": 729,
+          "thought_tokens": 128
+        },
+        {
+          "elapsed_ms": 6453,
+          "forced_closing_tokens": 2,
+          "language": "de",
+          "natural_closing_tokens": 0,
+          "output_tokens": 222,
+          "parsed": {
+            "answer": "Der Bibliothekscode lautet ALPHA-47. [doc:7, chunk:11]",
+            "derivations": [],
+            "displaySpans": [],
+            "mode": "answered",
+            "spans": []
+          },
+          "prompt_tokens": 752,
+          "thought_tokens": 128
+        }
+      ],
+      "runtime": "qwen-chatml-bounded128-gbnf-typed-comparison-v32-2",
+      "synthetic": true,
+      "validation": "typed envelope and source identity/provenance; no full semantic QA guarantee"
+    },
+    "qwen/synthetic.stdout": {
+      "answer": "The synthetic library access code is ALPHA-47 [doc:7, chunk:11].",
+      "citations": [
+        {
+          "chunk_id": 11,
+          "document_id": 7,
+          "document_title": "Synthetic library",
+          "heading_path": [
+            "Access"
+          ],
+          "language": null,
+          "origin": null,
+          "page_from": null,
+          "page_to": null,
+          "text": "The synthetic library access code is ALPHA-47. Der synthetische Bibliothekscode lautet ALPHA-47."
+        }
+      ],
+      "gpu_layers": {
+        "achieved": null,
+        "full_offload_proven": false,
+        "requested": 33
+      },
+      "load_capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 2729969664,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 401408000,
+            "model_bytes": 3412462080,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 101844224
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 2729969664,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=33:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 33,
+          "weight_regions": 426
+        },
+        "model_loaded": true,
+        "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+        "supported_operations": {
+          "embed": false,
+          "generate": true,
+          "generate_checked": true,
+          "rerank": false
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "model_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+      "observed_device_name": "CUDA0",
+      "question": "What is the library access code? Answer in one sentence.",
+      "runtime": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2",
+      "stream_chunks": 20,
+      "supplied": [
+        {
+          "chunk_id": 11,
+          "document_id": 7,
+          "document_title": "Synthetic library",
+          "heading_path": [
+            "Access"
+          ],
+          "language": null,
+          "origin": null,
+          "page_from": null,
+          "page_to": null,
+          "text": "The synthetic library access code is ALPHA-47. Der synthetische Bibliothekscode lautet ALPHA-47."
+        }
+      ],
+      "synthetic": true
+    },
+    "vectors/embedding-qwen.stdout": {
+      "code_query": {
+        "dimension": 1024,
+        "fingerprint": "1a023b3df275dc0248310c8b768fd8601edb0ece78a6972ffd109eee63183382",
+        "norm": 0.9999999968609422
+      },
+      "dimension": 1024,
+      "fingerprint": "085ce8f98eb768913915f86b4cbe08ece262feea511bfb0ff4a92c308b9e868b",
+      "gpu_layers": {
+        "achieved": null,
+        "full_offload_proven": false,
+        "requested": 29
+      },
+      "load_capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 633205120,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 587202560,
+            "model_bytes": 791506400,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 3316019360
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 633205056,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=29:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 29,
+          "weight_regions": 310
+        },
+        "model_loaded": true,
+        "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+        "supported_operations": {
+          "embed": true,
+          "generate": false,
+          "generate_checked": false,
+          "rerank": false
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "mode": "embedding-qwen",
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "norm": 0.9999999994930929,
+      "observed_device_name": "CUDA0",
+      "query_cosine": 0.660487174987793,
+      "query_norm": 0.9999999990585353,
+      "runtime": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2"
+    },
+    "vectors/embedding.stdout": {
+      "code_query": null,
+      "dimension": 1024,
+      "fingerprint": "8552225b325bb5baba3932121d91da8096710f6ba4ca2593d895235a03456c94",
+      "gpu_layers": {
+        "achieved": null,
+        "full_offload_proven": false,
+        "requested": 25
+      },
+      "load_capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 187375616,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 67108864,
+            "model_bytes": 254484480,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 1530967040
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 187375616,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=25:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 25,
+          "weight_regions": 386
+        },
+        "model_loaded": true,
+        "model_sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+        "supported_operations": {
+          "embed": true,
+          "generate": false,
+          "generate_checked": false,
+          "rerank": false
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "mode": "embedding",
+      "model_sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+      "norm": 0.9999999975168243,
+      "observed_device_name": "CUDA0",
+      "query_cosine": 0.8360205292701721,
+      "query_norm": 0.9999999878124206,
+      "runtime": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2"
+    },
+    "vectors/rerank.stdout": {
+      "documents": [
+        "Berlin is the capital of Germany.",
+        "Bananas grow in tropical regions.",
+        "Berlin ist die Hauptstadt von Deutschland."
+      ],
+      "gpu_layers": {
+        "achieved": null,
+        "full_offload_proven": false,
+        "requested": 25
+      },
+      "load_capabilities": {
+        "build": {
+          "cloud_fallback": false,
+          "compiled_gpu_backend": "cuda",
+          "cpu_fallback": false,
+          "engine": "llama.cpp",
+          "execution_proof": "not_observed",
+          "load_blocker": null,
+          "model_loaded": false,
+          "operations": [
+            {
+              "adapter_built": true,
+              "operation": "generate"
+            },
+            {
+              "adapter_built": true,
+              "operation": "generate_checked"
+            },
+            {
+              "adapter_built": true,
+              "operation": "embed"
+            },
+            {
+              "adapter_built": true,
+              "operation": "rerank"
+            }
+          ],
+          "required_at_load": [
+            "explicit_device",
+            "pinned_model_digest",
+            "native_memory_admission",
+            "observed_weight_placement"
+          ],
+          "required_per_request": [
+            "model_operation_compatibility",
+            "current_ticket",
+            "fresh_decode_execution_proof"
+          ],
+          "runtime_status": "not_probed",
+          "version": "loklm-engine-capabilities-v1"
+        },
+        "execution_proof": "required_per_request_not_asserted_by_this_report",
+        "load_observation": {
+          "allocated_weight_bytes": 187973760,
+          "backend": "CUDA",
+          "budget": {
+            "context_bytes": 67108864,
+            "model_bytes": 255082624,
+            "reserve_bytes": 536870912,
+            "workspace_bytes": 159391872
+          },
+          "device_ordinal": 0,
+          "file_transport": "same-open-object-win32-crt-md-v1",
+          "logical_weight_bytes": 187973636,
+          "numeric_identity": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2:CUDA:CUDA0:NVIDIA GeForce RTX 5090:0000:01:00.0:layers=25:f16kv:flash-disabled:offload-kqv-ops:observed-matrix-v1:native-noalloc-counts-pad25-min64-reserve512-v1",
+          "requested_layers": 25,
+          "weight_regions": 390
+        },
+        "model_loaded": true,
+        "model_sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+        "supported_operations": {
+          "embed": false,
+          "generate": false,
+          "generate_checked": false,
+          "rerank": true
+        },
+        "version": "loklm-engine-capabilities-v1"
+      },
+      "model_sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+      "observed_device_name": "CUDA0",
+      "runtime": "llama-cpp-2-0.1.161-explicit-gpu-observed-v2",
+      "scores": [
+        0.9996842832891073,
+        1.656750210018896e-05,
+        0.9966594975802182
+      ]
+    }
+  },
+  "full_offload_proven": false,
+  "runtime_module_paths_observed": false,
+  "desktop_gpu_runtime_accepted": false,
+  "training_started": false
+}

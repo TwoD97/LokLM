@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "scope": "CUDA compile/link only; no executable, device query, DLL loading or model runtime",
+  "source_commit": "6f7b24931cd6dafa98d7c4a7d4e0cd25c7485017",
+  "compiler_seconds_reported": 1019,
+  "compiler_time_text": "16m 59s",
+  "supervisor_seconds_including_helper_wait": 1316.6100000000006,
+  "result": {
+    "state": "complete",
+    "exit_code": 0,
+    "owned_active_processes": 0,
+    "runtime_executed": false,
+    "source_unchanged": true,
+    "prior_attempt4_unchanged": true,
+    "time_limit_seconds": 2700,
+    "minimum_free_ram_bytes": 11645083648,
+    "minimum_disk_free_bytes": 69287755776,
+    "telemetry": {
+      "dropped": 0,
+      "errors": 0,
+      "delivered": 266,
+      "pending": 0,
+      "writer_alive": false
+    }
+  },
+  "command": [
+    "C:\\Users\\denys\\.cargo\\bin\\cargo.exe",
+    "build",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "native/Cargo.toml",
+    "-p",
+    "loklm-inference",
+    "--no-default-features",
+    "--features",
+    "gpu-cuda",
+    "--example",
+    "capabilities",
+    "--example",
+    "synthetic",
+    "--example",
+    "checked",
+    "--example",
+    "gpu_inventory",
+    "--release",
+    "-j",
+    "2"
+  ],
+  "environment_overrides": {
+    "LIBCLANG_PATH": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\scratch\\tools\\libclang\\libclang-18.1.1.data\\platlib\\clang\\native",
+    "CUDA_PATH": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3",
+    "CUDACXX": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe",
+    "CMAKE_CUDA_COMPILER": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe",
+    "CMAKE_GENERATOR": "Visual Studio 17 2022",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": "host=x64",
+    "CMAKE_CUDA_ARCHITECTURES": "120a-real",
+    "CMAKE_CUDA_FLAGS": "--threads=1",
+    "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
+    "CMAKE_BUILD_PARALLEL_LEVEL": "2",
+    "CARGO_BUILD_JOBS": "2",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_TARGET_DIR": "C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\target-cuda-sm120-20261121",
+    "MSBUILDDISABLENODEREUSE": "1",
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_NO_LAZY_FETCH": "1",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "protocol.allow",
+    "GIT_CONFIG_VALUE_0": "never"
+  },
+  "prior_cache_verified": 292,
+  "cache_after_files": 495,
+  "artifacts": [
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/supervise.py",
+      "bytes": 13777,
+      "sha256": "d05bfedbf44af20d88d4924eb03aa624789911183034daad6627ae152c0aceaf"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/job_api.py",
+      "bytes": 2462,
+      "sha256": "620c298d490ad95486e25cf303fafa33d46e796972d6386702cd401e4df5bcf9"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/timing_telemetry.py",
+      "bytes": 3665,
+      "sha256": "25a49843a21bbacae743d211a5f3d5a65ace73c54b16dbff8ca156f4833878d1"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/admission.json",
+      "bytes": 587519,
+      "sha256": "eee3f74f221e712ce9e20dca91e3fe5dc85a708d88356974ec84ba1cb5ae2828"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/status.json",
+      "bytes": 747440,
+      "sha256": "41d5d01fd99e4a436d2948c71757c2bc7d6e417e8f423764b1940cab619b3ddb"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/build.log",
+      "bytes": 1265,
+      "sha256": "99517043835fda8708e2b592394139eb3fba4ed928bdbdc8e0acfd6fbaebe29c"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/cache-after.json",
+      "bytes": 134077,
+      "sha256": "85373868a3e819fa0ebdae01cae992d54a40dfa369ee069d816e6681e2b77351"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/timing-events.jsonl",
+      "bytes": 63927,
+      "sha256": "ed495abd4adca27eda3b3850944e0c6738a2f427683dcd89cca380e852f8b1c2"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/observation-waits.jsonl",
+      "bytes": 2331,
+      "sha256": "9c91949ba55ae1ab78cbb3295614abc4a64dcd63381b5b6f00a9f6ce9c8411fa"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/retained-helper-observation.json",
+      "bytes": 688,
+      "sha256": "1414dc5792938698f3a0992c76edcdc74230159b4c72e1a465e6175339294e8a"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/retained-helper-cleanup.json",
+      "bytes": 921,
+      "sha256": "00c2103cb7d6bb446032c722ae6ff4732b098d871af49c3b2d172cec8553b656"
+    },
+    {
+      "path": "native/artifacts/cuda-compile-20261121-attempt5/compile-command-audit.json",
+      "bytes": 9904,
+      "sha256": "b5b7762712ba156529ef45982375862f53d531910578c6533394a7dedfaec935"
+    }
+  ],
+  "executables": {
+    "capabilities": {
+      "bytes": 152064,
+      "sha256": "4d86d2a9a15a90e939c98d639e7e3137ba2bc1e01c47dce94591163cd3cd9538"
+    },
+    "synthetic": {
+      "bytes": 42153472,
+      "sha256": "01dae131f419074a27dc4e6a642de91283ffc5a9595f16b7e837325440bdd1e6"
+    },
+    "checked": {
+      "bytes": 42872320,
+      "sha256": "d0245f859847fac4dbfd24620f68923f6f1a55f874cb936d04afd9186a6b2454"
+    },
+    "gpu_inventory": {
+      "bytes": 38296064,
+      "sha256": "0cca406d6b7a41e1892eea983208bc593629958bf8c874064ec22e413e7ce799"
+    }
+  },
+  "executable_directory": "native/target-cuda-sm120-20261121/release/examples",
+  "retained_helper_cleanup": {
+    "started_utc": "2026-11-21T19:57:12.787102+00:00",
+    "authorization": "Root scoped cleanup after sole Job membership and identity/starttime recheck",
+    "cause": "compiler exit0; retained owned Visual C++ telemetry helper prevents normal Job quiescence",
+    "supervisor_pid": 26456,
+    "remote_job_handle": 588,
+    "helper_pid": 21152,
+    "compiler_exit_code": 0,
+    "members_before": [
+      21152
+    ],
+    "image_path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\vctip.exe",
+    "creation_filetime": 134397633479254941,
+    "creation_utc": "2026-11-21T19:35:47.925494+00:00",
+    "members_immediately_before_termination": [
+      21152
+    ],
+    "termination_utc": "2026-11-21T19:57:12.787102+00:00",
+    "terminated_only_verified_helper": true,
+    "wait_result": 0,
+    "finished_utc": "2026-11-21T19:57:12.797293+00:00",
+    "success": true
+  },
+  "command_audit": {
+    "cmake_cache": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/CMakeCache.txt",
+      "bytes": 51637,
+      "sha256": "ae6274ca0b1b994d20312315e9f643ea5c713942049588d732af5d21eb46e202"
+    },
+    "selected_cache_values": {
+      "CMAKE_CUDA_ARCHITECTURES": "120a-real",
+      "CMAKE_CUDA_COMPILER": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.3\\bin\\nvcc.exe",
+      "CMAKE_CUDA_FLAGS": "--threads=1",
+      "CMAKE_CXX_FLAGS": " /O2 /DNDEBUG /Ob2 /FI\"C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\model_file_crt.h\" -nologo -MD -Brepro -W0",
+      "CMAKE_C_FLAGS": " /O2 /DNDEBUG /Ob2 /FI\"C:\\Users\\denys\\orca\\workspaces\\LokLM\\loklm-tauri-rust\\native\\crates\\inference\\vendor\\llama-cpp-sys-2-0.1.161\\model_file_crt.h\" -nologo -MD -Brepro -W0",
+      "CMAKE_GENERATOR_TOOLSET": "host=x64",
+      "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
+      "GGML_CUDA": "ON",
+      "GGML_CUDA_NCCL": "OFF",
+      "GGML_OPENMP": "OFF",
+      "GGML_VULKAN": "OFF"
+    },
+    "cl_command_logs": [
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/common/llama-common-base.dir/Release/llama-co.2CD9B1E0.tlog/CL.command.1.tlog",
+        "bytes": 2240,
+        "sha256": "d37168d01e2feda12a63e7f77cdc83321ae69b957fb859ba036199adee6e1bb0",
+        "command_count": 1,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/common/llama-common.dir/Release/llama-common.tlog/CL.command.1.tlog",
+        "bytes": 175854,
+        "sha256": "6dc164086af01607144a5ea3fbb21595482914a58b78f462257f1b2a40354d69",
+        "command_count": 52,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/ggml/src/ggml-base.dir/Release/ggml-base.tlog/CL.command.1.tlog",
+        "bytes": 26536,
+        "sha256": "19d0d6677230d36ad22dbd2b2a451dd052c8e6c574ae773e59c5987a11e60054",
+        "command_count": 9,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/ggml/src/ggml-cpu.dir/Release/ggml-cpu.tlog/CL.command.1.tlog",
+        "bytes": 58946,
+        "sha256": "be5dc3257542000d6c4f84159016c5a316ec90d3f1436886c82cd91deb43a159",
+        "command_count": 17,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/ggml/src/ggml.dir/Release/ggml.tlog/CL.command.1.tlog",
+        "bytes": 4870,
+        "sha256": "6fba6220d5b8e1756f004d5ec2248d402df2c524dd8c9bcf91d1192d01fb5f9d",
+        "command_count": 2,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/src/llama.dir/Release/llama.tlog/CL.command.1.tlog",
+        "bytes": 129442,
+        "sha256": "8a557578e633c026dbf9a8797fada18d586f586163fbc3a3781a6a7a26430606",
+        "command_count": 42,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/vendor/cpp-httplib/cpp-httplib.dir/Release/cpp-httplib.tlog/CL.command.1.tlog",
+        "bytes": 2260,
+        "sha256": "c1286dbe27b43f8eedd6b3d4652bb063e9d24bca13bce4514b2f65f2e3aa43da",
+        "command_count": 1,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      },
+      {
+        "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/vendor/hash/vendor-hash.dir/Release/vendor-hash.tlog/CL.command.1.tlog",
+        "bytes": 9740,
+        "sha256": "a6f937b638b1afb840d47d07bab5add885a7890296877939e14b8ea9e4e535a8",
+        "command_count": 4,
+        "all_MD": true,
+        "all_forced_model_file_crt": true
+      }
+    ],
+    "cuda_build_output": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/output",
+      "bytes": 630247,
+      "sha256": "2e50dbe74e0ce9eb659769d5d732ae5815f6c5af406e72c528b2b18c70c4956e"
+    },
+    "cuda_configure_stderr": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/stderr",
+      "bytes": 2275,
+      "sha256": "e244c2a9ba9d3e7a20562f15d17c38af9f7379032457eda5a00f5dc521e84073"
+    },
+    "actual_nvcc_commands": {
+      "count": 31,
+      "all_cuda13_3": true,
+      "all_compute120a_sm120a": true,
+      "all_threads1": true,
+      "all_MD_host": true,
+      "forced_model_file_crt_mentioned_count": 0,
+      "line_command_hashes": [
+        {
+          "line": 2052,
+          "sha256": "180500cfb39a3c37558553a308ee009159b806eb06b72b151eb1af8152d15000"
+        },
+        {
+          "line": 2054,
+          "sha256": "953efd827593659b8f05af332ca3b5f9fdac8ff30f75b864e1589dc1dbac6eb1"
+        },
+        {
+          "line": 2059,
+          "sha256": "4db53eee3a791b8eeaea191ac5724e39d7d545a7c6daacc2fe5c762b9b9d1d4a"
+        },
+        {
+          "line": 2064,
+          "sha256": "25018fcd7fc79a28c447302ccbe682ed8ee3ce82bab8a5cafe370bf299567431"
+        },
+        {
+          "line": 2069,
+          "sha256": "b4fb26ff38dc562f556e3c756adbfa5c10adf1f7ab2985b4a5555d998604b185"
+        },
+        {
+          "line": 2074,
+          "sha256": "bd663446f49ebf14869235e2f0da2c9f914726d771e8e1ad6ef096410b450480"
+        },
+        {
+          "line": 2079,
+          "sha256": "b6fa43aac5363c541323f9d9e47e267c8f863dc72fc9594ea31512d8718e85ee"
+        },
+        {
+          "line": 2084,
+          "sha256": "f035493727ea98888bb9a7a40a1d868a510e8f996be07aed8e28665b46800d46"
+        },
+        {
+          "line": 2089,
+          "sha256": "ff2e5693a18bd69b732254918eaa4237837c6bcd6512f75c642a754b73b8f7b1"
+        },
+        {
+          "line": 2094,
+          "sha256": "df000e13594b822ff7d8248695f61ba91a3933ca6f804e71b010f8bdc0a430b1"
+        },
+        {
+          "line": 2099,
+          "sha256": "a0920a1430c4926ab003b8253f6e6a6c11b65a109efa27bfda18379f0a843f9d"
+        },
+        {
+          "line": 2105,
+          "sha256": "177cb50dfa4e5c716655c9b9999b3af9e5604cfbebf9c9cb9fcacba3e8d35a93"
+        },
+        {
+          "line": 2109,
+          "sha256": "a07b11241153f68a6cebce2f2e32f995120acda0ba5164576d011a0035b56731"
+        },
+        {
+          "line": 2114,
+          "sha256": "55e748fe9c8cabc2268edec8a9048ccd10fe10d48b4451e682ad0a584313f68d"
+        },
+        {
+          "line": 2119,
+          "sha256": "7ac5dabe1123da73ea430b8bba5c48c727e6fba7abbffcdf92c2838b011414a4"
+        },
+        {
+          "line": 2124,
+          "sha256": "f0fb1f461d519a9fee3abfd823de32553d5872dca1854b1ffd02f1c034a4b968"
+        },
+        {
+          "line": 2129,
+          "sha256": "e5284672e68382ca52877703bc55803ceff961fb883e874c3115e650ef8a85dc"
+        },
+        {
+          "line": 2134,
+          "sha256": "cfee909aa0530f0cb2b3c307a24c8e6843ac2297f6c6704d422527a707f17dcf"
+        },
+        {
+          "line": 2139,
+          "sha256": "11bf4fd431370c13066e4263bb59585d9cdacc9fbdac361254dfa21282cd53cb"
+        },
+        {
+          "line": 2144,
+          "sha256": "634201185e7c420aca0086462330b09c4097681d7266d56c25dde34a0a9b215c"
+        },
+        {
+          "line": 2149,
+          "sha256": "f3a5c187988f46e39268c8ac7ada3748d0bde1aa4aa72ba5edfd829e7f4bb272"
+        },
+        {
+          "line": 2154,
+          "sha256": "c2fa0e62fb4942f6f03c7773c0d1b50e61d2503932de514f5112bfd137bb57ad"
+        },
+        {
+          "line": 2159,
+          "sha256": "f9e90568cb7b178eddb3d2045a0d07852517ed837be11fe07335320cec868734"
+        },
+        {
+          "line": 2164,
+          "sha256": "b9637b837956f3c12cd3b4807f31304add355ba6322310ca51366729e06ffc46"
+        },
+        {
+          "line": 2169,
+          "sha256": "a67bfe935ce7448b31b0d083c6a2cb7305d401a9d9029ac5aadf045f918167cd"
+        },
+        {
+          "line": 2174,
+          "sha256": "77b4d48afca40ee410e39548e205fee2fb9b1c908e47617f91f8b9764f637f73"
+        },
+        {
+          "line": 2179,
+          "sha256": "21ed739fa2ec1795da6fe9f3299c26e552f575d4bb3d9b873ebc6ca0b77adab1"
+        },
+        {
+          "line": 2184,
+          "sha256": "005b504bcd62053f5e5ad3835d5cbee6e39b3a91c933b41ee1a039284e1bd2a4"
+        },
+        {
+          "line": 2190,
+          "sha256": "55cb5515f52699dac4fbdb728e90576f7988ec488de2cb3367364646692557e0"
+        },
+        {
+          "line": 2194,
+          "sha256": "25ac0ad6c397232b7fbb5de720598d789108f711a0ba73308dd21b2b4d8965a7"
+        },
+        {
+          "line": 2201,
+          "sha256": "f89dd738b34f06164e19c85cd71f8239b36a3038ab14e1f3c5a172c5bd193150"
+        }
+      ]
+    },
+    "cuda_project": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/ggml/src/ggml-cuda/ggml-cuda.vcxproj",
+      "bytes": 94305,
+      "sha256": "ab0d708e2448b1150e369bafe0c9f636576c59d1c4a3051be41939d740c864b3"
+    },
+    "CudaCompile.read.1u.tlog": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/CMakeFiles/3.30.4/CompilerIdCUDA/Debug/CompilerIdCUDA.tlog/CudaCompile.read.1u.tlog",
+      "bytes": 15780,
+      "sha256": "2dc8a1b37f0da6e462f6f525a1df99d230da1b5c8a5ef8d7ab0b159543ca19d7"
+    },
+    "CudaCompile.write.1u.tlog": {
+      "path": "native/target-cuda-sm120-20261121/release/build/llama-cpp-sys-2-8da3704c2149bc3e/out/build/CMakeFiles/3.30.4/CompilerIdCUDA/Debug/CompilerIdCUDA.tlog/CudaCompile.write.1u.tlog",
+      "bytes": 870,
+      "sha256": "5086cae42413f521df35be32106db0a351b618ffc802c691f0cf32d18a570b6d"
+    }
+  },
+  "source_files": [
+    {
+      "path": "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/build.rs",
+      "bytes": 65458,
+      "sha256": "c0bec359405d55016406e4f5880656308efcf28c9bc7d5ff7b6d02440df73022"
+    },
+    {
+      "path": "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/model_file_crt.h",
+      "bytes": 447,
+      "sha256": "d957629ba0d552274811620b304103084db277ba5c5f455220a1146354f318de"
+    },
+    {
+      "path": "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/wrapper_common.cpp",
+      "bytes": 11201,
+      "sha256": "a20b597dd4ba9b49969bcd39d395256898e4edb81af2bd6788bbbbfed1cb2ad1"
+    },
+    {
+      "path": "native/crates/inference/vendor/llama-cpp-sys-2-0.1.161/wrapper_common.h",
+      "bytes": 5665,
+      "sha256": "a8747876f085b5bf159455ab20c4566736e5f4ec686ae816161e932b9d7bfe1a"
+    },
+    {
+      "path": "native/crates/inference/examples/synthetic.rs",
+      "bytes": 7179,
+      "sha256": "9741433c09dc0bb04c364ef1404163e8a3f376f0310c17206afd8309d2e78753"
+    },
+    {
+      "path": "native/crates/inference/examples/gpu_inventory.rs",
+      "bytes": 1763,
+      "sha256": "25c88baa2e57c63a72f9457d1e514e7c0e51355171ca3ead2ded8da5a06932a1"
+    }
+  ],
+  "remaining_gates": [
+    "Actual DLL search/resolution and runtime dependency admission",
+    "Actual device inventory, selected-device memory/placement/execution proof and model operations",
+    "Final CRT object directives and negative compile replay where separately required",
+    "No forced model_file_crt.h on the31captured NVCC command lines; C/C++ CL forcing evidence must not be generalized to CUDA translation units",
+    "Existing cc::Tool::env deprecation and disabled Mtmd warnings remain; not warning-free validation"
+  ]
+}

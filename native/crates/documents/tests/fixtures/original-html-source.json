@@ -1,0 +1,8148 @@
+{
+  "reference": "Original parseFile(.HTML) -> parsePlainText; synthetic only",
+  "parser_sha256": "6fdf958a714cb30697f0d9369598b31c99dcf2be262fd86f601d4f3a6c11f678",
+  "support": {
+    "lower_html": true,
+    "upper_html": true,
+    "htm": false
+  },
+  "cases": [
+    {
+      "name": "empty",
+      "bytes": [],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ""
+          }
+        ],
+        "fullText": ""
+      }
+    },
+    {
+      "name": "de_en",
+      "bytes": [
+        60,
+        33,
+        100,
+        111,
+        99,
+        116,
+        121,
+        112,
+        101,
+        32,
+        104,
+        116,
+        109,
+        108,
+        62,
+        60,
+        104,
+        116,
+        109,
+        108,
+        62,
+        60,
+        116,
+        105,
+        116,
+        108,
+        101,
+        62,
+        68,
+        105,
+        102,
+        102,
+        101,
+        114,
+        101,
+        110,
+        116,
+        32,
+        116,
+        105,
+        116,
+        108,
+        101,
+        60,
+        47,
+        116,
+        105,
+        116,
+        108,
+        101,
+        62,
+        60,
+        104,
+        49,
+        62,
+        71,
+        114,
+        195,
+        188,
+        195,
+        159,
+        101,
+        32,
+        240,
+        159,
+        145,
+        139,
+        60,
+        47,
+        104,
+        49,
+        62,
+        60,
+        112,
+        62,
+        72,
+        101,
+        108,
+        108,
+        111,
+        32,
+        38,
+        97,
+        109,
+        112,
+        59,
+        32,
+        119,
+        105,
+        108,
+        108,
+        107,
+        111,
+        109,
+        109,
+        101,
+        110,
+        46,
+        60,
+        47,
+        112,
+        62,
+        60,
+        47,
+        104,
+        116,
+        109,
+        108,
+        62
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "<!doctype html><html><title>Different title</title><h1>Grüße 👋</h1><p>Hello &amp; willkommen.</p></html>"
+          }
+        ],
+        "fullText": "<!doctype html><html><title>Different title</title><h1>Grüße 👋</h1><p>Hello &amp; willkommen.</p></html>"
+      }
+    },
+    {
+      "name": "inert",
+      "bytes": [
+        60,
+        115,
+        99,
+        114,
+        105,
+        112,
+        116,
+        62,
+        102,
+        101,
+        116,
+        99,
+        104,
+        40,
+        34,
+        104,
+        116,
+        116,
+        112,
+        115,
+        58,
+        47,
+        47,
+        105,
+        110,
+        118,
+        97,
+        108,
+        105,
+        100,
+        46,
+        101,
+        120,
+        97,
+        109,
+        112,
+        108,
+        101,
+        47,
+        112,
+        114,
+        105,
+        118,
+        97,
+        116,
+        101,
+        34,
+        41,
+        60,
+        47,
+        115,
+        99,
+        114,
+        105,
+        112,
+        116,
+        62,
+        60,
+        105,
+        109,
+        103,
+        32,
+        115,
+        114,
+        99,
+        61,
+        34,
+        102,
+        105,
+        108,
+        101,
+        58,
+        47,
+        47,
+        47,
+        110,
+        111,
+        116,
+        45,
+        97,
+        45,
+        114,
+        101,
+        97,
+        108,
+        45,
+        102,
+        105,
+        108,
+        101,
+        34,
+        32,
+        111,
+        110,
+        101,
+        114,
+        114,
+        111,
+        114,
+        61,
+        34,
+        97,
+        108,
+        101,
+        114,
+        116,
+        40,
+        49,
+        41,
+        34,
+        62,
+        60,
+        97,
+        32,
+        104,
+        114,
+        101,
+        102,
+        61,
+        34,
+        106,
+        97,
+        118,
+        97,
+        115,
+        99,
+        114,
+        105,
+        112,
+        116,
+        58,
+        97,
+        108,
+        101,
+        114,
+        116,
+        40,
+        49,
+        41,
+        34,
+        62,
+        76,
+        105,
+        110,
+        107,
+        60,
+        47,
+        97,
+        62
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "<script>fetch(\"https://invalid.example/private\")</script><img src=\"file:///not-a-real-file\" onerror=\"alert(1)\"><a href=\"javascript:alert(1)\">Link</a>"
+          }
+        ],
+        "fullText": "<script>fetch(\"https://invalid.example/private\")</script><img src=\"file:///not-a-real-file\" onerror=\"alert(1)\"><a href=\"javascript:alert(1)\">Link</a>"
+      }
+    },
+    {
+      "name": "malformed",
+      "bytes": [
+        60,
+        104,
+        49,
+        62,
+        60,
+        117,
+        110,
+        99,
+        108,
+        111,
+        115,
+        101,
+        100,
+        32,
+        97,
+        61,
+        34,
+        117,
+        110,
+        116,
+        101,
+        114,
+        109,
+        105,
+        110,
+        97,
+        116,
+        101,
+        100,
+        62,
+        98,
+        111,
+        100,
+        121,
+        60,
+        33,
+        45,
+        45,
+        117,
+        110,
+        102,
+        105,
+        110,
+        105,
+        115,
+        104,
+        101,
+        100
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "<h1><unclosed a=\"unterminated>body<!--unfinished"
+          }
+        ],
+        "fullText": "<h1><unclosed a=\"unterminated>body<!--unfinished"
+      }
+    },
+    {
+      "name": "whitespace",
+      "bytes": [
+        32,
+        13,
+        10,
+        9,
+        60,
+        104,
+        49,
+        62,
+        65,
+        60,
+        47,
+        104,
+        49,
+        62,
+        13,
+        10,
+        13,
+        10,
+        35,
+        32,
+        78,
+        111,
+        116,
+        32,
+        77,
+        97,
+        114,
+        107,
+        100,
+        111,
+        119,
+        110,
+        10,
+        0,
+        116,
+        97,
+        105,
+        108,
+        32
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": " \r\n\t<h1>A</h1>\r\n\r\n# Not Markdown\n\u0000tail "
+          }
+        ],
+        "fullText": " \r\n\t<h1>A</h1>\r\n\r\n# Not Markdown\n\u0000tail "
+      }
+    },
+    {
+      "name": "bom",
+      "bytes": [
+        239,
+        187,
+        191,
+        98,
+        111,
+        100,
+        121
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "body"
+          }
+        ],
+        "fullText": "body"
+      }
+    },
+    {
+      "name": "double_bom",
+      "bytes": [
+        239,
+        187,
+        191,
+        239,
+        187,
+        191,
+        98,
+        111,
+        100,
+        121
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "﻿body"
+          }
+        ],
+        "fullText": "﻿body"
+      }
+    },
+    {
+      "name": "internal_bom",
+      "bytes": [
+        32,
+        239,
+        187,
+        191,
+        98,
+        111,
+        100,
+        121
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": " ﻿body"
+          }
+        ],
+        "fullText": " ﻿body"
+      }
+    },
+    {
+      "name": "charset",
+      "bytes": [
+        60,
+        109,
+        101,
+        116,
+        97,
+        32,
+        99,
+        104,
+        97,
+        114,
+        115,
+        101,
+        116,
+        61,
+        34,
+        119,
+        105,
+        110,
+        100,
+        111,
+        119,
+        115,
+        45,
+        49,
+        50,
+        53,
+        50,
+        34,
+        62,
+        71,
+        114,
+        195,
+        188,
+        195,
+        159,
+        101
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "<meta charset=\"windows-1252\">Grüße"
+          }
+        ],
+        "fullText": "<meta charset=\"windows-1252\">Grüße"
+      }
+    },
+    {
+      "name": "entities",
+      "bytes": [
+        38,
+        97,
+        109,
+        112,
+        59,
+        32,
+        38,
+        35,
+        120,
+        49,
+        102,
+        52,
+        52,
+        98,
+        59,
+        32,
+        38,
+        35,
+        48,
+        59,
+        32,
+        38,
+        110,
+        111,
+        116,
+        97,
+        110,
+        101,
+        110,
+        116,
+        105,
+        116,
+        121,
+        59,
+        32,
+        60,
+        112,
+        114,
+        101,
+        62,
+        32,
+        32,
+        101,
+        120,
+        97,
+        99,
+        116,
+        10,
+        32,
+        119,
+        104,
+        105,
+        116,
+        101,
+        115,
+        112,
+        97,
+        99,
+        101,
+        60,
+        47,
+        112,
+        114,
+        101,
+        62
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "&amp; &#x1f44b; &#0; &notanentity; <pre>  exact\n whitespace</pre>"
+          }
+        ],
+        "fullText": "&amp; &#x1f44b; &#0; &notanentity; <pre>  exact\n whitespace</pre>"
+      }
+    },
+    {
+      "name": "single_0",
+      "bytes": [
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0000"
+          }
+        ],
+        "fullText": "\u0000"
+      }
+    },
+    {
+      "name": "single_1",
+      "bytes": [
+        1
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0001"
+          }
+        ],
+        "fullText": "\u0001"
+      }
+    },
+    {
+      "name": "single_2",
+      "bytes": [
+        2
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0002"
+          }
+        ],
+        "fullText": "\u0002"
+      }
+    },
+    {
+      "name": "single_3",
+      "bytes": [
+        3
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0003"
+          }
+        ],
+        "fullText": "\u0003"
+      }
+    },
+    {
+      "name": "single_4",
+      "bytes": [
+        4
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0004"
+          }
+        ],
+        "fullText": "\u0004"
+      }
+    },
+    {
+      "name": "single_5",
+      "bytes": [
+        5
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0005"
+          }
+        ],
+        "fullText": "\u0005"
+      }
+    },
+    {
+      "name": "single_6",
+      "bytes": [
+        6
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0006"
+          }
+        ],
+        "fullText": "\u0006"
+      }
+    },
+    {
+      "name": "single_7",
+      "bytes": [
+        7
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0007"
+          }
+        ],
+        "fullText": "\u0007"
+      }
+    },
+    {
+      "name": "single_8",
+      "bytes": [
+        8
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\b"
+          }
+        ],
+        "fullText": "\b"
+      }
+    },
+    {
+      "name": "single_9",
+      "bytes": [
+        9
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\t"
+          }
+        ],
+        "fullText": "\t"
+      }
+    },
+    {
+      "name": "single_10",
+      "bytes": [
+        10
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\n"
+          }
+        ],
+        "fullText": "\n"
+      }
+    },
+    {
+      "name": "single_11",
+      "bytes": [
+        11
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u000b"
+          }
+        ],
+        "fullText": "\u000b"
+      }
+    },
+    {
+      "name": "single_12",
+      "bytes": [
+        12
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\f"
+          }
+        ],
+        "fullText": "\f"
+      }
+    },
+    {
+      "name": "single_13",
+      "bytes": [
+        13
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\r"
+          }
+        ],
+        "fullText": "\r"
+      }
+    },
+    {
+      "name": "single_14",
+      "bytes": [
+        14
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u000e"
+          }
+        ],
+        "fullText": "\u000e"
+      }
+    },
+    {
+      "name": "single_15",
+      "bytes": [
+        15
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u000f"
+          }
+        ],
+        "fullText": "\u000f"
+      }
+    },
+    {
+      "name": "single_16",
+      "bytes": [
+        16
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0010"
+          }
+        ],
+        "fullText": "\u0010"
+      }
+    },
+    {
+      "name": "single_17",
+      "bytes": [
+        17
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0011"
+          }
+        ],
+        "fullText": "\u0011"
+      }
+    },
+    {
+      "name": "single_18",
+      "bytes": [
+        18
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0012"
+          }
+        ],
+        "fullText": "\u0012"
+      }
+    },
+    {
+      "name": "single_19",
+      "bytes": [
+        19
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0013"
+          }
+        ],
+        "fullText": "\u0013"
+      }
+    },
+    {
+      "name": "single_20",
+      "bytes": [
+        20
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0014"
+          }
+        ],
+        "fullText": "\u0014"
+      }
+    },
+    {
+      "name": "single_21",
+      "bytes": [
+        21
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0015"
+          }
+        ],
+        "fullText": "\u0015"
+      }
+    },
+    {
+      "name": "single_22",
+      "bytes": [
+        22
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0016"
+          }
+        ],
+        "fullText": "\u0016"
+      }
+    },
+    {
+      "name": "single_23",
+      "bytes": [
+        23
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0017"
+          }
+        ],
+        "fullText": "\u0017"
+      }
+    },
+    {
+      "name": "single_24",
+      "bytes": [
+        24
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0018"
+          }
+        ],
+        "fullText": "\u0018"
+      }
+    },
+    {
+      "name": "single_25",
+      "bytes": [
+        25
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u0019"
+          }
+        ],
+        "fullText": "\u0019"
+      }
+    },
+    {
+      "name": "single_26",
+      "bytes": [
+        26
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001a"
+          }
+        ],
+        "fullText": "\u001a"
+      }
+    },
+    {
+      "name": "single_27",
+      "bytes": [
+        27
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001b"
+          }
+        ],
+        "fullText": "\u001b"
+      }
+    },
+    {
+      "name": "single_28",
+      "bytes": [
+        28
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001c"
+          }
+        ],
+        "fullText": "\u001c"
+      }
+    },
+    {
+      "name": "single_29",
+      "bytes": [
+        29
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001d"
+          }
+        ],
+        "fullText": "\u001d"
+      }
+    },
+    {
+      "name": "single_30",
+      "bytes": [
+        30
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001e"
+          }
+        ],
+        "fullText": "\u001e"
+      }
+    },
+    {
+      "name": "single_31",
+      "bytes": [
+        31
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\u001f"
+          }
+        ],
+        "fullText": "\u001f"
+      }
+    },
+    {
+      "name": "single_32",
+      "bytes": [
+        32
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": " "
+          }
+        ],
+        "fullText": " "
+      }
+    },
+    {
+      "name": "single_33",
+      "bytes": [
+        33
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "!"
+          }
+        ],
+        "fullText": "!"
+      }
+    },
+    {
+      "name": "single_34",
+      "bytes": [
+        34
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\""
+          }
+        ],
+        "fullText": "\""
+      }
+    },
+    {
+      "name": "single_35",
+      "bytes": [
+        35
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "#"
+          }
+        ],
+        "fullText": "#"
+      }
+    },
+    {
+      "name": "single_36",
+      "bytes": [
+        36
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "$"
+          }
+        ],
+        "fullText": "$"
+      }
+    },
+    {
+      "name": "single_37",
+      "bytes": [
+        37
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "%"
+          }
+        ],
+        "fullText": "%"
+      }
+    },
+    {
+      "name": "single_38",
+      "bytes": [
+        38
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "&"
+          }
+        ],
+        "fullText": "&"
+      }
+    },
+    {
+      "name": "single_39",
+      "bytes": [
+        39
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "'"
+          }
+        ],
+        "fullText": "'"
+      }
+    },
+    {
+      "name": "single_40",
+      "bytes": [
+        40
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "("
+          }
+        ],
+        "fullText": "("
+      }
+    },
+    {
+      "name": "single_41",
+      "bytes": [
+        41
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ")"
+          }
+        ],
+        "fullText": ")"
+      }
+    },
+    {
+      "name": "single_42",
+      "bytes": [
+        42
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "*"
+          }
+        ],
+        "fullText": "*"
+      }
+    },
+    {
+      "name": "single_43",
+      "bytes": [
+        43
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "+"
+          }
+        ],
+        "fullText": "+"
+      }
+    },
+    {
+      "name": "single_44",
+      "bytes": [
+        44
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ","
+          }
+        ],
+        "fullText": ","
+      }
+    },
+    {
+      "name": "single_45",
+      "bytes": [
+        45
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "-"
+          }
+        ],
+        "fullText": "-"
+      }
+    },
+    {
+      "name": "single_46",
+      "bytes": [
+        46
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "."
+          }
+        ],
+        "fullText": "."
+      }
+    },
+    {
+      "name": "single_47",
+      "bytes": [
+        47
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "/"
+          }
+        ],
+        "fullText": "/"
+      }
+    },
+    {
+      "name": "single_48",
+      "bytes": [
+        48
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "0"
+          }
+        ],
+        "fullText": "0"
+      }
+    },
+    {
+      "name": "single_49",
+      "bytes": [
+        49
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "1"
+          }
+        ],
+        "fullText": "1"
+      }
+    },
+    {
+      "name": "single_50",
+      "bytes": [
+        50
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "2"
+          }
+        ],
+        "fullText": "2"
+      }
+    },
+    {
+      "name": "single_51",
+      "bytes": [
+        51
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "3"
+          }
+        ],
+        "fullText": "3"
+      }
+    },
+    {
+      "name": "single_52",
+      "bytes": [
+        52
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "4"
+          }
+        ],
+        "fullText": "4"
+      }
+    },
+    {
+      "name": "single_53",
+      "bytes": [
+        53
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "5"
+          }
+        ],
+        "fullText": "5"
+      }
+    },
+    {
+      "name": "single_54",
+      "bytes": [
+        54
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "6"
+          }
+        ],
+        "fullText": "6"
+      }
+    },
+    {
+      "name": "single_55",
+      "bytes": [
+        55
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "7"
+          }
+        ],
+        "fullText": "7"
+      }
+    },
+    {
+      "name": "single_56",
+      "bytes": [
+        56
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "8"
+          }
+        ],
+        "fullText": "8"
+      }
+    },
+    {
+      "name": "single_57",
+      "bytes": [
+        57
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "9"
+          }
+        ],
+        "fullText": "9"
+      }
+    },
+    {
+      "name": "single_58",
+      "bytes": [
+        58
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ":"
+          }
+        ],
+        "fullText": ":"
+      }
+    },
+    {
+      "name": "single_59",
+      "bytes": [
+        59
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ";"
+          }
+        ],
+        "fullText": ";"
+      }
+    },
+    {
+      "name": "single_60",
+      "bytes": [
+        60
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "<"
+          }
+        ],
+        "fullText": "<"
+      }
+    },
+    {
+      "name": "single_61",
+      "bytes": [
+        61
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "="
+          }
+        ],
+        "fullText": "="
+      }
+    },
+    {
+      "name": "single_62",
+      "bytes": [
+        62
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ">"
+          }
+        ],
+        "fullText": ">"
+      }
+    },
+    {
+      "name": "single_63",
+      "bytes": [
+        63
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "?"
+          }
+        ],
+        "fullText": "?"
+      }
+    },
+    {
+      "name": "single_64",
+      "bytes": [
+        64
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "@"
+          }
+        ],
+        "fullText": "@"
+      }
+    },
+    {
+      "name": "single_65",
+      "bytes": [
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "A"
+          }
+        ],
+        "fullText": "A"
+      }
+    },
+    {
+      "name": "single_66",
+      "bytes": [
+        66
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "B"
+          }
+        ],
+        "fullText": "B"
+      }
+    },
+    {
+      "name": "single_67",
+      "bytes": [
+        67
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "C"
+          }
+        ],
+        "fullText": "C"
+      }
+    },
+    {
+      "name": "single_68",
+      "bytes": [
+        68
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "D"
+          }
+        ],
+        "fullText": "D"
+      }
+    },
+    {
+      "name": "single_69",
+      "bytes": [
+        69
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "E"
+          }
+        ],
+        "fullText": "E"
+      }
+    },
+    {
+      "name": "single_70",
+      "bytes": [
+        70
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "F"
+          }
+        ],
+        "fullText": "F"
+      }
+    },
+    {
+      "name": "single_71",
+      "bytes": [
+        71
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "G"
+          }
+        ],
+        "fullText": "G"
+      }
+    },
+    {
+      "name": "single_72",
+      "bytes": [
+        72
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "H"
+          }
+        ],
+        "fullText": "H"
+      }
+    },
+    {
+      "name": "single_73",
+      "bytes": [
+        73
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "I"
+          }
+        ],
+        "fullText": "I"
+      }
+    },
+    {
+      "name": "single_74",
+      "bytes": [
+        74
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "J"
+          }
+        ],
+        "fullText": "J"
+      }
+    },
+    {
+      "name": "single_75",
+      "bytes": [
+        75
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "K"
+          }
+        ],
+        "fullText": "K"
+      }
+    },
+    {
+      "name": "single_76",
+      "bytes": [
+        76
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "L"
+          }
+        ],
+        "fullText": "L"
+      }
+    },
+    {
+      "name": "single_77",
+      "bytes": [
+        77
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "M"
+          }
+        ],
+        "fullText": "M"
+      }
+    },
+    {
+      "name": "single_78",
+      "bytes": [
+        78
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "N"
+          }
+        ],
+        "fullText": "N"
+      }
+    },
+    {
+      "name": "single_79",
+      "bytes": [
+        79
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "O"
+          }
+        ],
+        "fullText": "O"
+      }
+    },
+    {
+      "name": "single_80",
+      "bytes": [
+        80
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "P"
+          }
+        ],
+        "fullText": "P"
+      }
+    },
+    {
+      "name": "single_81",
+      "bytes": [
+        81
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "Q"
+          }
+        ],
+        "fullText": "Q"
+      }
+    },
+    {
+      "name": "single_82",
+      "bytes": [
+        82
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "R"
+          }
+        ],
+        "fullText": "R"
+      }
+    },
+    {
+      "name": "single_83",
+      "bytes": [
+        83
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "S"
+          }
+        ],
+        "fullText": "S"
+      }
+    },
+    {
+      "name": "single_84",
+      "bytes": [
+        84
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "T"
+          }
+        ],
+        "fullText": "T"
+      }
+    },
+    {
+      "name": "single_85",
+      "bytes": [
+        85
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "U"
+          }
+        ],
+        "fullText": "U"
+      }
+    },
+    {
+      "name": "single_86",
+      "bytes": [
+        86
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "V"
+          }
+        ],
+        "fullText": "V"
+      }
+    },
+    {
+      "name": "single_87",
+      "bytes": [
+        87
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "W"
+          }
+        ],
+        "fullText": "W"
+      }
+    },
+    {
+      "name": "single_88",
+      "bytes": [
+        88
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "X"
+          }
+        ],
+        "fullText": "X"
+      }
+    },
+    {
+      "name": "single_89",
+      "bytes": [
+        89
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "Y"
+          }
+        ],
+        "fullText": "Y"
+      }
+    },
+    {
+      "name": "single_90",
+      "bytes": [
+        90
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "Z"
+          }
+        ],
+        "fullText": "Z"
+      }
+    },
+    {
+      "name": "single_91",
+      "bytes": [
+        91
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "["
+          }
+        ],
+        "fullText": "["
+      }
+    },
+    {
+      "name": "single_92",
+      "bytes": [
+        92
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "\\"
+          }
+        ],
+        "fullText": "\\"
+      }
+    },
+    {
+      "name": "single_93",
+      "bytes": [
+        93
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "]"
+          }
+        ],
+        "fullText": "]"
+      }
+    },
+    {
+      "name": "single_94",
+      "bytes": [
+        94
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "^"
+          }
+        ],
+        "fullText": "^"
+      }
+    },
+    {
+      "name": "single_95",
+      "bytes": [
+        95
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "_"
+          }
+        ],
+        "fullText": "_"
+      }
+    },
+    {
+      "name": "single_96",
+      "bytes": [
+        96
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "`"
+          }
+        ],
+        "fullText": "`"
+      }
+    },
+    {
+      "name": "single_97",
+      "bytes": [
+        97
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "a"
+          }
+        ],
+        "fullText": "a"
+      }
+    },
+    {
+      "name": "single_98",
+      "bytes": [
+        98
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "b"
+          }
+        ],
+        "fullText": "b"
+      }
+    },
+    {
+      "name": "single_99",
+      "bytes": [
+        99
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "c"
+          }
+        ],
+        "fullText": "c"
+      }
+    },
+    {
+      "name": "single_100",
+      "bytes": [
+        100
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "d"
+          }
+        ],
+        "fullText": "d"
+      }
+    },
+    {
+      "name": "single_101",
+      "bytes": [
+        101
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "e"
+          }
+        ],
+        "fullText": "e"
+      }
+    },
+    {
+      "name": "single_102",
+      "bytes": [
+        102
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "f"
+          }
+        ],
+        "fullText": "f"
+      }
+    },
+    {
+      "name": "single_103",
+      "bytes": [
+        103
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "g"
+          }
+        ],
+        "fullText": "g"
+      }
+    },
+    {
+      "name": "single_104",
+      "bytes": [
+        104
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "h"
+          }
+        ],
+        "fullText": "h"
+      }
+    },
+    {
+      "name": "single_105",
+      "bytes": [
+        105
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "i"
+          }
+        ],
+        "fullText": "i"
+      }
+    },
+    {
+      "name": "single_106",
+      "bytes": [
+        106
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "j"
+          }
+        ],
+        "fullText": "j"
+      }
+    },
+    {
+      "name": "single_107",
+      "bytes": [
+        107
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "k"
+          }
+        ],
+        "fullText": "k"
+      }
+    },
+    {
+      "name": "single_108",
+      "bytes": [
+        108
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "l"
+          }
+        ],
+        "fullText": "l"
+      }
+    },
+    {
+      "name": "single_109",
+      "bytes": [
+        109
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "m"
+          }
+        ],
+        "fullText": "m"
+      }
+    },
+    {
+      "name": "single_110",
+      "bytes": [
+        110
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "n"
+          }
+        ],
+        "fullText": "n"
+      }
+    },
+    {
+      "name": "single_111",
+      "bytes": [
+        111
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "o"
+          }
+        ],
+        "fullText": "o"
+      }
+    },
+    {
+      "name": "single_112",
+      "bytes": [
+        112
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "p"
+          }
+        ],
+        "fullText": "p"
+      }
+    },
+    {
+      "name": "single_113",
+      "bytes": [
+        113
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "q"
+          }
+        ],
+        "fullText": "q"
+      }
+    },
+    {
+      "name": "single_114",
+      "bytes": [
+        114
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "r"
+          }
+        ],
+        "fullText": "r"
+      }
+    },
+    {
+      "name": "single_115",
+      "bytes": [
+        115
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "s"
+          }
+        ],
+        "fullText": "s"
+      }
+    },
+    {
+      "name": "single_116",
+      "bytes": [
+        116
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "t"
+          }
+        ],
+        "fullText": "t"
+      }
+    },
+    {
+      "name": "single_117",
+      "bytes": [
+        117
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "u"
+          }
+        ],
+        "fullText": "u"
+      }
+    },
+    {
+      "name": "single_118",
+      "bytes": [
+        118
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "v"
+          }
+        ],
+        "fullText": "v"
+      }
+    },
+    {
+      "name": "single_119",
+      "bytes": [
+        119
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "w"
+          }
+        ],
+        "fullText": "w"
+      }
+    },
+    {
+      "name": "single_120",
+      "bytes": [
+        120
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "x"
+          }
+        ],
+        "fullText": "x"
+      }
+    },
+    {
+      "name": "single_121",
+      "bytes": [
+        121
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "y"
+          }
+        ],
+        "fullText": "y"
+      }
+    },
+    {
+      "name": "single_122",
+      "bytes": [
+        122
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "z"
+          }
+        ],
+        "fullText": "z"
+      }
+    },
+    {
+      "name": "single_123",
+      "bytes": [
+        123
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "{"
+          }
+        ],
+        "fullText": "{"
+      }
+    },
+    {
+      "name": "single_124",
+      "bytes": [
+        124
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "|"
+          }
+        ],
+        "fullText": "|"
+      }
+    },
+    {
+      "name": "single_125",
+      "bytes": [
+        125
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "}"
+          }
+        ],
+        "fullText": "}"
+      }
+    },
+    {
+      "name": "single_126",
+      "bytes": [
+        126
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "~"
+          }
+        ],
+        "fullText": "~"
+      }
+    },
+    {
+      "name": "single_127",
+      "bytes": [
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ""
+          }
+        ],
+        "fullText": ""
+      }
+    },
+    {
+      "name": "single_128",
+      "bytes": [
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_129",
+      "bytes": [
+        129
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_130",
+      "bytes": [
+        130
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_131",
+      "bytes": [
+        131
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_132",
+      "bytes": [
+        132
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_133",
+      "bytes": [
+        133
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_134",
+      "bytes": [
+        134
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_135",
+      "bytes": [
+        135
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_136",
+      "bytes": [
+        136
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_137",
+      "bytes": [
+        137
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_138",
+      "bytes": [
+        138
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_139",
+      "bytes": [
+        139
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_140",
+      "bytes": [
+        140
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_141",
+      "bytes": [
+        141
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_142",
+      "bytes": [
+        142
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_143",
+      "bytes": [
+        143
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_144",
+      "bytes": [
+        144
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_145",
+      "bytes": [
+        145
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_146",
+      "bytes": [
+        146
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_147",
+      "bytes": [
+        147
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_148",
+      "bytes": [
+        148
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_149",
+      "bytes": [
+        149
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_150",
+      "bytes": [
+        150
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_151",
+      "bytes": [
+        151
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_152",
+      "bytes": [
+        152
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_153",
+      "bytes": [
+        153
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_154",
+      "bytes": [
+        154
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_155",
+      "bytes": [
+        155
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_156",
+      "bytes": [
+        156
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_157",
+      "bytes": [
+        157
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_158",
+      "bytes": [
+        158
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_159",
+      "bytes": [
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_160",
+      "bytes": [
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_161",
+      "bytes": [
+        161
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_162",
+      "bytes": [
+        162
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_163",
+      "bytes": [
+        163
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_164",
+      "bytes": [
+        164
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_165",
+      "bytes": [
+        165
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_166",
+      "bytes": [
+        166
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_167",
+      "bytes": [
+        167
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_168",
+      "bytes": [
+        168
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_169",
+      "bytes": [
+        169
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_170",
+      "bytes": [
+        170
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_171",
+      "bytes": [
+        171
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_172",
+      "bytes": [
+        172
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_173",
+      "bytes": [
+        173
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_174",
+      "bytes": [
+        174
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_175",
+      "bytes": [
+        175
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_176",
+      "bytes": [
+        176
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_177",
+      "bytes": [
+        177
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_178",
+      "bytes": [
+        178
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_179",
+      "bytes": [
+        179
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_180",
+      "bytes": [
+        180
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_181",
+      "bytes": [
+        181
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_182",
+      "bytes": [
+        182
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_183",
+      "bytes": [
+        183
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_184",
+      "bytes": [
+        184
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_185",
+      "bytes": [
+        185
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_186",
+      "bytes": [
+        186
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_187",
+      "bytes": [
+        187
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_188",
+      "bytes": [
+        188
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_189",
+      "bytes": [
+        189
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_190",
+      "bytes": [
+        190
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_191",
+      "bytes": [
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_192",
+      "bytes": [
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_193",
+      "bytes": [
+        193
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_194",
+      "bytes": [
+        194
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_195",
+      "bytes": [
+        195
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_196",
+      "bytes": [
+        196
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_197",
+      "bytes": [
+        197
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_198",
+      "bytes": [
+        198
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_199",
+      "bytes": [
+        199
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_200",
+      "bytes": [
+        200
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_201",
+      "bytes": [
+        201
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_202",
+      "bytes": [
+        202
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_203",
+      "bytes": [
+        203
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_204",
+      "bytes": [
+        204
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_205",
+      "bytes": [
+        205
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_206",
+      "bytes": [
+        206
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_207",
+      "bytes": [
+        207
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_208",
+      "bytes": [
+        208
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_209",
+      "bytes": [
+        209
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_210",
+      "bytes": [
+        210
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_211",
+      "bytes": [
+        211
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_212",
+      "bytes": [
+        212
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_213",
+      "bytes": [
+        213
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_214",
+      "bytes": [
+        214
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_215",
+      "bytes": [
+        215
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_216",
+      "bytes": [
+        216
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_217",
+      "bytes": [
+        217
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_218",
+      "bytes": [
+        218
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_219",
+      "bytes": [
+        219
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_220",
+      "bytes": [
+        220
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_221",
+      "bytes": [
+        221
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_222",
+      "bytes": [
+        222
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_223",
+      "bytes": [
+        223
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_224",
+      "bytes": [
+        224
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_225",
+      "bytes": [
+        225
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_226",
+      "bytes": [
+        226
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_227",
+      "bytes": [
+        227
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_228",
+      "bytes": [
+        228
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_229",
+      "bytes": [
+        229
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_230",
+      "bytes": [
+        230
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_231",
+      "bytes": [
+        231
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_232",
+      "bytes": [
+        232
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_233",
+      "bytes": [
+        233
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_234",
+      "bytes": [
+        234
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_235",
+      "bytes": [
+        235
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_236",
+      "bytes": [
+        236
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_237",
+      "bytes": [
+        237
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_238",
+      "bytes": [
+        238
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_239",
+      "bytes": [
+        239
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_240",
+      "bytes": [
+        240
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_241",
+      "bytes": [
+        241
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_242",
+      "bytes": [
+        242
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_243",
+      "bytes": [
+        243
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_244",
+      "bytes": [
+        244
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_245",
+      "bytes": [
+        245
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_246",
+      "bytes": [
+        246
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_247",
+      "bytes": [
+        247
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_248",
+      "bytes": [
+        248
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_249",
+      "bytes": [
+        249
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_250",
+      "bytes": [
+        250
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_251",
+      "bytes": [
+        251
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_252",
+      "bytes": [
+        252
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_253",
+      "bytes": [
+        253
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_254",
+      "bytes": [
+        254
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "single_255",
+      "bytes": [
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "pair_192_0",
+      "bytes": [
+        192,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_192_0",
+      "bytes": [
+        192,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_192_65",
+      "bytes": [
+        192,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_192_65",
+      "bytes": [
+        192,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_192_127",
+      "bytes": [
+        192,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_192_127",
+      "bytes": [
+        192,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_192_128",
+      "bytes": [
+        192,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_128",
+      "bytes": [
+        192,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_192_159",
+      "bytes": [
+        192,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_159",
+      "bytes": [
+        192,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_192_160",
+      "bytes": [
+        192,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_160",
+      "bytes": [
+        192,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_192_191",
+      "bytes": [
+        192,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_191",
+      "bytes": [
+        192,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_192_192",
+      "bytes": [
+        192,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_192",
+      "bytes": [
+        192,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_192_255",
+      "bytes": [
+        192,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_192_255",
+      "bytes": [
+        192,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_194_0",
+      "bytes": [
+        194,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_194_0",
+      "bytes": [
+        194,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_194_65",
+      "bytes": [
+        194,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_194_65",
+      "bytes": [
+        194,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_194_127",
+      "bytes": [
+        194,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_194_127",
+      "bytes": [
+        194,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_194_128",
+      "bytes": [
+        194,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ""
+          }
+        ],
+        "fullText": ""
+      }
+    },
+    {
+      "name": "sequence_194_128",
+      "bytes": [
+        194,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��A"
+          }
+        ],
+        "fullText": "��A"
+      }
+    },
+    {
+      "name": "pair_194_159",
+      "bytes": [
+        194,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": ""
+          }
+        ],
+        "fullText": ""
+      }
+    },
+    {
+      "name": "sequence_194_159",
+      "bytes": [
+        194,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��A"
+          }
+        ],
+        "fullText": "��A"
+      }
+    },
+    {
+      "name": "pair_194_160",
+      "bytes": [
+        194,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": " "
+          }
+        ],
+        "fullText": " "
+      }
+    },
+    {
+      "name": "sequence_194_160",
+      "bytes": [
+        194,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": " ��A"
+          }
+        ],
+        "fullText": " ��A"
+      }
+    },
+    {
+      "name": "pair_194_191",
+      "bytes": [
+        194,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "¿"
+          }
+        ],
+        "fullText": "¿"
+      }
+    },
+    {
+      "name": "sequence_194_191",
+      "bytes": [
+        194,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "¿��A"
+          }
+        ],
+        "fullText": "¿��A"
+      }
+    },
+    {
+      "name": "pair_194_192",
+      "bytes": [
+        194,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_194_192",
+      "bytes": [
+        194,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_194_255",
+      "bytes": [
+        194,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_194_255",
+      "bytes": [
+        194,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_223_0",
+      "bytes": [
+        223,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_223_0",
+      "bytes": [
+        223,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_223_65",
+      "bytes": [
+        223,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_223_65",
+      "bytes": [
+        223,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_223_127",
+      "bytes": [
+        223,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_223_127",
+      "bytes": [
+        223,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_223_128",
+      "bytes": [
+        223,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "߀"
+          }
+        ],
+        "fullText": "߀"
+      }
+    },
+    {
+      "name": "sequence_223_128",
+      "bytes": [
+        223,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "߀��A"
+          }
+        ],
+        "fullText": "߀��A"
+      }
+    },
+    {
+      "name": "pair_223_159",
+      "bytes": [
+        223,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ߟ"
+          }
+        ],
+        "fullText": "ߟ"
+      }
+    },
+    {
+      "name": "sequence_223_159",
+      "bytes": [
+        223,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ߟ��A"
+          }
+        ],
+        "fullText": "ߟ��A"
+      }
+    },
+    {
+      "name": "pair_223_160",
+      "bytes": [
+        223,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ߠ"
+          }
+        ],
+        "fullText": "ߠ"
+      }
+    },
+    {
+      "name": "sequence_223_160",
+      "bytes": [
+        223,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ߠ��A"
+          }
+        ],
+        "fullText": "ߠ��A"
+      }
+    },
+    {
+      "name": "pair_223_191",
+      "bytes": [
+        223,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "߿"
+          }
+        ],
+        "fullText": "߿"
+      }
+    },
+    {
+      "name": "sequence_223_191",
+      "bytes": [
+        223,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "߿��A"
+          }
+        ],
+        "fullText": "߿��A"
+      }
+    },
+    {
+      "name": "pair_223_192",
+      "bytes": [
+        223,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_223_192",
+      "bytes": [
+        223,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_223_255",
+      "bytes": [
+        223,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_223_255",
+      "bytes": [
+        223,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_224_0",
+      "bytes": [
+        224,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_224_0",
+      "bytes": [
+        224,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_224_65",
+      "bytes": [
+        224,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_224_65",
+      "bytes": [
+        224,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_224_127",
+      "bytes": [
+        224,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_224_127",
+      "bytes": [
+        224,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_224_128",
+      "bytes": [
+        224,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_224_128",
+      "bytes": [
+        224,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_224_159",
+      "bytes": [
+        224,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_224_159",
+      "bytes": [
+        224,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_224_160",
+      "bytes": [
+        224,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_224_160",
+      "bytes": [
+        224,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ࠀ�A"
+          }
+        ],
+        "fullText": "ࠀ�A"
+      }
+    },
+    {
+      "name": "pair_224_191",
+      "bytes": [
+        224,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_224_191",
+      "bytes": [
+        224,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "࿀�A"
+          }
+        ],
+        "fullText": "࿀�A"
+      }
+    },
+    {
+      "name": "pair_224_192",
+      "bytes": [
+        224,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_224_192",
+      "bytes": [
+        224,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_224_255",
+      "bytes": [
+        224,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_224_255",
+      "bytes": [
+        224,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_237_0",
+      "bytes": [
+        237,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_237_0",
+      "bytes": [
+        237,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_237_65",
+      "bytes": [
+        237,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_237_65",
+      "bytes": [
+        237,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_237_127",
+      "bytes": [
+        237,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_237_127",
+      "bytes": [
+        237,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_237_128",
+      "bytes": [
+        237,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_237_128",
+      "bytes": [
+        237,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "퀀�A"
+          }
+        ],
+        "fullText": "퀀�A"
+      }
+    },
+    {
+      "name": "pair_237_159",
+      "bytes": [
+        237,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_237_159",
+      "bytes": [
+        237,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "ퟀ�A"
+          }
+        ],
+        "fullText": "ퟀ�A"
+      }
+    },
+    {
+      "name": "pair_237_160",
+      "bytes": [
+        237,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_237_160",
+      "bytes": [
+        237,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_237_191",
+      "bytes": [
+        237,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_237_191",
+      "bytes": [
+        237,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_237_192",
+      "bytes": [
+        237,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_237_192",
+      "bytes": [
+        237,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_237_255",
+      "bytes": [
+        237,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_237_255",
+      "bytes": [
+        237,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_239_0",
+      "bytes": [
+        239,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_239_0",
+      "bytes": [
+        239,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_239_65",
+      "bytes": [
+        239,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_239_65",
+      "bytes": [
+        239,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_239_127",
+      "bytes": [
+        239,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_239_127",
+      "bytes": [
+        239,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_239_128",
+      "bytes": [
+        239,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_239_128",
+      "bytes": [
+        239,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "pair_239_159",
+      "bytes": [
+        239,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_239_159",
+      "bytes": [
+        239,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "pair_239_160",
+      "bytes": [
+        239,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_239_160",
+      "bytes": [
+        239,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "pair_239_191",
+      "bytes": [
+        239,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_239_191",
+      "bytes": [
+        239,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "￀�A"
+          }
+        ],
+        "fullText": "￀�A"
+      }
+    },
+    {
+      "name": "pair_239_192",
+      "bytes": [
+        239,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_239_192",
+      "bytes": [
+        239,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_239_255",
+      "bytes": [
+        239,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_239_255",
+      "bytes": [
+        239,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_240_0",
+      "bytes": [
+        240,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_240_0",
+      "bytes": [
+        240,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_240_65",
+      "bytes": [
+        240,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_240_65",
+      "bytes": [
+        240,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_240_127",
+      "bytes": [
+        240,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_240_127",
+      "bytes": [
+        240,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_240_128",
+      "bytes": [
+        240,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_240_128",
+      "bytes": [
+        240,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_240_159",
+      "bytes": [
+        240,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_240_159",
+      "bytes": [
+        240,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "🀀A"
+          }
+        ],
+        "fullText": "🀀A"
+      }
+    },
+    {
+      "name": "pair_240_160",
+      "bytes": [
+        240,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_240_160",
+      "bytes": [
+        240,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "𠀀A"
+          }
+        ],
+        "fullText": "𠀀A"
+      }
+    },
+    {
+      "name": "pair_240_191",
+      "bytes": [
+        240,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_240_191",
+      "bytes": [
+        240,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "𿀀A"
+          }
+        ],
+        "fullText": "𿀀A"
+      }
+    },
+    {
+      "name": "pair_240_192",
+      "bytes": [
+        240,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_240_192",
+      "bytes": [
+        240,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_240_255",
+      "bytes": [
+        240,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_240_255",
+      "bytes": [
+        240,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_244_0",
+      "bytes": [
+        244,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_244_0",
+      "bytes": [
+        244,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_244_65",
+      "bytes": [
+        244,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_244_65",
+      "bytes": [
+        244,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_244_127",
+      "bytes": [
+        244,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_244_127",
+      "bytes": [
+        244,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_244_128",
+      "bytes": [
+        244,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_244_128",
+      "bytes": [
+        244,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "􀀀A"
+          }
+        ],
+        "fullText": "􀀀A"
+      }
+    },
+    {
+      "name": "pair_244_159",
+      "bytes": [
+        244,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_244_159",
+      "bytes": [
+        244,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_244_160",
+      "bytes": [
+        244,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_244_160",
+      "bytes": [
+        244,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_244_191",
+      "bytes": [
+        244,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_244_191",
+      "bytes": [
+        244,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_244_192",
+      "bytes": [
+        244,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_244_192",
+      "bytes": [
+        244,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_244_255",
+      "bytes": [
+        244,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_244_255",
+      "bytes": [
+        244,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_0",
+      "bytes": [
+        245,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_245_0",
+      "bytes": [
+        245,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_245_65",
+      "bytes": [
+        245,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_245_65",
+      "bytes": [
+        245,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_245_127",
+      "bytes": [
+        245,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_245_127",
+      "bytes": [
+        245,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_245_128",
+      "bytes": [
+        245,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_128",
+      "bytes": [
+        245,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_159",
+      "bytes": [
+        245,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_159",
+      "bytes": [
+        245,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_160",
+      "bytes": [
+        245,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_160",
+      "bytes": [
+        245,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_191",
+      "bytes": [
+        245,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_191",
+      "bytes": [
+        245,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_192",
+      "bytes": [
+        245,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_192",
+      "bytes": [
+        245,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_245_255",
+      "bytes": [
+        245,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_245_255",
+      "bytes": [
+        245,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_0",
+      "bytes": [
+        255,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000"
+          }
+        ],
+        "fullText": "�\u0000"
+      }
+    },
+    {
+      "name": "sequence_255_0",
+      "bytes": [
+        255,
+        0,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�\u0000��A"
+          }
+        ],
+        "fullText": "�\u0000��A"
+      }
+    },
+    {
+      "name": "pair_255_65",
+      "bytes": [
+        255,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A"
+          }
+        ],
+        "fullText": "�A"
+      }
+    },
+    {
+      "name": "sequence_255_65",
+      "bytes": [
+        255,
+        65,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�A��A"
+          }
+        ],
+        "fullText": "�A��A"
+      }
+    },
+    {
+      "name": "pair_255_127",
+      "bytes": [
+        255,
+        127
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "sequence_255_127",
+      "bytes": [
+        255,
+        127,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���A"
+          }
+        ],
+        "fullText": "���A"
+      }
+    },
+    {
+      "name": "pair_255_128",
+      "bytes": [
+        255,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_128",
+      "bytes": [
+        255,
+        128,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_159",
+      "bytes": [
+        255,
+        159
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_159",
+      "bytes": [
+        255,
+        159,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_160",
+      "bytes": [
+        255,
+        160
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_160",
+      "bytes": [
+        255,
+        160,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_191",
+      "bytes": [
+        255,
+        191
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_191",
+      "bytes": [
+        255,
+        191,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_192",
+      "bytes": [
+        255,
+        192
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_192",
+      "bytes": [
+        255,
+        192,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "pair_255_255",
+      "bytes": [
+        255,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��"
+          }
+        ],
+        "fullText": "��"
+      }
+    },
+    {
+      "name": "sequence_255_255",
+      "bytes": [
+        255,
+        255,
+        128,
+        128,
+        65
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "����A"
+          }
+        ],
+        "fullText": "����A"
+      }
+    },
+    {
+      "name": "boundary_239_187",
+      "bytes": [
+        239,
+        187
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "boundary_239_187_191_255",
+      "bytes": [
+        239,
+        187,
+        191,
+        255
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "boundary_237_160_128",
+      "bytes": [
+        237,
+        160,
+        128
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "���"
+          }
+        ],
+        "fullText": "���"
+      }
+    },
+    {
+      "name": "boundary_240_159_145",
+      "bytes": [
+        240,
+        159,
+        145
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "�"
+          }
+        ],
+        "fullText": "�"
+      }
+    },
+    {
+      "name": "boundary_255_254_65_0",
+      "bytes": [
+        255,
+        254,
+        65,
+        0
+      ],
+      "expected": {
+        "kind": "text",
+        "pages": [
+          {
+            "num": 1,
+            "text": "��A\u0000"
+          }
+        ],
+        "fullText": "��A\u0000"
+      }
+    }
+  ]
+}
