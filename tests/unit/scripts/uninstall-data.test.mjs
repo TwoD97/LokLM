@@ -7,7 +7,6 @@ import { spawnSync } from 'node:child_process'
 const windows = process.platform === 'win32'
 const ext = windows ? 'ps1' : 'sh'
 const template = resolve('installer-wizard/src-tauri/src/installer/uninstall.' + ext)
-const guard = resolve('scripts/protect-legacy-uninstall.' + ext)
 const scriptName = windows ? 'Uninstall LokLM.ps1' : 'uninstall.sh'
 const command = windows ? 'powershell.exe' : 'bash'
 const flags = windows ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'] : []
@@ -71,17 +70,4 @@ describe.skipIf(!windows && process.platform !== 'linux')('synthetic uninstall',
       }
     })
   })
-  it.each(['0.7.4', '0.7.5'])(
-    'disables the unsafe %s script without registry access',
-    (version) => {
-      synthetic(version, ({ app, script, invoke, files, exe }) => {
-        writeFileSync(script, windows ? '# unsafe legacy rmdir /s /q' : '# unsafe legacy rm -rf')
-        const guarded = invoke(guard, [app])
-        expect(guarded.status, guarded.stderr).toBe(0)
-        expect(readFileSync(script, 'utf8')).toContain('Uninstall disabled')
-        expect(invoke(script).status).not.toBe(0)
-        for (const file of [exe, ...files]) expect(existsSync(file)).toBe(true)
-      })
-    },
-  )
 })

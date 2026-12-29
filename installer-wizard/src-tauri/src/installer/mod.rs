@@ -323,8 +323,12 @@ async fn install_release_archives() {
         download_cuda: !cfg!(target_os = "macos"),
         enable_ollama_connector: false,
     };
-    let result = install(&options, &payload_manifest::manifest().version, |_| {})
-        .await.expect("Lite installation failed");
+    let result = install(&options, &payload_manifest::manifest().version, |_| {}).await;
+    if std::env::var("LOKLM_EXPECT_BUSY").as_deref() == Ok("1") {
+        assert!(matches!(result, Err(ref message) if message.contains("Please close the installed LokLM application")));
+        return;
+    }
+    let result = result.expect("Lite installation failed");
     assert!(std::path::Path::new(&result.app_exe_path).exists());
     if options.download_cuda {
         for suffix in ["cuda", "cuda-ext"] {

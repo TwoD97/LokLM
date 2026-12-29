@@ -18,6 +18,7 @@ import {
 } from 'node:fs'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
+import { installPublished } from './install-published-075.mjs'
 import { pipeline } from 'node:stream/promises'
 
 if (process.env.GITHUB_ACTIONS !== 'true' || process.env.RUNNER_ENVIRONMENT !== 'github-hosted')
@@ -27,6 +28,7 @@ const root = mkdtempSync(join(process.env.RUNNER_TEMP, 'loklm-test-'))
 const install = join(root, 'Test install')
 const mac = process.platform === 'darwin'
 const windows = process.platform === 'win32'
+const published = !mac && process.env.LOKLM_UPGRADE_TEST === '1'
 const support = mac ? join(homedir(), 'Library', 'Application Support', 'LokLM') : install
 const exe = mac
   ? join(install, 'LokLM.app/Contents/MacOS/LokLM')
@@ -80,7 +82,7 @@ function checkData() {
   if (existsSync(legacyCalled)) throw new Error('The old uninstaller was invoked')
 }
 const uninstall = join(support, windows ? 'Uninstall LokLM.ps1' : 'uninstall.sh')
-async function runInstaller(crash = '') {
+async function runInstaller(crash = '', expectBusy = false) {
   served.clear()
   const child = spawn(
     'cargo',
@@ -97,8 +99,10 @@ async function runInstaller(crash = '') {
     {
       env: {
         ...process.env,
+        XDG_CONFIG_HOME: config,
         LOKLM_TEST_ROOT: root,
         LOKLM_TEST_CRASH: crash,
+        LOKLM_EXPECT_BUSY: expectBusy ? '1' : '0',
         LOKLM_TEST_PORT: String(server.address().port),
       },
       stdio: 'inherit',
@@ -115,6 +119,12 @@ async function runInstaller(crash = '') {
   checkData()
   if (code !== 0 || served.size !== archives.length)
     throw new Error('Installation did not fetch and install every expected archive')
+  if (expectBusy) {
+    if (!readFileSync(registered('0.7.5'), 'utf8').includes(windows ? 'rmdir /s /q' : 'rm -rf'))
+      throw new Error('Running installation was modified')
+    console.log('Setup refused to replace a running application')
+    return
+  }
   const installed = JSON.parse(readFileSync(marker, 'utf8'))
   if (installed.installerVersion !== manifest.version || !existsSync(exe))
     throw new Error('Installer did not activate the new payload')
@@ -125,15 +135,53 @@ async function runInstaller(crash = '') {
   )
     throw new Error('Installer lost data or kept the dangerous uninstaller')
 }
-try {
-  if (!mac) {
-    mkdirSync(portable, { recursive: true })
-    writeFileSync(fixture, 'sentinel')
+function registered(version) {
+  if (windows) {
+    const row = JSON.parse(
+      execFileSync(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          String.raw`Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LokLM' | Select-Object DisplayVersion,UninstallString,InstallLocation | ConvertTo-Json`,
+        ],
+        { encoding: 'utf8' },
+      ),
+    )
+    const expected = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + uninstall + '"'
+    if (
+      row.DisplayVersion !== version ||
+      row.InstallLocation !== install ||
+      row.UninstallString !== expected
+    )
+      throw new Error('Unexpected registered uninstall command or version')
+    return row.UninstallString.split('"')[1]
   }
-  await runInstaller()
+  const record = JSON.parse(readFileSync(join(config, 'loklm', 'install-manifest.json'), 'utf8'))
+  if (record.version !== version || record.install_dir !== install)
+    throw new Error('Wrong Linux uninstall manifest')
+  return join(record.install_dir, 'uninstall.sh')
+}
+try {
+  if (published) {
+    if (manifest.version !== '0.7.6') throw new Error('Unexpected lifecycle test version')
+    await installPublished(root, install, config)
+    if (!readFileSync(registered('0.7.5'), 'utf8').includes(windows ? 'rmdir /s /q' : 'rm -rf'))
+      throw new Error('Missing historical uninstaller')
+  } else {
+    if (!mac) {
+      mkdirSync(portable, { recursive: true })
+      writeFileSync(fixture, 'sentinel')
+    }
+    await runInstaller()
+  }
   const metadata = JSON.parse(readFileSync(marker, 'utf8'))
   const models = JSON.parse(readFileSync('installer-wizard/model-manifest.json', 'utf8'))
-  if (metadata.tier !== 'lite' || metadata.installerVersion !== manifest.version)
+  if (
+    metadata.tier !== 'lite' ||
+    metadata.installerVersion !== (published ? '0.7.5' : manifest.version)
+  )
     throw new Error('Incorrect installation marker')
   for (const model of [...models.common, ...models.tiers.lite.models]) {
     const file = join(support, 'models', model.filename)
@@ -149,9 +197,9 @@ try {
   }
   console.log('Installed Lite, verified archives', [...served])
   // Use the very same packaged-app test on the installed executable, with a fresh vault.
-  function openVault(seed = false) {
+  async function openVault(seed = false) {
     const playwright = resolve('node_modules/@playwright/test/cli.js')
-    execFileSync(
+    const child = spawn(
       process.execPath,
       [
         playwright,
@@ -174,28 +222,63 @@ try {
         },
       },
     )
+    const exited = once(child, 'exit')
+    if (published && seed) {
+      const ready = join(root, 'running')
+      const until = Date.now() + 220000
+      while (!existsSync(ready) && child.exitCode === null && Date.now() < until) await delay(500)
+      if (!existsSync(ready)) throw new Error('Old app did not reach running test')
+      try {
+        await runInstaller('', true)
+      } finally {
+        writeFileSync(join(root, 'resume'), 'ok')
+      }
+    }
+    const [exit] = await exited
+    if (exit !== 0) throw new Error('Packaged account test failed')
     console.log('First start, restart, persistence and shutdown passed for', exe)
   }
-  if (mac) openVault()
+  if (mac) await openVault()
   else {
-    openVault(true)
+    await openVault(true)
+    if (published) {
+      mkdirSync(portable, { recursive: true })
+      writeFileSync(fixture, 'sentinel')
+    }
     baseline = snapshot(data)
     if (!existsSync(join(data, 'loklm.vault'))) throw new Error('Missing encrypted portable vault')
-    for (const installerVersion of ['0.7.4', '0.7.5']) {
-      config = join(root, installerVersion)
-      profile = join(config, 'loklm')
-      writeFileSync(marker, JSON.stringify({ ...metadata, installerVersion }))
-      writeFileSync(
-        uninstall,
-        windows
-          ? "# unsafe legacy\nNew-Item -Path (Join-Path $PSScriptRoot '../legacy-called') -ItemType File"
-          : '#!/bin/sh\n# unsafe legacy\ntouch "$(dirname "$0")/../legacy-called"\n',
-      )
-      chmodSync(uninstall, 0o755)
+    for (const installerVersion of ['0.7.5', '0.7.4']) {
+      const actual = published && installerVersion === '0.7.5'
+      if (!actual) {
+        config = join(root, installerVersion)
+        profile = join(config, 'loklm')
+        writeFileSync(marker, JSON.stringify({ ...metadata, installerVersion }))
+        writeFileSync(
+          uninstall,
+          windows
+            ? "# unsafe legacy\nNew-Item -Path (Join-Path $PSScriptRoot '../legacy-called') -ItemType File"
+            : '#!/bin/sh\n# unsafe legacy\ntouch "$(dirname "$0")/../legacy-called"\n',
+        )
+        chmodSync(uninstall, 0o755)
+      }
       await runInstaller()
-      console.log('Upgraded synthetic installation', installerVersion, 'to', manifest.version)
-      openVault()
+      if (!readFileSync(registered(manifest.version), 'utf8').includes('Keeping all vaults'))
+        throw new Error('Old uninstaller still registered after upgrade')
+      console.log(
+        'Upgraded',
+        actual ? 'published' : 'synthetic',
+        installerVersion,
+        'to',
+        manifest.version,
+      )
+      await openVault()
       checkData()
+    }
+    // Return to the real 0.7.5 account for self-update, interruption,
+    // reinstallation and both registered uninstall modes.
+    if (published) {
+      config = join(root, 'config')
+      profile = join(config, 'loklm')
     }
     const current = join(profile, 'data')
     const before = snapshot(current)
@@ -220,19 +303,22 @@ try {
       if (snapshot(current) !== before) throw new Error('External profile altered during ' + point)
       console.log('Verified every file after process exit at', point, 'and setup retry')
     }
-    openVault()
+    await openVault()
     checkData()
   }
   function remove(erase) {
+    const command = mac ? uninstall : registered(manifest.version)
+    if (!mac && !readFileSync(command, 'utf8').includes('Keeping all vaults'))
+      throw new Error('Will not run an old uninstaller')
     execFileSync(
-      windows ? 'powershell.exe' : uninstall,
+      windows ? 'powershell.exe' : command,
       windows
         ? [
             '-NoProfile',
             '-ExecutionPolicy',
             'Bypass',
             '-File',
-            uninstall,
+            command,
             ...(erase ? ['-DeleteData'] : []),
           ]
         : erase
@@ -263,10 +349,11 @@ try {
     if (!saved.length || readFileSync(fixture, 'utf8') !== 'sentinel')
       throw new Error('Default uninstall lost data')
     await runInstaller()
-    if (!saved.equals(readFileSync(vault))) throw new Error('Reinstall changed the profile')
-    openVault()
+    if (snapshot(join(profile, 'data')) !== savedProfile || !saved.equals(readFileSync(vault)))
+      throw new Error('Reinstall changed the profile')
+    await openVault()
     remove(true)
-    if ([exe, fixture, vault].some((file) => existsSync(file)))
+    if ([exe, data, join(profile, 'data'), fixture, vault].some((file) => existsSync(file)))
       throw new Error('Confirmed removal failed')
   }
   console.log('Uninstall passed')

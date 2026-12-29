@@ -94,11 +94,12 @@ test('packaged app preserves encrypted organizer and generated sources across re
     const env = Object.fromEntries(
       Object.entries({
         ...process.env,
-        LOKLM_DATA_DIR: seed
-          ? join(executable, '..', 'data')
-          : migrated
-            ? undefined
-            : join(profile, 'vault'),
+        LOKLM_DATA_DIR:
+          seed && process.env['LOKLM_UPGRADE_TEST'] !== '1'
+            ? join(executable, '..', 'data')
+            : lifecycle
+              ? undefined
+              : join(profile, 'vault'),
       }).filter(
         (entry): entry is [string, string] =>
           typeof entry[1] === 'string' &&
@@ -310,6 +311,19 @@ test('packaged app preserves encrypted organizer and generated sources across re
       ? JSON.parse(await readFile(fixtureIds, 'utf8'))
       : await createFixture()
     if (seed) await writeFile(fixtureIds, JSON.stringify(ids))
+    if (seed && process.env['LOKLM_UPGRADE_TEST'] === '1') {
+      await writeFile(join(fixtureIds, '..', 'running'), 'ready')
+      await expect
+        .poll(
+          async () =>
+            access(join(fixtureIds, '..', 'resume')).then(
+              () => true,
+              () => false,
+            ),
+          { timeout: 120_000 },
+        )
+        .toBe(true)
+    }
     await stop()
     if (migrated) {
       await access(join(launchProfile, 'data', 'loklm.vault'))

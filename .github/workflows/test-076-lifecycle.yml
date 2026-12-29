@@ -23,6 +23,8 @@ jobs:
             platform: linux
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
+    env:
+      LOKLM_UPGRADE_TEST: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +41,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake git python3 libvulkan-dev binutils libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb libnss3 libasound2 libgbm1
+          sudo apt-get install -y build-essential cmake git python3 libvulkan-dev binutils libwebkit2gtk-4.1-dev webkit2gtk-driver libayatana-appindicator3-dev librsvg2-dev patchelf xvfb libnss3 libasound2 libgbm1
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vitest run tests/unit/data-dir.test.ts tests/unit/scripts/uninstall-data.test.mjs
       - run: pnpm exec electron-rebuild -f -o argon2,better-sqlite3-multiple-ciphers
