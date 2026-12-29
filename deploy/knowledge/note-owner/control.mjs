@@ -19,7 +19,8 @@ export async function dispatchOwnerControl(controller, encoded) {
   }
   if (request?.action === 'initialize') {
     fields(request, ['action', 'consentDigest'], ['historicalApprovals', 'historicalConsentDigest']);
-    const { action, ...args } = request; return controller.initialize(args);
+    delete request.action;
+    return controller.initialize(request);
   }
   if (request?.action === 'historical_preview') {
     fields(request, ['action', 'paths']);

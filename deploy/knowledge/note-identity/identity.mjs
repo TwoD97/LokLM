@@ -34,7 +34,7 @@ function scalar(value) {
   if (!value || value.startsWith('#')) return true;
   if (value.startsWith('"')) return /^"(?:[^"\\\r\n]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*"(?:\s+#.*)?$/.test(value);
   if (value.startsWith("'")) return /^'(?:[^']|'')*'(?:\s+#.*)?$/.test(value);
-  return !/^[\[\]{}&*!|>@`%?]/.test(value) && !/:\s/.test(value) && !/[\[\]{}]/.test(value);
+  return !/^[[\]{}&*!|>@`%?]/.test(value) && !/:\s/.test(value) && !/[[\]{}]/.test(value);
 }
 
 /** Return a new buffer and one insertion range; never mutate or normalize input. */
