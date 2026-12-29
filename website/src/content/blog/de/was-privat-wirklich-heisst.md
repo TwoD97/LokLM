@@ -89,7 +89,7 @@ Halte die Beobachtungen zusammen mit App-Version und Einstellungen fest. Wiederh
 
 ## Wie sich LokLM zur Liste verhält
 
-LokLM ist eine [On-Device-Anwendung](/lokale-ki) für Windows, Linux und macOS. Mit gebündelten Modellen verarbeitet es nach dem Modelldownload lokal über `llama.cpp` und benötigt kein Konto bei einem externen KI-Anbieter. Das Entsperren des lokalen Tresors ist ein eigener Anmeldeschritt. Der Quellcode ist öffentlich auf GitHub einsehbar[^5].
+LokLM ist eine [On-Device-Anwendung](/lokale-ki) für den Desktop. Mit gebündelten Modellen verarbeitet es nach dem Modelldownload lokal über `llama.cpp` und benötigt kein Konto bei einem externen KI-Anbieter. Das Entsperren des lokalen Tresors ist ein eigener Anmeldeschritt. Der Quellcode ist öffentlich auf GitHub einsehbar[^5].
 
 Der aktuelle Entwicklungsstand speichert Arbeitsbereichsdaten in verschlüsseltem SQLite und verwendet einen separaten Vektorspeicher. Der Vektorindex ist also keine SQLite-Datei. Vektordaten sind standardmäßig im Ruhezustand verschlüsselt; solange der Arbeitsbereich geöffnet ist, besteht ein **lokales Arbeitsverzeichnis im Klartext**. Für unkritische Sammlungen gibt es einen optionalen unverschlüsselten Vektorspeichermodus. Importierte Originaldateien bleiben an ihrem ursprünglichen Ort und werden von LokLM nicht verschlüsselt. Geräteschutz und Backup-Einstellungen bleiben deshalb relevant.
 

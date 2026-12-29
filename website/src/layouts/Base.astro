@@ -5,7 +5,7 @@ import BackgroundFx from '~/components/BackgroundFx.astro'
 import Nav from '~/components/Nav.astro'
 import Footer from '~/components/Footer.astro'
 import { getLangFromUrl } from '~/i18n/utils'
-import { currentRelease, downloadUrl, hasInstallers } from '~/data/releases'
+import { availablePlatforms, currentRelease, downloadUrl, hasInstallers } from '~/data/releases'
 import {
   buildOrganizationSchema,
   buildSoftwareSchema,
@@ -62,6 +62,7 @@ const softwareSchema = buildSoftwareSchema({
     : 'LokLM for desktop searches documents and shows citations. The published release uses Electron.',
   image: ogImage,
   softwareVersion: currentRelease.version,
+  availablePlatforms: hasInstallers ? availablePlatforms : [],
   winDownloadUrl,
 })
 ---

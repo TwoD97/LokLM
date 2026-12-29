@@ -89,7 +89,7 @@ Keep the observations with the app version and settings. Repeat relevant checks 
 
 ## How LokLM relates to the list
 
-LokLM is an [on-device application](/en/local-ai) for Windows, Linux and macOS. The bundled model path processes locally through `llama.cpp` after model downloads and does not require an external AI account. Unlocking the local vault is a separate authentication step. The source is public on GitHub[^5].
+LokLM is an [on-device application](/en/local-ai) for desktop computers. The bundled model path processes locally through `llama.cpp` after model downloads and does not require an external AI account. Unlocking the local vault is a separate authentication step. The source is public on GitHub[^5].
 
 The current development code stores workspace records in encrypted SQLite and uses a separate vector store, rather than storing the vector index as a SQLite file. By default, vector data is encrypted at rest, with a **local plaintext working directory while the workspace is open**. An optional unencrypted vector-storage mode exists for non-sensitive collections. Imported original files remain in their original locations and are not encrypted by LokLM. Device protection and backup settings therefore still matter.
 

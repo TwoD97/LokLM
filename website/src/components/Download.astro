@@ -73,6 +73,9 @@ function primaryAsset(card: PlatformCard): ReleaseAsset | undefined {
 
 const releaseHref = `https://github.com/TwoD97/LokLM/releases/tag/v${currentRelease.version}`
 const buildGuide = 'https://github.com/TwoD97/LokLM/blob/main/README.md#quickstart'
+const releaseDate = new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', {
+  dateStyle: 'long', timeZone: 'UTC',
+}).format(new Date(currentRelease.releasedAt))
 const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/local-ai-4gb-vram'
 ---
 
@@ -82,8 +85,8 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       <span class="section-eyebrow">{t(lang, 'nav.download')}</span>
       <h2 class="section-title gradient-text">{t(lang, hasInstallers ? 'download.title' : 'download.unavailable')}</h2>
       <p class="release-line">{lang === 'de'
-        ? 'Die native Version auf den Bildern ist noch in Entwicklung. Die veröffentlichten Versionen basieren auf Electron.'
-        : 'The native app shown here is in development. Published releases use Electron.'}</p>
+        ? 'Die veröffentlichte Version von LokLM basiert auf Electron.'
+        : 'The published version of LokLM runs on Electron.'}</p>
       {hasInstallers && <p class="mt-4 text-[color:var(--color-fg-2)] text-base sm:text-lg">
         {t(lang, 'download.subtitle')}
         <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={releaseHref}>
@@ -94,7 +97,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
 
     {!hasInstallers && (
       <div class="release-info glass" data-download-card>
-        <h3>{t(lang, 'stable.label')} · {currentRelease.releasedAt}</h3>
+        <h3>{t(lang, 'stable.label')} v{currentRelease.version} · <time datetime={currentRelease.releasedAt}>{releaseDate}</time></h3>
         <p>{t(lang, 'download.status')}</p>
         <a class="btn-primary" href={releaseHref}>{t(lang, 'download.notes')} v{currentRelease.version}</a>
         <h3>{t(lang, 'download.build')}</h3>
@@ -136,7 +139,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
           <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-1">
             {t(lang, 'download.released')}
           </p>
-          <p class="text-xl font-semibold mono">{currentRelease.releasedAt}</p>
+          <time class="text-xl font-semibold" datetime={currentRelease.releasedAt}>{releaseDate}</time>
         </div>
       </div>
 
