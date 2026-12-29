@@ -116,6 +116,8 @@ export const ui = {
     'download.notice':
       'Bei der Installation lädst du eine Modell-Edition — je nach Wahl ca. 4–8 GB (Lite / Standard / Pro). Stabile Verbindung empfohlen.',
     'download.requirements.title': 'Systemanforderungen',
+    'download.macPlan': 'LokLM 0.7.5 erscheint nur für Windows und Linux. Die Mac-Version ist für 0.7.6 geplant.',
+    'download.requirements.pc': 'Windows 10/11 oder Linux (64 Bit)',
     'download.requirements.windows': 'Windows 10/11, macOS oder Linux (64-bit)',
     'download.requirements.ram': '12 GB RAM (16 GB für Pro), unterstützte GPU',
     'download.requirements.disk': '~10 GB freier Speicher',
@@ -477,6 +479,8 @@ export const ui = {
     'download.notice':
       'During setup you download one model edition — about 4–8 GB depending on your choice (Lite / Standard / Pro). A stable connection is recommended.',
     'download.requirements.title': 'System requirements',
+    'download.macPlan': 'LokLM 0.7.5 is for Windows and Linux only. Mac support is planned for 0.7.6.',
+    'download.requirements.pc': 'Windows 10/11 or Linux (64-bit)',
     'download.requirements.windows': 'Windows 10/11, macOS, or Linux (64-bit)',
     'download.requirements.ram': '12 GB RAM (16 GB for Pro), supported GPU',
     'download.requirements.disk': '~10 GB free disk space',

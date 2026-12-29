@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { releaseFiles, verifyDownload } from './verify-release-downloads.mjs'
 import { execFileSync } from 'node:child_process'
+import { releasePlatforms, requireBuildResults, requiredSelection } from './release-preflight.mjs'
 
 export const artifactGroups = Object.freeze({
   windows: ['LokLM-x64.exe', 'payload-win-x64.tar.zst', 'cuda-win-x64.tar.zst'],
@@ -58,10 +59,17 @@ export async function verifyMacArchives(dir) {
   }
 }
 
-export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha }) {
+function expectedFiles(platforms) {
+  return Object.entries(artifactGroups)
+    .filter(([group]) => platforms.includes(group.startsWith('mac-') ? 'macos' : group))
+    .flatMap(([, names]) => names)
+}
+
+export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha, selection }) {
+  const platforms = releasePlatforms(version, selection)
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error('Invalid source commit')
   const artifacts = []
-  for (const filename of Object.values(artifactGroups).flat()) {
+  for (const filename of expectedFiles(platforms)) {
     const observed = await digest(join(dir, filename))
     const expected = sidecarDigest(
       await readFile(join(dir, `${filename}.sha256`), 'utf8'),
@@ -71,15 +79,16 @@ export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha 
     artifacts.push({ filename, ...observed })
   }
   // Validate the exact manifests captured BEFORE each wizard was compiled.
-  for (const [name, platforms] of Object.entries({
+  for (const [name, architectures] of Object.entries({
     windows: ['win-x64'],
     linux: ['linux-x64'],
     macos: ['mac-arm64', 'mac-x64'],
   })) {
+    if (!platforms.includes(name)) continue
     const manifest = JSON.parse(await readFile(join(dir, `manifest-${name}.json`), 'utf8'))
     if (manifest.version !== version || manifest.baseUrl !== baseUrl)
       throw new Error(`Wrong baked manifest identity: ${name}`)
-    for (const platform of platforms) {
+    for (const platform of architectures) {
       for (const kind of platform.startsWith('mac-') ? ['payload'] : ['payload', 'cuda']) {
         const baked = manifest.platforms?.[platform]?.[kind]
         const filename = `${kind}-${platform}.tar.zst`
@@ -94,7 +103,7 @@ export async function verifyReleaseArtifacts(dir, { version, baseUrl, sourceSha 
       }
     }
   }
-  return { version, baseUrl, sourceSha, artifacts }
+  return { version, baseUrl, sourceSha, platforms, artifacts }
 }
 
 // A failed attempt can leave a tag or draft. Never reuse either.
@@ -102,7 +111,10 @@ export async function publishArtifacts(dir, index, run = execFileSync, fetcher =
   if (!/^\d+\.\d+\.\d+$/.test(index.version) || !/^[a-f0-9]{40}$/.test(index.sourceSha))
     throw new Error('Invalid release identity')
   const tag = 'v' + index.version
-  const names = Object.values(artifactGroups).flat()
+  const platforms = releasePlatforms(index.version, requiredSelection(index.version))
+  if (JSON.stringify(index.platforms) !== JSON.stringify(platforms))
+    throw new Error('Incorrect release platforms')
+  const names = expectedFiles(platforms)
   if (
     index.artifacts.length !== names.length ||
     names.some((name) => !index.artifacts.some((a) => a.filename === name))
@@ -204,14 +216,24 @@ async function main() {
   const [command, argument] = process.argv.slice(2)
   const dir = resolve('release')
   if (command === 'stamp') return stampGroup(dir, argument)
+  if (command === 'verify' && process.env.GITHUB_ACTIONS === 'true')
+    requireBuildResults(
+      releasePlatforms(process.env.RELEASE_VERSION, process.env.RELEASE_PLATFORMS),
+      JSON.parse(process.env.RELEASE_JOBS),
+    )
   const index = await verifyReleaseArtifacts(dir, {
+    selection: process.env.RELEASE_PLATFORMS,
     version: process.env.RELEASE_VERSION,
     baseUrl: process.env.LOKLM_PAYLOAD_BASE_URL,
     sourceSha: process.env.GITHUB_SHA,
   })
-  await writeFile(join(dir, 'release-index.json'), JSON.stringify(index, null, 2) + '\n')
-  if (command === 'publish') await publishArtifacts(dir, index)
-  else if (command !== 'verify') throw new Error('Expected stamp, verify or publish')
+  const path = join(dir, 'release-index.json')
+  const encoded = JSON.stringify(index, null, 2) + '\n'
+  if (command === 'publish') {
+    if ((await readFile(path, 'utf8')) !== encoded) throw new Error('Verified index changed')
+    await publishArtifacts(dir, index)
+  } else if (command === 'verify') await writeFile(path, encoded)
+  else throw new Error('Expected stamp, verify or publish')
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

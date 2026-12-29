@@ -7,8 +7,15 @@ on:
         type: boolean
         description: Publish a new tag and GitHub release from reviewed main
         default: false
+      platforms:
+        type: choice
+        description: 'Windows and Linux for 0.7.5 only. All platforms for other versions.'
+        required: true
+        options:
+          - windows-linux
+          - all
       version:
-        description: 'Stable X.Y.Z, equal to package.json; all platforms are required'
+        description: 'Stable X.Y.Z, equal to package.json'
         required: true
         type: string
 
@@ -18,6 +25,9 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  RELEASE_PLATFORMS: ${{ inputs.platforms }}
 
 jobs:
   preflight:
@@ -175,6 +185,7 @@ jobs:
             release/manifest-linux.json
 
   build-mac-payload:
+    if: inputs.platforms == 'all'
     needs: preflight
     strategy:
       fail-fast: false
@@ -185,8 +196,7 @@ jobs:
           - arch: x64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
-    # Allow packaging and verification after a cold 180-minute LanceDB build.
-    timeout-minutes: ${{ matrix.arch == 'x64' && 210 || 120 }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -203,8 +213,7 @@ jobs:
         run: bash scripts/install-mac-protoc.sh
       - name: Cache the pinned Intel vector database build
         if: matrix.arch == 'x64'
-        id: intel-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
@@ -217,16 +226,6 @@ jobs:
         run: node scripts/verify-whisper-native.mjs
       - name: Verify native vector storage and persistence
         run: node scripts/verify-lancedb-native.mjs
-      # Keep the verified native build even if a later hosted download fails.
-      - name: Save verified Intel build
-        if: matrix.arch == 'x64' && steps.intel-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            out/native-lancedb
-          key: ${{ steps.intel-cache.outputs.cache-primary-key }}
       - name: Test real framework symlink preservation on the native filesystem
         run: pnpm exec vitest run --project scripts tests/unit/scripts/build-payload-archive.test.mjs tests/unit/scripts/release-safety.test.mjs
       - run: pnpm tessdata
@@ -294,6 +293,7 @@ jobs:
             release/manifest-macos.json
 
   verify:
+    if: ${{ !cancelled() }}
     needs: [preflight, checks, build-windows, build-linux, build-mac-payload, build-macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -314,8 +314,10 @@ jobs:
           path: release
           merge-multiple: true
       - name: Verify complete artifact set against exact baked manifests
+        env:
+          RELEASE_JOBS: ${{ toJSON(needs) }}
         run: node scripts/release-artifacts.mjs verify
-      - name: Fetch and hash all 21 release files over loopback
+      - name: Fetch and hash every selected release file over loopback
         run: node scripts/test-release-downloads.mjs
       - uses: actions/upload-artifact@v4
         with:
@@ -325,7 +327,7 @@ jobs:
 
   publish:
     needs: [preflight, verify]
-    if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'TwoD97/LokLM'
+    if: ${{ !cancelled() && needs.verify.result == 'success' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'TwoD97/LokLM' }}
     permissions:
       contents: write
       pull-requests: read
@@ -346,6 +348,10 @@ jobs:
           pattern: release-*
           path: release
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-index
+          path: release
       - run: node scripts/verify-manifests.mjs models --strict --deep
       - name: Require approved merged PR at current main and publish once
         env:

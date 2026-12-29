@@ -355,11 +355,7 @@ export async function buildLancedbNative() {
       console.log('Building exact LanceDB 0.30.0 sources for Intel macOS')
       const source = await prepareSource(cache)
       const target = join(cache, 'target', fingerprint)
-      // Cold builds on hosted Intel Macs can take over 110 minutes.
-      command('cargo', lancedbCargoArguments(source, target), {
-        cwd: source,
-        timeout: 180 * 60_000,
-      })
+      command('cargo', lancedbCargoArguments(source, target), { cwd: source, timeout: 6_600_000 })
       await cp(join(target, LANCEDB_SOURCE.target, 'release/liblancedb_nodejs.dylib'), binary)
       command('/usr/bin/codesign', ['--force', '--sign', '-', binary])
       command('/usr/bin/codesign', ['--verify', '--strict', binary])

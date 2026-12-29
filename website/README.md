@@ -94,7 +94,7 @@ change to `src/data/releases.ts`. Downloads use GitHub Releases directly.
 Only a complete verified set enables installer links. While 0.7.5 is pending,
 the site retains the last published release information and omits binary
 links. Playwright builds a second site on loopback with fixture metadata to
-check all four installer links without fetching binaries.
+check the Windows EXE and both Linux links without fetching binaries. Mac visitors see the plan for 0.7.6. That version requires all four installers, including the Mac DMG.
 
 OS detection in the download component only adds an “Erkannt für dein System”
 (“Detected for your system”) badge to the matching card. Everything still renders without JavaScript.

@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import {
   currentRelease,
+  availablePlatforms,
+  completeRelease,
+  selectedAssets,
   hasInstallers,
   downloadUrl,
   checksumUrl,
@@ -85,10 +88,27 @@ describe('getAsset', () => {
     expect(asset?.platform).toBe(platform)
   })
 
-  it('still resolves the macos entry even though it may be a placeholder', () => {
-    const asset = getAsset('macos')
-    expect(asset).toBeDefined()
-    expect(asset?.platform).toBe('macos')
+  it('omits the Mac entry until Mac releases resume', () => {
+    expect(Boolean(getAsset('macos'))).toBe(availablePlatforms.includes('macos'))
+  })
+
+  it('requires every intended filename and hash for each release', () => {
+    const assets: ReleaseAsset[] = [
+      stubAsset({ file: 'LokLM-x64.exe' }),
+      stubAsset({ platform: 'linux', file: 'LokLM-Setup-linux-x64.run' }),
+      stubAsset({ platform: 'linux', file: 'LokLM-Setup-linux-x64.deb' }),
+      stubAsset({ platform: 'macos', file: 'LokLM-mac.dmg' }),
+    ]
+    const release = { version: '0.7.5', releasedAt: '2026-12-29', assets }
+    expect(selectedAssets(release)).toEqual(assets.slice(0, 3))
+    expect(completeRelease(release)).toBe(true)
+    expect(completeRelease({ ...release, assets: assets.slice(1) })).toBe(false)
+    expect(completeRelease({ ...release, assets: [assets[0]!, assets[1]!, assets[1]!] })).toBe(false)
+    release.version = '0.7.6'
+    expect(selectedAssets(release)).toEqual(assets)
+    expect(completeRelease(release)).toBe(true)
+    assets[3]!.sha256 = ''
+    expect(completeRelease(release)).toBe(false)
   })
 })
 
@@ -107,9 +127,9 @@ describe('currentRelease metadata', () => {
     expect(Number.isNaN(Date.parse(currentRelease.releasedAt))).toBe(false)
   })
 
-  it('ships assets for windows, macos and linux (linux may come in several variants)', () => {
+  it('ships assets for the selected platforms', () => {
     const platforms = new Set(currentRelease.assets.map((a) => a.platform))
-    expect([...platforms].sort()).toEqual(['linux', 'macos', 'windows'])
+    expect([...platforms].sort()).toEqual([...availablePlatforms].sort())
   })
 
   it('distinguishes multiple linux builds via unique variant keys', () => {

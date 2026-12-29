@@ -1,11 +1,11 @@
-import { hasInstallers } from '../../src/data/releases'
+import { currentRelease, hasInstallers } from '../../src/data/releases'
 import { test, expect } from '@playwright/test'
 
 for (const path of ['/', '/en']) {
   test(`${path} shows the published release state`, async ({ page }) => {
     await page.goto(path)
     if (hasInstallers) {
-      await expect(page.locator('a[data-platform-link]')).toHaveCount(4)
+      await expect(page.locator('a[data-platform-link]')).toHaveCount(currentRelease.assets.length)
       return
     }
     const unavailable = path === '/' ? /nicht verfügbar/ : /unavailable/
@@ -61,24 +61,20 @@ test.describe('verified GitHub installer fixture', () => {
     await expect(card).toContainText(/\.deb/)
   })
 
-  test('macOS card offers a versioned .dmg download on the DE page', async ({ page }) => {
-    const link = page.locator('[data-platform-link="macos"]')
-    await expect(link).toBeVisible()
-    const href = await link.getAttribute('href')
-    expect(href).toMatch(/LokLM-mac\.dmg$/)
-    expect(href).toContain('/v')
-  })
-
-  test('macOS card offers the .dmg on the EN page too', async ({ page }) => {
-    await page.goto('/en#download')
-    const link = page.locator('[data-platform-link="macos"]')
-    await expect(link).toBeVisible()
-    expect(await link.getAttribute('href')).toMatch(/LokLM-mac\.dmg$/)
-  })
+  for (const path of ['/', '/en']) {
+    test(path + ' explains Mac availability without recommending another installer', async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Darwin' } })
+      })
+      await page.goto(path + '?platform=darwin#download')
+      await expect(page.locator('[data-mac-notice]')).toContainText(/0\.7\.5.*Mac.*0\.7\.6/)
+      await expect(page.locator('[data-platform-link="macos"], a[href$=".dmg"], [data-platform].ring-2')).toHaveCount(0)
+    })
+  }
 
   test('each installer exposes its own filename and full checksum', async ({ page }) => {
     const assets = page.locator('#download [data-asset-file]')
-    await expect(assets).toHaveCount(4)
+    await expect(assets).toHaveCount(3)
     for (const asset of await assets.all()) {
       const file = await asset.getAttribute('data-asset-file')
       await expect(asset.locator('a')).toHaveAttribute('href', `https://github.com/TwoD97/LokLM/releases/download/v0.7.5/${file}`)
@@ -101,11 +97,12 @@ test.describe('verified GitHub installer fixture', () => {
   test('a Windows user agent gets the highlight ring on the windows card', async ({ page }) => {
     // fake a Windows browser before any page script runs
     await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Windows' } })
       Object.defineProperty(navigator, 'userAgent', {
         get: () => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       })
     })
-    await page.goto('/#download')
+    await page.goto('/?platform=windows#download')
     await expect(page.locator('[data-platform="windows"]')).toHaveClass(/ring-2/)
   })
 })

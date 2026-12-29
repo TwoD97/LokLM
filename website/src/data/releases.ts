@@ -57,14 +57,37 @@ const candidate: Release = {
   ],
 }
 
-// Only switch the public release identity and download links together.
-export const hasInstallers = Boolean(candidate.releasedAt) && candidate.assets.length === 4 &&
-  candidate.assets.every(asset => asset.available && asset.sizeBytes > 0 && /^[a-f0-9]{64}$/.test(asset.sha256))
+export function platformsFor(version: string): readonly Platform[] {
+  return version === '0.7.5' ? ['windows', 'linux'] : ['windows', 'macos', 'linux']
+}
 
-export const currentRelease: Release = hasInstallers ? candidate : {
+export function selectedAssets(release: Release): ReleaseAsset[] {
+  const platforms = platformsFor(release.version)
+  return release.assets.filter(asset => platforms.includes(asset.platform))
+}
+
+export function completeRelease(release: Release): boolean {
+  const files = new Map<string, Platform>([
+    ['LokLM-x64.exe', 'windows'],
+    ['LokLM-Setup-linux-x64.run', 'linux'],
+    ['LokLM-Setup-linux-x64.deb', 'linux'],
+  ])
+  if (platformsFor(release.version).includes('macos')) files.set('LokLM-mac.dmg', 'macos')
+  const assets = selectedAssets(release)
+  return Boolean(release.releasedAt) && assets.length === files.size &&
+    assets.every(asset => files.get(asset.file) === asset.platform && files.delete(asset.file) &&
+      asset.available && Number.isSafeInteger(asset.sizeBytes) && asset.sizeBytes > 0 &&
+      asset.sizeBytes < 2 ** 31 && /^[a-f0-9]{64}$/.test(asset.sha256))
+}
+
+// Only switch the public release identity and download links together.
+export const hasInstallers = completeRelease(candidate)
+export const availablePlatforms = platformsFor(candidate.version)
+const assets = selectedAssets(candidate)
+export const currentRelease: Release = hasInstallers ? { ...candidate, assets } : {
   version: '0.7.4',
   releasedAt: '2026-10-09',
-  assets: candidate.assets.map(asset => ({...asset, sizeBytes: 0, sha256: '', available: false})),
+  assets: assets.map(asset => ({...asset, sizeBytes: 0, sha256: '', available: false})),
 }
 
 const BASE_URL = 'https://github.com/TwoD97/LokLM/releases/download'

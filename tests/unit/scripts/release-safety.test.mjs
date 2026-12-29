@@ -3,7 +3,12 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
-import { releaseVersion, publicReleaseBase } from '../../../scripts/release-preflight.mjs'
+import {
+  releasePlatforms,
+  requireBuildResults,
+  releaseVersion,
+  publicReleaseBase,
+} from '../../../scripts/release-preflight.mjs'
 import {
   artifactGroups,
   stampGroup,
@@ -35,7 +40,7 @@ const identity = {
   baseUrl: 'https://downloads.example/v0.7.1',
   sourceSha: 'a'.repeat(40),
 }
-async function releaseFixture() {
+async function releaseFixture(options = identity) {
   const dir = await temp()
   for (const [group, names] of Object.entries(artifactGroups)) {
     for (const name of names) await writeFile(join(dir, name), `fixture ${name}`)
@@ -45,15 +50,88 @@ async function releaseFixture() {
     await writePayloadManifest({
       releaseDir: dir,
       outFile: join(dir, `manifest-${name}.json`),
-      ...identity,
+      ...options,
     })
   }
   await writeFile(
     join(dir, 'release-index.json'),
-    JSON.stringify(await verifyReleaseArtifacts(dir, identity)),
+    JSON.stringify(await verifyReleaseArtifacts(dir, options)),
   )
   return dir
 }
+
+describe('versioned release platforms', () => {
+  const pc = {
+    ...identity,
+    version: '0.7.5',
+    baseUrl: 'https://downloads.example/v0.7.5',
+    selection: 'windows-linux',
+  }
+  const full = {
+    ...identity,
+    version: '0.7.6',
+    baseUrl: 'https://downloads.example/v0.7.6',
+    selection: 'all',
+  }
+
+  it('only allows the approved set, including both Mac architectures in the next release', async () => {
+    expect(() => releasePlatforms(pc.version, 'all')).toThrow()
+    expect(() => releasePlatforms(pc.version)).toThrow()
+    expect(() => releasePlatforms(full.version, 'windows-linux')).toThrow()
+    for (const options of [pc, full]) {
+      const dir = await releaseFixture(options)
+      const mac = options === full
+      if (!mac) {
+        for (const file of [
+          'manifest-macos.json',
+          'LokLM-mac.dmg',
+          'payload-mac-x64.tar.zst',
+          'payload-mac-arm64.tar.zst',
+        ])
+          await rm(join(dir, file))
+      }
+      const index = await verifyReleaseArtifacts(dir, options)
+      expect(index.platforms).toEqual(mac ? ['windows', 'linux', 'macos'] : ['windows', 'linux'])
+      expect(await releaseFiles(dir, index)).toHaveLength(mac ? 21 : 15)
+      const run = vi.fn()
+      await expect(
+        publishArtifacts(dir, { ...index, platforms: ['windows'] }, run),
+      ).rejects.toThrow()
+      await expect(
+        publishArtifacts(dir, { ...index, artifacts: index.artifacts.slice(1) }, run),
+      ).rejects.toThrow()
+      expect(run).not.toHaveBeenCalled()
+      await rm(join(dir, mac ? 'payload-mac-arm64.tar.zst' : 'cuda-linux-x64.tar.zst'))
+      await expect(verifyReleaseArtifacts(dir, options)).rejects.toThrow()
+    }
+  })
+
+  it('requires successful jobs and only accepts the planned skips', () => {
+    const platforms = releasePlatforms(pc.version, pc.selection)
+    const jobs = Object.fromEntries(
+      [
+        'preflight',
+        'checks',
+        'build-windows',
+        'build-linux',
+        'build-mac-payload',
+        'build-macos',
+      ].map((job) => [job, { result: job.startsWith('build-mac') ? 'skipped' : 'success' }]),
+    )
+    requireBuildResults(platforms, jobs)
+    expect(() =>
+      requireBuildResults(releasePlatforms(full.version, full.selection), jobs),
+    ).toThrow()
+    for (const job of Object.keys(jobs)) {
+      for (const result of [
+        'failure',
+        'cancelled',
+        job.startsWith('build-mac') ? 'success' : 'skipped',
+      ])
+        expect(() => requireBuildResults(platforms, { ...jobs, [job]: { result } })).toThrow()
+    }
+  })
+})
 
 describe('release preflight', () => {
   const config = { eventName: 'push', ref: 'refs/tags/v0.7.1', packageVersion: '0.7.1' }
@@ -147,67 +225,78 @@ describe('complete immutable release artifacts', () => {
       ])
     }
   })
-  it.each([
-    'good',
-    'missing',
-    'wrong metadata',
-    'changed asset',
-    'wrong bytes',
-    '404',
-    'moved tip',
-  ])('draft verification before publication: %s', async (scenario) => {
-    const dir = await releaseFixture()
-    const index = await verifyReleaseArtifacts(dir, identity)
-    const files = await releaseFiles(dir, index)
-    const assets = files.map((file, id) => ({
-      id,
-      name: file.filename,
-      state: 'uploaded',
-      size: file.sizeBytes,
-      digest: 'sha256:' + file.sha256,
-    }))
-    if (scenario === 'missing') assets.pop()
-    if (scenario === 'wrong metadata') assets[0].size++
-    let reads = 0
-    const run = vi.fn((_, args) => {
-      if (args.includes('--paginate')) return args.at(-1).includes('.draft') ? '13' : ''
-      if (args[1]?.endsWith('/releases/13')) {
-        if (++reads === 2 && scenario === 'changed asset') assets[0].id = 777
-        return JSON.stringify({ draft: true, tag_name: 'v0.7.1', assets })
+  describe.each([
+    ['0.7.5', 'windows-linux', 15],
+    ['0.7.6', 'all', 21],
+  ])('draft for %s', (version, selection, total) => {
+    it.each([
+      'good',
+      'missing',
+      'wrong metadata',
+      'changed asset',
+      'wrong bytes',
+      '404',
+      'moved tip',
+    ])('draft verification before publication: %s', async (scenario) => {
+      const options = {
+        ...identity,
+        version,
+        selection,
+        baseUrl: identity.baseUrl.replace(identity.version, version),
       }
-      if (args.includes('--jq')) return scenario === 'moved tip' ? 'moved' : index.sourceSha
-      return ''
+      const dir = await releaseFixture(options)
+      const index = await verifyReleaseArtifacts(dir, options)
+      const files = await releaseFiles(dir, index)
+      const assets = files.map((file, id) => ({
+        id,
+        name: file.filename,
+        state: 'uploaded',
+        size: file.sizeBytes,
+        digest: 'sha256:' + file.sha256,
+      }))
+      if (scenario === 'missing') assets.pop()
+      if (scenario === 'wrong metadata') assets[0].size++
+      let reads = 0
+      const run = vi.fn((_, args) => {
+        if (args.includes('--paginate')) return args.at(-1).includes('.draft') ? '13' : ''
+        if (args[1]?.endsWith('/releases/13')) {
+          if (++reads === 2 && scenario === 'changed asset') assets[0].id = 777
+          return JSON.stringify({ draft: true, tag_name: 'v' + version, assets })
+        }
+        if (args.includes('--jq')) return scenario === 'moved tip' ? 'moved' : index.sourceSha
+        return ''
+      })
+      let downloaded = 0
+      const fetcher = async (url, options) => {
+        const id = Number(url.split('/').at(-1))
+        if (url.startsWith('https://api.github.com/')) {
+          expect(options.headers.Accept).toBe('application/octet-stream')
+          return Response.redirect('https://release-assets.githubusercontent.com/' + id)
+        }
+        expect(options.headers).toBeUndefined()
+        downloaded++
+        if (id === total - 1 && scenario === '404') return new Response('missing', { status: 404 })
+        const bytes = await readFile(join(dir, files[id].filename))
+        if (id === total - 1 && scenario === 'wrong bytes') bytes[0] ^= 1
+        return new Response(bytes)
+      }
+      const result = publishArtifacts(dir, index, run, fetcher)
+      if (scenario !== 'good') {
+        await expect(result).rejects.toThrow()
+        expect(run.mock.calls.some(([, args]) => args.includes('PATCH'))).toBe(false)
+        return
+      }
+      await result
+      expect(downloaded).toBe(total)
+      expect(run.mock.calls.at(-1)[1]).toContain('draft=false')
+      expect(run.mock.calls.at(-1)[1]).toContain('PATCH')
+      expect(run.mock.calls[1][1]).toContain('ref=refs/tags/v' + version)
+      const args = run.mock.calls[2][1]
+      expect(args.slice(0, 4)).toEqual(['release', 'create', 'v' + version, '--verify-tag'])
+      expect(args.filter((arg) => arg.startsWith(dir))).toHaveLength(total)
+      expect(args).toContain('--draft')
+      expect(args).not.toContain('--clobber')
     })
-    let downloaded = 0
-    const fetcher = async (url, options) => {
-      const id = Number(url.split('/').at(-1))
-      if (url.startsWith('https://api.github.com/')) {
-        expect(options.headers.Accept).toBe('application/octet-stream')
-        return Response.redirect('https://release-assets.githubusercontent.com/' + id)
-      }
-      expect(options.headers).toBeUndefined()
-      downloaded++
-      if (id === 20 && scenario === '404') return new Response('missing', { status: 404 })
-      const bytes = await readFile(join(dir, files[id].filename))
-      if (id === 20 && scenario === 'wrong bytes') bytes[0] ^= 1
-      return new Response(bytes)
-    }
-    const result = publishArtifacts(dir, index, run, fetcher)
-    if (scenario !== 'good') {
-      await expect(result).rejects.toThrow()
-      expect(run.mock.calls.some(([, args]) => args.includes('PATCH'))).toBe(false)
-      return
-    }
-    await result
-    expect(downloaded).toBe(21)
-    expect(run.mock.calls.at(-1)[1]).toContain('draft=false')
-    expect(run.mock.calls.at(-1)[1]).toContain('PATCH')
-    expect(run.mock.calls[1][1]).toContain('ref=refs/tags/v0.7.1')
-    const args = run.mock.calls[2][1]
-    expect(args.slice(0, 4)).toEqual(['release', 'create', 'v0.7.1', '--verify-tag'])
-    expect(args.filter((arg) => arg.startsWith(dir))).toHaveLength(21)
-    expect(args).toContain('--draft')
-    expect(args).not.toContain('--clobber')
   })
   it('propagates tag creation failure and never proceeds to later files', async () => {
     const run = vi

@@ -3,6 +3,7 @@ import { getLangFromUrl } from '~/i18n/utils'
 import { t, type UIKey } from '~/i18n/ui'
 import {
   currentRelease,
+  availablePlatforms,
   hasInstallers,
   downloadUrl,
   formatSize,
@@ -45,7 +46,8 @@ interface PlatformCard {
   anyAvailable: boolean
 }
 
-const orderedPlatforms: Platform[] = ['windows', 'macos', 'linux']
+const orderedPlatforms = availablePlatforms
+const includesMac = availablePlatforms.includes('macos')
 const cards: PlatformCard[] = orderedPlatforms.map((p) => {
   const assetsForPlatform = getAssets(p)
   return {
@@ -98,6 +100,8 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       </div>
     )}
 
+    {!includesMac && <p class="mt-6 text-center" data-mac-notice>{t(lang, 'download.macPlan')}</p>}
+
     <aside class="download-fit" aria-labelledby="download-fit-title">
       <h3 id="download-fit-title"><a href={hardwareHref}>{t(lang, 'download.hardware')}</a></h3>
       <p>{t(lang, 'download.hardware.note')}</p>
@@ -128,7 +132,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         </div>
       </div>
 
-      <div class="relative grid grid-cols-1 sm:grid-cols-3 gap-3" data-platform-grid>
+      <div class:list={['relative grid grid-cols-1 gap-3', includesMac ? 'sm:grid-cols-3' : 'sm:grid-cols-2']} data-platform-grid>
         {
           cards.map((card) => {
             const meta = platformMeta[card.platform]
@@ -254,7 +258,7 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
         <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-2">
           {t(lang, 'download.requirements.title')}
         </p>
-        <p class="text-[color:var(--color-fg-1)]">{t(lang, 'download.requirements.windows')}</p>
+        <p class="text-[color:var(--color-fg-1)]">{t(lang, includesMac ? 'download.requirements.windows' : 'download.requirements.pc')}</p>
       </div>
       <div class="glass rounded-[10px] p-4">
         <p class="mono text-[0.7rem] uppercase tracking-wider text-[color:var(--color-fg-3)] mb-2">
@@ -310,8 +314,8 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       (userAgent.includes('macintosh') && navigator.maxTouchPoints > 1)) return null
     const platformHint = (uaData?.platform ?? navigator.userAgent).toLowerCase()
 
-    if (platformHint.includes('win')) return 'windows'
     if (platformHint.includes('mac') || platformHint.includes('darwin')) return 'macos'
+    if (platformHint.includes('win')) return 'windows'
     if (platformHint.includes('linux') || platformHint.includes('x11')) return 'linux'
     return null
   }
