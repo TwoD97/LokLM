@@ -16,6 +16,7 @@ on:
       - 'scripts/*lancedb*.mjs'
       - 'tests/unit/scripts/*lancedb*'
       - 'scripts/*mac*.mjs'
+      - 'scripts/install-mac-protoc.sh'
       - 'scripts/build-installer-stub-linux.mjs'
       - 'tests/unit/scripts/build-installer-stub-linux.test.mjs'
       - 'tests/e2e/packaged-windows.spec.ts'
@@ -35,6 +36,7 @@ on:
       - 'scripts/*lancedb*.mjs'
       - 'tests/unit/scripts/*lancedb*'
       - 'scripts/*mac*.mjs'
+      - 'scripts/install-mac-protoc.sh'
       - 'scripts/build-installer-stub-linux.mjs'
       - 'tests/unit/scripts/build-installer-stub-linux.test.mjs'
       - 'tests/e2e/packaged-windows.spec.ts'
@@ -125,7 +127,7 @@ jobs:
           targets: x86_64-apple-darwin
       - name: Install Intel vector database build prerequisite
         if: matrix.arch == 'x64'
-        run: brew install protobuf
+        run: bash scripts/install-mac-protoc.sh
       - name: Cache the pinned Intel vector database build
         if: matrix.arch == 'x64'
         uses: actions/cache@v4
