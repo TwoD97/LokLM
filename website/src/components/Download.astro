@@ -78,6 +78,10 @@ const hardwareHref = lang === 'de' ? '/blog/lokale-ki-4gb-vram' : '/en/blog/loca
       <h2 class="section-title gradient-text">{t(lang, 'download.title')}</h2>
       <p class="mt-4 text-[color:var(--color-fg-2)] text-base sm:text-lg">
         {t(lang, 'download.subtitle')}
+        <a class="inline-flex min-h-11 items-center underline underline-offset-4"
+          href={`https://github.com/TwoD97/LokLM/releases/tag/v${currentRelease.version}`}>
+          {t(lang, 'download.notes')} v{currentRelease.version}
+        </a>
       </p>
     </div>
 
