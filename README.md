@@ -39,6 +39,10 @@ You can also translate documents, draft and revise text, turn notes into
 summaries or quizzes, and transcribe audio locally with Whisper. Save a
 transcript to a workspace to ask questions about the recording.
 
+Assistant mode brings chat, calendars, tasks and notes together. See
+[Assistant & Connections](docs/assistant-connections.md) to connect email
+and calendar services through MCP.
+
 <a id="voraussetzungen"></a>
 
 ## Requirements
@@ -149,6 +153,9 @@ The server receives the inputs for each feature you assign to it.
 | Chat and [translation](docs/adr/0009-shared-llm-translation.md) | Prompts and context, including retrieved excerpts or text to translate |
 | Embeddings                                                      | Document passages during indexing and search queries during retrieval  |
 | Reranking                                                       | The query and candidate passages to score                              |
+
+**Optional MCP connections** can contact external email and calendar providers.
+Assistant chat shows each proposed call and asks for confirmation before it runs.
 
 **Storage** · LokLM encrypts the vault, workspace databases and generated text.
 Vector indexes are encrypted at rest by default. Processing uses a local
