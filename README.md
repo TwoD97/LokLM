@@ -9,8 +9,8 @@ offline after setup on Windows, Linux or macOS with a supported GPU.
 installer for [Electron v0.7.4](docs/releases/v0.7.4.md). The installer host
 `s3.ltwodl.com` does not resolve and the [GitHub release](https://github.com/TwoD97/LokLM/releases/tag/v0.7.4)
 has no attached installers. You can [build and test from source](#quickstart).
-A [model verification failure](#model-setup) currently blocks a fresh development
-launch. The [Rust/Tauri preview](#native-preview) is unreleased.
+For a fresh development setup, [download the models](#model-setup) from the
+current source tree. The [Rust/Tauri preview](#native-preview) is unreleased.
 
 [Hardware](#requirements) · [Privacy](#sources-and-privacy) ·
 [Contributing](#contributing)
@@ -112,25 +112,25 @@ The build produces `out/main`, `out/preload` and `out/renderer`. You can
 
 ### Model setup
 
-The development launcher [checks the model bundle](scripts/dev.mjs) before
-opening Electron. Two download problems affect new setups.
+On the current source branch, all three editions fetch models from pinned
+Hugging Face revisions. The [manifest](installer-wizard/model-manifest.json)
+specifies the exact size and SHA-256 of each file. You can set up a new
+checkout without an existing installation or the installer host.
 
-- **All editions** need `diarize-embedding.onnx`. The current upstream file
-  differs in size and SHA-256 from the [pinned version](installer-wizard/model-manifest.json).
-  Verification stops the download. Keep the checksum check enabled.
-- **Standard and Pro** also need an embedding model from `s3.ltwodl.com`.
-
-If you already have the matching Lite files from a previous installation,
-use these commands to verify the bundle and launch the app.
+For Lite, download and verify the models, then start the app.
 
 ```bash
 pnpm models:lite
 pnpm dev --lite
 ```
 
+For Standard, use `pnpm models:standard` and `pnpm dev --standard`. For Pro,
+use `pnpm models:pro` and `pnpm dev --pro`. The [launcher](scripts/dev.mjs)
+also checks the selected bundle before opening Electron.
+
 The [downloader](scripts/lib/model-provisioning.mjs) checks the repository’s
 `models/` directory, looks for matching installed files and resumes interrupted
-downloads. Keep `--lite` on future launches. Without it, the default is Standard
+downloads. Keep your edition flag on future launches. The default is Standard
 on machines with at least 16 GiB of RAM and Lite below that threshold.
 
 <a id="quellen-und-datenschutz"></a>

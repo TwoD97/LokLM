@@ -1,5 +1,36 @@
 import { describe, it, expect } from 'vitest'
+import bundles from '../../installer-wizard/model-manifest.json'
 import { MODEL_MANIFEST, getRequiredManifestEntries } from '../../src/main/services/models/manifest'
+
+describe('shared model downloads', () => {
+  const entries = [
+    ...bundles.common,
+    ...Object.values(bundles.tiers)
+      .map((tier) => tier.models)
+      .flat(),
+  ]
+
+  it('pins every URL to a full upstream commit and verifies each file by size and SHA-256', () => {
+    for (const entry of entries) {
+      expect(entry.url, entry.id).toMatch(
+        /^https:\/\/huggingface\.co\/[\w.-]+\/[\w.-]+\/resolve\/[a-f0-9]{40}\/[\w.-]+(?:\?download=true)?$/,
+      )
+      expect(entry.sha256, entry.id).toMatch(/^[a-f0-9]{64}$/)
+      expect(entry.sizeBytes, entry.id).toBeGreaterThan(0)
+    }
+  })
+
+  it('uses the same download in every tier and in the desktop fallback', () => {
+    for (const { filename, sizeBytes, sha256, url } of [...entries, ...MODEL_MANIFEST]) {
+      expect(entries.find((file) => file.filename === filename)).toMatchObject({
+        filename,
+        sizeBytes,
+        sha256,
+        url,
+      })
+    }
+  })
+})
 
 /**
  * The legacy first-launch manifest must never reacquire an LLM: since
