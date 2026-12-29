@@ -2,11 +2,42 @@
 //! existing streaming contract; a failed checked call never falls back to prose.
 use loklm_core::{
     Error, Result,
+    answer_pipeline::Stage,
     comparison_answer::ParsedAnswer,
     context_budget::ContextPlan,
     qa::{self, Language},
     session::Ticket,
 };
+
+pub fn context_refusal(language: Language) -> &'static str {
+    match language {
+        Language::En => "Sources were found, but their excerpts do not fit this model’s context window. Use a larger context window or reindex the documents with smaller sections.",
+        Language::De => "Quellen wurden gefunden, aber ihre Textabschnitte passen nicht in das Kontextfenster dieses Modells. Verwende ein größeres Kontextfenster oder indexiere die Dokumente mit kleineren Abschnitten erneut.",
+    }
+}
+
+pub fn require_body(answer: &str, language: Language) -> Result<()> {
+    if answer.trim().is_empty() {
+        return Err(Error::Invalid(match language {
+            Language::En => "The answer stream ended without a completion event.",
+            Language::De => "Der Antwortstream endete ohne Abschlussmeldung.",
+        }.into()));
+    }
+    Ok(())
+}
+
+pub fn mark_interrupted(body: &mut String, language: Language, error: &Error) {
+    let note = match (language, error) {
+        (Language::En, Error::Revoked) => "Answer interrupted.",
+        (Language::De, Error::Revoked) => "Antwort wurde unterbrochen.",
+        (Language::En, _) => "The answer could not be completed.",
+        (Language::De, _) => "Die Antwort konnte nicht abgeschlossen werden.",
+    };
+    if !body.is_empty() {
+        body.push_str("\n\n");
+    }
+    body.push_str(&format!("_[{note}]_"));
+}
 
 pub(crate) trait Provider {
     fn structured_chat(&self) -> bool {
@@ -24,10 +55,10 @@ pub(crate) trait Provider {
         system: &str,
         prompt: &str,
         history: &[qa::HistoryMessage],
-        limit: usize,
+        plan: &ContextPlan,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
-    ) -> Result<String>;
+    ) -> Result<(String, Option<usize>)>;
 }
 impl Provider for loklm_inference::Model {
     fn checked(
@@ -44,13 +75,24 @@ impl Provider for loklm_inference::Model {
         system: &str,
         prompt: &str,
         _history: &[qa::HistoryMessage],
-        limit: usize,
+        plan: &ContextPlan,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
-    ) -> Result<String> {
-        self.generate(system, prompt, limit, ticket, emit)
+    ) -> Result<(String, Option<usize>)> {
+        // The bundled sampler calls the sink once per non-EOG token,
+        // including decoder fragments which do not yet form visible text.
+        let mut tokens = 0;
+        let answer = self.generate_with_context(system, prompt, plan.max_tokens(), plan.context_tokens(), ticket, |text| {
+            tokens += 1;
+            emit(text)
+        })?;
+        Ok((answer, Some(tokens)))
     }
 }
+pub(crate) fn generation_stage(plan: &ContextPlan) -> Stage {
+    if plan.checked_bundle().is_some() { Stage::Evidence } else { Stage::Prefill }
+}
+
 pub(crate) fn generate(
     provider: &impl Provider,
     plan: &ContextPlan,
@@ -59,7 +101,7 @@ pub(crate) fn generate(
     codebase: bool,
     ticket: &Ticket,
     mut emit: impl FnMut(&str) -> Result<()>,
-) -> Result<String> {
+) -> Result<(String, Option<usize>)> {
     ticket.check()?;
     if !plan.fits() {
         return Err(Error::Invalid("Answer context does not fit".into()));
@@ -70,7 +112,7 @@ pub(crate) fn generate(
         .chain(plan.pinned_hits())
         .map(|h| h.passage().clone())
         .collect::<Vec<_>>();
-    if plan.checked_bundle().is_some() {
+    if generation_stage(plan) == Stage::Evidence {
         let outcome = (|| {
             let parsed = provider.checked(plan, language, ticket)?;
             ticket.check()?;
@@ -87,7 +129,9 @@ pub(crate) fn generate(
         ticket.check()?;
         emit(&answer)?;
         ticket.check()?;
-        Ok(answer)
+        // The checked path publishes one validated answer. Private JSON
+        // and reasoning tokens are not a count of the displayed answer.
+        Ok((answer, None))
     } else {
         let structured_chat = provider.structured_chat();
         let depth = match (structured_chat, codebase) {
@@ -104,7 +148,7 @@ pub(crate) fn generate(
             (plan.history(), &[][..])
         };
         let prompt = qa::build_prompt(query, &hits, prompt_history, language, &pinned, plan.context_preamble());
-        provider.ordinary(system, &prompt, messages, plan.max_tokens(), ticket, &mut emit)
+        provider.ordinary(system, &prompt, messages, plan, ticket, &mut emit)
     }
 }
 
@@ -148,15 +192,16 @@ mod tests {
             _system: &str,
             prompt: &str,
             history: &[qa::HistoryMessage],
-            _limit: usize,
+            plan: &ContextPlan,
             _ticket: &Ticket,
             emit: &mut dyn FnMut(&str) -> Result<()>,
-        ) -> Result<String> {
+        ) -> Result<(String, Option<usize>)> {
             self.ordinary_calls.set(self.ordinary_calls.get() + 1);
+            assert_eq!(plan.context_tokens(), 4096);
             assert!(prompt.contains("Earlier synthetic question"));
             assert!(history.is_empty());
             emit("ordinary partial")?;
-            Ok("ordinary partial".into())
+            Ok(("ordinary partial".into(), Some(4)))
         }
     }
     fn fixture(checked: bool) -> (ContextPlan, Ticket, Fake) {
@@ -165,6 +210,7 @@ mod tests {
             input["answerMode"] = json!("checked");
         } else {
             input["history"] = json!([{"role":"user","content":"Earlier synthetic question"}]);
+            input["contextTokens"] = json!(4096);
         }
         let input: ContextInput = serde_json::from_value(input).unwrap();
         let sessions = Sessions::default();
@@ -180,6 +226,28 @@ mod tests {
             },
         )
     }
+    #[test]
+    fn checked_progress_waits_for_validated_output_and_skips_prefill() {
+        use loklm_core::answer_pipeline::Pipeline;
+        assert_eq!(generation_stage(&fixture(false).0), Stage::Prefill);
+        for failure in [true, false] {
+            let (plan, ticket, mut provider) = fixture(true);
+            provider.failure = failure;
+            let mut pipeline = Pipeline::new(|_| {});
+            pipeline.begin(generation_stage(&plan));
+            let result = generate(&provider, &plan, "What is the code?", Language::En, false, &ticket, |text| {
+                assert!(text.contains("[doc:7, chunk:11]"));
+                pipeline.finish(Some("bundled"));
+                Ok(())
+            });
+            let rows = json!(pipeline.rows());
+            assert_eq!(result.is_err(), failure);
+            assert_eq!(rows.as_array().unwrap().len(), 1);
+            assert_eq!(rows[0]["stage"], "evidence");
+            assert_eq!(rows[0]["status"], if failure { "running" } else { "done" });
+        }
+    }
+
     #[test]
     fn checked_failure_never_emits_private_content_or_falls_back() {
         let (plan, ticket, mut provider) = fixture(true);
@@ -227,7 +295,8 @@ mod tests {
                 assert!(matches!(result, Err(Error::Revoked)));
                 assert!(visible.is_empty());
             } else {
-                let answer = result.unwrap();
+                let (answer, count) = result.unwrap();
+                assert_eq!(count, None);
                 assert_eq!(visible, vec![answer.clone()]);
                 assert!(answer.contains("[doc:7, chunk:11]"));
                 assert!(!answer.contains("PRIVATE"));
@@ -239,7 +308,7 @@ mod tests {
     fn history_keeps_original_prompt_and_ordinary_streaming_path() {
         let (plan, ticket, provider) = fixture(false);
         let mut visible = String::new();
-        let answer = generate(
+        let (answer, count) = generate(
             &provider,
             &plan,
             "What is the code?",
@@ -253,6 +322,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(answer, visible);
+        assert_eq!(count, Some(4));
         assert_eq!(
             (provider.checked_calls.get(), provider.ordinary_calls.get()),
             (0, 1)

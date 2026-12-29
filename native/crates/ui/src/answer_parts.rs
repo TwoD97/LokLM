@@ -57,10 +57,59 @@ fn checked_segments(answer: &str, citations: &[Value], hits: &[Value]) -> Option
     Some(parts)
 }
 
+/// The sources listed under an answer, numbered like its inline chips. Without a
+/// validated marker, Electron lists one provided passage per document instead.
+pub fn sources(answer: &str, citations: &[Value], hits: &[Value]) -> (bool, Vec<(usize, Value)>) {
+    let mut seen = Vec::new();
+    for id in segments(answer, citations, hits).iter().filter_map(|p| p.chunk_id) {
+        if !seen.contains(&id) {
+            seen.push(id);
+        }
+    }
+    let cited = !seen.is_empty();
+    let rows: Vec<&Value> = if cited {
+        seen.iter()
+            .filter_map(|id| hits.iter().find(|h| h["chunk_id"].as_i64() == Some(*id)))
+            .collect()
+    } else {
+        let mut documents = Vec::new();
+        hits.iter()
+            .filter(|h| {
+                let first = !documents.contains(&h["document_id"]);
+                documents.push(h["document_id"].clone());
+                first
+            })
+            .collect()
+    };
+    (cited, (1..).zip(rows.into_iter().cloned()).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn listed_sources_follow_marker_order_or_one_per_document() {
+        let answer = "[doc:2, chunk:9] then [doc:1, chunk:4] and [doc:2, chunk:9]";
+        let at = |marker: &str, from: usize| answer[from..].find(marker).unwrap() + from;
+        let cite = |d: i64, c: i64, from: usize| {
+            let marker = format!("[doc:{d}, chunk:{c}]");
+            let start = at(&marker, from);
+            json!({"documentId":d,"chunkId":c,"start":start,"end":start+marker.len()})
+        };
+        let citations = [cite(2, 9, 0), cite(1, 4, 0), cite(2, 9, 20)];
+        let hits = [
+            json!({"document_id":1,"chunk_id":4}),
+            json!({"document_id":2,"chunk_id":9}),
+            json!({"document_id":2,"chunk_id":10}),
+        ];
+        let (cited, rows) = sources(answer, &citations, &hits);
+        assert!(cited);
+        assert_eq!(rows, vec![(1, hits[1].clone()), (2, hits[0].clone())]);
+        let (cited, rows) = sources("no markers", &[], &hits);
+        assert!(!cited);
+        assert_eq!(rows, vec![(1, hits[0].clone()), (2, hits[1].clone())]);
+    }
     #[test]
     fn only_supplied_positions_become_buttons_after_unicode_and_literals() {
         let prefix = "Grüße 👋 `[doc:7, chunk:11]`\n";

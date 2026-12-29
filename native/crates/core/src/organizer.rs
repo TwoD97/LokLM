@@ -275,9 +275,10 @@ impl Vault {
             .filter(|s| s.len() <= MAX_BYTES)
             .ok_or_else(corrupt)?;
         let mut stored: Value = serde_json::from_str(raw).map_err(|_| corrupt())?;
-        if stored["schemaVersion"] != 1 {
+        if stored["schemaVersion"].as_f64() != Some(1.0) {
             return Err(corrupt());
         }
+        stored["schemaVersion"] = json!(1);
         for kind in [Kind::Notes, Kind::Tasks, Kind::Events] {
             let items = stored[kind.key()]
                 .as_array_mut()
@@ -287,8 +288,10 @@ impl Vault {
             for item in items {
                 ticket.check()?;
                 let key = id(&item["id"]).map_err(|_| corrupt())?.to_owned();
+                // Electron treats 1, 1.0 and 1e0 as the same safe integer.
+                // Canonicalize before the exact u64 checks in save and delete.
+                item["revision"] = json!(revision(&item["revision"]).map_err(|_| corrupt())?);
                 if !seen.insert(key)
-                    || revision(&item["revision"]).is_err()
                     || !timestamp(&item["createdAt"])
                     || !timestamp(&item["updatedAt"])
                 {
@@ -320,7 +323,10 @@ impl Vault {
                 return Err(invalid("A new item cannot have a revision"));
             }
             if items.len() >= MAX_ITEMS {
-                return Err(invalid("Too many items"));
+                return Err(Error::Invalid(
+                    "ORGANIZER_LIMIT: There are too many items. Remove an item before adding another."
+                        .into(),
+                ));
             }
             let mut id = new_id();
             while items.iter().any(|v| v["id"] == id) {
@@ -343,11 +349,15 @@ impl Vault {
             if rev + 1 >= MAX_REVISION {
                 return Err(invalid("Revision exhausted"));
             }
-            saved["id"] = json!(key);
-            saved["revision"] = json!(rev + 1);
-            saved["createdAt"] = previous["createdAt"].clone();
-            saved["updatedAt"] = json!(time);
-            *previous = saved.clone();
+            // Only replace validated fields. Preserve metadata already in the
+            // vault without letting an input object inject arbitrary keys.
+            previous
+                .as_object_mut()
+                .unwrap()
+                .append(saved.as_object_mut().unwrap());
+            previous["revision"] = json!(rev + 1);
+            previous["updatedAt"] = json!(time);
+            saved = previous.clone();
         }
         self.commit_organizer(snapshot, path, ticket)?;
         Ok(saved)
@@ -374,7 +384,10 @@ impl Vault {
     fn commit_organizer(&mut self, snapshot: Value, path: &Path, ticket: &Ticket) -> Result<()> {
         let raw = serde_json::to_string(&snapshot)?;
         if raw.len() > MAX_BYTES {
-            return Err(invalid("Organizer storage is full"));
+            return Err(Error::Invalid(
+                "ORGANIZER_LIMIT: Organizer storage is full. Shorten or remove an item and try again."
+                    .into(),
+            ));
         }
         ticket.check()?;
         let old = self.body["kv"]
@@ -393,5 +406,60 @@ impl Vault {
         // Cancellation after a durable commit suppresses publication; do not
         // falsely restore only the in-memory state after persistence succeeded.
         ticket.check()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn organizer_local_dates_match_for_events_and_due_tasks() {
+        for (day, valid) in [
+            ("0001-01-01", true),
+            ("0099-12-31", true),
+            ("1900-02-29", false),
+            ("2000-02-29", true),
+            ("2100-02-29", false),
+            ("2400-02-29", true),
+            ("2028-04-31", false),
+            ("2028-04-30", true),
+            ("9999-12-31", true),
+            ("10000-01-01", false),
+            ("2028-02-29Z", false),
+            ("2028-02-٢", false),
+        ] {
+            let task = json!({"title":"Due","completed":false,"dueDate":day});
+            let event = json!({
+                "title":"All day","date":day,"startTime":null,"endTime":null,"details":""
+            });
+            assert_eq!(fields(Kind::Tasks, &task).is_ok(), valid, "{day}");
+            assert_eq!(fields(Kind::Events, &event).is_ok(), valid, "{day}");
+        }
+    }
+
+    #[test]
+    fn organizer_same_day_times_allow_optional_end_without_timezone_conversion() {
+        for (start, end, valid) in [
+            (None, Some("10:00"), false),
+            (Some("00:00"), Some("00:01"), true),
+            (Some("02:30"), None, true),
+            (Some("23:59"), None, true),
+            (Some("23:59"), Some("00:00"), false),
+            (Some("09:00"), Some("09:00"), false),
+            (Some("09:00"), Some("09:60"), false),
+            (Some("9:00"), None, false),
+            (Some("09:00:00"), None, false),
+            (Some(""), None, false),
+        ] {
+            let event = json!({
+                "title":"Local","date":"2026-03-29","startTime":start,"endTime":end,"details":""
+            });
+            let result = fields(Kind::Events, &event);
+            assert_eq!(result.is_ok(), valid, "{event}");
+            if valid {
+                assert_eq!(result.unwrap(), event);
+            }
+        }
     }
 }

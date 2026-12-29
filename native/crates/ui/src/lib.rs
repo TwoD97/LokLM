@@ -1,4 +1,16 @@
+pub mod activity;
 pub mod answer_parts;
+pub mod batch;
+pub mod errors;
+pub mod library_browse;
 pub mod markdown;
+pub mod media;
+pub mod missing_documents;
+pub mod pdf;
+pub mod pipeline;
+pub mod preparation_state;
+pub mod source_code;
+pub mod startup;
 pub mod quiz_order;
 pub mod writing_text;
+pub mod workflows;

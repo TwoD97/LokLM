@@ -1,0 +1,58 @@
+name: Native wizard lifecycle
+on:
+  push:
+    branches: ['TwoD97/native-install-test']
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    if: github.repository == 'TwoD97/LokLM' && github.ref == 'refs/heads/TwoD97/native-install-test'
+    runs-on: windows-2022
+    timeout-minutes: 100
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Provision build and WebView tools
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory C:/nci | Out-Null
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+          python -m pip install playwright==1.60.0 pywinauto==0.6.9
+          $trunk = 'C:/nci/trunk.zip'
+          Invoke-WebRequest 'https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-pc-windows-msvc.zip' -OutFile $trunk
+          if ((Get-FileHash $trunk).Hash -ne 'd8bb35a396c6bc3df97ce108b945cb4b2f15f71b8be0972efd48b5e02664bcef') { throw 'Trunk archive hash differs' }
+          Expand-Archive $trunk -DestinationPath C:/nci/trunk
+          $tauri = 'C:/nci/tauri.zip'
+          Invoke-WebRequest 'https://github.com/tauri-apps/tauri/releases/download/tauri-cli-v2.11.2/cargo-tauri-x86_64-pc-windows-msvc.zip' -OutFile $tauri
+          if ((Get-FileHash $tauri).Hash -ne 'b6844470bcbf1da6e5dbf01990ae317d4d7969171628bb8badbdbff2e3d06d23') { throw 'Tauri archive hash differs' }
+          Expand-Archive $tauri -DestinationPath C:/nci/tauri
+          'C:/nci/trunk' >> $env:GITHUB_PATH
+          'C:/nci/tauri' >> $env:GITHUB_PATH
+      - name: Build provider-only app and exercise the real downloader with loopback fixtures
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:CARGO_TARGET_DIR = 'C:/nci/wasm'
+          trunk build --release --locked --config native/Trunk.toml
+          $env:CARGO_TARGET_DIR = 'C:/nci/build'
+          cargo build --release --locked --manifest-path native/Cargo.toml -p loklm-native --no-default-features
+          node native/setup/stage.mjs C:/nci/tests
+          cargo test --locked --manifest-path C:/nci/tests/Cargo.toml
+      - name: Package two versions and exercise the Windows lifecycle
+        env:
+          INSTALL_RUNNER: ${{ runner.environment }}
+        run: python native/scripts/windows-wizard-test.py

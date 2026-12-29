@@ -148,10 +148,14 @@ pub fn text(language: &str, key: &str) -> &'static str {
 
 /// Original `{name}` interpolation for `writing.meta`.
 pub fn meta(language: &str, mode_label: &str, language_label: &str, seconds: f64) -> String {
+    let mut time = format!("{seconds:.1}");
+    if language == "de" {
+        time = time.replace('.', ",");
+    }
     text(language, "writing.meta")
         .replace("{mode}", mode_label)
         .replace("{lang}", language_label)
-        .replace("{s}", &format!("{seconds:.1}"))
+        .replace("{s}", &time)
 }
 
 #[cfg(test)]
@@ -164,7 +168,7 @@ mod tests {
         assert_eq!(text("fr", "writing.title"), "Schreiben");
         assert_eq!(text("en", "writing.nothing"), "");
         assert_eq!(text("de", "writing.native.copied"), "Kopiert");
-        assert_eq!(meta("de", "Knapper", "Deutsch", 1.26), "Knapper · Deutsch · 1.3 s");
+        assert_eq!(meta("de", "Knapper", "Deutsch", 1.26), "Knapper · Deutsch · 1,3 s");
         assert_eq!(meta("en", "Expand", "English", 0.0), "Expand · English · 0.0 s");
     }
 }

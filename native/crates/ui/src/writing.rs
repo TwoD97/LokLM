@@ -14,7 +14,7 @@ enum WritingFailure {
 }
 
 /// Original `writeErrorText`: match the service code anywhere in the rejection,
-/// otherwise show the generic line with the real detail in parentheses.
+/// otherwise show only a localized diagnostic.
 fn error_text(language: &str, raw: &str) -> String {
     if raw.contains("model_not_ready") {
         text(language, "writing.native.errorModelUnavailable").into()
@@ -23,7 +23,7 @@ fn error_text(language: &str, raw: &str) -> String {
     } else if raw.contains("empty") {
         text(language, "writing.errorEmpty").into()
     } else {
-        format!("{} ({})", text(language, "writing.errorGeneric"), raw.trim())
+        format!("{} ({})", text(language, "writing.errorGeneric"), loklm_ui::errors::backend(raw, language == "de"))
     }
 }
 
@@ -35,7 +35,9 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
     let elapsed = RwSignal::new(0.0f64);
     let error = RwSignal::new(None::<WritingFailure>);
     let copied = RwSignal::new(false);
-    let pending = RwSignal::new(false);
+    let started = RwSignal::new(None::<u64>);
+    // Changing tabs retires copy feedback, but the rewrite is still running.
+    let pending = Signal::derive(move || started.get() == Some(ui.generation.get()));
     let revision = RwSignal::new(0u64);
     // Original useT: the account's UI language, German by default.
     let language = move || {
@@ -51,7 +53,6 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         let _ = ui.generation.get();
         revision.update(|n| *n = n.wrapping_add(1));
         copied.set(false);
-        pending.set(false);
     });
     let clear = move || {
         result.set(Value::Null);
@@ -68,24 +69,21 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         {
             return;
         }
-        pending.set(true);
+        let generation = ui.generation.get_untracked();
+        started.set(Some(generation));
+        ui.activity.task.set("write_text");
         ui.busy.set(true);
         ui.message.set(String::new());
         error.set(None);
-        let generation = ui.generation.get_untracked();
         let start = js_sys::Date::now();
         let input = json!({"action":"write_text","text":source.get_untracked(),"mode":mode.get_untracked()});
         let live = rewrite_alive.clone();
         spawn_local(async move {
             let reply = request(input).await;
-            if ui.generation.get_untracked() != generation {
+            if !ui.finish_utility(generation, live.load(Ordering::SeqCst)) {
                 return;
             }
-            ui.busy.set(false);
-            if !live.load(Ordering::SeqCst) {
-                return;
-            }
-            pending.set(false);
+            started.set(None);
             match reply {
                 Ok(value) => {
                     result.set(value["writing"].clone());
@@ -102,6 +100,13 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
         let Some(text) = result.get_untracked()["text"].as_str().map(str::to_owned) else {
             return;
         };
+        // A second click on the same result supersedes the first. Its late
+        // rejection must not write through the native clipboard fallback.
+        revision.update(|n| *n = n.wrapping_add(1));
+        copied.set(false);
+        if matches!(error.get_untracked(), Some(WritingFailure::Copy)) {
+            error.set(None);
+        }
         let generation = ui.generation.get_untracked();
         let view = revision.get_untracked();
         let live = copy_alive.clone();
@@ -159,6 +164,7 @@ pub fn Writing(ui: Ui, active: Signal<bool>) -> impl IntoView {
             </div><button class="writing-view__btn writing-view__btn--primary"
                 disabled=move||ui.busy.get()||organizer_blank(&source.get()) on:click=rewrite>
                 {move||if pending.get(){t("writing.rewriting")}else{t("writing.rewrite")}}
+                <Show when=move||!pending.get()><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></Show>
             </button></div>
             <Show when=move||pending.get()><p class="writing-view__meta" role="status">{move||t("writing.waiting")}</p></Show>
             <Show when=move||error.get().is_some()><p class="writing-view__output-error" role="alert">{move||match error.get() {

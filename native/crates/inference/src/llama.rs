@@ -1,5 +1,6 @@
 //! Explicit in-process observed GPU runtime. No server, downloads or implicit device.
 //! Only explicit files with a pinned LokLM manifest digest are admitted.
+use crate::model_kind::*;
 use llama_cpp_2::{
     llama_backend::LlamaBackend,
     llama_batch::LlamaBatch,
@@ -338,9 +339,21 @@ impl ResponseWindow {
             newline,
         }
     }
+
+    // Response penalties only lower scores. An unpenalized winner stays
+    // first, including ties in vocabulary order. Repeated winners still
+    // require the original full sampler.
+    fn unpenalized_winner(&self, logits: &[f32]) -> Result<Option<LlamaToken>> {
+        let best = greedy_logit(logits)?;
+        let repeated = penalty_window(&self.response, self.newline, ORIGINAL_CHAT_PENALTY_WINDOW)
+            .any(|token| token == best);
+        Ok((!repeated).then_some(best))
+    }
+
     fn sample(
         &mut self,
         chain: &mut LlamaSampler,
+        constrained: bool,
         ctx: &llama_cpp_2::context::LlamaContext<'_>,
         idx: i32,
     ) -> Result<LlamaToken> {
@@ -350,10 +363,14 @@ impl ResponseWindow {
         }
         let mut candidates: LlamaTokenDataArray = ctx.token_data_array_ith(idx);
         self.penalties.apply(&mut candidates);
-        chain.apply(&mut candidates);
-        let token = candidates
-            .selected_token()
-            .ok_or_else(|| fail("Sampler selected no token"))?;
+        let token = if constrained {
+            constrained_greedy(chain, candidates)?
+        } else {
+            chain.apply(&mut candidates);
+            candidates
+                .selected_token()
+                .ok_or_else(|| fail("Sampler selected no token"))?
+        };
         // Grammar acceptance exactly once; the original skipped end-of-generation.
         if !ctx.vocab().is_eog(token) {
             chain.accept(token);
@@ -361,6 +378,65 @@ impl ResponseWindow {
         self.response.push(token);
         Ok(token)
     }
+}
+
+/// Match llama_sampler_greedy_apply's strict > in vocabulary order without
+/// allocating and filling a llama_token_data array for each ordinary token.
+fn greedy_logit(logits: &[f32]) -> Result<LlamaToken> {
+    let Some(&first) = logits.first() else {
+        return Err(fail("Missing greedy logits"));
+    };
+    if first.is_nan() {
+        return Ok(LlamaToken(0));
+    }
+    // Independent lanes avoid a serial dependency across the vocabulary.
+    // Later NaNs never win. Locate the first equal value to preserve ties.
+    let mut peaks = [first; 8];
+    let (chunks, tail) = logits.as_chunks::<8>();
+    for chunk in chunks {
+        for (peak, &value) in peaks.iter_mut().zip(chunk) {
+            if value > *peak {
+                *peak = value;
+            }
+        }
+    }
+    let best = peaks
+        .into_iter()
+        .chain(tail.iter().copied())
+        .fold(first, f32::max);
+    logits
+        .iter()
+        .position(|&x| x == best)
+        .and_then(|i| i32::try_from(i).ok())
+        .map(LlamaToken)
+        .ok_or_else(|| fail("Missing greedy token"))
+}
+
+/// Greedy selection under a grammar, checking the likeliest token on its own
+/// first. Filtering the whole vocabulary for every token cost about 25 ms on
+/// the pinned 4B vocabulary; when the grammar allows the top token, which is
+/// almost always, the greedy result is that token either way.
+fn constrained_greedy(
+    grammar: &mut LlamaSampler,
+    mut candidates: LlamaTokenDataArray,
+) -> Result<LlamaToken> {
+    // First maximum, the same tie order as the greedy sampler.
+    let top = candidates
+        .data
+        .iter()
+        .copied()
+        .reduce(|best, next| if next.logit() > best.logit() { next } else { best })
+        .ok_or_else(|| fail("Sampler received no candidates"))?;
+    let mut probe = LlamaTokenDataArray::new(vec![top], false);
+    grammar.apply(&mut probe);
+    if probe.data[0].logit() > f32::NEG_INFINITY {
+        return Ok(top.id());
+    }
+    grammar.apply(&mut candidates);
+    LlamaSampler::greedy().apply(&mut candidates);
+    candidates
+        .selected_token()
+        .ok_or_else(|| fail("Sampler selected no token"))
 }
 
 /// Chat and checked answers never publish an answer the token ceiling cut off.
@@ -412,10 +488,13 @@ fn admit_tokens(prompt: usize, output: usize, window: usize, margin: usize) -> R
     Ok(())
 }
 fn checked_grammar(plan: &ComparisonPlan) -> Result<String> {
+    compile_schema(serde_json::to_string(plan.json_schema()))
+}
+
+fn compile_schema(encoded: serde_json::Result<String>) -> Result<String> {
     // Only our immutable program-owned schema reaches the C++ compiler. This
     // API never accepts user JSON Schema, remote references or arbitrary GBNF.
-    let schema = serde_json::to_string(plan.json_schema())
-        .map_err(|_| fail("Checked schema serialization failed"))?;
+    let schema = encoded.map_err(|_| fail("Checked schema serialization failed"))?;
     if schema.len() > 1_048_576 {
         return Err(fail("Checked schema exceeds bounds"));
     }
@@ -427,36 +506,6 @@ fn checked_grammar(plan: &ComparisonPlan) -> Result<String> {
     Ok(grammar)
 }
 // Original src/main/services/models/{manifest,installedManifest}.ts.
-pub const BGE_SHA: &str = "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f";
-pub const QWEN_EMBED_SHA: &str = "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439";
-pub const RERANK_SHA: &str = "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673";
-pub const LEGACY_LITE_SHA: &str =
-    "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223";
-// Installer has no SHA pin for 4B. Measured read-only on the canonical repo's
-// 2,740,937,888-byte models/Qwen3.5-4B-Q4_K_M.gguf, 2026-11-19.
-// This is a local compatibility pin, not an upstream authenticity attestation.
-pub const QWEN4B_LOCAL_SHA: &str =
-    "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4";
-
-#[derive(Debug, Clone, Copy)]
-pub enum ModelKind {
-    BgeM3,
-    BgeReranker,
-    Qwen3Embedding,
-    Qwen4B,
-    LegacyLite,
-}
-impl ModelKind {
-    pub fn sha(self) -> &'static str {
-        match self {
-            Self::BgeM3 => BGE_SHA,
-            Self::BgeReranker => RERANK_SHA,
-            Self::Qwen3Embedding => QWEN_EMBED_SHA,
-            Self::Qwen4B => QWEN4B_LOCAL_SHA,
-            Self::LegacyLite => LEGACY_LITE_SHA,
-        }
-    }
-}
 fn fail(message: &str) -> Error {
     Error::Invalid(message.into())
 }
@@ -583,7 +632,16 @@ impl Model {
         let mut model = gpu::acquire(&self.model, ticket)?;
         let _gate = self.gpu.gate(ticket)?;
         let query = model.vocab().tokenize(query.as_bytes(), false, false);
-        let mut scores = Vec::new();
+        if documents.is_empty() {
+            ticket.check()?;
+            return Ok(Vec::new());
+        }
+        // BGE is a non-causal encoder. Each decode replaces the pooled
+        // embeddings, with no KV history. Keep one observed context only for
+        // this request and still require fresh execution for every pair.
+        let mut ctx = self.gpu.context(&mut model, self.kind, 1024, ticket)?;
+        let mut batch = LlamaBatch::new(1024, 1);
+        let mut scores = Vec::with_capacity(documents.len());
         for document in documents {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
@@ -591,7 +649,7 @@ impl Model {
             // units. Preserve the full stored source separately for citations.
             let bounded = models::prepare_rerank_passage(document);
             let mut tokens = Vec::new();
-            let vocab = model.vocab();
+            let vocab = ctx.raw().vocab();
             if vocab.bos().0 >= 0 {
                 tokens.push(vocab.bos());
             }
@@ -609,8 +667,7 @@ impl Model {
             if tokens.len() >= 1024 {
                 return Err(fail("Reranker input exceeds original 1024-token context"));
             }
-            let mut ctx = self.gpu.context(&mut model, self.kind, 1024, ticket)?;
-            let mut batch = LlamaBatch::new(1024, 1);
+            batch.clear();
             batch
                 .add_sequence(&tokens, 0, false)
                 .map_err(|_| fail("Rerank batch failed"))?;
@@ -691,6 +748,17 @@ impl Model {
         request: GpuLoadRequest,
         ticket: &Ticket,
     ) -> Result<Self> {
+        Self::prepare_on_gpu(path, kind, request, ticket)?()
+    }
+
+    /// Hash without acquiring the GPU. Only the returned operation may consume
+    /// the held, immutable file and it cannot outlive session cancellation.
+    pub fn prepare_on_gpu(
+        path: &Path,
+        kind: ModelKind,
+        request: GpuLoadRequest,
+        ticket: &Ticket,
+    ) -> Result<crate::PendingGpuLoad> {
         ticket.check()?;
         if !crate::gpu_runtime_policy::valid_layers(request.requested_layers)
             || crate::gpu_policy::compiled_backend() != Some(request.device.backend)
@@ -703,17 +771,23 @@ impl Model {
         let mut verified_file = guarded_model_file(&path)?;
         // The held handle denies write/delete sharing throughout simulation,
         // load, mapping and every request. Hash validation is still mandatory.
+        let verification = std::time::Instant::now();
         verify_open_file(&mut verified_file, kind.sha(), ticket)?;
-        let (model, gpu) = gpu::Runtime::load(verified_file, kind, request, ticket)?;
-        // Assemble the drop-order owner BEFORE a fallible publication check.
-        // Separate locals would drop gpu/original before model on this error.
-        let loaded = Self {
-            model: Mutex::new(model),
-            gpu,
-            kind,
-        };
-        ticket.check()?;
-        Ok(loaded)
+        let elapsed = verification.elapsed();
+        let ticket = ticket.clone();
+        Ok(Box::new(move || {
+            ticket.check()?;
+            let (model, gpu) = gpu::Runtime::load(verified_file, elapsed, kind, request, &ticket)?;
+            // Assemble the drop-order owner BEFORE a fallible publication check.
+            // Separate locals would drop gpu/original before model on this error.
+            let loaded = Self {
+                model: Mutex::new(model),
+                gpu,
+                kind,
+            };
+            ticket.check()?;
+            Ok(loaded)
+        }))
     }
     pub fn embed(
         &self,
@@ -773,12 +847,24 @@ impl Model {
         ticket: &Ticket,
         emit: impl FnMut(&str) -> Result<()>,
     ) -> Result<String> {
+        self.generate_with_context(system, prompt, max_output, 8192, ticket, emit)
+    }
+
+    pub fn generate_with_context(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        window: usize,
+        ticket: &Ticket,
+        emit: impl FnMut(&str) -> Result<()>,
+    ) -> Result<String> {
         let result = self.generate_inner(
             GenerationInput {
                 system,
                 prompt,
                 max_output: max_output.clamp(1, 2048),
-                window: 8192,
+                window,
                 margin: 0,
                 grammar: None,
                 bounded_thoughts: false,
@@ -848,6 +934,34 @@ impl Model {
         Ok(result.raw.to_string())
     }
 
+    /// Constrained comparison stays buffered until all selections validate.
+    pub fn generate_assessment(
+        &self,
+        plan: &loklm_core::evidence_assessment::Plan<'_>,
+        ticket: &Ticket,
+    ) -> Result<Zeroizing<String>> {
+        use loklm_core::evidence_assessment::{MAX_OUTPUT, SYSTEM};
+        ticket.check()?;
+        let grammar = compile_schema(serde_json::to_string(plan.schema()))?;
+        let output = self.generate_inner(
+            GenerationInput {
+                system: SYSTEM,
+                prompt: plan.prompt(),
+                max_output: MAX_OUTPUT,
+                window: plan.context(),
+                margin: loklm_core::qa::CONTEXT_PACK_MARGIN_TOKENS.max(plan.context().div_ceil(10)),
+                grammar: Some(&grammar),
+                bounded_thoughts: false,
+                penalties: Penalties::None,
+                return_truncated: false,
+            },
+            ticket,
+            |_| Err(fail("Structured output must remain buffered")),
+        )?;
+        ticket.check()?;
+        Ok(output.raw)
+    }
+
     /// Original `LlamaChatSession.generateRaw` utility profile used by the
     /// Writing service: the supplied session system prompt, no-thinking framing,
     /// greedy sampling with the response-window repeat penalty, exact tokenizer
@@ -860,7 +974,28 @@ impl Model {
         max_output: usize,
         ticket: &Ticket,
     ) -> Result<String> {
-        let result = self.generate_inner(
+        self.session_utility(system, prompt, max_output, ticket, false)
+    }
+
+    pub fn generate_rewrite(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
+        self.session_utility(system, prompt, max_output, ticket, true)
+    }
+
+    fn session_utility(
+        &self,
+        system: &str,
+        prompt: &str,
+        max_output: usize,
+        ticket: &Ticket,
+        rewrite: bool,
+    ) -> Result<String> {
+        let result = self.generate_batched(
             GenerationInput {
                 system,
                 prompt,
@@ -873,6 +1008,7 @@ impl Model {
                 return_truncated: true,
             },
             ticket,
+            rewrite,
             |_| Ok(()),
         )?;
         ticket.check()?;
@@ -997,6 +1133,16 @@ impl Model {
         &self,
         input: GenerationInput<'_>,
         ticket: &Ticket,
+        emit: impl FnMut(&str) -> Result<()>,
+    ) -> Result<Generated> {
+        self.generate_batched(input, ticket, false, emit)
+    }
+
+    fn generate_batched(
+        &self,
+        input: GenerationInput<'_>,
+        ticket: &Ticket,
+        rewrite: bool,
         mut emit: impl FnMut(&str) -> Result<()>,
     ) -> Result<Generated> {
         ticket.check()?;
@@ -1020,9 +1166,9 @@ impl Model {
         };
         admit_tokens(tokens.len(), input.max_output, input.window, input.margin)?;
         let mut sampler = if let Some(grammar) = input.grammar {
-            let constraint = LlamaSampler::grammar(&model, grammar, "root")
-                .map_err(|_| fail("Checked grammar initialization failed"))?;
-            LlamaSampler::chain([constraint, LlamaSampler::greedy()], true)
+            // Applied through `constrained_greedy`, which does the greedy step.
+            LlamaSampler::grammar(&model, grammar, "root")
+                .map_err(|_| fail("Checked grammar initialization failed"))?
         } else if input.penalties == Penalties::Utility {
             LlamaSampler::chain(
                 [
@@ -1036,12 +1182,17 @@ impl Model {
         };
         let mut response_window = (input.penalties == Penalties::ChatResponse)
             .then(|| ResponseWindow::new(model.vocab().n_tokens(), model.vocab().nl()));
-        let mut ctx = self
-            .gpu
-            .context(&mut model, self.kind, input.window, ticket)?;
-        let mut batch = LlamaBatch::new(32, 1);
+        let mut ctx =
+            self.gpu
+                .generation_context(&mut model, self.kind, input.window, rewrite, ticket)?;
+        let batch_size = if rewrite {
+            ctx.raw().n_batch() as usize
+        } else {
+            32
+        };
+        let mut batch = LlamaBatch::new(batch_size, 1);
         let mut pos = 0i32;
-        for part in tokens.chunks(32) {
+        for part in tokens.chunks(batch_size) {
             ticket.check()?;
             memory_guard(768 * 1024 * 1024)?;
             batch.clear();
@@ -1083,7 +1234,35 @@ impl Model {
             memory_guard(768 * 1024 * 1024)?;
             ctx.publication(ticket)?;
             let token = match response_window.as_mut() {
-                Some(window) => window.sample(&mut sampler, ctx.raw(), batch.n_tokens() - 1)?,
+                Some(window) if rewrite => {
+                    let idx = batch.n_tokens() - 1;
+                    if let Some(best) = window.unpenalized_winner(ctx.raw().get_logits_ith(idx))? {
+                        if !ctx.raw().vocab().is_eog(best) {
+                            sampler.accept(best);
+                        }
+                        window.response.push(best);
+                        best
+                    } else {
+                        window.sample(&mut sampler, false, ctx.raw(), idx)?
+                    }
+                }
+                Some(window) => window.sample(
+                    &mut sampler,
+                    input.grammar.is_some(),
+                    ctx.raw(),
+                    batch.n_tokens() - 1,
+                )?,
+                None if input.grammar.is_some() => {
+                    let candidates = ctx.raw().token_data_array_ith(batch.n_tokens() - 1);
+                    let token = constrained_greedy(&mut sampler, candidates)?;
+                    if !ctx.raw().vocab().is_eog(token) {
+                        sampler.accept(token);
+                    }
+                    token
+                }
+                None if input.penalties == Penalties::None => {
+                    greedy_logit(ctx.raw().get_logits_ith(batch.n_tokens() - 1))?
+                }
                 // sample() already accepts once. Double acceptance corrupts the
                 // state of a grammar sampler (greedy alone previously hid this).
                 None => sampler.sample(ctx.raw(), batch.n_tokens() - 1),
@@ -1134,6 +1313,72 @@ impl Model {
 mod tests {
     use super::*;
     use loklm_core::session::Sessions;
+    #[test]
+    fn ordinary_logits_match_pinned_greedy_across_lanes_tails_and_ties() {
+        use llama_cpp_2::token::data::LlamaTokenData;
+        assert!(greedy_logit(&[]).is_err());
+        let mut reference = LlamaSampler::greedy();
+        let check = |logits: &[f32], sampler: &mut LlamaSampler| {
+            let data = logits
+                .iter()
+                .enumerate()
+                .map(|(i, &v)| LlamaTokenData::new(LlamaToken(i as i32), v, 0.0))
+                .collect();
+            let mut candidates = LlamaTokenDataArray::new(data, false);
+            sampler.apply(&mut candidates);
+            assert_eq!(
+                Some(greedy_logit(logits).unwrap()),
+                candidates.selected_token()
+            );
+        };
+        for n in 1..=33 {
+            for winner in 0..n {
+                let mut values = vec![f32::NEG_INFINITY; n];
+                values[winner] = -1.0;
+                check(&values, &mut reference);
+                values[n - 1] = -1.0;
+                check(&values, &mut reference);
+            }
+        }
+        check(&[f32::NAN, 1.0], &mut reference);
+        check(&[-0.0, 0.0, f32::NAN], &mut reference);
+        check(&[f32::NEG_INFINITY; 17], &mut reference);
+        let mut values = [f32::NAN; 17];
+        values[0] = 0.0;
+        values[9] = f32::INFINITY;
+        check(&values, &mut reference);
+    }
+
+    #[test]
+    fn rewrite_shortcut_matches_the_penalty_sampler_and_defers_repeated_winners() {
+        use llama_cpp_2::token::data::LlamaTokenData;
+        let mut window = ResponseWindow::new(4, LlamaToken(3));
+        window.response = vec![LlamaToken(1), LlamaToken(1), LlamaToken(3)];
+        for logits in [
+            [1.0, 1.0, 1.0, 0.0],
+            [-3.0, -2.0, -1.0, -3.0],
+            [0.0, 0.0, 0.0, 2.0],
+            [0.9, 1.0, 0.0, 0.0],
+        ] {
+            let Some(token) = window.unpenalized_winner(&logits).unwrap() else {
+                assert_eq!(greedy_logit(&logits).unwrap(), LlamaToken(1));
+                continue;
+            };
+            let data = logits
+                .into_iter()
+                .enumerate()
+                .map(|(i, v)| LlamaTokenData::new(LlamaToken(i as i32), v, 0.0))
+                .collect();
+            let mut candidates = LlamaTokenDataArray::new(data, false);
+            window.penalties.reset();
+            window.penalties.accept(LlamaToken(1));
+            window.penalties.accept(LlamaToken(1));
+            window.penalties.apply(&mut candidates);
+            LlamaSampler::greedy().apply(&mut candidates);
+            assert_eq!(candidates.selected_token(), Some(token));
+        }
+    }
+
     #[test]
     fn only_session_utility_callers_may_admit_token_limited_output() {
         assert!(admit_completion(true, false).is_ok());
@@ -1307,6 +1552,29 @@ mod tests {
         assert!(verify_file(&path, BGE_SHA, &t).is_err());
         t.cancel();
         assert!(verify_file(&path, &sha, &t).is_err());
+    }
+
+    #[cfg(all(windows, any(feature = "gpu-cuda", feature = "gpu-vulkan")))]
+    #[test]
+    fn deferred_gpu_load_rejects_changed_file_before_returning_work() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("changed.gguf");
+        std::fs::write(&path, b"synthetic changed generator").unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let request = GpuLoadRequest {
+            device: crate::gpu_policy::DeviceId {
+                backend: crate::gpu_policy::compiled_backend().unwrap(),
+                ordinal: 0,
+            },
+            requested_layers: 1,
+        };
+        let prepare = || Model::prepare_on_gpu(&path, ModelKind::Qwen4B, request, &ticket);
+        assert!(prepare().err().unwrap().to_string().contains("checksum mismatch"));
+        std::fs::remove_file(path.as_path()).unwrap();
+        ticket.cancel();
+        assert!(matches!(prepare(), Err(Error::Revoked)));
     }
 
     #[test]

@@ -1,3 +1,4 @@
+use crate::provider_endpoint::ActiveProviders;
 use crate::ollama_http::OllamaHttp;
 use loklm_core::{
     Error, Result,
@@ -79,7 +80,7 @@ impl<'a> Embedder<'a> {
         vault: &Vault,
         bundled: Option<&'a loklm_inference::Model>,
     ) -> Result<Option<Self>> {
-        match vault.ollama_embedding_selection()? {
+        match vault.active_embedder()? {
             OllamaEmbeddingSelection::Bundled => Ok(bundled.map(Self::Bundled)),
             OllamaEmbeddingSelection::Unverified => Err(Error::Invalid(
                 "Verify the Ollama embedding model in Settings before indexing or searching."

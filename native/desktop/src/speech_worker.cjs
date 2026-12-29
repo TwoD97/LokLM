@@ -10,8 +10,8 @@ const samples = bytes.byteOffset % 4
   : new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4)
 
 function clock(value) {
-  const match = /^(\d+):(\d\d):(\d\d)[.,](\d\d\d)$/.exec(String(value))
-  return match ? 3600 * Number(match[1]) + 60 * Number(match[2]) + Number(match[3]) + Number(match[4]) / 1000 : NaN
+  const match = /^(\d+):(\d\d):(\d\d)[.,](\d{1,3})$/.exec(String(value).trim())
+  return match ? 3600 * Number(match[1]) + 60 * Number(match[2]) + Number(match[3]) + Number(match[4].padEnd(3, '0')) / 1000 : NaN
 }
 
 async function run() {

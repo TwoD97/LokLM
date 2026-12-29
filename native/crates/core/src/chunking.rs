@@ -4,6 +4,28 @@ use serde::{Deserialize, Serialize};
 pub const CHUNKER_VERSION: &str = "original-document-utf16-sqlite-v2";
 const MAX: usize = 2000;
 const OVERLAP: usize = 200;
+pub const MAX_CHUNK_UNITS: usize = 8000;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChunkOptions {
+    size: usize,
+    overlap: usize,
+}
+
+impl Default for ChunkOptions {
+    fn default() -> Self {
+        Self { size: MAX, overlap: OVERLAP }
+    }
+}
+
+impl ChunkOptions {
+    pub fn new(size: usize, overlap: usize) -> crate::Result<Self> {
+        if !(500..=MAX_CHUNK_UNITS).contains(&size) || overlap > 500 || overlap >= size {
+            return Err(crate::Error::Invalid("Invalid chunk size or overlap".into()));
+        }
+        Ok(Self { size, overlap })
+    }
+}
 const SEPARATORS: [&str; 9] = ["\n\n\n", "\n\n", "\n", ". ", "! ", "? ", "; ", ", ", " "];
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct DocumentChunk {
@@ -70,9 +92,12 @@ fn chunk(
     }
 }
 pub fn chunk_pages(pages: &[(u32, String)]) -> Vec<DocumentChunk> {
+    pages_with_options(pages, ChunkOptions::default())
+}
+fn pages_with_options(pages: &[(u32, String)], options: ChunkOptions) -> Vec<DocumentChunk> {
     let mut result = vec![];
     for (page, text) in pages {
-        for piece in overlap(split(&text.encode_utf16().collect::<Vec<_>>(), MAX, 0), MAX) {
+        for piece in overlap(split(&text.encode_utf16().collect::<Vec<_>>(), options.size, 0), options.size, options.overlap) {
             let piece = trim_units(&piece);
             if !piece.is_empty() {
                 result.push(chunk(result.len(), piece.to_vec(), Some(*page), None));
@@ -124,11 +149,12 @@ fn split(s: &[u16], max: usize, sep_index: usize) -> Vec<Vec<u16>> {
     }
     out
 }
-fn overlap(pieces: Vec<Vec<u16>>, max: usize) -> Vec<Vec<u16>> {
+fn overlap(pieces: Vec<Vec<u16>>, max: usize, count: usize) -> Vec<Vec<u16>> {
+    if count == 0 { return pieces; }
     let mut out: Vec<Vec<u16>> = vec![];
     for mut p in pieces {
         if let Some(prev) = out.last().filter(|p| !p.is_empty()) {
-            let tail = &prev[prev.len().saturating_sub(OVERLAP)..];
+            let tail = &prev[prev.len().saturating_sub(count)..];
             let sep: &[u16] = if tail.ends_with(&[32]) { &[] } else { &[32] };
             if p.len() + tail.len() + sep.len() <= max {
                 p = [tail, sep, &p].concat();
@@ -261,12 +287,15 @@ pub fn chunk_markdown(raw: &str) -> Vec<DocumentChunk> {
     chunk_markdown_sections(&parse_markdown(raw))
 }
 pub fn chunk_markdown_sections(sections: &[MarkdownSection]) -> Vec<DocumentChunk> {
+    sections_with_options(sections, ChunkOptions::default())
+}
+fn sections_with_options(sections: &[MarkdownSection], options: ChunkOptions) -> Vec<DocumentChunk> {
     let mut out = vec![];
     for section in sections {
         let prefix = section
             .heading_path
             .last()
-            .filter(|s| !s.is_empty() && len(s) + 4 <= MAX / 2)
+            .filter(|s| !s.is_empty() && len(s) + 4 <= options.size / 2)
             .map(|s| format!("# {s}\n\n"))
             .unwrap_or_default();
         let body = trim(&section.text);
@@ -274,10 +303,10 @@ pub fn chunk_markdown_sections(sections: &[MarkdownSection]) -> Vec<DocumentChun
             continue;
         }
         let full = format!("{prefix}{body}");
-        let pieces = if len(&full) <= MAX {
+        let pieces = if len(&full) <= options.size {
             vec![full.encode_utf16().collect()]
         } else {
-            split_markdown_body(body, MAX - len(&prefix))
+            split_markdown_body(body, options.size - len(&prefix), options.overlap)
                 .into_iter()
                 .enumerate()
                 .filter_map(|(i, p)| {
@@ -316,64 +345,87 @@ pub fn chunk_pages_checked(
     pages: &[(u32, String)],
     ticket: &crate::session::Ticket,
 ) -> crate::Result<Vec<DocumentChunk>> {
-    ticket.check()?;
-    if pages.len() > 50000 || pages.iter().map(|(_, s)| s.len()).sum::<usize>() > 16 * 1024 * 1024 {
-        return Err(crate::Error::Invalid(
-            "Parsed page input budget exceeded".into(),
-        ));
-    }
-    let mut out = vec![];
-    let mut bytes = 0;
-    for page in pages {
-        ticket.check()?;
-        append_bounded(
-            &mut out,
-            chunk_pages(std::slice::from_ref(page)),
-            &mut bytes,
-        )?;
-    }
-    ticket.check()?;
-    Ok(out)
+    ChunkOptions::default().pages(pages, ticket)
 }
 pub fn chunk_markdown_checked(
     raw: &str,
     ticket: &crate::session::Ticket,
 ) -> crate::Result<Vec<DocumentChunk>> {
-    ticket.check()?;
-    if raw.len() > 16 * 1024 * 1024 {
-        return Err(crate::Error::Invalid(
-            "Markdown input budget exceeded".into(),
-        ));
-    }
-    chunk_sections_checked(&parse_markdown_inner(raw, Some(ticket))?, ticket)
+    ChunkOptions::default().markdown(raw, ticket)
 }
 pub fn chunk_sections_checked(
     sections: &[MarkdownSection],
     ticket: &crate::session::Ticket,
 ) -> crate::Result<Vec<DocumentChunk>> {
-    ticket.check()?;
-    if sections.len() > 8192
-        || sections.iter().map(|s| s.text.len()).sum::<usize>() > 16 * 1024 * 1024
-        || sections
-            .iter()
-            .any(|s| s.heading_path.iter().map(|h| len(h)).sum::<usize>() > 4096)
-    {
-        return Err(crate::Error::Invalid(
-            "Section input or heading provenance budget exceeded".into(),
-        ));
-    }
-    let mut out = vec![];
-    let mut bytes = 0;
-    for section in sections {
+    ChunkOptions::default().sections(sections, ticket)
+}
+impl ChunkOptions {
+    pub fn pages(
+        self,
+        pages: &[(u32, String)],
+        ticket: &crate::session::Ticket,
+    ) -> crate::Result<Vec<DocumentChunk>> {
         ticket.check()?;
-        append_bounded(
-            &mut out,
-            chunk_markdown_sections(std::slice::from_ref(section)),
-            &mut bytes,
-        )?;
+        if pages.len() > 50000 || pages.iter().map(|(_, s)| s.len()).sum::<usize>() > 16 * 1024 * 1024 {
+            return Err(crate::Error::Invalid(
+                "Parsed page input budget exceeded".into(),
+            ));
+        }
+        let mut out = vec![];
+        let mut bytes = 0;
+        for page in pages {
+            ticket.check()?;
+            append_bounded(
+                &mut out,
+                pages_with_options(std::slice::from_ref(page), self),
+                &mut bytes,
+            )?;
+        }
+        ticket.check()?;
+        Ok(out)
     }
-    ticket.check()?;
-    Ok(out)
+    pub fn markdown(
+        self,
+        raw: &str,
+        ticket: &crate::session::Ticket,
+    ) -> crate::Result<Vec<DocumentChunk>> {
+        ticket.check()?;
+        if raw.len() > 16 * 1024 * 1024 {
+            return Err(crate::Error::Invalid(
+                "Markdown input budget exceeded".into(),
+            ));
+        }
+        self.sections(&parse_markdown_inner(raw, Some(ticket))?, ticket)
+    }
+    pub fn sections(
+        self,
+        sections: &[MarkdownSection],
+        ticket: &crate::session::Ticket,
+    ) -> crate::Result<Vec<DocumentChunk>> {
+        ticket.check()?;
+        if sections.len() > 8192
+            || sections.iter().map(|s| s.text.len()).sum::<usize>() > 16 * 1024 * 1024
+            || sections
+                .iter()
+                .any(|s| s.heading_path.iter().map(|h| len(h)).sum::<usize>() > 4096)
+        {
+            return Err(crate::Error::Invalid(
+                "Section input or heading provenance budget exceeded".into(),
+            ));
+        }
+        let mut out = vec![];
+        let mut bytes = 0;
+        for section in sections {
+            ticket.check()?;
+            append_bounded(
+                &mut out,
+                sections_with_options(std::slice::from_ref(section), self),
+                &mut bytes,
+            )?;
+        }
+        ticket.check()?;
+        Ok(out)
+    }
 }
 fn append_bounded(
     out: &mut Vec<DocumentChunk>,
@@ -421,7 +473,7 @@ fn cells(line: &str) -> Option<Vec<String>> {
     }
     Some(cells)
 }
-fn split_markdown_body(body: &str, max: usize) -> Vec<Vec<u16>> {
+fn split_markdown_body(body: &str, max: usize, overlap_units: usize) -> Vec<Vec<u16>> {
     let normalized = body.replace("\r\n", "\n");
     let lines = normalized.split('\n').collect::<Vec<_>>();
     let mut out = vec![];
@@ -434,6 +486,7 @@ fn split_markdown_body(body: &str, max: usize) -> Vec<Vec<u16>> {
             out.extend(overlap(
                 split(&trim(&text).encode_utf16().collect::<Vec<_>>(), max, 0),
                 max,
+                overlap_units,
             ));
         }
         prose.clear();
@@ -502,6 +555,24 @@ fn split_markdown_body(body: &str, max: usize) -> Vec<Vec<u16>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn custom_chunks_bound_utf16_and_apply_overlap_per_page_and_section() {
+        let text = format!("{} extra", "a".repeat(500));
+        let options = ChunkOptions::new(500, 3).unwrap();
+        let pages = [(1, text.clone()), (2, "fresh".into())];
+        let chunks = pages_with_options(&pages, options);
+        assert_eq!(chunks[1].text, "aaa extra");
+        assert_eq!(chunks[2].text, "fresh");
+        let without = pages_with_options(&pages, ChunkOptions::new(500, 0).unwrap());
+        assert_eq!(without[1].text, "extra");
+        let sections = parse_markdown(&format!("# Intro\n{}", "🌍".repeat(1300)));
+        let chunks = sections_with_options(&sections, options);
+        assert!(chunks.len() > 5);
+        assert!(chunks.iter().all(|c| c.pre_storage_utf16.len() <= 500));
+        assert_eq!(sections_with_options(&sections, ChunkOptions::new(8000, 500).unwrap()).len(), 1);
+        assert!(ChunkOptions::new(500, 500).is_err());
+        assert!(ChunkOptions::new(8001, 0).is_err());
+    }
     #[test]
     fn headings_code_and_unicode() {
         let chunks = chunk_markdown(

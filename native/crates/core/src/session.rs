@@ -14,6 +14,7 @@ pub struct Sessions {
 }
 #[derive(Clone)]
 pub struct Ticket {
+    deadline: Option<std::time::Instant>,
     epoch: u64,
     sessions: Sessions,
     cancelled: Arc<AtomicBool>,
@@ -42,6 +43,7 @@ impl Sessions {
     }
     pub fn ticket(&self) -> Result<Ticket> {
         let ticket = Ticket {
+            deadline: None,
             epoch: self.epoch(),
             sessions: self.clone(),
             cancelled: Arc::new(AtomicBool::new(false)),
@@ -51,6 +53,11 @@ impl Sessions {
     }
 }
 impl Ticket {
+    pub fn with_deadline(mut self, deadline: std::time::Instant) -> Self {
+        self.deadline = Some(self.deadline.map_or(deadline, |old| old.min(deadline)));
+        self
+    }
+
     pub fn epoch(&self) -> u64 {
         self.epoch
     }
@@ -59,6 +66,7 @@ impl Ticket {
     }
     pub fn check(&self) -> Result<()> {
         if self.cancelled.load(Ordering::SeqCst)
+            || self.deadline.is_some_and(|end| std::time::Instant::now() >= end)
             || self.sessions.state.load(Ordering::SeqCst) != (self.epoch << 1) | 1
         {
             return Err(Error::Revoked);

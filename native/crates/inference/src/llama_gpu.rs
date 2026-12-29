@@ -19,7 +19,7 @@ use std::{
     fs::File,
     num::NonZeroU32,
     sync::{Mutex, MutexGuard, TryLockError},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 /// Explicit registry-local device and exact positive offload request. No caller
@@ -42,9 +42,23 @@ pub struct GpuLoadReport {
     logical_weight_bytes: u64,
     weight_regions: u64,
     numeric_identity: String,
+    verification: Duration,
+    gate_wait: Duration,
+    simulation: Duration,
+    loading: Duration,
 }
 
 impl GpuLoadReport {
+    /// Monotonic timings for this successful load. No model inputs or paths.
+    pub fn timings_ms(&self) -> serde_json::Value {
+        serde_json::json!({
+            "verification": self.verification.as_millis(),
+            "gateWait": self.gate_wait.as_millis(),
+            "simulation": self.simulation.as_millis(),
+            "loading": self.loading.as_millis(),
+        })
+    }
+
     /// Artifact transport provenance, separate from numerical execution identity.
     pub fn file_transport(&self) -> &'static str {
         "same-open-object-win32-crt-md-v1"
@@ -165,6 +179,8 @@ pub(super) struct Runtime {
     // Duplicate cursor use is serialized; no pathname is retained or reopened.
     source: Mutex<File>,
     profiles: Mutex<BTreeMap<u32, policy::Budget>>,
+    // The same 8192 positions as Chat, but different compute buffers.
+    rewrite_budget: Option<policy::Budget>,
     pub report: GpuLoadReport,
 }
 
@@ -226,6 +242,12 @@ fn native_profile(kind: ModelKind, window: usize) -> Result<LlamaContextParams> 
     Ok(params)
 }
 
+fn rewrite_profile() -> Result<LlamaContextParams> {
+    Ok(native_profile(ModelKind::Qwen4B, 8192)?
+        .with_n_batch(512)
+        .with_n_ubatch(256))
+}
+
 fn params(request: GpuLoadRequest, ticket: &Ticket, dry: bool) -> Result<LlamaModelParams> {
     let cancellation = ticket.clone();
     LlamaModelParams::default()
@@ -242,6 +264,7 @@ fn params(request: GpuLoadRequest, ticket: &Ticket, dry: bool) -> Result<LlamaMo
 impl Runtime {
     pub fn load(
         mut source: File,
+        verification: Duration,
         kind: ModelKind,
         request: GpuLoadRequest,
         ticket: &Ticket,
@@ -255,7 +278,10 @@ impl Runtime {
                 "Explicit supported GPU backend and positive exact layer count required",
             ));
         }
+        let waiting = Instant::now();
         let _gate = acquire(&GPU_GATE, ticket)?;
+        let gate_wait = waiting.elapsed();
+        let planning = Instant::now();
         let backend = backend()?;
         let backend_name = match request.device.backend {
             gpu_policy::GpuBackend::Cuda => "CUDA",
@@ -294,6 +320,19 @@ impl Runtime {
         let budget = policy::Budget::from_simulation(counts(memory.selected), counts(memory.host))
             .ok_or_else(|| fail("Native GPU memory estimate is unsupported or overflowing"))?;
         drop(dry_context);
+        ticket.check()?;
+        // Simulate the optional rewrite on the existing metadata-only model.
+        // Reopening it on the first follow-up can consume the whole deadline.
+        // An unavailable estimate leaves the normal 32-token profile in use.
+        let rewrite_budget = if matches!(kind, ModelKind::Qwen4B) {
+            dry.new_context(backend, rewrite_profile()?)
+                .ok()
+                .and_then(|ctx| ctx.gpu_memory(device.index()).ok())
+                .filter(|m| m.kind == GpuMemoryKind::Estimate)
+                .and_then(|m| policy::Budget::from_simulation(counts(m.selected), counts(m.host)))
+        } else {
+            None
+        };
         drop(dry);
         ticket.check()?;
         let free = device
@@ -325,6 +364,8 @@ impl Runtime {
                 .ok_or_else(|| fail("Host budget overflow"))?,
         )?;
         ticket.check()?;
+        let simulation = planning.elapsed();
+        let loading = Instant::now();
         let model = finish_file(
             LlamaModel::load_from_open_file(backend, &mut source, &params(request, ticket, false)?),
             ticket,
@@ -357,6 +398,10 @@ impl Runtime {
             policy::PROFILE_VERSION
         );
         let report = GpuLoadReport {
+            verification,
+            gate_wait,
+            simulation,
+            loading: loading.elapsed(),
             request,
             backend: device.backend_name().to_owned(),
             device_name: device.name().to_owned(),
@@ -376,6 +421,7 @@ impl Runtime {
             Self {
                 device,
                 source: Mutex::new(source),
+                rewrite_budget,
                 profiles: Mutex::new(BTreeMap::from([(key, budget)])),
                 report,
             },
@@ -393,13 +439,31 @@ impl Runtime {
         window: usize,
         ticket: &Ticket,
     ) -> Result<ObservedContext<'a, '_>> {
+        self.generation_context(model, kind, window, false, ticket)
+    }
+
+    pub fn generation_context<'a>(
+        &self,
+        model: &'a mut LlamaModel,
+        kind: ModelKind,
+        window: usize,
+        rewrite: bool,
+        ticket: &Ticket,
+    ) -> Result<ObservedContext<'a, '_>> {
         ticket.check()?;
-        let params = native_profile(kind, window)?;
-        let key = params
-            .n_ctx()
-            .ok_or_else(|| fail("Missing exact context profile"))?
-            .get();
-        let budget = {
+        let mut params = native_profile(kind, window)?;
+        let budget = if let Some(budget) = self.rewrite_budget
+            && rewrite
+            && window == 8192
+            && matches!(kind, ModelKind::Qwen4B)
+        {
+            params = rewrite_profile()?;
+            budget
+        } else {
+            let key = params
+                .n_ctx()
+                .ok_or_else(|| fail("Missing exact context profile"))?
+                .get();
             let mut profiles = acquire(&self.profiles, ticket)?;
             if let Some(budget) = profiles.get(&key) {
                 *budget
@@ -620,6 +684,15 @@ mod tests {
             Err(loklm_core::Error::Revoked)
         ));
         assert!(dropped.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn rewrite_uses_wider_batches_with_the_same_context_as_answers() {
+        let answer = native_profile(ModelKind::Qwen4B, 8192).unwrap();
+        let rewrite = rewrite_profile().unwrap();
+        assert_eq!(answer.n_ctx(), rewrite.n_ctx());
+        assert_eq!((answer.n_batch(), answer.n_ubatch()), (32, 32));
+        assert_eq!((rewrite.n_batch(), rewrite.n_ubatch()), (512, 256));
     }
 
     #[test]

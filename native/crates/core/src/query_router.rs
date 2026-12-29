@@ -12,12 +12,18 @@ pub fn contextualize(
         Regex::new(r"(?i)^(was (ist|sind|war|waren)|wer (ist|sind|war)|what(?:'s| is| are| was| were)|who(?:'s| is| are)|define|definiere)\b").unwrap()
     });
     static COMPARISONS: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)\b(unterschied\w*|vergleich\w*|verglichen|gegen[üu]ber|gegenteil|difference|differs?|different|compared?|comparison|contrast)\b").unwrap()
+        Regex::new(r"(?i)\b(untersch(eid|ied)\w*|vergleich\w*|verglichen|gegen[üu]ber|gegenteil|difference|differs?|different|compared?|comparison|contrast)\b").unwrap()
     });
     let query = query.trim();
     if DEFINITIONS.is_match(query) && !COMPARISONS.is_match(query) {
         return Ok(query.to_owned());
     }
+    // Keep the entire current question inside both native search limits.
+    // Skip an oversized historical turn instead of losing the follow-up at
+    // the FTS cutoff or sending an invalid request to the reranker.
+    use crate::retrieval::{MAX_TERMS, lexical_terms};
+    let mut remaining_bytes = 4096usize.saturating_sub(query.len());
+    let mut remaining_terms = MAX_TERMS.saturating_sub(lexical_terms(query).count());
     let mut subjects = Vec::new();
     for turn in history
         .iter()
@@ -26,9 +32,20 @@ pub fn contextualize(
         .take(2)
     {
         let subject = turn.content.trim();
-        if !subject.is_empty() && !subjects.contains(&subject) {
-            subjects.push(subject);
+        if subject.is_empty()
+            || subject == query
+            || subjects.contains(&subject)
+            || subject.len() + 1 > remaining_bytes
+        {
+            continue;
         }
+        let cost = lexical_terms(subject).count();
+        if cost == 0 || cost > remaining_terms {
+            continue;
+        }
+        remaining_terms -= cost;
+        remaining_bytes -= subject.len() + 1;
+        subjects.push(subject);
     }
     if subjects.is_empty() {
         return Ok(query.to_owned());
@@ -202,6 +219,7 @@ const CORPUS_FILLER_TOKENS: &[&str] = &[
     "topic",
     "wie",
     "viele",
+    "wieviele",
     "anzahl",
     "welche",
     "welchem",
@@ -274,6 +292,8 @@ const BROAD_PATTERNS: &[&str] = &[
     r"(?-u:\b)which (ones|of|are)(?-u:\b)",
     r"(?-u:\b)every(?-u:\b)",
     r"(?-u:\b)each of(?-u:\b)",
+    r"\bboth (documents|sources|files)\b",
+    r"\bbeide[nr]? (dokumente[n]?|quellen|dateien)\b",
     r"(?-u:\b)compare(?-u:\b)",
     r"(?-u:\b)contrast(?-u:\b)",
     r"(?-u:\b)differences? between(?-u:\b)",
@@ -314,7 +334,7 @@ static TITLE_EXTENSION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\.[a-z]{1,8}$").expect("title extension"));
 const SCOPE: &str = r"(?:documents?|docs?|files?|sources?|pdfs?|notes?|dokumente?n?|dateien?|quellen?|unterlagen|notizen)(?-u:\b)";
 const EN: &str = r"(?:(?:of|my|the|all|these|those|such)\s+){0,3}";
-const DE: &str = r"(?:(?:der|die|den|des|von|an|meiner|meine|meinen|aller|dieser|diesen)\s+){0,3}";
+const DE: &str = r"(?:(?:der|die|den|des|von|an|meiner|meine|meinen|alle|aller|dieser|diesen)\s+){0,3}";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CorpusIntent {
@@ -346,7 +366,7 @@ static CORPUS: LazyLock<Vec<(CorpusIntent, Regex)>> = LazyLock::new(|| {
         ),
         (
             CorpusIntent::List,
-            format!(r"(?i)(?-u:\b)zeig(?:e|t)?\s+(?:mir\s+)?{DE}(?:alle\s+)?{SCOPE}"),
+            format!(r"(?i)(?-u:\b)zeig(?:e|t)?\s+(?:mir\s+)?{DE}{SCOPE}"),
         ),
     ]
     .into_iter()
@@ -379,19 +399,73 @@ pub fn summary_intent(query: &str) -> bool {
     !compound(query) && SUMMARY.is_match(query)
 }
 
+fn response_directive(text: &str) -> bool {
+    static DIRECTIVES: std::sync::LazyLock<RegexSet> = std::sync::LazyLock::new(|| RegexSet::new([
+        r"(?i)^(?:please\s+)?(?:answer|reply|respond)\s+(?:briefly|concisely|in\s+(?:(?:one|a|two|three|\d+)\s+)?(?:(?:short|brief|complete)\s+)?(?:sentences?|paragraphs?|bullet points|plain text|English|German))(?:\s+only)?$",
+        r"(?i)^(?:bitte\s+)?(?:antworte|antworten Sie)\s+(?:kurz|knapp|auf\s+(?:Deutsch|Englisch)|in\s+(?:(?:einem|einen|zwei|drei|\d+)\s+)?(?:(?:kurzen|knappen|vollständigen)\s+)?(?:Satz|Sätzen|Absatz|Absätzen|Stichpunkten))$",
+        r"(?i)^(?:please\s+)?use\s+(?:ISO(?:[- ]8601)?\s+dates?|bullet points|plain text)$",
+        r"(?i)^(?:bitte\s+)?(?:verwende|nutze)\s+(?:ISO(?:[- ]8601)?[- ]?(?:Daten|Datumsangaben)|Stichpunkte|Klartext)$",
+        r"(?i)^(?:please\s+)?(?:cite|support|substantiate)\s+(?:both|all|each|every)\s+(?:claims?|statements?|values?|limits?|results?|figures?|facts?)(?:\s+with\s+(?:sources|citations|evidence))?$",
+        r"(?i)^(?:please\s+)?cite\s+both\s+(?:documents|sources|files)$",
+        r"(?i)^(?:bitte\s+)?(?:belege|belegen Sie)\s+das\s+mit\s+beiden\s+(?:Dokumenten|Quellen|Dateien)$",
+        r"(?i)^(?:bitte\s+)?(?:belege|belegen Sie|zitiere|zitieren Sie)\s+(?:beide|alle|jede|jeden|jedes)\s+(?:Angaben?|Aussagen?|Werte?|Grenzen?|Ergebnis(?:se)?)(?:\s+mit\s+(?:Quellen|Belegen|Quellenangaben))?$",
+        r"(?i)^(?:please\s+)?(?:(?:briefly|concisely)\s+)?(?:explain|summarize|summarise)\s+(?:the|your)\s+(?:evidence|reasoning|rationale)(?:\s+and\s+(?:(?:the|your)\s+)?(?:evidence|reasoning|rationale))?(?:\s+(?:briefly|concisely))?$",
+        r"(?i)^(?:bitte\s+)?(?:(?:kurz|knapp)\s+)?(?:erkläre|erläutere|erklären Sie|erläutern Sie)\s+(?:(?:kurz|knapp)\s+)?(?:die\s+(?:Belege|Begründung|Evidenz)|(?:deine|Ihre)\s+Begründung|den\s+Gedankengang)(?:\s+(?:kurz|knapp))?$",
+    ]).unwrap());
+    let mut clauses = text.split(['.', '!']).map(str::trim).filter(|s| !s.is_empty()).peekable();
+    clauses.peek().is_some() && clauses.all(|clause| DIRECTIVES.is_match(clause))
+}
+
+/// Retrieval only. Generation always receives the entire user message.
+pub fn split_questions(query: &str) -> Vec<&str> {
+    let query = query.trim();
+    if query.contains('?') {
+        let mut parts = Vec::new();
+        let mut last_start = 0;
+        let mut offset = 0;
+        for segment in query.split_inclusive('?') {
+            let start = offset;
+            offset += segment.len();
+            let part = segment.trim();
+            if part.encode_utf16().count() >= 10 && !tokens(part).is_empty() {
+                last_start = start;
+                parts.push(part);
+                if parts.len() > 6 {
+                    return vec![query];
+                }
+            } else if let Some(previous) = parts.last_mut()
+                && !part.trim_matches('?').is_empty()
+            {
+                // Keep a short follow-up with its nearest subject even when
+                // prior questions or a formatting tail trigger decomposition.
+                *previous = query[last_start..offset].trim();
+            }
+        }
+        if parts.len() > 1 {
+            if response_directive(parts.last().unwrap()) {
+                parts.pop();
+            }
+            if parts.len() <= 5 && parts.iter().map(|p| p.len()).sum::<usize>() + parts.len() - 1 <= 4096 {
+                return parts;
+            }
+        }
+    }
+    vec![query]
+}
+
 fn compound(query: &str) -> bool {
-    let count = query
-        .trim()
-        .split_inclusive('?')
-        .filter(|part| part.trim().encode_utf16().count() >= 10 && !tokens(part).is_empty())
-        .count();
-    (2..=5).contains(&count)
+    split_questions(query).len() > 1
 }
 
 pub fn corpus_intent(query: &str) -> Option<(CorpusIntent, Vec<String>)> {
-    if compound(query) {
+    let parts = split_questions(query);
+    let &[query] = parts.as_slice() else {
         return None;
-    }
+    };
+    // A workspace qualifier describes scope, not a document topic.
+    static WORKSPACE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\b(?:in (?:this|my|the)|in diesem|in meinem|im) workspace\b").unwrap()
+    });
     CORPUS
         .iter()
         .find(|(_, pattern)| {
@@ -402,7 +476,7 @@ pub fn corpus_intent(query: &str) -> Option<(CorpusIntent, Vec<String>)> {
         .map(|(intent, _)| {
             (
                 *intent,
-                tokens(query)
+                tokens(&WORKSPACE.replace_all(query, " "))
                     .into_iter()
                     .filter(|token| !CORPUS_FILLER_TOKENS.contains(&token.as_str()))
                     .collect(),
@@ -479,12 +553,9 @@ pub fn render_corpus(
                 .first_chunk
                 .map(|chunk| format!(" [doc:{}, chunk:{chunk}]", doc.id))
                 .unwrap_or_default();
-            let title = doc
-                .title
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .join(" ")
-                .replace(['[', ']'], "");
+            let title = qa::citation_literal(&doc.title)
+                .replace("~~~", "～～～")
+                .replace("$$", "＄＄");
             format!("- {title}{marker}")
         })
         .collect();
@@ -563,6 +634,72 @@ pub fn render_corpus(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn corpus_themes_exclude_scope_and_response_instructions() {
+        for query in [
+            "What is the number of documents in this workspace?",
+            "How many documents do I have? Answer in one short sentence.",
+            "Wieviele Dokumente gibt es? Antworte knapp.",
+        ] {
+            assert_eq!(corpus_intent(query), Some((CorpusIntent::Count, vec![])));
+        }
+        assert_eq!(corpus_intent("Liste alle Dokumente"), Some((CorpusIntent::List, vec![])));
+        assert_eq!(
+            corpus_intent("Wieviele Dokumente gibt es zum Thema Optik?"),
+            Some((CorpusIntent::Count, vec!["optik".into()]))
+        );
+        assert_eq!(
+            corpus_intent("Which documents cover workspace settings? Answer briefly."),
+            Some((CorpusIntent::List, vec!["workspace".into(), "settings".into()]))
+        );
+    }
+
+    #[test]
+    fn short_follow_up_survives_decomposition_after_two_anchors() {
+        assert_eq!(
+            split_questions("When is the lantern event? And cost? Answer briefly."),
+            ["When is the lantern event? And cost?"]
+        );
+        let history = ["Was ist ein Interpreter?", "Was ist ein Compiler?"].map(|question| {
+            qa::HistoryMessage { role: qa::Role::User, content: question.into() }
+        });
+        for query in ["Vorteile?", "genauer?", "Was ist das Unterscheidungsmerkmal?"] {
+            let enriched = contextualize(&history, query, |q| {
+                Ok(if q.contains("Interpreter") { 4.0 } else { 1.0 })
+            }).unwrap();
+            let parts = split_questions(&enriched);
+            assert!(parts[0].contains("Interpreter"));
+            assert!(parts.join(" ").contains("Compiler"));
+            assert!(parts.last().unwrap().ends_with(query));
+        }
+    }
+
+    #[test]
+    fn citation_requests_widen_breadth_without_adding_a_search_arm() {
+        for (question, tail) in [
+            ("When does the Dresden cargo arrive?", "Cite both documents."),
+            ("Wann kommt die Fracht an?", "Belege das mit beiden Quellen."),
+        ] {
+            let query = format!("{question} {tail}");
+            assert_eq!(top_k(&query, false), 8);
+            assert_eq!(split_questions(&query), [question]);
+        }
+        assert_eq!(split_questions("Which policy applies? Cite both documents about Graz.").len(), 2);
+    }
+
+    #[test]
+    fn corpus_titles_cannot_hide_or_create_markers_across_rows() {
+        let docs = ["~~~", "<!--", "[doc:9, chunk:8]"].into_iter().zip(1_i64..)
+            .map(|(title, id)| CorpusDocument {
+                id, title: title.into(), first_chunk: Some(id + 10), chunk_hits: 1,
+            }).collect::<Vec<_>>();
+        let answer = render_corpus(Language::En, CorpusIntent::List, &[], &docs, false);
+        let ids = crate::citation_markers::extract_citation_markers(&answer)
+            .into_iter().map(|m| (m.document_id, m.chunk_id)).collect::<Vec<_>>();
+        assert_eq!(ids, [(1, 11), (2, 12), (3, 13)]);
+    }
+
     #[test]
     fn corpus_gate_preserves_content_questions_and_named_breadth() {
         assert_eq!(

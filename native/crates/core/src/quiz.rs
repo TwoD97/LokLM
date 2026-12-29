@@ -10,9 +10,9 @@ use serde_json::{Value, json};
 use std::{collections::HashSet, sync::OnceLock};
 use unicode_normalization::UnicodeNormalization;
 
-pub const VERSION: &str = "loklm-original-quiz-core-v1";
-pub const UNIT_MAX_TOKENS: u64 = 1800;
-pub const UNIT_MIN_TOKENS: u64 = 250;
+pub const VERSION: &str = "loklm-original-quiz-core-v2";
+pub const UNIT_MAX_TOKENS: u64 = 1600;
+pub const UNIT_MIN_TOKENS: u64 = 120;
 pub const PER_QUESTION_TOKEN_BUDGET: usize = 320;
 pub const PER_UNIT_MAX_QUESTIONS: usize = 8;
 pub const MAX_OUTPUT_TOKENS: usize = PER_UNIT_MAX_QUESTIONS * PER_QUESTION_TOKEN_BUDGET + 64;
@@ -67,6 +67,9 @@ pub struct Unit {
     pub doc_title: String,
     pub chunks: Vec<Chunk>,
     pub tokens: u64,
+    // Captured units from before v0.7.4 have no document-wide target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub doc_tokens: Option<u64>,
     pub title: String,
 }
 
@@ -129,9 +132,32 @@ fn add_tokens(a: u64, b: u64) -> Result<u64> {
         .ok_or(QuizError::Limit("safe token sum"))
 }
 
-/// Preserve original section/size packing, small-pack absorption and ordering.
-/// The nominal 1,800-token boundary is NOT a hard model limit: individual chunks
-/// are never sliced and absorption may cross headings or exceed that boundary.
+/// Electron v0.7.4 units.ts and prompts.ts. Keep JS rounding and operation
+/// order. The target is guidance only, never a quota or acceptance limit.
+pub fn unit_max_tokens(doc_tokens: u64) -> u64 {
+    ((600.0 + doc_tokens as f64 / 60.0).round() as u64).min(UNIT_MAX_TOKENS)
+}
+
+pub fn target_question_count(tokens: u64, doc_tokens: u64) -> usize {
+    if doc_tokens == 0 {
+        return 1;
+    }
+    let doc = doc_tokens as f64;
+    let target = 110.0 * doc / (doc + 9000.0);
+    ((target * (tokens as f64 / doc)).round() as usize).clamp(1, PER_UNIT_MAX_QUESTIONS)
+}
+
+impl Plan {
+    pub fn question_estimate(&self) -> usize {
+        self.units
+            .iter()
+            .map(|unit| target_question_count(unit.tokens, unit.doc_tokens.unwrap_or(unit.tokens)))
+            .sum()
+    }
+}
+
+/// Individual chunks are never sliced. Absorption may cross headings or
+/// exceed the document's nominal packing budget.
 pub fn plan_quiz(documents: &[Document]) -> Result<Plan> {
     if documents.len() > MAX_DOCUMENTS {
         return Err(QuizError::Limit("document count"));
@@ -160,6 +186,10 @@ pub fn plan_quiz(documents: &[Document]) -> Result<Plan> {
             .filter(|c| !trim(&c.text).is_empty())
             .collect();
         chunks.sort_by_key(|c| c.ordinal);
+        let doc_tokens = chunks
+            .iter()
+            .try_fold(0, |sum, c| add_tokens(sum, chunk_tokens(c)))?;
+        let budget = unit_max_tokens(doc_tokens);
         let mut packs: Vec<(Vec<&Chunk>, u64)> = Vec::new();
         let mut current = Vec::new();
         let mut tokens = 0;
@@ -174,9 +204,7 @@ pub fn plan_quiz(documents: &[Document]) -> Result<Plan> {
             let section_changed = section
                 .zip(previous_section)
                 .is_some_and(|(new, old)| new != old);
-            if !current.is_empty()
-                && (section_changed || add_tokens(tokens, count)? > UNIT_MAX_TOKENS)
-            {
+            if !current.is_empty() && (section_changed || add_tokens(tokens, count)? > budget) {
                 packs.push((std::mem::take(&mut current), tokens));
                 tokens = 0;
             }
@@ -223,6 +251,7 @@ pub fn plan_quiz(documents: &[Document]) -> Result<Plan> {
                 doc_title: document.doc_title.clone(),
                 chunks: chunks.into_iter().cloned().collect(),
                 tokens,
+                doc_tokens: Some(doc_tokens),
                 title: title.clone(),
             });
         }
@@ -255,6 +284,10 @@ pub fn question_list_schema() -> Value {
 }
 
 pub fn build_prompt(input: &PromptInput) -> Result<String> {
+    prompt_with_target(input, None)
+}
+
+fn prompt_with_target(input: &PromptInput, target: Option<usize>) -> Result<String> {
     let mut bytes = 0;
     for value in [&input.doc_title, &input.unit_title, &input.grounding_block] {
         add_bytes(&mut bytes, value.len())?;
@@ -266,6 +299,20 @@ pub fn build_prompt(input: &PromptInput) -> Result<String> {
         grounding_block,
     } = input;
     let max = PER_UNIT_MAX_QUESTIONS;
+    let coverage = match (language, target) {
+        (Language::De, Some(n)) => format!(
+            "- Decke den Stoff DICHT ab: schreibe für JEDE eigenständige, prüfungswürdige Information eine eigene Frage. Ziel sind etwa {n} Fragen (mindestens 1, höchstens {max}). Schöpfe den echten Prüfstoff voll aus."
+        ),
+        (Language::En, Some(n)) => format!(
+            "- Cover the material DENSELY: write a separate question for EVERY distinct, exam-worthy piece of information. Aim for about {n} questions (at least 1, at most {max}). Exhaust the real testable content."
+        ),
+        (Language::De, None) => format!(
+            "- Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens {max}). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge."
+        ),
+        (Language::En, None) => format!(
+            "- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most {max}). YOU decide the count from the content — not from the text length."
+        ),
+    };
     Ok(match language {
         Language::De => format!(
             r#"Du schreibst Multiple-Choice-Fragen für eine Studierende.
@@ -277,7 +324,7 @@ Quellmaterial (jeder Eintrag ist ein zitierbarer Chunk — nutze NUR dieses Mate
 {grounding_block}
 
 Anforderungen:
-- Schreibe so viele Fragen, wie nötig sind, um ALLE wichtigen Informationen des Quellmaterials abzudecken (mindestens 1, höchstens {max}). Du entscheidest die Anzahl anhand des Inhalts — nicht anhand der Textlänge.
+{coverage}
 - Keine Füllfragen: jede Frage muss eine eigenständige, prüfungswürdige Information testen. Wenn das Material nur eine Kernaussage hat, schreibe nur eine Frage.
 - Alle Fragen klar voneinander verschieden, ausschließlich auf dem Quellmaterial oben basierend.
 - Frage nach genau einer ausdrücklich genannten Tatsache pro Frage. Wenn die Quelle nur sagt, wann etwas stattfand, frage nach dem Zeitpunkt. Leite daraus keinen Zweck und keine zusätzlichen Beteiligten ab.
@@ -311,7 +358,7 @@ Source material (each entry is a citable chunk — use ONLY this material):
 {grounding_block}
 
 Requirements:
-- Write as many questions as needed to cover ALL the important information in the source material (at least 1, at most {max}). YOU decide the count from the content — not from the text length.
+{coverage}
 - No filler: every question must test a distinct, exam-worthy piece of information. If the material carries only one key idea, write only one question.
 - All questions clearly distinct from each other, grounded solely in the source material above.
 - Ask about one fact explicitly stated in the source per question. If the source only says when something happened, ask when it happened. Do not infer its purpose or who participated.
@@ -404,12 +451,16 @@ pub fn prepare_unit(language: Language, unit: &Unit) -> Result<Option<Generation
         .join("\n");
     Ok(Some(GenerationPlan {
         system_prompt: generation_system_prompt(language),
-        prompt: build_prompt(&PromptInput {
-            language,
-            doc_title: unit.doc_title.clone(),
-            unit_title: unit.title.clone(),
-            grounding_block,
-        })?,
+        prompt: prompt_with_target(
+            &PromptInput {
+                language,
+                doc_title: unit.doc_title.clone(),
+                unit_title: unit.title.clone(),
+                grounding_block,
+            },
+            unit.doc_tokens
+                .map(|doc| target_question_count(unit.tokens, doc)),
+        )?,
         json_schema: question_list_schema(),
         max_tokens: MAX_OUTPUT_TOKENS,
         no_think: true,
@@ -667,6 +718,7 @@ pub struct UnitResult {
     pub questions: Vec<UnitQuestion>,
     pub rejected: Vec<Rejection>,
     pub truncated_tail: bool,
+    pub valid_omitted: usize,
 }
 
 /// Original normalized stem dedup and eight-question unit ceiling. No retry or
@@ -722,6 +774,7 @@ pub fn parse_unit_questions(
     }
     let mut output_bytes = raw.len();
     let mut questions = Vec::new();
+    let valid_candidates = report.questions.len();
     for question in report.questions {
         if questions.len() == PER_UNIT_MAX_QUESTIONS {
             break;
@@ -735,6 +788,7 @@ pub fn parse_unit_questions(
         }
     }
     Ok(UnitResult {
+        valid_omitted: valid_candidates - questions.len(),
         questions,
         rejected: report.rejected,
         truncated_tail: report.truncated_tail,

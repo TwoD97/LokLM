@@ -43,7 +43,10 @@ fn safe_url(url: &str) -> bool {
 
 struct Citation {
     token: String,
+    /// The stored marker, restored wherever a button is not allowed.
     label: String,
+    /// Chip number in order of first appearance.
+    index: usize,
     chunk_id: i64,
 }
 
@@ -63,9 +66,10 @@ fn fragment(text: &str, citations: &[Citation], active: bool, ids: &mut Vec<i64>
                 ids.push(citation.chunk_id);
             }
             format!(
-                "<button type=\"button\" class=\"citation\" data-source-chunk=\"{}\">{}</button>",
+                "<button type=\"button\" class=\"citation\" data-source-chunk=\"{}\" title=\"{}\">{}</button>",
                 citation.chunk_id,
-                escape(&citation.label)
+                escape(&citation.label),
+                citation.index
             )
         } else {
             escape(&citation.label)
@@ -76,6 +80,31 @@ fn fragment(text: &str, citations: &[Citation], active: bool, ids: &mut Vec<i64>
 }
 
 pub fn render(answer: &str, citations: &[Value], hits: &[Value]) -> Rendered {
+    render_inner(answer, citations, hits, true)
+}
+
+/// Keep the section path, but do not print the opening heading twice.
+pub fn indexed_breadcrumb(path: &Value, text: &str) -> String {
+    let mut parts: Vec<_> = path.as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    if let Some(first) = text.trim_start().lines().next() {
+        let line = first.trim_end();
+        let body = line.trim_start_matches('#');
+        let level = line.len() - body.len();
+        if (1..=6).contains(&level) && body.starts_with(char::is_whitespace)
+            && parts.last().copied() == Some(body.trim())
+        {
+            parts.pop();
+        }
+    }
+    parts.join(" / ")
+}
+
+/// Indexed documents are untrusted. They cannot create navigation or citations.
+pub fn indexed(text: &str) -> String {
+    render_inner(text, &[], &[], false).html
+}
+
+fn render_inner(answer: &str, citations: &[Value], hits: &[Value], links_allowed: bool) -> Rendered {
     // Large stored messages stay fully readable/copyable without a rich parse.
     if answer.len() > 262_144 || citations.len() > 256 {
         return plain(answer);
@@ -92,7 +121,12 @@ pub fn render(answer: &str, citations: &[Value], hits: &[Value]) -> Rendered {
         if let Some(chunk_id) = part.chunk_id {
             let token = format!("{prefix}{}END", trusted.len());
             source.push_str(&token);
+            let index = match trusted.iter().find(|c: &&Citation| c.chunk_id == chunk_id) {
+                Some(seen) => seen.index,
+                None => trusted.iter().map(|c| c.index).max().unwrap_or(0) + 1,
+            };
             trusted.push(Citation {
+                index,
                 token,
                 label: part.text,
                 chunk_id,
@@ -143,7 +177,7 @@ pub fn render(answer: &str, citations: &[Value], hits: &[Value]) -> Rendered {
                 Event::Html("</span>".into())
             }
             Event::Start(Tag::Link { dest_url, .. }) => {
-                let allowed = safe_url(&dest_url) && images == 0;
+                let allowed = links_allowed && safe_url(&dest_url) && images == 0;
                 links.push(allowed);
                 Event::Html(if allowed {
                     format!(
@@ -201,6 +235,15 @@ mod tests {
         )
     }
     #[test]
+    fn source_path_omits_only_the_repeated_opening_heading() {
+        let path = serde_json::json!(["Project", "Meeting"]);
+        assert_eq!(indexed_breadcrumb(&path, "## Meeting\nAgenda"), "Project");
+        assert_eq!(indexed_breadcrumb(&path, "## Feedback"), "Project / Meeting");
+        assert_eq!(indexed_breadcrumb(&path, "Notes"), "Project / Meeting");
+        assert_eq!(indexed_breadcrumb(&serde_json::json!(["Meeting"]), "# Meeting"), "");
+    }
+
+    #[test]
     fn headings_tables_lists_and_code_are_structural() {
         let r = render(
             "# Heading\n\n**bold** and *soft* and ~~old~~\n\n- [x] task\n- next\n\n> Quote\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```rust\nlet x = 1 < 2;\n```",
@@ -221,6 +264,16 @@ mod tests {
             assert!(r.html.contains(expected), "{expected}: {}", r.html);
         }
     }
+    #[test]
+    fn indexed_markdown_formats_text_without_remote_actions_or_citations() {
+        let body = indexed("**bold** [link](https://example.org) ![image](https://example.org/a) [doc:1, chunk:3]\n\n<script>alert(1)</script>");
+        assert!(body.contains("<strong>bold</strong>"));
+        assert!(body.contains("[doc:1, chunk:3]"));
+        for forbidden in ["<a ", "<img", "<script", "<button", "href=", "src="] {
+            assert!(!body.contains(forbidden));
+        }
+    }
+
     #[test]
     fn raw_html_and_remote_images_are_inert() {
         let r = render(

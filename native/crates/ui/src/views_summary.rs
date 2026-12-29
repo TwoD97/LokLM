@@ -27,6 +27,7 @@ pub(super) fn DocumentSummary(ui: Ui, document: RwSignal<Option<(i64, String)>>)
         };
         result.set(None);
         let _ = element.show_modal();
+        ui.activity.task.set("summarize_document");
         ui.busy.set(true);
         let view = revision.get_untracked();
         let generation = ui.generation.get_untracked();
@@ -39,6 +40,7 @@ pub(super) fn DocumentSummary(ui: Ui, document: RwSignal<Option<(i64, String)>>)
             if ui.generation.try_get_untracked() != Some(generation) {
                 return;
             }
+            ui.activity.task.set("");
             ui.busy.set(false);
             if revision.try_get_untracked() == Some(view) {
                 result.set(Some(response.and_then(|value| {
@@ -67,9 +69,9 @@ pub(super) fn DocumentSummary(ui: Ui, document: RwSignal<Option<(i64, String)>>)
                         } else if error.contains("no_content:") {
                             if german() {"Dieses Dokument hat keinen indexierten Text zum Zusammenfassen."} else {"This document has no indexed text to summarize."}.to_owned()
                         } else if german() {
-                            format!("Zusammenfassung fehlgeschlagen: {error}")
+                            format!("Zusammenfassung fehlgeschlagen: {}", rejection(ui, &error))
                         } else {
-                            format!("Could not summarize: {error}")
+                            format!("Could not summarize: {}", rejection(ui, &error))
                         };
                         view!{<p class="error" role="alert">{message}</p>}.into_any()
                     }

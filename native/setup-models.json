@@ -1,0 +1,26 @@
+[
+  {
+    "role": "llm",
+    "filename": "Qwen3.5-4B-Q4_K_M.gguf",
+    "url": "https://huggingface.co/buckets/LokLM/Qwen3.5-4B-GGUF-bucket/resolve/Qwen3.5-4B-Q4_K_M.gguf?download=true",
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "sizeBytes": 2740937888,
+    "profile": "generator"
+  },
+  {
+    "role": "embedder",
+    "filename": "bge-m3-Q4_K_M.gguf",
+    "url": "https://huggingface.co/buckets/LokLM/bge-m3-gguf-bucket/resolve/bge-m3-Q4_K_M.gguf?download=true",
+    "sha256": "e251234fcb7d050991a6be491952f485bf5c641dd10c3272dc1301fd281ad50f",
+    "sizeBytes": 437778592,
+    "profile": "bge"
+  },
+  {
+    "role": "reranker",
+    "filename": "bge-reranker-v2-m3-Q4_K_M.gguf",
+    "url": "https://huggingface.co/buckets/LokLM/bge-reranker-v2-m3-GGUF-bucket/resolve/bge-reranker-v2-m3-Q4_K_M.gguf?download=true",
+    "sha256": "e186a244ed455b4ab66ec64339ce7427a6ae13f5c0b5e544de96e50f0f8b3673",
+    "sizeBytes": 438376864,
+    "profile": "reranker"
+  }
+]

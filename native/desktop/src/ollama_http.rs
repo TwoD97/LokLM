@@ -16,10 +16,10 @@ pub struct OllamaHttp {
 impl OllamaHttp {
     pub fn new(settings: &ProviderSettings) -> Result<Self> {
         let timeout = Duration::from_millis(settings.request_timeout_ms.clamp(1_000, 300_000));
-        Self::with_timeout(settings, timeout)
-    }
-
-    pub fn with_timeout(settings: &ProviderSettings, timeout: Duration) -> Result<Self> {
+        provider_endpoint::require_connector()?;
+        if !settings.valid_bearer_token() {
+            return Err(Error::Invalid("Invalid Ollama bearer token".into()));
+        }
         let base = provider_endpoint::parse(&settings.base_url)?;
         let mut headers = reqwest::header::HeaderMap::new();
         if let Some(token) = settings.bearer_token.as_deref() {

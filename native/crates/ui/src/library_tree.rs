@@ -39,12 +39,12 @@ impl Group {
         self.children[index].insert(rest, document);
     }
 
-    fn sort(&mut self, compare: &impl Fn(&str, &str) -> Ordering) {
+    fn sort(&mut self, order: &str, compare: &impl Fn(&str, &str) -> Ordering) {
         self.children.sort_by(|a, b| compare(&a.name, &b.name));
         for child in &mut self.children {
-            child.sort(compare);
+            child.sort(order, compare);
         }
-        sort_documents(&mut self.documents, compare);
+        sort_documents(&mut self.documents, order, compare);
     }
 
     pub fn file_count(&self) -> usize {
@@ -52,12 +52,30 @@ impl Group {
     }
 }
 
-fn sort_documents(documents: &mut [Document], compare: &impl Fn(&str, &str) -> Ordering) {
-    documents.sort_by(|(a, _), (b, _)| {
-        compare(
-            a["title"].as_str().unwrap_or_default(),
-            b["title"].as_str().unwrap_or_default(),
-        )
+// Group headings always use natural collation. Within each group, relevance
+// means natural title order, while the flat list defaults to newest first.
+pub fn sort_documents(
+    documents: &mut [Document],
+    order: &str,
+    compare: &impl Fn(&str, &str) -> Ordering,
+) {
+    documents.sort_by(|(a, left), (b, right)| {
+        let priority = |doc: &Value, options: &Value| {
+            let active = matches!(
+                doc["status"].as_str(),
+                Some("pending" | "indexing" | "reembedding")
+            );
+            (options["pinned"] != true, !active)
+        };
+        priority(a, left).cmp(&priority(b, right)).then_with(|| {
+            if order == "added" {
+                return b["added_at"].as_i64().cmp(&a["added_at"].as_i64());
+            }
+            compare(
+                a["title"].as_str().unwrap_or_default(),
+                b["title"].as_str().unwrap_or_default(),
+            )
+        })
     });
 }
 
@@ -71,6 +89,7 @@ pub fn locations(
     documents: Vec<Document>,
     roots: &[String],
     other_label: &str,
+    order: &str,
     compare: impl Fn(&str, &str) -> Ordering,
 ) -> (Vec<Group>, Vec<Document>) {
     let mut roots = roots.iter().collect::<Vec<_>>();
@@ -118,15 +137,16 @@ pub fn locations(
         groups.push(other);
     }
     for group in &mut groups {
-        group.sort(&compare);
+        group.sort(order, &compare);
     }
-    sort_documents(&mut loose, &compare);
+    sort_documents(&mut loose, order, &compare);
     (groups, loose)
 }
 
 pub fn virtual_folders(
     documents: Vec<Document>,
     organization: &Value,
+    order: &str,
     compare: impl Fn(&str, &str) -> Ordering,
 ) -> (Vec<Group>, Vec<Document>) {
     let folders: BTreeMap<i64, _> = organization["folders"]
@@ -174,10 +194,12 @@ pub fn virtual_folders(
         .collect::<Vec<_>>();
     groups.sort_by(|a, b| compare(&a.name, &b.name));
     for group in &mut groups {
-        group.sort(&compare);
+        group.sort(order, &compare);
     }
     let mut loose = filed.remove(&None).unwrap_or_default();
-    sort_documents(&mut loose, &compare);
+    // A malformed cycle has no top-level branch. Keep its documents reachable.
+    loose.extend(filed.into_values().flatten());
+    sort_documents(&mut loose, order, &compare);
     (groups, loose)
 }
 
@@ -191,6 +213,36 @@ mod tests {
     }
 
     #[test]
+    fn nested_date_order_preserves_pins_and_active_rows() {
+        let docs = [("A", 1, "ready"), ("B", 3, "ready"), ("C", 2, "indexing"), ("D", 0, "ready")]
+            .map(|(title, added, status)| (
+                json!({"title":title,"source_path":"C:/root/child/file","added_at":added,"status":status}),
+                json!({"pinned":title=="D","folder":1}),
+            ));
+        let (locations, _) = locations(
+            docs.to_vec(),
+            &["C:/root".into()],
+            "Other",
+            "added",
+            str::cmp,
+        );
+        let (folders, _) = virtual_folders(
+            docs.to_vec(),
+            &json!({"folders":[{"id":1,"name":"Folder"}]}),
+            "added",
+            str::cmp,
+        );
+        for rows in [&locations[0].children[0].documents, &folders[0].documents] {
+            assert_eq!(
+                rows.iter()
+                    .map(|row| row.0["title"].as_str().unwrap())
+                    .collect::<Vec<_>>(),
+                ["D", "C", "B", "A"]
+            );
+        }
+    }
+
+    #[test]
     fn synced_files_use_the_deepest_root_and_other_files_follow() {
         let roots = ["C:/code/nested", "C:/code", "C:/empty"].map(str::to_owned);
         let (groups, loose) = locations(
@@ -201,6 +253,7 @@ mod tests {
             ],
             &roots,
             "Other files",
+            "relevance",
             str::cmp,
         );
         assert!(loose.is_empty());
@@ -222,10 +275,32 @@ mod tests {
             vec![doc("B", "D:/b"), doc("A", "D:/a")],
             &["C:/empty".into()],
             "Other files",
+            "relevance",
             str::cmp,
         );
         assert!(groups.is_empty());
         assert_eq!(loose[0].0["title"], "A");
+    }
+
+    #[test]
+    fn empty_folders_survive_without_documents_and_invalid_assignments_stay_visible() {
+        let organization = json!({"folders":[
+            {"id":1,"parent":99,"name":"Orphan"},
+            {"id":2,"parent":3,"name":"Cycle A"},
+            {"id":3,"parent":2,"name":"Cycle B"}
+        ]});
+        let (groups, loose) = virtual_folders(vec![], &organization, "relevance", str::cmp);
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].file_count(), 0);
+        assert!(loose.is_empty());
+        let mut cycle = doc("Cycle", "c");
+        cycle.1 = json!({"folder":2});
+        let mut missing = doc("Missing", "m");
+        missing.1 = json!({"folder":99});
+        let (_, loose) = virtual_folders(vec![missing, cycle], &organization, "relevance", str::cmp);
+        assert_eq!(loose.len(), 2);
+        assert_eq!(loose[0].0["title"], "Cycle");
+        assert_eq!(loose[1].0["title"], "Missing");
     }
 
     #[test]
@@ -240,6 +315,7 @@ mod tests {
         let (groups, loose) = virtual_folders(
             vec![assigned, doc("Unfiled", "D:/b")],
             &organization,
+            "relevance",
             str::cmp,
         );
         assert_eq!(groups[0].name, "A Empty");

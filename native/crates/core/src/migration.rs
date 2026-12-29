@@ -42,8 +42,14 @@ fn files(root: &Path, relative: &Path, out: &mut Vec<PathBuf>, account_only: boo
             && relative.as_os_str().is_empty()
             && !matches!(
                 entry.file_name().to_str(),
-                Some("loklm.vault" | "loklm.vault.bak" | "workspaces")
+                Some("loklm.vault" | "loklm.vault.bak" | "workspaces" | "legacy-v4" | "legacy-v5")
             )
+        {
+            continue;
+        }
+        // Preserve the encrypted originals on subsequent account copies too.
+        if account_only && matches!(relative.to_str(), Some("legacy-v4" | "legacy-v5"))
+            && !matches!(entry.file_name().to_str(), Some("loklm.vault" | "loklm.vault.bak"))
         {
             continue;
         }
@@ -66,6 +72,11 @@ fn files(root: &Path, relative: &Path, out: &mut Vec<PathBuf>, account_only: boo
             }
         }
         let rel = relative.join(entry.file_name());
+        if account_only && !relative.as_os_str().is_empty() && !relative.starts_with("workspaces")
+            && !metadata.is_file()
+        {
+            return Err(Error::Invalid("Unexpected legacy archive directory".into()));
+        }
         if metadata.is_dir() {
             files(root, &rel, out, account_only)?;
         } else if metadata.is_file() {
@@ -103,11 +114,43 @@ pub fn copy_snapshot(
     copy_verified(source, destination, max_bytes, ticket, false, |_| Ok(None))
 }
 
-/// Validate the staged account. For v5, publish a v6 vault beside the original encrypted archive.
+fn verify_workspaces(stage: &Path, vault: &Vault, ticket: &Ticket) -> Result<()> {
+    use std::collections::BTreeSet;
+    let german = vault.organizer_preferences().language == "de";
+    let mut ids = BTreeSet::new();
+    let mut dirs = BTreeSet::new();
+    let entries = vault.body["manifest"]["workspaces"].as_array().ok_or(Error::Authentication)?;
+    for entry in entries {
+        ticket.check()?;
+        let id = entry["id"].as_u64().filter(|id| *id != 0).ok_or(Error::Authentication)?;
+        let (dir, key) = vault.workspace_key(id)?;
+        if !ids.insert(id) || !dirs.insert(dir.to_ascii_lowercase()) {
+            return Err(Error::Invalid(if german {
+                "Doppelte Arbeitsbereichskennung oder doppelter Ordner. Sicherung prüfen."
+            } else {
+                "Duplicate workspace ID or directory. Check the original backup."
+            }.into()));
+        }
+        let db = stage.join("workspaces").join(dir).join("meta.db");
+        let verified = crate::store::Store::verify_workspace_copy(&db, &key, vault.workspace_plaintext_vectors(id), ticket);
+        ticket.check()?;
+        if verified.is_err() {
+            return Err(Error::Invalid(if german {
+                format!("Arbeitsbereich {id}: Datenbank oder Indexdatei fehlt, ist veraltet oder nicht lesbar. Keine Kopie erstellt. Vollständigen Ordner workspaces aus der Sicherung prüfen. Bei alten Datenbanken oder sicher leeren Arbeitsbereichen zuerst eine separate Kopie in LokLM v0.7.4 öffnen und die App schließen.")
+            } else {
+                format!("Workspace {id}: the database or its required sidecar is missing, outdated or unreadable. No copy published. Check the full workspaces folder in the backup. For an older schema or a known empty workspace, open a separate duplicate in LokLM v0.7.4 and close the app first.")
+            }));
+        }
+    }
+    Ok(())
+}
+
+/// Validate the staged account. For explicitly accepted v4/v5 copies, publish a v6 vault beside the original encrypted archive.
 pub fn copy_account(
     source: &Path,
     destination: &Path,
     password: &[u8],
+    convert_legacy: bool,
     max_bytes: u64,
     ticket: &Ticket,
 ) -> Result<CopyReceipt> {
@@ -115,29 +158,47 @@ pub fn copy_account(
         let primary = stage.join("loklm.vault");
         let mut magic = [0; 8];
         fs::File::open(&primary)?.read_exact(&mut magic)?;
-        if &magic != vault::MAGIC_V5 {
-            Vault::open(&primary, password)?;
-            return Ok(None);
+        let (version, directory) = match &magic {
+            vault::MAGIC_V4 => (4, "legacy-v4"),
+            vault::MAGIC_V5 => (5, "legacy-v5"),
+            _ => {
+                let vault = Vault::open(&primary, password)?;
+                if vault.loaded_from_backup {
+                    return Err(Error::Invalid(if vault.organizer_preferences().language == "de" {
+                        "Nur die Sicherung lässt sich öffnen. Primären Tresor vor dem Kopieren prüfen."
+                    } else {
+                        "Only the backup opened. Verify the primary vault before copying."
+                    }.into()));
+                }
+                verify_workspaces(stage, &vault, ticket)?;
+                return Ok(None);
+            }
+        };
+        if !convert_legacy {
+            return Err(Error::Invalid(format!(
+                "This is a v{version} account. Review and enable legacy conversion before copying."
+            )));
         }
-        let converted = Vault::read_v5_copy(&primary, password)?;
+        let converted = Vault::read_legacy_copy(&primary, password, version)?;
         ticket.check()?;
-        let archive = stage.join("legacy-v5");
+        let archive = stage.join(directory);
         fs::create_dir(&archive)?;
-        let original_archive = "legacy-v5/loklm.vault";
-        fs::rename(&primary, stage.join(original_archive))?;
+        let original_archive = format!("{directory}/loklm.vault");
+        fs::rename(&primary, stage.join(&original_archive))?;
         let backup = vault::backup_path(&primary);
         let original_backup_archive = if backup.try_exists()? {
-            let path = "legacy-v5/loklm.vault.bak";
-            fs::rename(&backup, stage.join(path))?;
-            Some(path.into())
+            let path = format!("{directory}/loklm.vault.bak");
+            fs::rename(&backup, stage.join(&path))?;
+            Some(path)
         } else {
             None
         };
+        verify_workspaces(stage, &converted, ticket)?;
         converted.persist(&primary)?;
         Vault::open(&primary, password)?;
         Ok(Some(LegacyVaultReceipt {
-            source_version: 5,
-            original_archive: original_archive.into(),
+            source_version: version,
+            original_archive,
             original_backup_archive,
             published_vault_sha256: hash_file(&primary, ticket)?.1,
         }))
@@ -181,6 +242,9 @@ fn copy_verified(
     let mut before = vec![];
     files(&source, Path::new(""), &mut before, account_only)?;
     before.sort();
+    if account_only {
+        vault::check_file_size(fs::metadata(source.join("loklm.vault"))?.len())?;
+    }
     if before
         .iter()
         .any(|p| p.to_string_lossy().ends_with("-wal") || p.to_string_lossy().ends_with("-journal"))
@@ -210,8 +274,18 @@ fn copy_verified(
         }
         let dest = stage.path().join(relative);
         fs::create_dir_all(dest.parent().unwrap())?;
-        fs::copy(source.join(relative), &dest)?;
-        fs::OpenOptions::new().write(true).open(&dest)?.sync_all()?;
+        // Keep a growing source from consuming more than its admitted size.
+        let mut input = fs::File::open(source.join(relative))?.take(bytes);
+        let mut output = fs::OpenOptions::new().write(true).create_new(true).open(&dest)?;
+        let mut buffer = [0; 65536];
+        loop {
+            ticket.check()?;
+            let n = input.read(&mut buffer)?;
+            if n == 0 { break; }
+            output.write_all(&buffer[..n])?;
+        }
+        output.sync_all()?;
+        drop(output);
         if hash_file(&dest, ticket)? != (bytes, sha256.clone())
             || hash_file(&source.join(relative), ticket)? != (bytes, sha256.clone())
         {
@@ -244,6 +318,13 @@ fn copy_verified(
     manifest.write_all(&serde_json::to_vec_pretty(&receipt)?)?;
     manifest.sync_all()?;
     drop(manifest);
+    // A journal, backup or new workspace may appear during credential verification.
+    let mut final_paths = vec![];
+    files(&source, Path::new(""), &mut final_paths, account_only)?;
+    final_paths.sort();
+    if final_paths != before || target.try_exists()? {
+        return Err(Error::Invalid("Migration source or destination changed".into()));
+    }
     ticket.check()?;
     fs::rename(stage.path(), &target)?;
     #[cfg(unix)]
@@ -285,6 +366,76 @@ mod tests {
         assert!(!root.path().join("too-small").exists());
     }
     #[test]
+    fn v6_copy_never_publishes_backup_only_or_missing_workspace_data() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source");
+        fs::create_dir(&source).unwrap();
+        let path = source.join("loklm.vault");
+        let target = root.path().join("target");
+        let password = b"Test-only-47!";
+        let (mut original, _) = Vault::register("Example", password, "en").unwrap();
+        let backup = original.encode().unwrap();
+        fs::write(vault::backup_path(&path), &backup).unwrap();
+        original.add_workspace("Missing").unwrap();
+        let primary = original.encode().unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        for bytes in [&primary[..], &primary[..35]] {
+            fs::write(&path, bytes).unwrap();
+            assert!(copy_account(&source, &target, password, false, 8192, &ticket).is_err());
+            assert!(!target.exists());
+            assert_eq!(fs::read(&path).unwrap(), bytes);
+            assert_eq!(fs::read(vault::backup_path(&path)).unwrap(), backup);
+        }
+    }
+
+    #[test]
+    fn v4_conversion_needs_consent_and_preserves_auth_and_archive() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("old");
+        let target = root.path().join("new");
+        fs::create_dir(&source).unwrap();
+        let password = b"Legacy-synthetic-47!";
+        let (mut original, phrase) = Vault::register("Old account", password, "de").unwrap();
+        original.header.version = 4;
+        let header = serde_json::to_vec(&original.header).unwrap();
+        let nonce = [11; 12];
+        let archive = [0; 1024];
+        let cipher = crate::crypto::encrypt(&original.dek, &nonce, &archive, &[]).unwrap();
+        let (body, tag) = cipher.split_at(cipher.len() - 16);
+        let mut bytes = vault::MAGIC_V4.to_vec();
+        bytes.extend((header.len() as u32).to_be_bytes());
+        bytes.extend(header);
+        bytes.extend(nonce);
+        bytes.extend(tag);
+        bytes.extend(body);
+        let path = source.join("loklm.vault");
+        fs::write(&path, &bytes).unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        assert!(Vault::open(&path, password).is_err());
+        assert!(copy_account(&source, &target, password, false, 4096, &ticket).is_err());
+        assert!(!target.exists());
+        let receipt = copy_account(&source, &target, password, true, 4096, &ticket).unwrap();
+        let legacy = receipt.legacy.unwrap();
+        assert_eq!(legacy.source_version, 4);
+        assert!(legacy.original_backup_archive.is_none());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        assert_eq!(fs::read(target.join(&legacy.original_archive)).unwrap(), bytes);
+        let converted = fs::read(target.join("loklm.vault")).unwrap();
+        let restored = Vault::decode(&converted, phrase.as_bytes(), true).unwrap();
+        assert_eq!(restored.header.display_name, "Old account");
+        assert_eq!(restored.body, serde_json::json!({
+            "manifest":{"version":1,"defaultWorkspaceId":null,"workspaces":[]}, "kv":{}
+        }));
+        let second = root.path().join("second");
+        copy_account(&target, &second, password, false, 4096, &ticket).unwrap();
+        assert_eq!(fs::read(second.join(legacy.original_archive)).unwrap(), bytes);
+    }
+
+    #[test]
     fn v5_conversion_archives_originals_and_preserves_workspace_key() {
         use crate::crypto;
         use serde_json::json;
@@ -318,14 +469,31 @@ mod tests {
         fs::write(vault::backup_path(&primary), b"previous generation").unwrap();
         let workspace = Path::new("workspaces").join(directory).join("meta.db");
         fs::create_dir_all(source.join(&workspace).parent().unwrap()).unwrap();
-        fs::write(source.join(&workspace), b"untouched workspace snapshot").unwrap();
+
 
         let sessions = Sessions::default();
         sessions.publish(sessions.epoch()).unwrap();
         let ticket = sessions.ticket().unwrap();
-        assert!(copy_account(&source, &destination, b"incorrect", 4096, &ticket).is_err());
+        let limit = 2 * 1024 * 1024;
+        let copy = || copy_account(&source, &destination, password, true, limit, &ticket);
+        assert!(copy_account(&source, &destination, password, false, limit, &ticket).is_err());
+        assert!(copy_account(&source, &destination, b"incorrect", true, limit, &ticket).is_err());
+        assert!(copy().is_err()); // missing database
+        let db = source.join(&workspace);
+        fs::write(&db, b"truncated").unwrap();
+        assert!(copy().is_err());
+        fs::remove_file(&db).unwrap();
+        drop(crate::store::Store::open(&db, &[73; 32], true).unwrap());
+        assert!(copy().is_err()); // valid schema, wrong workspace key
         assert!(!destination.exists());
-        let receipt = copy_account(&source, &destination, password, 4096, &ticket).unwrap();
+        fs::remove_file(&db).unwrap();
+        let store = crate::store::Store::open(&db, &key, true).unwrap();
+        assert!(!store.needs_initial_index().unwrap());
+        assert!(crate::store::Store::verify_workspace_copy(&db, &key, true, &ticket).is_err());
+        assert!(!db.with_file_name("native-vectors.sqlite").exists());
+        drop(store);
+        let snapshot = fs::read(&db).unwrap();
+        let receipt = copy().unwrap();
         assert_eq!(receipt.legacy.unwrap().source_version, 5);
         assert_eq!(fs::read(&primary).unwrap(), bytes);
         assert_eq!(
@@ -338,7 +506,7 @@ mod tests {
         );
         assert_eq!(
             fs::read(destination.join(workspace)).unwrap(),
-            b"untouched workspace snapshot"
+            snapshot
         );
         let new_vault = Vault::open(&destination.join("loklm.vault"), password).unwrap();
         assert_eq!(new_vault.header.version, 6);

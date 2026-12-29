@@ -2,7 +2,6 @@ use crate::ollama_http::OllamaHttp;
 use loklm_core::{Error, Result, provider_settings::ProviderSettings, session::Ticket};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::time::Duration;
 
 const MAX_REPLY: usize = 128 * 1024;
 
@@ -13,7 +12,7 @@ struct Version {
 
 #[derive(Deserialize)]
 struct Tags {
-    models: Vec<Tag>,
+    models: Option<Vec<Tag>>,
 }
 
 #[derive(Deserialize)]
@@ -29,29 +28,41 @@ pub async fn probe_ollama(port: u16, ticket: &Ticket) -> Result<Value> {
     }
     let settings = ProviderSettings {
         base_url: format!("http://127.0.0.1:{port}"),
+        request_timeout_ms: 3_000,
         ..Default::default()
     };
-    probe_endpoint(&settings, ticket).await
+    let (version, mut models) = probe(&settings, ticket).await?;
+    models.sort();
+    models.dedup();
+    models.truncate(50);
+    Ok(json!({"version":version,"models":models}))
 }
 
 pub async fn probe_endpoint(settings: &ProviderSettings, ticket: &Ticket) -> Result<Value> {
-    let provider = OllamaHttp::with_timeout(settings, Duration::from_secs(3))?;
+    let (version, models) = probe(settings, ticket).await?;
+    Ok(json!({"version":version,"models":models}))
+}
+
+async fn probe(settings: &ProviderSettings, ticket: &Ticket) -> Result<(String, Vec<String>)> {
+    let provider = OllamaHttp::new(settings)?;
     let version: Version = get_json(provider.get("version")?, ticket).await?;
     let tags: Tags = get_json(provider.get("tags")?, ticket).await?;
     ticket.check()?;
     if version.version.is_empty() || version.version.len() > 128 {
         return Err(Error::Invalid("Invalid Ollama version response".into()));
     }
-    let mut models = tags
-        .models
+    Ok((version.version, model_names(tags)))
+}
+
+// The response is byte-bounded by get_json. Preserve server order and keep
+// saved selections discoverable even when they occur past the first 50 tags.
+fn model_names(tags: Tags) -> Vec<String> {
+    tags.models
+        .unwrap_or_default()
         .into_iter()
         .map(|tag| tag.name)
-        .filter(|name| !name.is_empty() && name.len() <= 256)
-        .collect::<Vec<_>>();
-    models.sort();
-    models.dedup();
-    models.truncate(50);
-    Ok(json!({"version":version.version,"models":models}))
+        .filter(|name| !name.trim().is_empty() && name.len() <= 256)
+        .collect()
 }
 
 async fn get_json<T: serde::de::DeserializeOwned>(
@@ -85,4 +96,26 @@ async fn get_json<T: serde::de::DeserializeOwned>(
     }
     ticket.check()?;
     serde_json::from_slice(&body).map_err(|_| Error::Invalid("Invalid Ollama response".into()))
+}
+
+#[test]
+fn ollama_chips_preserve_catalog_order_and_late_choices() {
+    assert!(model_names(serde_json::from_value(json!({})).unwrap()).is_empty());
+    assert!(model_names(serde_json::from_value(json!({"models":null})).unwrap()).is_empty());
+    let mut models = (0..55)
+        .rev()
+        .map(|n| Tag {
+            name: format!("model-{n}"),
+        })
+        .collect::<Vec<_>>();
+    models.push(Tag { name: " ".into() });
+    models.push(Tag {
+        name: "a".repeat(257),
+    });
+    let names = model_names(Tags {
+        models: Some(models),
+    });
+    assert_eq!(names.len(), 55);
+    assert_eq!(names[0], "model-54");
+    assert_eq!(names[54], "model-0");
 }

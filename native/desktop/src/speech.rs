@@ -112,6 +112,24 @@ fn model_pin(model: &str) -> Result<(&'static str, &'static str)> {
     }
 }
 
+fn runtime_root() -> Option<PathBuf> {
+    std::env::var_os("LOKLM_NATIVE_SPEECH_RUNTIME_DIR")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::current_exe()
+                .ok()
+                .and_then(|path| path.parent().map(|dir| dir.join("speech")))
+        })
+}
+
+// Presence is sufficient for the activity panel. Decode still verifies the pin.
+pub(super) fn model_present() -> Option<bool> {
+    let models = runtime_root()?.join("models");
+    Some(["tiny", "base", "small", "medium"].into_iter().any(|name| {
+        model_pin(name).is_ok_and(|(file, _)| models.join(file).is_file())
+    }))
+}
+
 fn model(root: &Path, file: &str, expected: &str, ticket: &Ticket) -> Result<PathBuf> {
     let path = root.join("models").join(file);
     let mut input =
@@ -142,16 +160,59 @@ impl Drop for OwnedChild {
     }
 }
 
-pub(crate) fn run(
+// Native decoder and canvas allocations are outside Node's V8 heap.
+// Keep the handle alive until the child exits, including cancellation.
+#[cfg(windows)]
+fn constrain_decoder(child: &Child, bytes: usize) -> Result<std::os::windows::io::OwnedHandle> {
+    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_JOB_MEMORY, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+        JobObjectExtendedLimitInformation, SetInformationJobObject,
+    };
+    // SAFETY: unnamed job with default security, owned exactly once. Both
+    // handles and the limits buffer remain valid through the synchronous calls.
+    unsafe {
+        let handle = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        if handle.is_null() {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        let job = OwnedHandle::from_raw_handle(handle);
+        let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        limits.BasicLimitInformation.LimitFlags =
+            JOB_OBJECT_LIMIT_JOB_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        limits.JobMemoryLimit = bytes;
+        if SetInformationJobObject(
+            handle, JobObjectExtendedLimitInformation, std::ptr::addr_of!(limits).cast(),
+            std::mem::size_of_val(&limits) as u32,
+        ) == 0 || AssignProcessToJobObject(handle, child.as_raw_handle()) == 0 {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        Ok(job)
+    }
+}
+
+fn run(
     command: &mut Command,
     phase: &str,
     timeout: Duration,
     ticket: &Ticket,
+    progress: impl FnMut() -> Result<()>,
+) -> Result<()> {
+    run_worker(command, phase, timeout, ticket, None, progress)
+}
+
+pub(crate) fn run_worker(
+    command: &mut Command,
+    phase: &str,
+    timeout: Duration,
+    ticket: &Ticket,
+    decoder_limit: Option<usize>,
     mut progress: impl FnMut() -> Result<()>,
 ) -> Result<()> {
     ticket.check()?;
     command
-        .stdin(Stdio::null())
+        .stdin(if cfg!(windows) && decoder_limit.is_some() { Stdio::piped() } else { Stdio::null() })
         .stdout(Stdio::null())
         .stderr(Stdio::null());
     #[cfg(windows)]
@@ -164,6 +225,15 @@ pub(crate) fn run(
             .spawn()
             .map_err(|e| invalid(format!("{phase} could not start: {e}")))?,
     );
+    #[cfg(windows)]
+    let _job = if let Some(bytes) = decoder_limit {
+        let job = constrain_decoder(&child.0, bytes)?;
+        ticket.check()?;
+        child.0.stdin.take().ok_or_else(|| invalid("Missing decoder gate"))?.write_all(&[1])?;
+        Some(job)
+    } else {
+        None
+    };
     let start = Instant::now();
     loop {
         ticket.check()?;
@@ -246,6 +316,56 @@ fn align(segments: &mut [Segment], turns: &[Turn], ticket: &Ticket) -> Result<()
     Ok(())
 }
 
+fn validate_input_size(bytes: u64) -> Result<()> {
+    if bytes == 0 || bytes > 512 * 1024 * 1024 {
+        return Err(invalid("Select a non-empty audio or video file of up to 512 MiB"));
+    }
+    Ok(())
+}
+
+fn validate_input(input: &Path) -> Result<()> {
+    let metadata = fs::metadata(input)?;
+    if !metadata.is_file() {
+        return Err(invalid("Select a regular audio or video file"));
+    }
+    validate_input_size(metadata.len())
+}
+
+fn decode(ffmpeg: &Path, input: &Path, pcm: &Path, ticket: &Ticket) -> Result<()> {
+    let mut command = Command::new(ffmpeg);
+    #[cfg(test)]
+    command.args(["-threads", "1", "-filter_threads", "1", "-hwaccel", "none"]);
+    command
+        .args([
+            "-nostdin",
+            "-v",
+            "error",
+            "-protocol_whitelist",
+            "file,pipe",
+            "-format_whitelist",
+            "wav,mp3,mov,ogg,flac,matroska,aac,aiff,w64,asf,caf,amr,avi",
+            "-i",
+        ])
+        .arg(input)
+        .args([
+            "-vn", "-sn", "-dn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-t", "1801", "-f",
+            "f32le",
+        ])
+        .arg(pcm);
+    run(
+        &mut command,
+        "Audio decoder",
+        Duration::from_secs(120),
+        ticket,
+        || Ok(()),
+    )?;
+    let bytes = fs::metadata(pcm)?.len();
+    if bytes == 0 || bytes % 4 != 0 || bytes > MAX_SAMPLES * 4 {
+        return Err(invalid("Select audio with a duration greater than zero and at most 30 minutes"));
+    }
+    Ok(())
+}
+
 pub fn transcribe(
     input: &Path,
     options: Options,
@@ -253,22 +373,14 @@ pub fn transcribe(
     mut notify: impl FnMut(&str, u8, Option<Value>) -> Result<()>,
 ) -> Result<Value> {
     options.validate()?;
-    let root = std::env::var_os("LOKLM_NATIVE_SPEECH_RUNTIME_DIR")
-        .map(PathBuf::from)
-        .or_else(|| {
-            std::env::current_exe()
-                .ok()
-                .and_then(|path| path.parent().map(|dir| dir.join("speech")))
-        })
+    ticket.check()?;
+    validate_input(input)?;
+    let root = runtime_root()
         .ok_or_else(|| invalid("Speech runtime directory is unavailable"))?;
     let root = fs::canonicalize(root)
         .map_err(|_| invalid("Install the LokLM speech runtime next to the executable"))?;
     let (name, pin) = model_pin(&options.model)?;
     let whisper = model(&root, name, pin, ticket)?;
-    let metadata = fs::metadata(input)?;
-    if !metadata.is_file() || metadata.len() > 512 * 1024 * 1024 {
-        return Err(invalid("Select an audio file of up to 512 MiB"));
-    }
     let scratch = tempfile::Builder::new().prefix("loklm-speech-").tempdir()?;
     let pcm = scratch.path().join("samples.f32");
     let output = scratch.path().join("result.json");
@@ -278,36 +390,8 @@ pub fn transcribe(
     } else {
         "ffmpeg"
     });
-    let mut command = Command::new(ffmpeg);
-    command
-        .args([
-            "-nostdin",
-            "-v",
-            "error",
-            "-protocol_whitelist",
-            "file,pipe",
-            "-format_whitelist",
-            "wav,mp3,mov,ogg,flac,matroska,aac,aiff,w64,asf",
-            "-i",
-        ])
-        .arg(input)
-        .args([
-            "-vn", "-sn", "-dn", "-map", "0:a:0", "-ac", "1", "-ar", "16000", "-t", "1801", "-f",
-            "f32le",
-        ])
-        .arg(&pcm);
     notify("decoding", 0, None)?;
-    run(
-        &mut command,
-        "Audio decoder",
-        Duration::from_secs(120),
-        ticket,
-        || Ok(()),
-    )?;
-    let bytes = fs::metadata(&pcm)?.len();
-    if bytes == 0 || bytes % 4 != 0 || bytes > MAX_SAMPLES * 4 {
-        return Err(invalid("Select audio with a duration greater than zero and at most 30 minutes"));
-    }
+    decode(&ffmpeg, input, &pcm, ticket)?;
     let threads = std::thread::available_parallelism().map_or(1, |value| value.get().min(4));
     let mut progress = 0;
     notify("transcribing", 0, None)?;
@@ -448,4 +532,89 @@ pub fn export(path: &Path, format: Format, segments: &[Segment], ticket: &Ticket
     file.persist_noclobber(path)
         .map_err(|error| invalid(format!("Could not export transcript: {}", error.error)))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn media_export_matches_original_and_never_clobbers_or_publishes_after_stop() {
+        let segments = [
+            Segment { start: 0.1, end: 59.9999, text: "Übung".into(), speaker: Some("Ada".into()) },
+            Segment { start: 60., end: 62.003, text: "two".into(), speaker: None },
+        ];
+        let sessions = loklm_core::session::Sessions::default();
+        sessions.publish(0).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        for (format, expected) in [
+            (Format::Txt, "Ada: Übung\ntwo"),
+            (Format::Srt, "1\n00:00:00,100 --> 00:01:00,000\nAda: Übung\n\n2\n00:01:00,000 --> 00:01:02,003\ntwo\n"),
+            (Format::Vtt, "WEBVTT\n\n00:00:00.100 --> 00:01:00.000\nAda: Übung\n\n00:01:00.000 --> 00:01:02.003\ntwo"),
+        ] {
+            let path = dir.path().join(format!("Übung.{}", format.extension()));
+            export(&path, format, &segments, &ticket).unwrap();
+            assert!(export(&path, format, &[], &ticket).is_err());
+            assert_eq!(fs::read_to_string(path).unwrap(), expected);
+        }
+        ticket.cancel();
+        let path = dir.path().join("cancelled.txt");
+        assert!(matches!(export(&path, Format::Txt, &segments, &ticket), Err(Error::Revoked)));
+        assert!(!path.exists());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 3);
+    }
+
+    #[test]
+    #[ignore = "Requires absolute LOKLM_TEST_FFMPEG and LOKLM_TEST_TONE paths"]
+    fn media_decode_synthetic_tone() {
+        let decoder = PathBuf::from(std::env::var_os("LOKLM_TEST_FFMPEG").unwrap());
+        let source = PathBuf::from(std::env::var_os("LOKLM_TEST_TONE").unwrap());
+        assert!(decoder.is_absolute() && decoder.is_file());
+        assert!(source.is_absolute() && fs::metadata(&source).unwrap().len() == 16044);
+        let wav = fs::read(source).unwrap();
+        // Only the half-second synthetic tone from native-private-os-flows.mjs.
+        assert_eq!(
+            hex::encode(Sha256::digest(&wav)),
+            "a4a6463b5361a3fc271727381dea4d46f282f3f9763d012537da8b80ca3d6189"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("Übung 01.WAV");
+        let output = dir.path().join("samples.f32");
+        fs::write(&input, &wav).unwrap();
+        let sessions = loklm_core::session::Sessions::default();
+        sessions.publish(0).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        decode(&decoder, &input, &output, &ticket).unwrap();
+        let pcm = fs::read(&output).unwrap();
+        assert_eq!(pcm.len(), 8000 * 4);
+        for (frame, sample) in pcm.chunks_exact(4).zip(wav[44..].chunks_exact(2)) {
+            let actual = f32::from_le_bytes(frame.try_into().unwrap());
+            let expected = f32::from(i16::from_le_bytes(sample.try_into().unwrap())) / 32768.0;
+            assert!((actual - expected).abs() < 1e-6);
+        }
+        fs::write(&input, b"invalid RIFF fixture").unwrap();
+        let bad = dir.path().join("bad.f32");
+        let error = decode(&decoder, &input, &bad, &ticket).unwrap_err();
+        assert!(error.to_string().contains("Audio decoder failed"));
+        ticket.cancel();
+        let cancelled = dir.path().join("cancelled.f32");
+        assert!(matches!(decode(&decoder, &input, &cancelled, &ticket), Err(Error::Revoked)));
+        assert!(!cancelled.exists());
+    }
+
+    #[test]
+    fn media_input_checks_size_before_runtime_lookup() {
+        let limit = 512 * 1024 * 1024;
+        assert!(validate_input_size(limit).is_ok());
+        assert!(validate_input_size(limit + 1).is_err());
+        let root = tempfile::tempdir().unwrap();
+        let clip = root.path().join("clip.wav");
+        assert!(validate_input(root.path()).is_err());
+        assert!(validate_input(&clip).is_err());
+        fs::write(&clip, []).unwrap();
+        assert!(validate_input(&clip).is_err());
+        fs::write(&clip, b"fixture").unwrap();
+        validate_input(&clip).unwrap();
+    }
 }

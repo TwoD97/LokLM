@@ -223,7 +223,7 @@ impl Store {
             return Ok(Default::default());
         }
         let mut query = self.db.prepare("SELECT dir FROM sync_folder_index_dirs WHERE folder_path=?1")?;
-        let directories = query.query_map([root], |row| Ok(row.get::<_, String>(0)?.to_ascii_lowercase()))?
+        let directories = query.query_map([root], |row| row.get::<_, String>(0))?
             .collect::<rusqlite::Result<_>>()?;
         ticket.check()?;
         Ok(directories)

@@ -6,6 +6,9 @@ use std::path::Path;
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use zeroize::Zeroizing;
 
+mod import_queue;
+pub use import_queue::PendingImport;
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Document {
     pub id: i64,
@@ -19,6 +22,10 @@ pub struct Document {
     pub added_at: Option<i64>,
     #[serde(default)]
     pub status: String,
+    #[serde(default)]
+    pub missing_at: Option<i64>,
+    #[serde(default)]
+    pub missing_dismissed_at: Option<i64>,
 }
 /// Bounded reader of the indexed revision, never a read of a mutable source file.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -66,6 +73,70 @@ impl LibraryCandidate {
         let filename_key = title.nfd().filter(|ch| !is_combining_mark(*ch)).collect();
         Self { chunk, title, score, added_at, filename_key }
     }
+}
+
+fn sort_library_candidates(
+    matches: &mut [(i64, LibraryCandidate)],
+    sort: LibrarySort,
+    query: &str,
+    filename_order: Option<&[i64]>,
+) {
+    // The WebView supplies collation ranks only, never candidate membership.
+    // Missing/stale IDs retain deterministic native ordering after ranked IDs.
+    let mut ranks = std::collections::HashMap::new();
+    if let LibrarySort::Filename = sort {
+        for (index, id) in filename_order.unwrap_or_default().iter().enumerate() {
+            ranks.entry(*id).or_insert(index);
+        }
+    }
+    let rank = |id: &i64| ranks.get(id).copied().unwrap_or(usize::MAX);
+    matches.sort_by(|(left_id, left), (right_id, right)| {
+        match sort {
+            LibrarySort::Filename => rank(left_id).cmp(&rank(right_id))
+                .then_with(|| left.filename_key.cmp(&right.filename_key))
+                .then_with(|| left.title.cmp(&right.title)),
+            LibrarySort::Added => right.added_at.unwrap_or(0).cmp(&left.added_at.unwrap_or(0)),
+            LibrarySort::Relevance => right.title.contains(query).cmp(&left.title.contains(query))
+                .then_with(|| right.score.total_cmp(&left.score)),
+        }.then_with(|| left_id.cmp(right_id))
+    });
+}
+
+#[test]
+fn library_unicode_order_precedes_hit_limit_without_adding_unmatched_ids() {
+    let mut hits = (1..=51).map(|id| {
+        let title = if id == 51 { "Öl" } else { "Alpha" };
+        (id, LibraryCandidate::new(id, title.into(), 1.0, None))
+    }).collect::<Vec<_>>();
+    sort_library_candidates(&mut hits, LibrarySort::Filename, "", Some(&[99, 51, 2, 51]));
+    assert_eq!((hits[0].0, hits[1].0, hits[2].0), (51, 2, 1));
+    assert_eq!(hits.len(), 51);
+    sort_library_candidates(&mut hits, LibrarySort::Relevance, "öl", Some(&[1]));
+    assert_eq!(hits[0].0, 51);
+}
+
+// Filter before ranking and the 50-hit cap. An explicitly empty selection
+// matches nothing, while an omitted selection keeps the entire workspace.
+fn retain_library_selection(
+    matches: &mut std::collections::BTreeMap<i64, LibraryCandidate>,
+    ids: Option<&[i64]>,
+) {
+    if let Some(ids) = ids {
+        let allowed = ids.iter().copied().collect::<std::collections::BTreeSet<_>>();
+        matches.retain(|id, _| allowed.contains(id));
+    }
+}
+
+#[test]
+fn library_selection_distinguishes_empty_from_all_and_preserves_late_hits() {
+    let mut matches = (1..=51).map(|id| (id, LibraryCandidate::new(id, String::new(), 0.0, None)))
+        .collect::<std::collections::BTreeMap<_, _>>();
+    retain_library_selection(&mut matches, None);
+    assert_eq!(matches.len(), 51);
+    retain_library_selection(&mut matches, Some(&[51, 51, 52]));
+    assert_eq!(matches.keys().copied().collect::<Vec<_>>(), [51]);
+    retain_library_selection(&mut matches, Some(&[]));
+    assert!(matches.is_empty());
 }
 
 type ProvenanceRow = (String, Vec<u8>, String, usize, usize);
@@ -125,6 +196,17 @@ impl DocumentRevision {
     }
     pub fn generated_text(&self) -> Option<&str> {
         self.generated_text.as_deref()
+    }
+
+    fn require_unacknowledged_missing(&self) -> Result<()> {
+        if self.source_path.starts_with("loklm-generated:")
+            || self.generated_text.is_some()
+            || self.missing_at.is_none()
+            || self.missing_dismissed_at >= self.missing_at
+        {
+            return Err(Error::Invalid("This source is no longer awaiting a decision".into()));
+        }
+        Ok(())
     }
 }
 
@@ -305,7 +387,7 @@ fn validate_revision_chunks(
         ticket.check()?;
         if chunk.ordinal != ordinal
             || chunk.pre_storage_utf16.is_empty()
-            || chunk.pre_storage_utf16.len() > 2000
+            || chunk.pre_storage_utf16.len() > crate::chunking::MAX_CHUNK_UNITS
             || chunk
                 .heading_path
                 .as_ref()
@@ -503,9 +585,7 @@ fn document_scope(ids: &[i64]) -> Result<Option<String>> {
     })
 }
 fn fts_terms(query: &str) -> String {
-    query.split(|c: char| !c.is_alphanumeric())
-        .filter(|s| s.chars().count() > 1)
-        .take(64)
+    crate::retrieval::lexical_terms(query)
         .map(|s| format!("\"{s}\""))
         .collect::<Vec<_>>().join(" OR ")
 }
@@ -541,6 +621,67 @@ impl Store {
         expected: &DocumentRevision,
         ticket: &Ticket,
     ) -> Result<()> {
+        self.with_checked_revision(expected, ticket, |tx| {
+            tx.execute(
+                "UPDATE documents SET missing_at=COALESCE(missing_at,unixepoch()) WHERE id=?1",
+                [expected.document_id],
+            )?;
+            Ok(())
+        })
+    }
+
+    /// A returned file is present even when its new content fails to parse.
+    /// Keep the last indexed revision until the replacement has been validated.
+    pub fn clear_document_missing(
+        &mut self,
+        expected: &DocumentRevision,
+        ticket: &Ticket,
+    ) -> Result<DocumentRevision> {
+        self.with_checked_revision(expected, ticket, |tx| {
+            tx.execute(
+                "UPDATE documents SET missing_at=NULL,missing_dismissed_at=NULL WHERE id=?1",
+                [expected.document_id],
+            )?;
+            // Bind a following refresh to this exact transaction.
+            read_document_revision(tx, expected.document_id, expected.owner.clone(), ticket)
+        })
+    }
+
+    pub fn dismiss_document_missing(
+        &mut self,
+        expected: &DocumentRevision,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        expected.require_unacknowledged_missing()?;
+        self.with_checked_revision(expected, ticket, |tx| {
+            tx.execute(
+                "UPDATE documents SET missing_dismissed_at=unixepoch() WHERE id=?1",
+                [expected.document_id],
+            )?;
+            Ok(())
+        })
+    }
+
+    /// Delete one explicitly confirmed indexed copy. A previous item may have
+    /// committed, but this item must still match its own missing revision.
+    pub fn remove_missing_document(
+        &mut self,
+        expected: &DocumentRevision,
+        ticket: &Ticket,
+    ) -> Result<()> {
+        expected.require_unacknowledged_missing()?;
+        self.with_checked_revision(expected, ticket, |tx| {
+            tx.execute("DELETE FROM documents WHERE id=?1", [expected.document_id])?;
+            Ok(())
+        })
+    }
+
+    fn with_checked_revision<T>(
+        &mut self,
+        expected: &DocumentRevision,
+        ticket: &Ticket,
+        update: impl FnOnce(&Connection) -> Result<T>,
+    ) -> Result<T> {
         ticket.check()?;
         if !std::sync::Arc::ptr_eq(&self.input_owner, &expected.owner) {
             return Err(Error::Invalid(
@@ -557,14 +698,11 @@ impl Store {
                 "Document revision changed; review the current source before retrying".into(),
             ));
         }
-        // Same seconds/timestamp-preserving behavior as WorkspaceDb.markMissing.
-        tx.execute(
-            "UPDATE documents SET missing_at=COALESCE(missing_at,unixepoch()) WHERE id=?1",
-            [expected.document_id],
-        )?;
+        let updated = update(&tx)?;
         ticket.check()?;
         tx.commit()?;
-        ticket.check()
+        ticket.check()?;
+        Ok(updated)
     }
 
     /// A consistent bounded read snapshot. Call again after reopen; snapshots
@@ -714,6 +852,7 @@ impl Store {
         }
         tx.execute("UPDATE documents SET byte_size=?1,content_hash=?2,source_mtime=?3,status='ready',chunk_count=?4,token_count=0,summary=NULL,summary_embedding=NULL,summary_embedder_identity=NULL,missing_at=NULL,missing_dismissed_at=NULL WHERE id=?5", params![input.source_bytes.len() as i64,hash,input.source_mtime,chunks.len() as i64,document])?;
         insert_revision_chunks(&tx, document, chunks, ticket)?;
+        import_queue::retire(&tx, document)?;
         ticket.check()?;
         tx.commit()?;
         ticket.check()?;
@@ -757,7 +896,12 @@ impl Store {
         let exists: bool = self.db.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_chunk_provenance_v1')", [], |r| r.get(0))?;
         let provenance: Option<ProvenanceRow> = if exists {
             validate_provenance_schema(&self.db)?;
-            self.db.query_row("SELECT chunker_version,pre_storage_utf16,input_sha256,nul_removed,unpaired_surrogates_replaced FROM native_chunk_provenance_v1 WHERE chunk_id=?1 AND length(pre_storage_utf16)<=4000", [chunk], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?
+            self.db.query_row(
+                "SELECT chunker_version,pre_storage_utf16,input_sha256,nul_removed,unpaired_surrogates_replaced
+                 FROM native_chunk_provenance_v1 WHERE chunk_id=?1 AND length(pre_storage_utf16)<=?2",
+                params![chunk, crate::chunking::MAX_CHUNK_UNITS * 2],
+                |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
+            ).optional()?
         } else {
             None
         };
@@ -820,6 +964,23 @@ impl Store {
     /// Full pending-set preflight before any inference or vector write. Bounded
     /// by the same 50,000-chunk preview ceiling as dense retrieval.
     pub fn preflight_pending_inputs(&self, fingerprint: &str, ticket: &Ticket) -> Result<()> {
+        self.preflight_pending_count(fingerprint, ticket, || false).map(|_| ())
+    }
+
+    /// Reuse the bounded preflight for progress. A stopped scan authorizes no writes.
+    /// Passages still without a vector for this model.
+    pub fn pending_vector_count(&self, fingerprint: &str, ticket: &Ticket) -> Result<usize> {
+        ticket.check()?;
+        let count = self.db.query_row(
+            "SELECT count(*) FROM chunks c LEFT JOIN native_vectors_v1 v ON v.chunk_id=c.id AND v.fingerprint=?1 WHERE v.chunk_id IS NULL",
+            [fingerprint],
+            |row| row.get::<_, usize>(0),
+        )?;
+        ticket.check()?;
+        Ok(count)
+    }
+
+    pub fn preflight_pending_count(&self, fingerprint: &str, ticket: &Ticket, stopped: impl Fn() -> bool) -> Result<Option<usize>> {
         ticket.check()?;
         let mut st = self.db.prepare("SELECT c.id FROM chunks c LEFT JOIN native_vectors_v1 v ON v.chunk_id=c.id AND v.fingerprint=?1 WHERE v.chunk_id IS NULL ORDER BY c.id LIMIT 50001")?;
         let ids = st
@@ -830,10 +991,15 @@ impl Store {
                 "Pending embedding preflight exceeds 50000 chunks".into(),
             ));
         }
+        let total = ids.len();
         for id in ids {
+            if stopped() {
+                return Ok(None);
+            }
             self.embedding_input(id, ticket)?.model_text()?;
         }
-        ticket.check()
+        ticket.check()?;
+        Ok(Some(total))
     }
 
     pub fn pending_vectors(
@@ -968,6 +1134,41 @@ impl Store {
         dimensions: usize,
         ticket: &Ticket,
     ) -> Result<Vec<crate::retrieval::RankedHit>> {
+        let hits = self.ranked_vectors(query, fingerprint, document_ids, dimensions, ticket)?;
+        Ok(hits
+            .into_iter()
+            .take(limit.min(50))
+            .map(|(_, hit)| hit)
+            .collect())
+    }
+
+    pub fn dense_candidates_scoped(
+        &self,
+        query: &[f32],
+        fingerprint: &str,
+        limit: usize,
+        document_ids: &[i64],
+        dimensions: usize,
+        ticket: &Ticket,
+    ) -> Result<Vec<crate::retrieval::RankedHit>> {
+        let hits = self.ranked_vectors(query, fingerprint, document_ids, dimensions, ticket)?;
+        let mut counts = crate::retrieval::CandidateCounts::default();
+        Ok(hits
+            .into_iter()
+            .filter(|(doc, _)| counts.admit(*doc))
+            .take(limit.min(50))
+            .map(|(_, hit)| hit)
+            .collect())
+    }
+
+    fn ranked_vectors(
+        &self,
+        query: &[f32],
+        fingerprint: &str,
+        document_ids: &[i64],
+        dimensions: usize,
+        ticket: &Ticket,
+    ) -> Result<Vec<(i64, crate::retrieval::RankedHit)>> {
         ticket.check()?;
         let scope = document_scope(document_ids)?;
         let mut query = query.to_vec();
@@ -982,7 +1183,7 @@ impl Store {
                 "Native preview exact scan is limited to 50000 chunks".into(),
             ));
         }
-        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text,p.input_sha256,i.input_sha256,c.embedder_identity FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id LEFT JOIN native_chunk_provenance_v1 p ON p.chunk_id=c.id LEFT JOIN native_vector_inputs_v1 i ON i.chunk_id=v.chunk_id AND i.fingerprint=v.fingerprint WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))")?;
+        let mut st=self.db.prepare("SELECT v.chunk_id,v.vector,v.content_sha256,c.text,p.input_sha256,i.input_sha256,c.embedder_identity,c.document_id FROM native_vectors_v1 v JOIN chunks c ON c.id=v.chunk_id LEFT JOIN native_chunk_provenance_v1 p ON p.chunk_id=c.id LEFT JOIN native_vector_inputs_v1 i ON i.chunk_id=v.chunk_id AND i.fingerprint=v.fingerprint WHERE v.fingerprint=?1 AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))")?;
         let mut rows = st.query(params![fingerprint, scope])?;
         let mut hits = Vec::new();
         while let Some(r) = rows.next()? {
@@ -1038,17 +1239,16 @@ impl Store {
                 .zip(vector)
                 .map(|(a, b)| f64::from(*a) * f64::from(b))
                 .sum();
-            hits.push(crate::retrieval::RankedHit {
-                chunk_id: r.get(0)?,
-                score,
-            });
+            hits.push((
+                r.get::<_, i64>(7)?,
+                crate::retrieval::RankedHit { chunk_id, score },
+            ));
         }
-        hits.sort_by(|a, b| {
+        hits.sort_by(|(_, a), (_, b)| {
             b.score
                 .total_cmp(&a.score)
                 .then(a.chunk_id.cmp(&b.chunk_id))
         });
-        hits.truncate(limit.min(50));
         ticket.check()?;
         Ok(hits)
     }
@@ -1057,14 +1257,28 @@ impl Store {
     }
 
     pub fn open_with_vector_storage(path: &Path, key: &[u8], create: bool, plaintext_vectors: bool) -> Result<Self> {
+        let mut flags = OpenFlags::SQLITE_OPEN_READ_WRITE;
+        if create { flags |= OpenFlags::SQLITE_OPEN_CREATE; }
+        let db = Self::keyed_connection(path, key, flags)?;
+        if create {
+            db.execute_batch(include_str!("schema.sql"))?;
+        }
+        if plaintext_vectors {
+            Self::attach_plaintext_vectors(&db, path)?;
+        }
+        Ok(Self {
+            db,
+            plaintext_vectors,
+            input_owner: std::sync::Arc::new(()),
+            quiz_generations: std::sync::Mutex::new(std::collections::HashMap::new()),
+        })
+    }
+
+    fn keyed_connection(path: &Path, key: &[u8], flags: OpenFlags) -> Result<Connection> {
         if key.len() != 32 {
             return Err(Error::Authentication);
         }
-        let mut flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-        if create {
-            flags |= OpenFlags::SQLITE_OPEN_CREATE;
-        }
-        let db = Connection::open_with_flags(path, flags)?;
+        let db = Connection::open_with_flags(path, flags | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
         db.execute_batch("PRAGMA cipher='sqlcipher'")?;
         let key_hex = Zeroizing::new(hex::encode(key));
         let key_sql = Zeroizing::new(format!("PRAGMA key=\"x'{}'\"", key_hex.as_str()));
@@ -1079,18 +1293,61 @@ impl Store {
         db.query_row("SELECT count(*) FROM sqlite_master", [], |r| {
             r.get::<_, i64>(0)
         })?;
-        if create {
-            db.execute_batch(include_str!("schema.sql"))?;
+        Ok(db)
+    }
+
+    /// Check only a staged copy. No schema creation, quiz reconciliation,
+    /// index creation, model selection or writes to the original database.
+    pub(crate) fn verify_workspace_copy(path: &Path, key: &[u8], plaintext: bool, ticket: &Ticket) -> Result<()> {
+        ticket.check()?;
+        let db = Self::keyed_connection(path, key, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let stop = ticket.clone();
+        db.progress_handler(4096, Some(move || stop.check().is_err()));
+        // A structurally healthy SQLite file can still lack the columns
+        // used by native readers. Timing and pipeline metadata are optional.
+        for query in [
+            "SELECT id,title,source_path,mime_type,byte_size,status,chunk_count,token_count,added_at,content_hash,source_mtime,generated_text,missing_at,missing_dismissed_at,summary,pinned FROM documents LIMIT 0",
+            "SELECT id,document_id,ordinal,text,context_prefix,page_from,page_to,heading_path,language FROM chunks LIMIT 0",
+            "SELECT text,context_prefix FROM chunks_fts LIMIT 0",
+            "SELECT id,title,active_document_ids,created_at FROM conversations LIMIT 0",
+            "SELECT id,conversation_id,role,content,created_at FROM messages LIMIT 0",
+            "SELECT id,message_id,chunk_id,score,span_start,span_end FROM citations LIMIT 0",
+            "SELECT id,name,document_ids,question_count,status,error,language,created_at FROM quiz_decks LIMIT 0",
+            "SELECT id,deck_id,ordinal,stem,options,correct_index,explanation,source_chunk_ids,theme_title FROM quiz_questions LIMIT 0",
+            "SELECT id,deck_id,started_at,finished_at,score,answers FROM quiz_attempts LIMIT 0",
+            "SELECT id,document_id,tag FROM document_tags LIMIT 0",
+            "SELECT id,parent_id,name,created_at FROM folders LIMIT 0",
+            "SELECT document_id,folder_id FROM document_folders LIMIT 0",
+            "SELECT path FROM sync_folders LIMIT 0",
+            "SELECT folder_path,dir FROM sync_folder_index_dirs LIMIT 0",
+        ] {
+            ticket.check()?;
+            db.prepare(query)?;
         }
-        if plaintext_vectors {
-            Self::attach_plaintext_vectors(&db, path)?;
+        let check: String = db.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
+        ticket.check()?;
+        if check != "ok" { return Err(Error::Authentication); }
+        if plaintext {
+            let sidecar = path.with_file_name("native-vectors.sqlite");
+            if !sidecar.is_file() { return Err(Error::Authentication); }
+            db.execute("ATTACH DATABASE ?1 AS vector_file KEY ''",
+                [sidecar.to_str().ok_or(Error::Authentication)?])?;
+            let result: String = db.query_row("PRAGMA vector_file.quick_check(1)", [], |r| r.get(0))?;
+            if result != "ok" { return Err(Error::Authentication); }
+            if table_exists(&db, "native_vectors_v1")? {
+                Self::verify_vector_references(&db)?;
+            }
         }
-        Ok(Self {
-            db,
-            plaintext_vectors,
-            input_owner: std::sync::Arc::new(()),
-            quiz_generations: std::sync::Mutex::new(std::collections::HashMap::new()),
-        })
+        ticket.check()
+    }
+
+    /// The Electron embedded marker and Lance directories are not a native
+    /// embedding. Two indexed existence probes suffice for the empty-index hint.
+    pub fn needs_initial_index(&self) -> Result<bool> {
+        let chunks: bool = self.db.query_row("SELECT EXISTS(SELECT 1 FROM chunks)", [], |r| r.get(0))?;
+        if !chunks { return Ok(false); }
+        if !table_exists(&self.db, "native_vectors_v1")? { return Ok(true); }
+        Ok(self.db.query_row("SELECT EXISTS(SELECT 1 FROM chunks c WHERE NOT EXISTS(SELECT 1 FROM native_vectors_v1 v WHERE v.chunk_id=c.id))", [], |r| r.get(0))?)
     }
 
     fn attach_plaintext_vectors(db: &Connection, path: &Path) -> Result<()> {
@@ -1140,16 +1397,21 @@ impl Store {
         )?;
         if table_exists(db, "native_vectors_v1")? {
             Self::install_plaintext_cleanup(db)?;
-            let detached: bool = db.query_row(
-                "SELECT EXISTS(SELECT 1 FROM main.native_vectors_v1 v
-                 LEFT JOIN vector_file.plaintext_native_vectors p USING(chunk_id, fingerprint)
-                 WHERE p.chunk_id IS NULL)",
-                [],
-                |row| row.get(0),
-            )?;
-            if detached {
-                return Err(Error::Authentication);
-            }
+            Self::verify_vector_references(db)?;
+        }
+        Ok(())
+    }
+
+    fn verify_vector_references(db: &Connection) -> Result<()> {
+        let detached: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM main.native_vectors_v1 v
+             LEFT JOIN vector_file.plaintext_native_vectors p USING(chunk_id, fingerprint)
+             WHERE p.chunk_id IS NULL)",
+            [],
+            |row| row.get(0),
+        )?;
+        if detached {
+            return Err(Error::Authentication);
         }
         Ok(())
     }
@@ -1168,7 +1430,7 @@ impl Store {
         ticket.check()?;
         let mut st = self
             .db
-            .prepare("SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status FROM documents ORDER BY id")?;
+            .prepare("SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status,missing_at,missing_dismissed_at FROM documents ORDER BY id")?;
         let rows = st
             .query_map([], |r| {
                 Ok(Document {
@@ -1181,6 +1443,8 @@ impl Store {
                     content_hash: r.get(6)?,
                     added_at: r.get(7)?,
                     status: r.get(8)?,
+                    missing_at: r.get(9)?,
+                    missing_dismissed_at: r.get(10)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -1301,11 +1565,11 @@ impl Store {
     /// including any original overlap. Never re-open a source path or truncate.
     pub fn translation_document_text(&self, id: i64, ticket: &Ticket) -> Result<(String, String)> {
         ticket.check()?;
-        let title: String =
-            self.db
-                .query_row("SELECT title FROM documents WHERE id=?1", [id], |r| {
-                    r.get(0)
-                })?;
+        let title: String = self
+            .db
+            .query_row("SELECT title FROM documents WHERE id=?1", [id], |r| r.get(0))
+            .optional()?
+            .ok_or_else(|| Error::Invalid("Document not found".into()))?;
         let mut statement = self.db.prepare("SELECT text,length(CAST(text AS BLOB)) FROM chunks WHERE document_id=?1 ORDER BY ordinal")?;
         let mut rows = statement.query([id])?;
         let mut text = String::new();
@@ -1406,7 +1670,7 @@ impl Store {
             || chunks.iter().enumerate().any(|(i, c)| {
                 c.ordinal != i
                     || c.pre_storage_utf16.is_empty()
-                    || c.pre_storage_utf16.len() > 2000
+                    || c.pre_storage_utf16.len() > crate::chunking::MAX_CHUNK_UNITS
                     || c.heading_path.as_ref().is_some_and(|h| {
                         h.iter().map(|s| s.encode_utf16().count()).sum::<usize>() > 4096
                     })
@@ -1544,6 +1808,29 @@ impl Store {
         sort: LibrarySort,
         ticket: &Ticket,
     ) -> Result<Vec<SourceHit>> {
+        self.search_library_filtered(query, added_after, sort, None, ticket)
+    }
+
+    pub fn search_library_filtered(
+        &self,
+        query: &str,
+        added_after: Option<i64>,
+        sort: LibrarySort,
+        document_ids: Option<&[i64]>,
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
+        self.search_library_ordered(query, added_after, sort, document_ids, None, ticket)
+    }
+
+    pub fn search_library_ordered(
+        &self,
+        query: &str,
+        added_after: Option<i64>,
+        sort: LibrarySort,
+        document_ids: Option<&[i64]>,
+        filename_order: Option<&[i64]>,
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
         ticket.check()?;
         if query.len() > 4096 {
             return Err(Error::Invalid("Query too long".into()));
@@ -1570,29 +1857,31 @@ impl Store {
                 }
             }
         }
+        // SQLite lower() is ASCII-only. Compare literal Unicode substrings
+        // in Rust and fetch a first passage only for additional title hits.
+        let query = query.to_lowercase();
         let mut statement = self.db.prepare(
-            "SELECT c.id,c.document_id,d.title,d.added_at
-             FROM documents d JOIN chunks c ON c.id=(SELECT id FROM chunks WHERE document_id=d.id ORDER BY ordinal,id LIMIT 1)
-             WHERE d.status='ready' AND instr(lower(d.title),lower(?1))>0 AND (?2 IS NULL OR d.added_at>=?2)",
+            "SELECT id,title,added_at FROM documents WHERE status='ready' AND (?1 IS NULL OR added_at>=?1)",
         )?;
-        let mut rows = statement.query(params![query, added_after])?;
+        let mut first = self.db.prepare(
+            "SELECT id FROM chunks WHERE document_id=?1 ORDER BY ordinal,id LIMIT 1",
+        )?;
+        let mut rows = statement.query([added_after])?;
         while let Some(row) = rows.next()? {
             ticket.check()?;
-            let id = row.get::<_, i64>(1)?;
+            let id = row.get::<_, i64>(0)?;
             if let std::collections::btree_map::Entry::Vacant(entry) = matches.entry(id) {
-                entry.insert(LibraryCandidate::new(row.get(0)?, row.get(2)?, 0.0, row.get(3)?));
+                let title = row.get::<_, String>(1)?;
+                if title.to_lowercase().contains(&query)
+                    && let Some(chunk) = first.query_row([id], |r| r.get(0)).optional()?
+                {
+                    entry.insert(LibraryCandidate::new(chunk, title, 0.0, row.get(2)?));
+                }
             }
         }
-        let query = query.to_lowercase();
+        retain_library_selection(&mut matches, document_ids);
         let mut matches = matches.into_iter().collect::<Vec<_>>();
-        matches.sort_by(|(left_id, left), (right_id, right)| {
-            match sort {
-                LibrarySort::Filename => left.filename_key.cmp(&right.filename_key).then_with(|| left.title.cmp(&right.title)),
-                LibrarySort::Added => right.added_at.cmp(&left.added_at),
-                LibrarySort::Relevance => right.title.contains(&query).cmp(&left.title.contains(&query))
-                    .then_with(|| right.score.total_cmp(&left.score)),
-            }.then_with(|| left_id.cmp(right_id))
-        });
+        sort_library_candidates(&mut matches, sort, &query, filename_order);
         ticket.check()?;
         matches.into_iter().take(50).map(|(_,candidate)| {
             let mut result = self.source(candidate.chunk,ticket)?;
@@ -1659,6 +1948,53 @@ impl Store {
         Ok(ids)
     }
 
+    /// Ask needs the best six per document before its global limit. Sort only
+    /// IDs and scores so skipped matches never load full passages into Rust.
+    pub fn lexical_candidates_scoped(
+        &self,
+        query: &str,
+        limit: usize,
+        document_ids: &[i64],
+        ticket: &Ticket,
+    ) -> Result<Vec<SourceHit>> {
+        use crate::retrieval::PER_DOCUMENT;
+        if limit > 0 && (document_ids.len() == 1 || limit <= PER_DOCUMENT) {
+            return self.search_scoped(query, limit.min(PER_DOCUMENT), document_ids, ticket);
+        }
+        ticket.check()?;
+        let scope = document_scope(document_ids)?;
+        if query.len() > 4096 {
+            return Err(Error::Invalid("Query too long".into()));
+        }
+        let terms = fts_terms(query);
+        if terms.is_empty() || limit == 0 {
+            return Ok(vec![]);
+        }
+        let mut statement = self.db.prepare(
+            "SELECT c.id,c.document_id,-bm25(chunks_fts)
+             FROM chunks_fts JOIN chunks c ON c.id=chunks_fts.rowid
+             WHERE chunks_fts MATCH ?1
+               AND (?2 IS NULL OR c.document_id IN (SELECT value FROM json_each(?2)))
+             ORDER BY bm25(chunks_fts),c.id",
+        )?;
+        let mut rows = statement.query(params![terms, scope])?;
+        let mut counts = crate::retrieval::CandidateCounts::default();
+        let mut hits = Vec::new();
+        while let Some(row) = rows.next()? {
+            ticket.check()?;
+            if counts.admit(row.get(1)?) {
+                let mut hit = self.source(row.get(0)?, ticket)?;
+                hit.score = row.get(2)?;
+                hits.push(hit);
+                if hits.len() == limit.min(50) {
+                    break;
+                }
+            }
+        }
+        ticket.check()?;
+        Ok(hits)
+    }
+
     /// Apply the conversation's document selection before BM25's result limit.
     pub fn search_scoped(
         &self,
@@ -1689,6 +2025,39 @@ impl Store {
         ticket.check()?;
         Ok(result)
     }
+    /// Physical PDF page numbers need not coincide with passage offsets.
+    /// Include spanning chunks, and bound long pages just like document_page.
+    pub fn pdf_passages(
+        &self,
+        document: i64,
+        page: u32,
+        offset: u32,
+        ticket: &Ticket,
+    ) -> Result<(u32, usize, Vec<SourceHit>)> {
+        ticket.check()?;
+        let last = self.db.query_row(
+            "SELECT max(max(page_from,coalesce(page_to,page_from))) FROM chunks WHERE document_id=?1 AND page_from>0",
+            [document],
+            |r| r.get::<_, Option<u32>>(0),
+        )?.unwrap_or(0);
+        let total = self.db.query_row(
+            "SELECT count(*) FROM chunks WHERE document_id=?1 AND page_from BETWEEN 1 AND ?2 AND max(page_from,coalesce(page_to,page_from))>=?2",
+            params![document, page],
+            |r| r.get(0),
+        )?;
+        let mut stmt = self.db.prepare(
+            "SELECT c.id,c.document_id,d.title,c.text,d.source_path,c.ordinal,c.page_from,c.page_to,c.heading_path,c.language,0.0
+             FROM chunks c JOIN documents d ON d.id=c.document_id
+             WHERE c.document_id=?1 AND c.page_from BETWEEN 1 AND ?2
+             AND max(c.page_from,coalesce(c.page_to,c.page_from))>=?2
+             ORDER BY c.ordinal LIMIT 20 OFFSET ?3",
+        )?;
+        let chunks = stmt.query_map(params![document, page, offset], hit)?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        ticket.check()?;
+        Ok((last, total, chunks))
+    }
+
     /// Read a page in source order. The optional anchor must belong to this
     /// document; its current position selects the page containing the citation.
     pub fn document_page(
@@ -1700,7 +2069,7 @@ impl Store {
     ) -> Result<DocumentPage> {
         ticket.check()?;
         let document = self.db.query_row(
-            "SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status FROM documents WHERE id=?1",
+            "SELECT id,title,source_path,chunk_count,mime_type,byte_size,content_hash,added_at,status,missing_at,missing_dismissed_at FROM documents WHERE id=?1",
             [id],
             |r| {
                 Ok(Document {
@@ -1713,6 +2082,8 @@ impl Store {
                     content_hash: r.get(6)?,
                     added_at: r.get(7)?,
                     status: r.get(8)?,
+                    missing_at: r.get(9)?,
+                    missing_dismissed_at: r.get(10)?,
                 })
             },
         )?;

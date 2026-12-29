@@ -20,8 +20,28 @@
 .quiz-create__header h2,
 .quiz-runner__header h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 600;
+}
+.quiz-list__header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quiz-create fieldset.quiz-field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin-inline: 0;
+}
+.quiz-create__doc-meta {
+  margin-inline-start: auto;
+  color: var(--fg-2);
+}
+.quiz-merge__shuffle {
+  margin: 16px 0;
 }
 .quiz-list__empty,
 .quiz-create__empty {
@@ -747,4 +767,33 @@
   margin: 0;
   font-size: 12px;
   opacity: 0.8;
+}
+
+/* v0.7.4 list header: heading with the source workspace beside it. */
+.quiz-list__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.quiz-list__workspace {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quiz-list__workspace > svg {
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transform: translateY(1px);
+}
+.quiz-list__header-actions .quiz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

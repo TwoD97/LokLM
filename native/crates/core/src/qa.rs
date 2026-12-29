@@ -202,16 +202,34 @@ pub fn render_passage(hit: &Passage, language: Language) -> String {
         hit.text
     )
 }
+/// Keep copied text on one line and prevent it from supplying a source
+/// marker or opening a Markdown literal around a generated marker.
+pub(crate) fn citation_literal(text: &str) -> String {
+    let line = text.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    static SOURCE_PREFIX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i)\[(doc[\s\u{feff}]*:)").unwrap()
+    });
+    static TAG_PREFIX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"<([a-zA-Z/!?])").unwrap()
+    });
+    TAG_PREFIX.replace_all(&SOURCE_PREFIX.replace_all(&line, "［$1"), "＜$1")
+        .replace("](", "］(")
+        .replace('`', "｀")
+}
+
 pub fn render_fallback(question: &str, hits: &[Passage], language: Language) -> String {
     if hits.is_empty() {
         return refusal(language).into();
     }
+    let question = citation_literal(question);
     let intro = match language {
         Language::En => format!("Question: \"{question}\"\n\nMatches found (model is still loading or unavailable):\n\n"),
         Language::De => format!("Frage: \"{question}\"\n\nGefundene Belege (Modell lädt noch oder ist nicht bereit):\n\n"),
     };
     let rows = hits.iter().map(|hit| {
-        let text = hit.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        let text = citation_literal(&hit.text);
         let text = if utf16_len(&text) > 240 {
             let mut end = 0;
             let mut units = 0;
@@ -226,7 +244,8 @@ pub fn render_fallback(question: &str, hits: &[Passage], language: Language) -> 
         } else {
             text
         };
-        format!("• {text} {} ({}{})", marker(hit), hit.document_title, hit_location(hit, language))
+        let location = citation_literal(&format!("{}{}", hit.document_title, hit_location(hit, language)));
+        format!("• {text} {} ({location})", marker(hit))
     }).collect::<Vec<_>>();
     intro + &rows.join("\n")
 }

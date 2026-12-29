@@ -1,0 +1,285 @@
+/* Navigation uses a 4px rhythm. Keep workspace and account controls pinned
+   while the middle scrolls independently on unusually short windows. */
+.app-shell__sidebar {
+  --rail-pad: 12px;
+  --rail-row: 40px;
+  --rail-gap: 20px;
+}
+.app-shell__sidebar .sidebar__top,
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: var(--rail-pad);
+}
+.sidebar-account {
+  border-top: 1px solid var(--border);
+}
+.app-shell__sidebar button,
+.workspace-panel :is(header, .workspace-row) button,
+.workspace-panel .workspace-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--fg-1);
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  gap: 12px;
+  padding: 8px;
+  min-width: 0;
+  min-height: var(--rail-row, 40px);
+}
+.app-shell__sidebar button svg,
+.workspace-panel button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.app-shell__sidebar .sidebar__toggle,
+.sidebar-account button:last-child {
+  flex: none;
+  width: var(--rail-row);
+  height: var(--rail-row);
+}
+.app-shell__sidebar .workspace-switch,
+.sidebar-account button:first-child,
+.app-shell__sidebar .sidebar__rail-btn {
+  justify-content: start;
+  text-align: left;
+  padding-inline: var(--rail-pad, 12px);
+}
+.app-shell__sidebar .workspace-switch,
+.sidebar-account button:first-child {
+  flex: 1;
+  color: var(--fg-0);
+  font-weight: 600;
+}
+.app-shell__sidebar .workspace-switch {
+  gap: 8px;
+  padding: 4px 8px;
+}
+.workspace-switch b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.workspace-switch span,
+.sidebar-account span,
+.workspace-row span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sidebar-account small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg-2);
+}
+.app-shell__sidebar .sidebar__rail {
+  flex: 1;
+  gap: var(--rail-gap);
+  padding: 8px var(--rail-pad);
+  border: none;
+}
+.sidebar__rail section {
+  flex: none;
+}
+.sidebar__rail h2 {
+  margin: 0;
+  padding: 4px var(--rail-pad) 8px;
+  color: var(--fg-2);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+.app-shell__sidebar button:hover:enabled,
+.workspace-panel :is(header, .workspace-row) button:hover:enabled,
+.workspace-panel .workspace-action:hover:enabled {
+  background: var(--bg-2);
+  color: var(--fg-0);
+}
+.app-shell__sidebar .sidebar__rail-btn[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+.app-shell__sidebar .sidebar__rail-btn[aria-current]:hover:enabled {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.app-shell__sidebar button:focus-visible,
+.workspace-panel button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px var(--bg-0);
+}
+.app-shell__sidebar button:disabled,
+.workspace-panel button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+.app-shell:not(.app-shell--expanded) .app-shell__sidebar {
+  --rail-pad: 8px;
+  --rail-gap: 8px;
+}
+.app-shell:not(.app-shell--expanded) :is(.sidebar__top, .sidebar-account) {
+  flex-direction: column;
+}
+.app-shell:not(.app-shell--expanded) .app-shell__sidebar button {
+  justify-content: center;
+  padding: 4px;
+  width: 100%;
+}
+.app-shell:not(.app-shell--expanded) .app-shell__sidebar :is(span, h2, .workspace-switch svg) {
+  display: none;
+}
+.app-shell:not(.app-shell--expanded) .sidebar__toggle svg {
+  transform: scaleX(-1);
+}
+.app-shell:not(.app-shell--expanded) .sidebar__rail section + section {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 8px;
+}
+@media (max-width: 900px), (max-height: 640px) {
+  .app-shell__sidebar {
+    --rail-pad: 8px;
+    --rail-row: 32px;
+    --rail-gap: 8px;
+  }
+  .app-shell__sidebar button {
+    padding-block: 4px;
+    gap: 8px;
+  }
+  .sidebar__rail h2 {
+    padding-block: 0 4px;
+  }
+  .app-shell__sidebar .sidebar__rail {
+    padding-block: 4px;
+  }
+}
+@media (max-height: 560px) {
+  .app-shell__sidebar :is(.sidebar__top, .sidebar-account) {
+    padding-block: 4px;
+  }
+  .app-shell:not(.app-shell--expanded) .sidebar__rail section + section {
+    padding-top: 4px;
+  }
+  .app-shell:not(.app-shell--expanded) .sidebar__rail {
+    gap: 4px;
+  }
+}
+
+#workspace-menu {
+  position: fixed;
+  inset: 44px auto auto 8px;
+  margin: 0;
+  padding: 0;
+  width: min(336px, 100vw - 16px);
+  max-height: calc(100vh - 56px);
+  color: var(--fg-0);
+  background: var(--bg-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
+}
+#workspace-menu::backdrop {
+  background: rgb(10 20 30 / 12%);
+}
+.workspace-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 60px);
+  overflow: auto;
+  padding: 8px;
+  gap: 8px;
+  --desktop-gap: 8px;
+  --desktop-control-height: 40px;
+}
+.workspace-panel > :not(.workspace-options) {
+  flex: none;
+}
+.workspace-panel header,
+.workspace-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.workspace-panel h2 {
+  flex: 1;
+  padding-left: 8px;
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.workspace-panel .native-new-workspace {
+  margin: 0;
+  padding: 8px;
+}
+.workspace-options {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 4px;
+}
+.workspace-panel .workspace-row button:first-child {
+  flex: 1;
+  justify-content: start;
+  text-align: left;
+}
+.workspace-panel .workspace-row button[aria-current=true] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.workspace-panel [role=alert] {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell__sidebar button,
+  .workspace-panel button {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell--expanded .workspace-switch b {
+    display: none;
+  }
+}
+.workspace-row .workspace-label > * {
+  display: block;
+}
+.workspace-row .workspace-label small {
+  white-space: normal;
+  font-size: 12px;
+}
+.workspace-panel .workspace-action {
+  justify-content: start;
+  text-align: left;
+}
+.workspace-panel .workspace-action[aria-pressed=true] svg:last-child {
+  margin-left: auto;
+  color: var(--accent);
+}
+.workspace-panel hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.workspace-panel .workspace-delete {
+  color: var(--error);
+}

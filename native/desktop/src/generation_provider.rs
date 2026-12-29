@@ -1,3 +1,4 @@
+use crate::provider_endpoint::ActiveProviders;
 use crate::{answers, ollama_http::OllamaHttp, ollama_stream};
 use loklm_core::{
     Error, Result, comparison_answer::ParsedAnswer, context_budget::ContextPlan,
@@ -6,6 +7,7 @@ use loklm_core::{
 use loklm_inference::{Model, QuizGeneration};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::sync::Arc;
 use zeroize::Zeroizing;
 
@@ -23,10 +25,20 @@ pub struct OllamaGenerator {
     base_url: String,
     timeout_ms: u64,
     allow_remote: bool,
+    token_digest: Option<Zeroizing<[u8; 32]>>,
+}
+
+// Keep quiz completion bound to the credential used to start the request.
+fn token_digest(settings: &ProviderSettings) -> Option<Zeroizing<[u8; 32]>> {
+    settings
+        .bearer_token
+        .as_deref()
+        .map(|token| Zeroizing::new(Sha256::digest(token.as_bytes()).into()))
 }
 
 #[derive(Default)]
 struct RawOptions<'a> {
+    context: Option<usize>,
     system: Option<&'a str>,
     schema: Option<Value>,
     max_tokens: usize,
@@ -70,6 +82,7 @@ impl OllamaGenerator {
             base_url: settings.base_url.clone(),
             timeout_ms: settings.request_timeout_ms,
             allow_remote: settings.allow_remote_ollama,
+            token_digest: token_digest(settings),
         })
     }
 
@@ -90,9 +103,10 @@ impl OllamaGenerator {
     fn is_current(&self, vault: &Vault) -> Result<bool> {
         let options = vault.provider_settings()?;
         Ok(
-            vault.ollama_llm_model()?.as_deref() == Some(self.model.as_str())
+            vault.active_llm()?.as_deref() == Some(self.model.as_str())
                 && options.base_url == self.base_url
                 && options.request_timeout_ms == self.timeout_ms
+                && token_digest(&options).as_deref() == self.token_digest.as_deref()
                 && options.allow_remote_ollama == self.allow_remote,
         )
     }
@@ -103,7 +117,7 @@ impl OllamaGenerator {
             "prompt":prompt,
             "think":false,
             "stream":true,
-            "options":{"num_ctx":CONTEXT_TOKENS,"num_predict":options.max_tokens}
+            "options":{"num_ctx":options.context.unwrap_or(CONTEXT_TOKENS),"num_predict":options.max_tokens}
         });
         if let Some(system) = options.system {
             body["system"] = json!(system);
@@ -172,9 +186,51 @@ impl OllamaGenerator {
 impl Generator {
     pub fn is_current(&self, vault: &Vault, bundled: Option<&Arc<Model>>) -> Result<bool> {
         match self {
-            Self::Bundled(model) => Ok(vault.ollama_llm_model()?.is_none()
+            Self::Bundled(model) => Ok(vault.active_llm()?.is_none()
                 && bundled.is_some_and(|active| Arc::ptr_eq(active, model))),
             Self::Ollama(generator) => generator.is_current(vault),
+        }
+    }
+
+    pub fn assess(
+        &self,
+        plan: &loklm_core::evidence_assessment::Plan<'_>,
+        language: Language,
+        ticket: &Ticket,
+    ) -> Result<loklm_core::evidence_assessment::Decision> {
+        use loklm_core::evidence_assessment::{MAX_OUTPUT, SYSTEM};
+        ticket.check()?;
+        let raw = match self {
+            Self::Bundled(model) => model.generate_assessment(plan, ticket),
+            Self::Ollama(model) => model.raw(plan.prompt(), RawOptions {
+                context: Some(plan.context()),
+                system: Some(SYSTEM),
+                schema: Some(plan.schema().clone()),
+                max_tokens: MAX_OUTPUT,
+                temperature: Some(0.0),
+                require_complete: true,
+            }, ticket).map(|output| output.text),
+        };
+        ticket.check()?;
+        if matches!(raw, Err(Error::Revoked)) { return Err(Error::Revoked); }
+        let decision = raw.ok().and_then(|text| plan.parse(&text, language));
+        ticket.check()?;
+        decision.ok_or_else(|| Error::Invalid(match language {
+            Language::En => "The source comparison could not be completed. Please retry or narrow the source selection.",
+            Language::De => "Der Quellenvergleich konnte nicht abgeschlossen werden. Bitte versuche es erneut oder grenze die Quellenauswahl ein.",
+        }.into()))
+    }
+
+    pub fn generate_rewrite(
+        &self,
+        system: &str,
+        prompt: &str,
+        limit: usize,
+        ticket: &Ticket,
+    ) -> Result<String> {
+        match self {
+            Self::Bundled(model) => model.generate_rewrite(system, prompt, limit, ticket),
+            Self::Ollama(_) => self.generate_session_utility(system, prompt, limit, ticket),
         }
     }
 
@@ -292,22 +348,26 @@ impl answers::Provider for Generator {
         system: &str,
         prompt: &str,
         history: &[loklm_core::qa::HistoryMessage],
-        limit: usize,
+        plan: &ContextPlan,
         ticket: &Ticket,
         emit: &mut dyn FnMut(&str) -> Result<()>,
-    ) -> Result<String> {
+    ) -> Result<(String, Option<usize>)> {
         match self {
-            Self::Bundled(model) => model.generate(system, prompt, limit, ticket, emit),
+            Self::Bundled(model) => answers::Provider::ordinary(
+                model.as_ref(), system, prompt, history, plan, ticket, emit,
+            ),
             Self::Ollama(model) => {
                 let mut messages = vec![json!({"role":"system","content":system})];
                 messages.extend(history.iter().map(|turn| json!(turn)));
                 messages.push(json!({"role":"user","content":prompt}));
-                Ok(model.generate("chat", &json!({
+                let output = model.generate("chat", &json!({
                     "model":model.model,
                     "messages":messages,
                     "stream":true,
-                    "options":{"num_ctx":CONTEXT_TOKENS,"num_predict":limit}
-                }), false, ticket, emit)?.text.trim().to_owned())
+                    "options":{"num_ctx":plan.context_tokens(),"num_predict":plan.max_tokens()}
+                }), true, ticket, emit)?;
+                let count = (output.output_tokens > 0).then_some(output.output_tokens);
+                Ok((output.text.trim().to_owned(), count))
             }
         }
     }

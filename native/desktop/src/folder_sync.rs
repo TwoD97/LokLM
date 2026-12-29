@@ -23,6 +23,7 @@ pub struct Receipt {
     refreshed: usize,
     unchanged: usize,
     missing: usize,
+    still_missing: usize,
     errors: Vec<String>,
 }
 
@@ -46,8 +47,14 @@ fn normalized(path: &Path) -> PathBuf {
     path.to_owned()
 }
 
+// Electron matches documents by the walked source path, even on a case-only
+// rename. Only containment checks use platform case folding.
+fn source_key(path: &Path) -> String {
+    normalized(path).to_string_lossy().into_owned()
+}
+
 fn key(path: &Path) -> String {
-    let path = normalized(path).to_string_lossy().into_owned();
+    let path = source_key(path);
     if cfg!(windows) {
         path.to_lowercase()
     } else {
@@ -55,28 +62,8 @@ fn key(path: &Path) -> String {
     }
 }
 
-pub fn under(path: &Path, root: &Path) -> bool {
+fn under(path: &Path, root: &Path) -> bool {
     Path::new(&key(path)).starts_with(Path::new(&key(root)))
-}
-
-fn outside_selected_directories(path: &Path, rules: &RootRules) -> bool {
-    let path = normalized(path);
-    let path_key = key(&path);
-    rules.iter().any(|(root, selected)| {
-        if selected.is_empty() {
-            return false;
-        }
-        let root = Path::new(root);
-        if !Path::new(&path_key).starts_with(root) {
-            return false;
-        }
-        let mut components = path.components().skip(root.components().count());
-        let Some(directory) = components.next() else {
-            return false;
-        };
-        components.next().is_some()
-            && !selected.contains(&directory.as_os_str().to_string_lossy().to_ascii_lowercase())
-    })
 }
 
 fn redirected(metadata: &fs::Metadata) -> bool {
@@ -215,6 +202,7 @@ fn add_ignore_file(builder: &mut GitignoreBuilder, path: &Path) -> Result<()> {
 
 fn ignore_layer(dir: &Path, root: bool) -> Result<Gitignore> {
     let mut builder = GitignoreBuilder::new(dir);
+    add_ignore_file(&mut builder, &dir.join(".gitignore"))?;
     if root {
         let git = dir.join(".git");
         let info = git.join("info");
@@ -225,7 +213,6 @@ fn ignore_layer(dir: &Path, root: bool) -> Result<Gitignore> {
             add_ignore_file(&mut builder, &info.join("exclude"))?;
         }
     }
-    add_ignore_file(&mut builder, &dir.join(".gitignore"))?;
     builder
         .build()
         .map_err(|_| Error::Invalid("Invalid codebase ignore rules".into()))
@@ -251,9 +238,15 @@ pub fn root_rules(
     roots
         .iter()
         .map(|root| {
+            ticket.check()?;
             Ok((
-                key(Path::new(root)),
-                store.sync_root_directories(root, ticket)?,
+                source_key(Path::new(root)),
+                if governed_by_gitignore(Path::new(root)) {
+                    // Keep the stored selection for when the root rules are removed.
+                    BTreeSet::new()
+                } else {
+                    store.sync_root_directories(root, ticket)?
+                },
             ))
         })
         .collect()
@@ -271,7 +264,7 @@ fn scan(
         .iter()
         .map(|path| {
             let root = PathBuf::from(path);
-            let include = rules.get(&key(&root));
+            let include = rules.get(&source_key(&root));
             (root.clone(), root, include, Vec::<Arc<Gitignore>>::new())
         })
         .collect();
@@ -279,7 +272,7 @@ fn scan(
     let mut entries = 0;
     'scan: while let Some((dir, root, include, mut layers)) = stack.pop() {
         ticket.check()?;
-        if !visited.insert((key(&root), key(&dir))) {
+        if !visited.insert((source_key(&root), source_key(&dir))) {
             continue;
         }
         let metadata = match fs::symlink_metadata(&dir) {
@@ -327,6 +320,9 @@ fn scan(
                 }
             };
             if let Some(include) = include {
+                let excluded = dir == root
+                    && !include.is_empty()
+                    && !include.contains(name.to_string_lossy().as_ref());
                 let name = name.to_string_lossy().to_ascii_lowercase();
                 if metadata.is_dir()
                     && (IGNORED_CODE_DIRECTORIES.contains(&name.as_str())
@@ -355,7 +351,7 @@ fn scan(
                                     | ".vs"
                                     | ".dart_tool"
                             ))
-                        || (dir == root && !include.is_empty() && !include.contains(&name)))
+                        || excluded)
                 {
                     continue;
                 }
@@ -397,7 +393,7 @@ fn scan(
                     ScanMode::Classification => classification_file(&path),
                 };
                 if accepted {
-                    files.insert(key(&path), path);
+                    files.insert(source_key(&path), path);
                     if mode == ScanMode::Classification && files.len() == MAX_CLASSIFICATION_FILES {
                         break 'scan;
                     }
@@ -595,7 +591,7 @@ fn project_files(paths: impl IntoIterator<Item = PathBuf>) -> bool {
 pub fn classify(roots: &[String], ticket: &Ticket) -> Result<bool> {
     let rules = roots
         .iter()
-        .map(|root| (key(Path::new(root)), BTreeSet::new()))
+        .map(|root| (source_key(Path::new(root)), BTreeSet::new()))
         .collect();
     let (files, _) = scan(roots, &rules, ScanMode::Classification, ticket)?;
     Ok(project_files(files.into_values()))
@@ -637,17 +633,40 @@ pub fn fingerprint(roots: &[String], rules: &RootRules, ticket: &Ticket) -> Resu
     Ok(hash.finalize().into())
 }
 
+/// Explicit disconnect removes only copies that no other root covers.
+/// A change to the files seen during a regular sync never takes this path.
+pub fn disconnect(store: &mut Store, path: &str, ticket: &Ticket) -> Result<()> {
+    let roots = store.sync_roots(ticket)?;
+    if !roots.iter().any(|root| root == path) {
+        return Err(Error::Invalid("This folder is no longer connected".into()));
+    }
+    let documents: Vec<_> = store
+        .list(ticket)?
+        .into_iter()
+        .filter(|doc| {
+            let source = Path::new(&doc.source_path);
+            under(source, Path::new(path))
+                && !roots
+                    .iter()
+                    .any(|root| root != path && under(source, Path::new(root)))
+        })
+        .map(|doc| doc.id)
+        .collect();
+    store.disconnect_sync_root(path, &documents, ticket)
+}
+
 pub fn sync(
     store: &mut Store,
     roots: &[String],
     rules: &RootRules,
+    options: loklm_core::chunking::ChunkOptions,
     ticket: &Ticket,
 ) -> Result<Receipt> {
     let (files, unavailable) = scan(roots, rules, ScanMode::Indexing, ticket)?;
     let documents = store.list(ticket)?;
     let by_path: BTreeMap<_, _> = documents
         .iter()
-        .map(|doc| (key(Path::new(&doc.source_path)), doc.id))
+        .map(|doc| (source_key(Path::new(&doc.source_path)), doc.id))
         .collect();
     let mut receipt = Receipt::default();
     for path in &unavailable {
@@ -663,16 +682,26 @@ pub fn sync(
         ticket.check()?;
         let result: Result<()> = (|| {
             let mime = source_mime(path)?;
+            let current = by_path
+                .get(key)
+                .map(|&id| {
+                    let revision = store.document_revision(id, ticket)?;
+                    if revision.missing_at().is_some() {
+                        store.clear_document_missing(&revision, ticket)
+                    } else {
+                        Ok(revision)
+                    }
+                })
+                .transpose()?;
             let Some(source) = read_source(path, ticket)? else {
                 return Ok(());
             };
             let hash = source.hash();
-            if let Some(&id) = by_path.get(key) {
-                let current = store.document_revision(id, ticket)?;
+            if let Some(current) = current {
                 let chunks = if current.content_hash() == Some(&hash) {
                     None
                 } else {
-                    Some(parse(&source.bytes, mime, ticket)?)
+                    Some(parse(&source.bytes, mime, options, ticket)?)
                 };
                 match store.revise_document(
                     &current,
@@ -689,7 +718,7 @@ pub fn sync(
                 }
             } else {
                 let title = path.file_name().unwrap_or_default().to_string_lossy();
-                let chunks = parse(&source.bytes, mime, ticket)?;
+                let chunks = parse(&source.bytes, mime, options, ticket)?;
                 store.import_chunks(
                     &path.to_string_lossy(),
                     &title,
@@ -713,19 +742,21 @@ pub fn sync(
     for doc in documents {
         ticket.check()?;
         let path = Path::new(&doc.source_path);
-        if files.contains_key(&key(path))
+        // The union of the watched walks is authoritative. A file excluded
+        // by a new ignore rule is absent from scope even if it still exists.
+        // Never infer absence from an unreadable or redirected subtree.
+        if files.contains_key(&source_key(path))
             || unavailable.iter().any(|root| under(path, root))
             || !roots.iter().any(|root| under(path, Path::new(root)))
         {
             continue;
         }
-        if !outside_selected_directories(path, rules) && !matches!(path.try_exists(), Ok(false)) {
-            continue;
-        }
-        let revision = store.document_revision(doc.id, ticket)?;
-        if revision.missing_at().is_none() {
+        if doc.missing_at.is_none() {
+            let revision = store.document_revision(doc.id, ticket)?;
             store.mark_document_missing(&revision, ticket)?;
             receipt.missing += 1;
+        } else {
+            receipt.still_missing += 1;
         }
     }
     Ok(receipt)
@@ -736,11 +767,190 @@ mod tests {
     use super::*;
     use loklm_core::session::Sessions;
 
+    fn reconcile(store: &mut Store, codebase: bool, ticket: &Ticket) -> Receipt {
+        let roots = store.sync_roots(ticket).unwrap();
+        let rules = root_rules(store, &roots, codebase, ticket).unwrap();
+        sync(store, &roots, &rules, Default::default(), ticket).unwrap()
+    }
+
+    #[test]
+    fn case_only_rename_changes_the_walked_path_and_fingerprint() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path();
+        let roots = vec![dir.to_str().unwrap().to_owned()];
+        let rules = RootRules::new();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        fs::write(dir.join("Note.txt"), "constant").unwrap();
+        let prior = fingerprint(&roots, &rules, &ticket).unwrap();
+        fs::rename(dir.join("Note.txt"), dir.join("temporary")).unwrap();
+        fs::rename(dir.join("temporary"), dir.join("note.txt")).unwrap();
+        assert_ne!(prior, fingerprint(&roots, &rules, &ticket).unwrap());
+        let (files, _) = scan(&roots, &rules, ScanMode::Indexing, &ticket).unwrap();
+        assert!(files.contains_key(&source_key(&dir.join("note.txt"))));
+        assert!(!files.contains_key(&source_key(&dir.join("Note.txt"))));
+    }
+
+    #[test]
+    fn rename_delete_keep_and_recreate_reconcile_persistent_entries() {
+        let tmp = tempfile::tempdir().unwrap();
+        let db = tmp.path().join("meta.db");
+        let root = tmp.path().join("watched");
+        fs::create_dir(&root).unwrap();
+        let before = root.join("before.txt");
+        let after = root.join("after.txt");
+        fs::write(&before, "violet original").unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let mut store = Store::open(&db, &[41; 32], true).unwrap();
+        store
+            .connect_sync_root(root.to_str().unwrap(), &ticket)
+            .unwrap();
+        assert_eq!(reconcile(&mut store, false, &ticket).imported, 1);
+        let old = store.list(&ticket).unwrap()[0].id;
+        let chunk = store.document_page(old, 0, None, &ticket).unwrap().chunks[0].chunk_id;
+        fs::rename(&before, &after).unwrap();
+        let renamed = reconcile(&mut store, false, &ticket);
+        assert_eq!((renamed.imported, renamed.missing), (1, 1));
+        let marked = store.document_revision(old, &ticket).unwrap();
+        assert!(marked.missing_at().is_some());
+        store.dismiss_document_missing(&marked, &ticket).unwrap();
+        assert!(store.clear_document_missing(&marked, &ticket).is_err());
+        drop(store);
+
+        let mut store = Store::open(&db, &[41; 32], false).unwrap();
+        let rows = store.list(&ticket).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].id, old);
+        assert_eq!(rows[0].missing_at, marked.missing_at());
+        assert!(rows[0].missing_dismissed_at.is_some());
+        assert_eq!(rows[1].title, "after.txt");
+        assert_eq!(store.search("violet", 10, &ticket).unwrap().len(), 2);
+        fs::remove_file(&after).unwrap();
+        let deleted = reconcile(&mut store, false, &ticket);
+        assert_eq!((deleted.missing, deleted.still_missing), (1, 1));
+        fs::write(&before, "violet original").unwrap();
+        fs::write(&after, "cobalt replacement").unwrap();
+        let restored = reconcile(&mut store, false, &ticket);
+        assert_eq!(
+            (restored.unchanged, restored.refreshed, restored.imported),
+            (1, 1, 0)
+        );
+        let restored = store.list(&ticket).unwrap();
+        assert_eq!(restored.len(), 2);
+        for (row, prior) in restored.iter().zip(&rows) {
+            assert_eq!(row.id, prior.id);
+            assert_eq!((row.missing_at, row.missing_dismissed_at), (None, None));
+        }
+        assert_eq!(
+            store.search("violet", 10, &ticket).unwrap()[0].chunk_id,
+            chunk
+        );
+        assert_eq!(
+            store.search("cobalt", 10, &ticket).unwrap()[0].document_id,
+            rows[1].id
+        );
+
+        fs::remove_file(&before).unwrap();
+        assert_eq!(reconcile(&mut store, false, &ticket).missing, 1);
+        fs::write(&before, "").unwrap();
+        let invalid = reconcile(&mut store, false, &ticket);
+        assert_eq!(invalid.errors.len(), 1);
+        assert_eq!(
+            store.document_revision(old, &ticket).unwrap().missing_at(),
+            None
+        );
+        assert_eq!(
+            store.search("violet", 10, &ticket).unwrap()[0].chunk_id,
+            chunk
+        );
+    }
+
+    #[test]
+    fn scope_changes_use_all_watched_roots_and_restore_stored_selection() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("watched");
+        let nested = root.join("Notes");
+        fs::create_dir_all(&nested).unwrap();
+        fs::create_dir(root.join("Source")).unwrap();
+        fs::write(nested.join("draft.txt"), "azure").unwrap();
+        fs::write(root.join("Source/main.txt"), "amber").unwrap();
+        fs::write(root.join("overview.txt"), "scarlet").unwrap();
+        let sessions = Sessions::default();
+        sessions.publish(sessions.epoch()).unwrap();
+        let ticket = sessions.ticket().unwrap();
+        let mut store = Store::open(&tmp.path().join("meta.db"), &[42; 32], true).unwrap();
+        let path = root.to_str().unwrap();
+        store.connect_sync_root(path, &ticket).unwrap();
+        let outside = tmp.path().join("watched-sibling/loose.txt");
+        let loose = store
+            .import_text(outside.to_str().unwrap(), "Loose", "green", &ticket)
+            .unwrap();
+        assert_eq!(reconcile(&mut store, true, &ticket).imported, 3);
+        store
+            .set_sync_root_directories(path, &["Source".into()], &ticket)
+            .unwrap();
+        assert_eq!(reconcile(&mut store, true, &ticket).missing, 1);
+        let missing = |store: &Store| {
+            store
+                .list(&ticket)
+                .unwrap()
+                .into_iter()
+                .filter(|row| row.missing_at.is_some())
+                .map(|row| row.title)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(missing(&store), ["draft.txt"]);
+        fs::write(root.join(".gitignore"), "Source/\n").unwrap();
+        let changed = reconcile(&mut store, true, &ticket);
+        assert_eq!((changed.missing, changed.unchanged), (1, 2));
+        assert_eq!(missing(&store), ["main.txt"]);
+        fs::remove_file(root.join(".gitignore")).unwrap();
+        reconcile(&mut store, true, &ticket);
+        assert_eq!(missing(&store), ["draft.txt"]);
+        store
+            .connect_sync_root(nested.to_str().unwrap(), &ticket)
+            .unwrap();
+        assert_eq!(reconcile(&mut store, true, &ticket).unchanged, 3);
+        assert!(missing(&store).is_empty());
+        fs::write(nested.join(".gitignore"), "*.txt\n").unwrap();
+        assert_eq!(reconcile(&mut store, true, &ticket).missing, 1);
+        assert_eq!(missing(&store), ["draft.txt"]);
+        assert_eq!(store.list(&ticket).unwrap().len(), 4);
+        assert_eq!(
+            store
+                .document_revision(loose, &ticket)
+                .unwrap()
+                .missing_at(),
+            None
+        );
+        assert_eq!(store.search("azure", 10, &ticket).unwrap().len(), 1);
+        disconnect(&mut store, path, &ticket).unwrap();
+        assert!(
+            store
+                .sync_root_directories(path, &ticket)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(store.list(&ticket).unwrap().len(), 2);
+        assert_eq!(store.search("azure", 10, &ticket).unwrap().len(), 1);
+        assert!(store.search("amber", 10, &ticket).unwrap().is_empty());
+        disconnect(&mut store, nested.to_str().unwrap(), &ticket).unwrap();
+        assert_eq!(store.list(&ticket).unwrap()[0].id, loose);
+        assert!(store.search("azure", 10, &ticket).unwrap().is_empty());
+        assert_eq!(
+            fs::read_to_string(nested.join("draft.txt")).unwrap(),
+            "azure"
+        );
+    }
+
     #[test]
     fn classification_ignores_vendor_markers_and_uses_original_code_ratio() {
         let root = tempfile::tempdir().unwrap();
         let dir = root.path();
-        let roots = vec![dir.to_string_lossy().to_owned()];
+        let roots = vec![dir.to_string_lossy().into_owned()];
         let sessions = Sessions::default();
         sessions.publish(sessions.epoch()).unwrap();
         let ticket = sessions.ticket().unwrap();

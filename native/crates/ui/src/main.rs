@@ -1,15 +1,26 @@
 use leptos::prelude::*;
-use loklm_ui::markdown;
+use loklm_ui::startup::Startup;
+use loklm_ui::{markdown, media::Capture, workflows::ChatDrafts};
 use serde::Serialize;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
+mod activity_panel;
 mod calendar;
+mod file_drop;
+mod import_worker;
 mod library_tree;
+mod login_cooldown;
 mod notes;
+mod onboarding;
 mod organizer_dates;
+mod organizer_ui;
+mod pdf_reader;
+mod preparation;
 mod quiz;
 mod reader;
+mod reset;
+mod startup_view;
 mod tasks;
 mod transcription;
 mod translation;
@@ -28,6 +39,18 @@ fn utility_provider(value: &Value, german: bool) -> Option<&'static str> {
         _ => None,
     }
 }
+
+/// A backend message as it should read in the current UI language.
+fn rejection(ui: Ui, message: &str) -> String {
+    loklm_ui::errors::backend(message, translation::language(ui) == "de")
+}
+
+fn shown(ui: Ui, message: &str) -> String {
+    loklm_ui::errors::localize(message, translation::language(ui) == "de")
+}
+
+/// Model state can change during background preparation and Ollama fallback.
+const MODEL_STATUS: [&str; 7] = ["ollamaLlm", "ollamaEmbedder", "ollamaReranker", "models", "generation", "gpu", "preparationFailures"];
 
 fn answer_language_payload(value: &str) -> Option<&str> {
     matches!(value, "en" | "de").then_some(value)
@@ -99,10 +122,14 @@ struct Ui {
     document_view: RwSignal<u64>,
     removing: RwSignal<Value>,
     recovery: RwSignal<String>,
+    registration_phrase: RwSignal<bool>,
+    drain: RwSignal<preparation::Drain>,
     generation: RwSignal<u64>,
     message: RwSignal<String>,
     answer: RwSignal<String>,
+    chat_drafts: RwSignal<ChatDrafts>,
     pending_question: RwSignal<String>,
+    pipeline: RwSignal<Vec<Value>>,
     answer_citations: RwSignal<Vec<Value>>,
     answering: RwSignal<bool>,
     conversations: RwSignal<Value>,
@@ -110,12 +137,31 @@ struct Ui {
     regenerating: RwSignal<bool>,
     regeneration_cancelled: RwSignal<bool>,
     clipboard_view: RwSignal<u64>,
+    activity: activity_panel::Activity,
+    import_progress: RwSignal<Option<Value>>,
+    import_cancelled: RwSignal<bool>,
+    stop_pending: RwSignal<bool>,
+    startup: RwSignal<Startup>,
+    capture_state: RwSignal<Capture>,
     speech_active: RwSignal<bool>,
     speech_cancelled: RwSignal<bool>,
 }
 impl Ui {
+    fn finish_utility(self, generation: u64, mounted: bool) -> bool {
+        use loklm_ui::workflows::{Completion, completion};
+        match completion(generation, self.generation.get_untracked(), mounted) {
+            Completion::Retired => false,
+            action => {
+                self.activity.task.set("");
+                self.busy.set(false);
+                action == Completion::Publish
+            }
+        }
+    }
+
     fn close_document(self) {
         self.document_view.update(|n| *n = n.wrapping_add(1));
+        self.source.set(Value::Null);
         self.document_page.set(Value::Null);
         self.document_revision.set(Value::Null);
         self.removing.set(Value::Null);
@@ -230,6 +276,10 @@ impl Ui {
             self.conversations.set(v.clone());
         }
         if let Some(v) = value.get("conversation_page") {
+            let workspace = self.workspace().as_u64();
+            self.chat_drafts.update(|drafts| {
+                drafts.apply_page(workspace, v["conversation"]["id"].as_i64(), &value["saved_request"]);
+            });
             self.conversation_page.set(v.clone());
         }
     }
@@ -240,6 +290,11 @@ impl Ui {
         self.conversation_page.get_untracked()["conversation"]["id"].clone()
     }
     fn clear(self) {
+        self.activity.clear();
+        self.capture_state.set(Capture::Idle);
+        self.import_progress.set(None);
+        self.import_cancelled.set(false);
+        self.stop_pending.set(false);
         self.close_document();
         self.clipboard_view.update(|n| *n = n.wrapping_add(1));
         self.conversations.set(Value::Null);
@@ -253,13 +308,43 @@ impl Ui {
         self.document_page.set(Value::Null);
         self.removing.set(Value::Null);
         self.recovery.set(String::new());
+        self.registration_phrase.set(false);
         self.message.set(String::new());
         self.pending_question.set(String::new());
+        self.pipeline.set(vec![]);
         self.answer.set(String::new());
         self.answer_citations.set(vec![]);
         self.answering.set(false);
         self.regenerating.set(false);
         self.regeneration_cancelled.set(false);
+    }
+    fn name_conversation(self, value: &Value) {
+        let Some(request_id) = value["title_request"].as_u64() else { return };
+        let Some(conversation) = value["conversation_page"]["conversation"]["id"].as_i64() else { return };
+        let workspace = self.workspace();
+        let generation = self.generation.get_untracked();
+        let input = json!({"action":"generate_title","workspace":workspace,"conversation":conversation,
+            "request_id":request_id,"epoch":value["epoch"]});
+        spawn_local(async move {
+            use loklm_ui::workflows::apply_generated_title;
+            let Ok(reply) = request(input).await else { return };
+            if self.generation.get_untracked() != generation || self.workspace() != workspace {
+                return;
+            }
+            let Some(title) = reply["title"].as_str() else { return };
+            self.conversations.update(|list| {
+                if let Some(rows) = list.get_mut("items").and_then(Value::as_array_mut) {
+                    for row in rows {
+                        apply_generated_title(row, conversation, title);
+                    }
+                }
+            });
+            if self.conversation().as_i64() == Some(conversation) {
+                self.conversation_page.update(|page| {
+                    apply_generated_title(&mut page["conversation"], conversation, title);
+                });
+            }
+        });
     }
     fn copy_message(self, message_id: Value, content: &str) {
         if self.status.get_untracked()["unlocked"] != true
@@ -305,10 +390,11 @@ impl Ui {
             }
         });
     }
-    fn regenerate(self, draft: RwSignal<String>, language: String) {
+    fn regenerate(self, language: String) {
         if self.busy.get_untracked() {
             return;
         }
+        let german = self.status.get_untracked()["settings"]["language"] == "de";
         let snapshot = self.conversation_page.get_untracked();
         let Some(messages) = snapshot["messages"].as_array() else {
             return;
@@ -319,7 +405,11 @@ impl Ui {
         let user = &messages[messages.len() - 2];
         let assistant = &messages[messages.len() - 1];
         let Some(revision) = snapshot["revision"].as_str().map(str::to_owned) else {
-            self.error.set("This history exceeds the bounded regeneration snapshot. Saved messages are unchanged.".into());
+            self.error.set(if german {
+                "Der Verlauf ist zum erneuten Generieren zu lang. Gespeicherte Nachrichten bleiben unverändert."
+            } else {
+                "This history exceeds the bounded regeneration snapshot. Saved messages are unchanged."
+            }.into());
             return;
         };
         let question = user["content"].as_str().unwrap_or("").to_string();
@@ -328,7 +418,11 @@ impl Ui {
             || question.trim().is_empty()
             || question.len() > 4096
         {
-            self.error.set("Could not regenerate: the final saved turn cannot be resent. Saved messages are unchanged.".into());
+            self.error.set(if german {
+                "Die letzte Frage kann nicht erneut gesendet werden. Gespeicherte Nachrichten bleiben unverändert."
+            } else {
+                "Could not regenerate: the final saved turn cannot be resent. Saved messages are unchanged."
+            }.into());
             return;
         }
         let workspace = self.workspace();
@@ -360,7 +454,19 @@ impl Ui {
                     || page["revision"].as_str() != Some(revision.as_str())
                     || page["conversation"]["message_count"].as_u64() != Some(count)
                 {
-                    return Err("Conversation changed; reload it before regenerating".into());
+                    return Err(if german {
+                        "Der Chat hat sich geändert. Bitte lade ihn vor dem erneuten Generieren neu."
+                    } else {
+                        "Conversation changed. Reload it before regenerating."
+                    }.into());
+                }
+                // A failed retry must leave the interrupted assistant row intact.
+                if let Some(request_id) = fresh["interrupted_request"].as_u64() {
+                    self.regenerating.set(false);
+                    self.run(json!({"action":"ask","workspace":workspace,"conversation":conversation,
+                        "query":question,"request_id":request_id,"language":answer_language_payload(&language)}));
+                    answering = true;
+                    return Ok(());
                 }
                 deleting = true;
                 let value = request(json!({"action":"delete_latest_turn","workspace":workspace,"conversation":conversation,
@@ -368,7 +474,7 @@ impl Ui {
                 if !still_here() { return Ok(()) }
                 self.apply_conversations(&value);
                 if self.regeneration_cancelled.get_untracked() {
-                    draft.set(question.clone());
+                    self.chat_drafts.update(|d| d.recover(question.clone()));
                     return Ok(());
                 }
                 // Ask reads the stored prefix after the atomic deletion. Neither
@@ -394,14 +500,13 @@ impl Ui {
                 {
                     let page = &value["conversation_page"];
                     if deleting
-                        && self.regeneration_cancelled.get_untracked()
                         && page["conversation"]["message_count"].as_u64() == count.checked_sub(2)
                         && page["messages"].as_array().is_some_and(|rows| {
                             rows.iter()
                                 .all(|m| m["id"] != user_id && m["id"] != assistant_id)
                         })
                     {
-                        draft.set(question.clone());
+                        self.chat_drafts.update(|d| d.recover(question.clone()));
                     }
                     self.apply_conversations(&value);
                 }
@@ -411,10 +516,18 @@ impl Ui {
                 if let Err(error) = result
                     && !self.regeneration_cancelled.get_untracked()
                 {
-                    self.error.set(format!("Could not regenerate: {error}"));
+                    self.error.set(if german {
+                        format!("Erneutes Generieren fehlgeschlagen: {}", rejection(self, &error))
+                    } else {
+                        format!("Could not regenerate: {}", rejection(self, &error))
+                    });
                 }
                 if self.regeneration_cancelled.get_untracked() {
-                    self.message.set("Regeneration cancelled.".into());
+                    self.message.set(if german {
+                        "Erneutes Generieren abgebrochen."
+                    } else {
+                        "Regeneration cancelled."
+                    }.into());
                 }
                 self.busy.set(false);
             }
@@ -423,11 +536,27 @@ impl Ui {
         });
     }
     fn run(self, input: Value) {
+        self.run_with_citation(input, None);
+    }
+    fn run_with_citation(self, mut input: Value, citation: Option<(Value, Vec<String>)>) {
+        let bootstrap = if input["action"] == "bootstrap" {
+            let Some(attempt) = self.startup.try_update(Startup::begin).flatten() else {
+                return;
+            };
+            Some(attempt)
+        } else {
+            None
+        };
+        let registering = input["action"] == "register";
         let library_search = input["action"] == "search";
-        if matches!(input["action"].as_str(), Some("import" | "import_dropped" | "retry_failed_imports")) {
+        let importing = matches!(input["action"].as_str(), Some("import" | "import_dropped" | "retry_failed_imports"));
+        if importing {
             self.message.set(String::new());
+            self.import_progress.set(Some(Value::Null));
+            self.import_cancelled.set(false);
         }
         let document_request = matches!(input["action"].as_str(), Some("document" | "source"));
+        let requested_workspace = input["workspace"].clone();
         if document_request {
             self.document_view.update(|n| *n = n.wrapping_add(1));
         } else if matches!(
@@ -463,28 +592,77 @@ impl Ui {
         self.busy.set(true);
         self.error.set(String::new());
         let asking = input["action"] == "ask";
+        let switch_all = input["action"] == "switch_all_providers";
+        let provider_change = switch_all || input["action"] == "save_ollama_embedder";
+        let indexing = provider_change || matches!(input["action"].as_str(), Some("index" | "backfill"));
+        self.activity.task.set(match input["action"].as_str() {
+            Some("load_model") => "load_model",
+            Some("index" | "backfill") => "index",
+            _ if provider_change => "save_ollama_embedder",
+            _ => "",
+        });
+        let deleting_chat = input["action"] == "remove_conversation";
+        let deleted_workspace = if input["action"] == "delete_workspace" {
+            input["id"].as_u64()
+        } else {
+            None
+        };
+        if asking || deleting_chat || matches!(
+            input["action"].as_str(),
+            Some("select_conversation" | "create_conversation" | "select_workspace" | "create_workspace")
+        )
+        {
+            self.chat_drafts.update(|d| d.first_send = asking && input["conversation"].is_null());
+        }
         let gpu_action = matches!(
             input["action"].as_str(),
             Some("discover_gpu" | "select_gpu" | "load_model" | "unload_models")
         );
         if asking {
+            let retry = input["request_id"].as_u64();
+            self.chat_drafts.update(|d| {
+                input["request_id"] = json!(d.begin_send(js_sys::Date::now() as u64, retry));
+            });
+            self.pipeline.set(vec![]);
             self.pending_question
                 .set(input["query"].as_str().unwrap_or("").to_string());
             self.answer.set(String::new());
             self.answer_citations.set(vec![]);
-            self.hits.set(vec![]);
-            self.source.set(Value::Null);
-            self.document_page.set(Value::Null);
             self.answering.set(true);
         }
         spawn_local(async move {
-            let result = if asking {
+            let result = if bootstrap.is_some() {
+                startup_view::request_startup(input).await
+            } else if importing {
+                request_stream(input, move |part| {
+                    if self.generation.get_untracked() == generation
+                        && !self.import_cancelled.get_untracked()
+                        && let Ok(event) = serde_wasm_bindgen::from_value::<Value>(part)
+                    {
+                        self.import_progress.set(Some(event));
+                    }
+                }).await
+            } else if indexing {
+                request_stream(input, move |part| {
+                    if self.generation.get_untracked() == generation
+                        && let Ok(event) = serde_wasm_bindgen::from_value::<Value>(part)
+                    {
+                        self.activity.progress(&event);
+                    }
+                }).await
+            } else if asking {
+                input["pipeline_updates"] = json!(self.status.with_untracked(|s| s["settings"]["showPipelineSteps"] == true));
                 request_stream(input, move |part| {
                     if self.generation.get_untracked() == generation
                         && self.answering.get_untracked()
-                        && let Some(part) = part.as_string()
                     {
-                        self.answer.update(|s| s.push_str(&part));
+                        if let Some(text) = part.as_string() {
+                            self.answer.update(|s| s.push_str(&text));
+                        } else if let Ok(frame) = serde_wasm_bindgen::from_value::<Value>(part)
+                            && let Some(rows) = frame["pipeline"].as_array()
+                        {
+                            self.pipeline.set(rows.clone());
+                        }
                     }
                 })
                 .await
@@ -494,17 +672,84 @@ impl Ui {
             if self.generation.get_untracked() != generation {
                 return;
             }
-            self.busy.set(false);
-            if document_request && self.document_view.get_untracked() != document_view {
+            // A late bootstrap reply can arrive after a newer attempt entered
+            // the workspace and started another task.
+            if bootstrap.is_none() {
+                self.activity.task.set("");
+            }
+            if indexing {
+                self.activity.finish(&result, provider_change);
+            }
+            if importing {
+                // A failed or stopped invocation may have committed earlier files.
+                // Reload only the list, preserving other tabs and unsaved speech.
+                if result.is_err() {
+                    let refresh = request(json!({"action":"refresh_workspace","workspace":self.workspace()})).await;
+                    if self.generation.get_untracked() != generation {
+                        return;
+                    }
+                    match refresh {
+                        Ok(value) => {
+                            import_worker::schedule(self, &value);
+                            if let Some(docs) = value["documents"].as_array() {
+                                self.docs.set(docs.clone());
+                            }
+                        }
+                        Err(reason) => self.error.set(rejection(self, &reason)),
+                    }
+                }
+                self.import_progress.set(None);
+                if self.import_cancelled.get_untracked() && result.is_err() {
+                    self.busy.set(self.stop_pending.get_untracked());
+                    self.message.set(if self.status.get_untracked()["settings"]["language"] == "de" {
+                        "Import abgebrochen. Bereits importierte Dateien bleiben erhalten."
+                    } else {
+                        "Import stopped. Completed files are retained."
+                    }.into());
+                    return;
+                }
+            }
+            if let Some(attempt) = bootstrap {
+                // A stale read must not release a newer operation's busy flag.
+                let Some(ready) = self.startup.try_update(|phase| phase.complete(attempt, &result)).flatten() else {
+                    return;
+                };
+                if !ready {
+                    self.busy.set(false);
+                    return;
+                }
+            }
+            self.busy.set(self.stop_pending.get_untracked());
+            if document_request && (self.document_view.get_untracked() != document_view
+                || self.workspace() != requested_workspace) {
                 return;
             }
             if asking {
+                if result.is_err() {
+                    let question = self.pending_question.get_untracked();
+                    self.chat_drafts.update(|d| d.recover_pending(question));
+                } else {
+                    self.chat_drafts.update(ChatDrafts::complete_pending);
+                }
                 self.pending_question.set(String::new());
                 self.answering.set(false);
+                self.pipeline.set(vec![]);
             }
             match result {
+                Err(_) if citation.is_some() => {
+                    self.error.set(if self.status.get_untracked()["settings"]["language"] == "de" {
+                        "Zitat nicht verfügbar. Öffne die Quelle erneut, um es noch einmal zu versuchen."
+                    } else {
+                        "Citation unavailable. Reopen the source to retry."
+                    }.into());
+                }
                 Err(e) => {
-                    self.error.set(e);
+                    // Login feedback needs the original timer and credential codes.
+                    self.error.set(if self.status.get_untracked()["unlocked"] == true {
+                        rejection(self, &e)
+                    } else {
+                        e
+                    });
                     if gpu_action {
                         // Discovery/reselection may have retired old models before
                         // failing. Refresh server state; never leave stale controls.
@@ -541,15 +786,35 @@ impl Ui {
                     if let Some(s) = value.get("status") {
                         if s["workspace"] != self.status.get_untracked()["workspace"] {
                             self.clear();
+                            if value.get("conversation_page").is_none() {
+                                self.chat_drafts.update(|d| d.select(s["workspace"].as_u64(), None));
+                            }
                         }
                         self.status.set(s.clone());
                     }
+                    if let Some(id) = deleted_workspace {
+                        self.chat_drafts.update(|d| d.forget_workspace(id));
+                    }
+                    if let Some(id) = value["removed_conversation"].as_i64() {
+                        self.chat_drafts.update(|d| d.forget_conversation(id));
+                    }
                     self.apply_conversations(&value);
+                    if asking {
+                        self.name_conversation(&value);
+                    }
                     if let Some(d) = value["documents"].as_array() {
                         self.docs.set(d.clone());
                     }
+                    import_worker::schedule(self, &value);
                     if let Some(failures) = value["import_failures"].as_array() {
-                        self.error.set(failures.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("\n"));
+                        self.error.set(failures.iter().filter_map(Value::as_str).map(|failure| {
+                            // Desktop prefixes the diagnostic with the source file name.
+                            if let Some((name, reason)) = failure.split_once(": ") {
+                                format!("{name}: {}", rejection(self, reason))
+                            } else {
+                                rejection(self, failure)
+                            }
+                        }).collect::<Vec<_>>().join("\n"));
                     }
                     if let Some(folders) = value["sync_folders"].as_array() {
                         self.sync_folders.set(folders.iter().filter_map(Value::as_str).map(str::to_owned).collect());
@@ -560,23 +825,27 @@ impl Ui {
                     if let Some(scope) = value.get("sync_folder_scope") {
                         self.sync_folder_scope.set(scope.clone());
                     }
-                    if let Some(h) = value["hits"].as_array() {
+                    // Chat sources are carried by their own message. Never replace
+                    // a pending Library search with the assistant's citations.
+                    if library_search && self.workspace() == requested_workspace
+                        && let Some(h) = value["hits"].as_array()
+                    {
                         self.hits.set(h.clone());
-                        self.source.set(Value::Null);
-                        self.document_page.set(Value::Null);
-                        if !library_search {
-                            self.message.set(
-                                if h.is_empty() {
-                                    "No matching sources. Try another word."
-                                } else {
-                                    "Matching source passages — open a citation to verify."
-                                }
-                                .into(),
-                            );
-                        }
                     }
                     if let Some(s) = value.get("source") {
-                        self.source.set(s.clone());
+                        let mut source = s.clone();
+                        if let Some((hit, snippets)) = citation {
+                            if !loklm_ui::pdf::same_citation(&hit, s) {
+                                self.error.set(if self.status.get_untracked()["settings"]["language"] == "de" {
+                                    "Die zitierte Quelle ist nicht mehr verfügbar."
+                                } else {
+                                    "The cited source is no longer available."
+                                }.into());
+                                return;
+                            }
+                            source["snippets"] = json!(snippets);
+                        }
+                        self.source.set(source);
                     }
                     if let Some(page) = value.get("document_page") {
                         self.document_page.set(page.clone());
@@ -593,6 +862,7 @@ impl Ui {
                         self.answer_citations.set(vec![]);
                     }
                     if let Some(r) = value["recovery"].as_str() {
+                        self.registration_phrase.set(registering);
                         self.recovery.set(r.into());
                     }
                     if let Some(answer) = value["answer"].as_str() {
@@ -606,42 +876,86 @@ impl Ui {
                                 "Ollama reranking was unavailable. The search order was preserved."
                             }
                         } else {
-                            "Answer — verify any claims against the linked sources."
+                            ""
                         }.into());
                     }
-                    if let Some(message) = value["message"].as_str() {
+                    if value["index_stopped"] == true && !switch_all {
+                        self.message.set(if translation::language(self) == "de" {
+                            "Indexierung gestoppt. Fertige Abschnitte bleiben erhalten."
+                        } else {
+                            "Indexing stopped. Completed passages are kept."
+                        }.into());
+                    } else if let Some(message) = value["message"].as_str() {
                         self.message.set(message.into());
                     }
                     if let Some(error) = value["workspaceError"].as_str() {
-                        self.error.set(format!("Could not open the startup workspace: {error}"));
+                        self.error.set(if translation::language(self) == "de" {
+                            format!("Der Start-Workspace konnte nicht geöffnet werden. {}", rejection(self, error))
+                        } else {
+                            format!("Could not open the startup workspace. {}", rejection(self, error))
+                        });
                     }
                 }
             }
         });
     }
-    fn lock(self) {
+    fn hide_for_drain(self, drain: preparation::Drain) -> bool {
+        if self.drain.try_update(|current| current.begin(drain)) != Some(true) { return false; }
         self.generation.update(|n| *n += 1);
         self.clear();
-        self.status.update(|s| {
-            s["unlocked"] = json!(false);
-            s["gpu"] = Value::Null;
-            s["models"] = json!({"generator":false,"embedding":false,"reranker":false});
+        self.error.set(String::new());
+        // Drop the unlocked workspace snapshot even if dispatch is delayed.
+        self.status.set(json!({"registered":true,"unlocked":false,"workspaces":[]}));
+        self.busy.set(true);
+        true
+    }
+    fn lock(self) {
+        if !self.hide_for_drain(preparation::Drain::Lock) { return; }
+        spawn_local(async move {
+            let reply = request(json!({"action":"lock"})).await;
+            // A close request during lock owns the overlay until process exit.
+            if self.drain.try_get_untracked() != Some(preparation::Drain::Lock) { return; }
+            match reply {
+                Ok(status) if status["unlocked"] == false => self.status.set(status),
+                Ok(_) => self.error.set("Lock could not be confirmed.".into()),
+                Err(reason) => self.error.set(rejection(self, &reason)),
+            }
+            self.busy.set(false);
+            self.drain.update(preparation::Drain::finish_lock);
         });
-        self.busy.set(false);
-        self.run(json!({"action":"lock"}));
     }
     fn cancel(self) {
-        if self.speech_active.get_untracked() {
-            if !self.speech_cancelled.get_untracked() {
-                self.speech_cancelled.set(true);
+        if self.activity.index.with_untracked(Option::is_some) && !self.activity.importing.get_untracked() {
+            self.activity.stop();
+            return;
+        }
+        if let Some(state) = self.capture_state.get_untracked().cancel() {
+            self.capture_state.set(state);
+            return;
+        }
+        if self.stop_pending.get_untracked() {
+            return;
+        }
+        let importing = self.import_progress.with_untracked(Option::is_some);
+        if importing || self.speech_active.get_untracked() {
+            let cancelled = if importing { self.import_cancelled } else { self.speech_cancelled };
+            if !cancelled.get_untracked() {
+                cancelled.set(true);
+                self.stop_pending.set(true);
                 let generation = self.generation.get_untracked();
                 spawn_local(async move {
-                    if let Err(reason) = request(json!({"action":"cancel"})).await
-                        && self.generation.get_untracked() == generation
-                        && self.speech_active.get_untracked()
-                    {
-                        self.speech_cancelled.set(false);
-                        self.error.set(reason);
+                    let reply = request(json!({"action":"cancel"})).await;
+                    if self.generation.get_untracked() != generation {
+                        return;
+                    }
+                    self.stop_pending.set(false);
+                    if let Err(reason) = reply {
+                        cancelled.set(false);
+                        self.error.set(rejection(self, &reason));
+                    }
+                    // Keep retry disabled until both the original request and Stop settle.
+                    if !self.speech_active.get_untracked() && self.import_progress.with_untracked(Option::is_none) {
+                        self.busy.set(false);
                     }
                 });
             }
@@ -659,6 +973,10 @@ impl Ui {
         self.generation.update(|n| *n += 1);
         let generation = self.generation.get_untracked();
         let workspace = self.status.get_untracked()["workspace"].as_u64();
+        if self.answering.get_untracked() {
+            let question = self.pending_question.get_untracked();
+            self.chat_drafts.update(|d| d.recover_pending(question));
+        }
         // A mutation may already have committed when cancellation arrives.
         // Retire old views immediately and reload the durable document list
         // only after the cancel request has been acknowledged.
@@ -672,20 +990,23 @@ impl Ui {
             }
             self.busy.set(false);
             match result {
-                Err(e) => self.error.set(e),
+                Err(e) => self.error.set(rejection(self, &e)),
                 Ok(_) => {
                     self.message.set("Cancelled".into());
                     self.busy.set(true);
                     if let Ok(status) = request(json!({"action":"status"})).await
                         && self.generation.get_untracked() == generation
                     {
+                        if status["workspace"].as_u64() != workspace {
+                            self.chat_drafts.update(|d| d.select(status["workspace"].as_u64(), None));
+                        }
                         self.status.set(status);
                     }
                     if self.generation.get_untracked() != generation {
                         return;
                     }
                     self.busy.set(false);
-                    if let Some(id) = workspace {
+                    if let Some(id) = self.workspace().as_u64() {
                         self.run(json!({"action":"refresh_workspace","workspace":id}));
                     }
                 }
@@ -704,7 +1025,10 @@ fn answer_view(answer: String, citations: Vec<Value>, hits: Vec<Value>, ui: Ui) 
         let Some(target)=event.target().and_then(|t|t.dyn_into::<web_sys::Element>().ok()) else { return; };
         let Some(button)=target.closest("button[data-source-chunk]").ok().flatten() else { return; };
         let Some(id)=button.get_attribute("data-source-chunk").and_then(|s|s.parse::<i64>().ok()) else { return; };
-        if rendered.chunk_ids.contains(&id) { ui.run(json!({"action":"source","chunk_id":id,"workspace":workspace})); }
+        if rendered.chunk_ids.contains(&id) && let Some(hit)=hits.iter().find(|h|h["chunk_id"].as_i64()==Some(id)) {
+            let snippets=loklm_ui::pdf::citation_context(&answer,&citations,&hits,id);
+            ui.run_with_citation(json!({"action":"source","chunk_id":id,"workspace":workspace}),Some((hit.clone(),snippets)));
+        }
     }></div>}
 }
 #[component]
@@ -724,10 +1048,14 @@ fn App() -> impl IntoView {
         document_view: RwSignal::new(0),
         removing: RwSignal::new(Value::Null),
         recovery: RwSignal::new(String::new()),
+        registration_phrase: RwSignal::new(false),
+        drain: RwSignal::new(preparation::Drain::Idle),
         generation: RwSignal::new(0),
         message: RwSignal::new(String::new()),
         answer: RwSignal::new(String::new()),
+        chat_drafts: RwSignal::new(ChatDrafts::default()),
         pending_question: RwSignal::new(String::new()),
+        pipeline: RwSignal::new(vec![]),
         answer_citations: RwSignal::new(vec![]),
         answering: RwSignal::new(false),
         conversations: RwSignal::new(Value::Null),
@@ -735,18 +1063,42 @@ fn App() -> impl IntoView {
         regenerating: RwSignal::new(false),
         regeneration_cancelled: RwSignal::new(false),
         clipboard_view: RwSignal::new(0),
+        activity: activity_panel::Activity::new(),
+        import_progress: RwSignal::new(None),
+        import_cancelled: RwSignal::new(false),
+        stop_pending: RwSignal::new(false),
+        startup: RwSignal::new(Startup::default()),
+        capture_state: RwSignal::new(Capture::Idle),
         speech_active: RwSignal::new(false),
         speech_cancelled: RwSignal::new(false),
     };
     let name = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());
+    let confirmation = RwSignal::new(String::new());
+    let recovery_lang = RwSignal::new("en".to_string());
     let recovering = RwSignal::new(false);
-    let phrase = RwSignal::new(String::new());
+    // useT falls back to English until the independent settings read resolves.
+    let login_de = RwSignal::new(false);
+    Effect::new(move |_| recovery_lang.set(if login_de.get() {"de"} else {"en"}.to_owned()));
+    startup_view::load_language(ui, login_de);
+    preparation::listen(ui);
+    let de = move || login_de.get();
+    let registered = move || ui.status.with(|s| s["registered"] == true);
+    let convert_legacy = RwSignal::new(false);
+
     Effect::new(move |_| {
         let language = if ui.status.get()["unlocked"] == true {
-            translation::language(ui)
+            name.set(String::new());
+            if ui.registration_phrase.get() {
+                if de() { "de" } else { "en" }
+            } else {
+                let language = translation::language(ui);
+                login_de.set(language == "de");
+                language
+            }
         } else {
-            "en"
+            ui.chat_drafts.set(ChatDrafts::default());
+            if de() { "de" } else { "en" }
         };
         if let Some(root) = web_sys::window()
             .and_then(|window| window.document())
@@ -755,27 +1107,45 @@ fn App() -> impl IntoView {
             let _ = root.set_attribute("lang", language);
         }
     });
-    ui.run(json!({"action":"status"}));
-    // Poll only lock state. Responses cannot re-open the view after an explicit
-    // lock; epochs/generation retire all outstanding UI work.
+    import_worker::listen(ui);
+    ui.run(json!({"action":"bootstrap"}));
+    // Poll lock state, background preparation and the bundled stand-in. Responses cannot re-open the view
+    // after an explicit lock; epochs/generation retire all outstanding UI work.
     gloo_timers::callback::Interval::new(2000, move || {
         if !ui.busy.get_untracked() && ui.status.get_untracked()["unlocked"] == true {
             let generation = ui.generation.get_untracked();
             spawn_local(async move {
-                if let Ok(s) = request(json!({"action":"status"})).await
-                    && generation == ui.generation.get_untracked()
-                    && s["unlocked"] != true
-                {
+                let status = request(json!({"action":"status"})).await;
+                if generation != ui.generation.get_untracked() {
+                    return;
+                }
+                ui.activity.status_failed.set(status.is_err());
+                let Ok(s) = status else {return};
+                if s["unlocked"] != true {
                     ui.generation.update(|n| *n += 1);
                     ui.clear();
+                    recovering.set(false);
                     ui.status.set(s);
+                } else if ui.status.with_untracked(|old| {
+                    !ui.busy.get_untracked() && old["epoch"] == s["epoch"] && old["workspace"] == s["workspace"]
+                        && (old["gpu"]["warming"] == true || (s["gpu"]["warming"] != true
+                            && (old["ollamaLlm"]["fallback"] == true || s["ollamaLlm"]["fallback"] == true)))
+                        && MODEL_STATUS.iter().any(|key| old[*key] != s[*key])
+                }) {
+                    ui.status.update(|status| {
+                        for key in MODEL_STATUS {
+                            status[key] = s[key].clone();
+                        }
+                    });
                 }
             });
         }
     })
     .forget();
     let sync_pending = RwSignal::new(false);
-    gloo_timers::callback::Interval::new(10000, move || {
+    // A connected workspace checks notification handles only. The desktop
+    // keeps full fallback scans on a ten-second cadence.
+    gloo_timers::callback::Interval::new(500, move || {
         let workspace = ui.workspace();
         if ui.busy.get_untracked()
             || sync_pending.get_untracked()
@@ -804,60 +1174,178 @@ fn App() -> impl IntoView {
         });
     })
     .forget();
-    let authenticate = move |_| {
+    let login_wait = RwSignal::new(0_u64);
+    let login_deadline = RwSignal::new(0.0);
+    Effect::new(move |_| {
+        if let Some(ms) = login_cooldown::retry_ms(&ui.error.get()) {
+            ui.error.set(String::new());
+            login_deadline.set(js_sys::Date::now() + ms as f64);
+            login_wait.set(ms);
+        }
+    });
+    // Derive each tick from the deadline so throttled timers catch up.
+    // The desktop checks its own monotonic clock on every request.
+    Effect::new(move |_| {
+        let ms = login_wait.get();
+        if ms > 0 {
+            let end = login_deadline.get_untracked();
+            gloo_timers::callback::Timeout::new(ms.min(1000) as u32, move || {
+                login_wait.set((end - js_sys::Date::now()).ceil() as u64);
+            }).forget();
+        }
+    });
+    let ready = Memo::new(move |_| {
+        if registered() {
+            password.with(|pw| login_cooldown::can_submit(pw, ui.busy.get(), login_wait.get()))
+        } else {
+            !ui.busy.get() && name.with(|n| {
+                password.with(|pw| confirmation.with(|c| reset::registration_ready(n, pw, c)))
+            })
+        }
+    });
+    let authenticate = move || {
+        if !ready.get_untracked() { return; }
         let secret = password.get_untracked();
         password.set(String::new());
-        if recovering.get_untracked() {
-            let words = phrase.get_untracked();
-            phrase.set(String::new());
-            recovering.set(false);
-            ui.run(json!({"action":"recover","phrase":words,"password":secret}));
-        } else if ui.status.get_untracked()["registered"] == true {
+        confirmation.set(String::new());
+        if ui.status.get_untracked()["registered"] == true {
             ui.run(json!({"action":"unlock","password":secret}));
         } else {
-            ui.run(json!({"action":"register","name":name.get_untracked(),"password":secret}));
+            ui.run(json!({"action":"register","name":name.get_untracked(),"password":secret,
+                "language":if login_de.get_untracked(){"de"}else{"en"}, "recovery_lang":recovery_lang.get_untracked()}));
         }
     };
     view! {
+        <Show when=move||ui.drain.get()==preparation::Drain::Idle
+            fallback=move||view!{<preparation::Overlay ui=ui german=login_de/>}>
+        <Show when=move||ui.startup.with(Startup::ready)
+            fallback=move||view!{<startup_view::Pending ui=ui german=login_de/>}>
         <Show when=move||ui.status.get()["unlocked"]==true fallback=move||view!{
-            <main class="auth-card auth-card--compact native-auth">
+            <main class="auth-card auth-card--compact native-auth" on:focusin=reset::reveal_control>
                 <div class="auth-avatar"><span class="auth-avatar__letter">"L"</span></div>
 
-                <h1>{move||if ui.status.get()["registered"]==true{"Unlock your workspace"}else{"Your knowledge, kept local"}}</h1>
-                <p class="muted">"This preview uses a separate encrypted vault. Your existing LokLM data stays in the original application."</p>
-                <Show when=move||ui.status.get()["registered"]!=true>
-                    <label for="name">"Display name"</label><input id="name" prop:value=move||name.get() on:input=move|e|name.set(event_target_value(&e))/>
+                <Show when=move||recovering.get()>
+                    <reset::ResetForm ui=ui recovering=recovering german=login_de/>
                 </Show>
-                <Show when=move||recovering.get()><label for="recovery">"Recovery phrase"</label><input id="recovery" type="password" autocomplete="off" prop:value=move||phrase.get() on:input=move|e|phrase.set(event_target_value(&e))/></Show>
-                <label for="password">{move||if recovering.get(){"New password"}else{"Password"}}</label><input id="password" type="password" autocomplete="current-password" prop:value=move||password.get() on:input=move|e|password.set(event_target_value(&e))/>
-                <p class="muted">"At least 10 characters; include 3 of uppercase, lowercase, numbers and symbols."</p>
-                <Show when=move||!ui.error.get().is_empty()><div class="error" role="alert">{move||ui.error.get()}</div></Show>
-                <Show when=move||!ui.message.get().is_empty()><p role="status">{move||ui.message.get()}</p></Show>
-                <button class="primary" disabled=move||ui.busy.get() on:click=authenticate>{move||if ui.busy.get(){"Opening…"}else if recovering.get(){"Reset password"}else if ui.status.get()["registered"]==true{"Unlock"}else{"Create encrypted vault"}}</button>
+                <Show when=move||!recovering.get()>
+                    <button class="login-language" type="button" on:click=move|_|login_de.update(|v|*v = !*v)>
+                        {move||if de(){"English"}else{"Deutsch"}}
+                    </button>
+                <Show when=move||!registered()>
+                    <p class="onboarding-step">{move||if de(){"1 / 5 · Sprache und Konto"}else{"1 / 5 · Language and account"}}</p>
+
+                </Show>
+                <h1>{move||match (registered(), de()) {
+                    (true,true) => "Workspace entsperren",
+                    (true,false) => "Unlock your workspace",
+                    (false,true) => "Konto anlegen",
+                    (false,false) => "Create account",
+                }}</h1>
+                <Show when=move||ui.status.with(|s|s["archived"]==true)>
+                    <div class="archive-notice">
+                        <span role="status">{move||if de(){"Dein bisheriges Konto wurde aufbewahrt."}else{"Your previous account has been saved."}}</span>
+                        <button on:click=move|_|ui.run(json!({"action":"open_archive_folder"}))>{move||if de(){"Ordner öffnen"}else{"Open folder"}}</button>
+                    </div>
+                </Show>
+                <p class="muted">{move||if registered(){onboarding::existing_date(ui,de())}else if de(){"Diese Vorschau verwendet einen eigenen verschlüsselten Tresor. Deine bisherigen LokLM-Daten bleiben in der ursprünglichen App.".to_owned()}else{"This preview uses a separate encrypted vault. Your existing LokLM data stays in the original application.".to_owned()}}</p>
+                <Show when=move||ui.status.get()["registered"]!=true>
+                    <label for="name">{move||if de(){"Anzeigename"}else{"Display name"}}</label><input id="name" prop:value=move||name.get() on:input=move|e|name.set(event_target_value(&e))/>
+                    <small>{move||if de(){"3–32 Zeichen."}else{"3–32 characters."}}</small>
+                </Show>
+                <label for="password">{move||if de(){"Passwort"}else{"Password"}}</label>
+                <input id="password" type="password" disabled=move||ui.busy.get()
+                    on:keydown=move|event|{
+                        if event.key()=="Enter" && !event.is_composing() && event.key_code()!=229
+                            && ui.status.with_untracked(|s|s["registered"]==true)
+                        {
+                            event.prevent_default();
+                            if !event.repeat() { authenticate(); }
+                        }
+                    }
+                    autocomplete=move||if ui.status.get()["registered"]==true{"current-password"}else{"new-password"} prop:value=move||password.get() on:input=move|e|password.set(event_target_value(&e))/>
                 <Show when=move||ui.status.get()["registered"]==false>
-                    <p class="muted">"To copy an existing account, close the original LokLM app and enter that account’s password above."</p>
+                    <div class="password-rules" role="status">
+                        <span class:met=move||password.with(|p|p.chars().count()>=10 && p.len()<=4096)>
+                            {move||if password.with(|p|p.len()>4096){if de(){"Passwort zu lang"}else{"Password too long"}}else if de(){"Mindestens 10 Zeichen"}else{"At least 10 characters"}}</span>
+                        <span class:met=move||password.with(|p|reset::recovery::password_classes(p).iter().filter(|&&b|b).count()>=3)>
+                            {move||if de(){"3 von 4 Gruppen"}else{"3 of 4 groups"}}</span>
+                        <div>{(0..4).map(|i|view!{<span class:met=move||password.with(|p|reset::recovery::password_classes(p)[i])>
+                            {move||if de(){["Großbuchstaben","Kleinbuchstaben","Zahlen","Symbole"][i]}else{["Uppercase","Lowercase","Numbers","Symbols"][i]}}</span>}).collect_view()}</div>
+                    </div>
+                    <label for="register-confirm">{move||if de(){"Passwort wiederholen"}else{"Repeat password"}}</label>
+                    <input id="register-confirm" type="password" autocomplete="new-password" prop:value=move||confirmation.get()
+                        on:input=move|e|confirmation.set(event_target_value(&e))/>
+                    <small role="status">{move||if confirmation.with(|c|!c.is_empty() && password.with(|pw|pw!=c)) {
+                        if de(){"Passwörter stimmen nicht überein."}else{"Passwords do not match."}
+                    } else {""}}</small>
+                    <label for="recovery-language">{move||if de(){"Sprache der Wiederherstellungswörter"}else{"Recovery phrase language"}}</label>
+                    <select id="recovery-language" prop:value=move||recovery_lang.get() on:change=move|e|recovery_lang.set(event_target_value(&e))>
+                        <option value="de">"Deutsch"</option><option value="en">"English"</option>
+                    </select>
+                </Show>
+                <Show when=move || { login_wait.get() != 0 || !ui.error.get().is_empty() }>
+                    <div class="error" role="alert">{move||ui.error.with(|error|
+                        login_cooldown::feedback(error, login_wait.get(), de())
+                    )}</div>
+                </Show>
+                <Show when=move||!ui.message.get().is_empty()><p role="status">{move||loklm_ui::errors::localize(&ui.message.get(),de())}</p></Show>
+                <button class="primary" disabled=move||!ready.get() on:click=move|_|authenticate()>{move||match (registered(),de(),ui.busy.get()) {
+                    (true,true,true) => "Entsperre …",
+                    (true,true,false) => "Entsperren",
+                    (false,true,true) => "Konto wird angelegt …",
+                    (false,true,false) => "Verschlüsselten Tresor erstellen",
+                    (_,false,true) => "Opening…",
+                    (true,false,false) => "Unlock",
+                    (false,false,false) => "Create encrypted vault",
+                }}</button>
+                <Show when=move||ui.status.get()["registered"]==false>
+                    <details>
+                    <summary>{move||if de(){"Bestehendes Konto importieren"}else{"Import an existing account"}}</summary>
+                    <p class="muted">{move||if de(){"Schließe die ursprüngliche App und gib oben das Kontopasswort ein. Bewahre loklm.vault (bis 32 MiB) neben dem vollständigen Ordner workspaces auf. Verknüpfte Quelldateien und der LanceDB-Arbeitsordner bleiben am ursprünglichen Speicherort. Erstelle nach dem Öffnen die semantische Suche in den Einstellungen neu."}else{"Close the original app and enter the account password above. Keep loklm.vault (up to 32 MiB) beside its complete workspaces folder. Linked source files and the LanceDB work folder stay in the original location. Rebuild semantic search in Settings after opening a copied workspace."}}</p>
+                    <label><input type="checkbox" prop:checked=move||convert_legacy.get()
+                        on:change=move|event|convert_legacy.set(event_target_checked(&event))/>
+                        {move||if de(){"Umwandlung von v4 oder v5 für diese Kopie erlauben. V4 startet ohne Workspaces. V5 behält das Verzeichnis der Workspaces. PGlite-Tabellen und Einstellungen werden nicht übernommen. Die Kopie enthält ein Archiv des verschlüsselten Originals und der vorhandenen Sicherung."}else{"Allow v4 or v5 conversion for this copy. V4 starts with no workspaces. V5 keeps its workspace manifest. Neither imports PGlite tables or settings. The encrypted original and any backup are archived in the copy."}}
+                    </label>
                     <button disabled=move||ui.busy.get()||password.get().is_empty() on:click=move|_|{
                         let secret=password.get_untracked();
                         password.set(String::new());
-                        ui.run(json!({"action":"import_account","password":secret}));
-                    }>"Copy existing LokLM account"</button>
+                        confirmation.set(String::new());
+                        let convert = convert_legacy.get_untracked();
+                        convert_legacy.set(false);
+                        ui.run(json!({"action":"import_account","password":secret,"convert_legacy":convert}));
+                    }>{move||if de(){"Bestehendes LokLM-Konto kopieren"}else{"Copy existing LokLM account"}}</button>
+                    </details>
                 </Show>
-                <Show when=move||!recovering.get()>
                     <details>
-                        <summary>"Export v4 data"</summary>
-                        <p class="muted">"Enter the v4 vault password above. Export saves the original PGlite data as an unencrypted tar file."</p>
+                        <summary>{move||if de(){"Daten aus einem älteren Tresor exportieren"}else{"Export data from an older vault"}}</summary>
+                        <p class="muted">{move||if de(){"Nur für Tresore im Format v4. Gib oben das Passwort des alten Tresors ein und wähle beim Export die Tresordatei aus. Die Kopie wird als unverschlüsselte TAR-Datei gespeichert."}else{"For v4 vaults only. Enter the old vault password above and select the vault file when exporting. The copy is saved as an unencrypted TAR file."}}</p>
                         <button disabled=move||ui.busy.get()||password.get().is_empty() on:click=move|_|{
                             let secret=password.get_untracked();
                             password.set(String::new());
+                            confirmation.set(String::new());
                             ui.run(json!({"action":"export_legacy_archive","password":secret}));
-                        }>"Export v4 archive"</button>
+                        }>{move||if de(){"Unverschlüsselte Kopie exportieren"}else{"Export unencrypted copy"}}</button>
                     </details>
+                <Show when=move||ui.status.get()["registered"]==true>
+                    <button disabled=move||ui.busy.get() on:click=move|_|{
+                        if ui.busy.get_untracked() { return; }
+                        password.set(String::new());
+                        ui.error.set(String::new());
+                        ui.message.set(String::new());
+                        recovering.set(true);
+                    }>{move||if de(){"Mit gespeicherter Phrase wiederherstellen"}else{"Recover with saved phrase"}}</button>
+                    <onboarding::Existing ui=ui german=login_de password=password/>
                 </Show>
-                <Show when=move||ui.status.get()["registered"]==true><button on:click=move|_|{recovering.update(|v|*v = !*v);password.set(String::new());phrase.set(String::new());}>{move||if recovering.get(){"Back to unlock"}else{"Recover with saved phrase"}}</button></Show>
+                </Show>
             </main>
         }>
-            <views::Desktop ui=ui/>
+            <Show when=move||(recovering.get() || ui.registration_phrase.get()) && !ui.recovery.get().is_empty()
+                fallback=move||view!{<preparation::Workspace ui=ui/>}>
+                <reset::ReplacementPhrase ui=ui recovering=recovering german=login_de/>
+            </Show>
 
+        </Show>
+        </Show>
         </Show>
     }
 }

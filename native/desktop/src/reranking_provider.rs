@@ -1,3 +1,4 @@
+use crate::provider_endpoint::ActiveProviders;
 use crate::ollama_http::OllamaHttp;
 use loklm_core::{
     Error, Result, models::prepare_rerank_passage, provider_settings::ProviderSettings,
@@ -87,17 +88,19 @@ impl<'a> Reranker<'a> {
     pub fn selected(
         vault: &Vault,
         bundled: Option<&'a loklm_inference::Model>,
+        gpu_bytes: Option<u64>,
     ) -> Result<Option<Self>> {
-        if vault.desktop_settings()?.reranker_enabled == Some(false) {
+        let settings = vault.desktop_settings()?;
+        if settings.reranker_enabled == Some(false) {
             return Ok(None);
         }
-        if let Some(model) = vault.ollama_reranker_model()? {
+        if let Some(model) = vault.active_reranker()? {
             return Ok(Some(Self::Ollama(OllamaReranker::new(
                 &vault.provider_settings()?,
                 &model,
             )?)));
         }
-        Ok(bundled.map(Self::Bundled))
+        Ok(bundled.filter(|_| settings.reranker_decision(false, gpu_bytes).allows_bundled()).map(Self::Bundled))
     }
 
     pub fn rank(&self, query: &str, documents: &[String], ticket: &Ticket) -> Result<Vec<f64>> {

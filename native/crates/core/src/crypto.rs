@@ -71,11 +71,21 @@ pub fn wrap(key: &[u8], value: &[u8]) -> Result<WrappedKey> {
     })
 }
 pub fn unwrap(key: &[u8], wrapped: &WrappedKey) -> Result<Secret> {
+    unwrap_with_rejection(key, wrapped, || {})
+}
+pub(crate) fn unwrap_with_rejection(
+    key: &[u8],
+    wrapped: &WrappedKey,
+    rejected: impl FnOnce(),
+) -> Result<Secret> {
     let ct = decode(&wrapped.ciphertext)?;
-    if ct.len() != 48 {
+    let nonce = decode(&wrapped.nonce)?;
+    if ct.len() != 48 || nonce.len() != 12 {
         return Err(Error::Authentication);
     }
-    decrypt(key, &decode(&wrapped.nonce)?, &ct, &[])
+    // Only an authentication failure on a well-formed wrap can indicate a
+    // bad credential. A damaged but well-formed tag is indistinguishable.
+    decrypt(key, &nonce, &ct, &[]).inspect_err(|_| rejected())
 }
 pub fn decrypt_block(key: &[u8], file: &str, index: u64, stored: &[u8]) -> Result<Secret> {
     if stored.len() < 28 || stored.len() > 65536 + 28 {

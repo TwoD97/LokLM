@@ -145,7 +145,12 @@ pub fn source_mime(path: &Path) -> Result<&'static str> {
     }
 }
 
-pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentChunk>> {
+pub fn parse(
+    bytes: &[u8],
+    mime: &str,
+    options: chunking::ChunkOptions,
+    ticket: &Ticket,
+) -> Result<Vec<DocumentChunk>> {
     ticket.check()?;
     if bytes.len() > MAX_SOURCE_BYTES {
         return Err(Error::Invalid("Document larger than 16 MiB".into()));
@@ -153,17 +158,17 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
     let chunks = match mime {
         "text/plain" => {
             let text = String::from_utf8_lossy(bytes);
-            chunking::chunk_pages_checked(
+            options.pages(
                 &[(1, text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned())],
                 ticket,
             )?
         }
         "text/markdown" => {
-            chunking::chunk_markdown_checked(&String::from_utf8_lossy(bytes), ticket)?
+            options.markdown(&String::from_utf8_lossy(bytes), ticket)?
         }
         "text/html" => {
             let parsed = loklm_documents::parse_html_isolated(bytes, ticket)?;
-            chunking::chunk_pages_checked(&[(1, parsed.text)], ticket)?
+            options.pages(&[(1, parsed.text)], ticket)?
         }
         "application/pdf" => {
             let pages = match loklm_documents::parse_isolated(bytes, ticket) {
@@ -181,7 +186,7 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                         .iter()
                         .map(|(page, text, _)| (*page, text.clone()))
                         .collect::<Vec<_>>();
-                    let mut chunks = chunking::chunk_pages_checked(&text, ticket)?;
+                    let mut chunks = options.pages(&text, ticket)?;
                     for chunk in &mut chunks {
                         if let Some((_, _, headings)) = pages
                             .iter()
@@ -195,10 +200,10 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                 }
                 Err(error) => return Err(error),
             };
-            chunking::chunk_pages_checked(&pages, ticket)?
+            options.pages(&pages, ticket)?
         }
         "image/png" | "image/jpeg" | "image/webp" | "image/tiff" | "image/bmp" | "image/gif" => {
-            chunking::chunk_pages_checked(
+            options.pages(
                 &crate::ocr::extract(bytes, crate::ocr::Format::Image, ticket)?
                     .into_iter()
                     .map(|(page, text, _)| (page, text))
@@ -214,7 +219,7 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                         && message.starts_with("This DOCX contains content requiring") =>
                 {
                     let pages = crate::ocr::extract(bytes, crate::ocr::Format::Docx, ticket)?;
-                    return chunking::chunk_markdown_checked(&pages[0].1, ticket);
+                    return options.markdown(&pages[0].1, ticket);
                 }
                 Err(error) => return Err(error),
             };
@@ -226,7 +231,7 @@ pub fn parse(bytes: &[u8], mime: &str, ticket: &Ticket) -> Result<Vec<DocumentCh
                     text: section.text,
                 })
                 .collect::<Vec<_>>();
-            chunking::chunk_sections_checked(&sections, ticket)?
+            options.sections(&sections, ticket)?
         }
         _ => {
             return Err(Error::Unsupported(
@@ -323,12 +328,12 @@ mod tests {
         assert!(generated("loklm-generated:note/1"));
         assert!(!generated("C:/loklm-generated.txt"));
         let source = Source::stored("# Kept heading\n\nStored revision", None, &ticket).unwrap();
-        let chunks = parse(&source.bytes, "text/markdown", &ticket).unwrap();
+        let chunks = parse(&source.bytes, "text/markdown", Default::default(), &ticket).unwrap();
         assert!(!chunks.is_empty());
         assert!(chunks.iter().any(|c| c.text.contains("Stored revision")));
         assert!(source_mime(Path::new("file.exe")).is_err());
         ticket.cancel();
         assert!(Source::stored("denied", None, &ticket).is_err());
-        assert!(parse(b"denied", "text/plain", &ticket).is_err());
+        assert!(parse(b"denied", "text/plain", Default::default(), &ticket).is_err());
     }
 }

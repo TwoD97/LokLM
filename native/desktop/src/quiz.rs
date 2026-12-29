@@ -23,6 +23,12 @@ pub(super) enum Request {
         documents: Vec<i64>,
         language: String,
     },
+    MergeCandidates,
+    Merge {
+        name: String,
+        decks: Vec<i64>,
+        shuffle: bool,
+    },
     Retry {
         deck: i64,
         revision: String,
@@ -156,11 +162,15 @@ pub(super) fn request(
             json!({"quizzes":store.quiz_list(offset,ticket)?,"quiz_documents":store.quiz_documents(ticket)?})
         }
         Request::Get { deck } => json!({"quiz":store.quiz_get(deck,ticket)?}),
+        Request::MergeCandidates => json!({"candidates":store.quiz_merge_candidates(ticket)?}),
+        Request::Merge { name, decks, shuffle } => {
+            json!({"quiz":store.quiz_merge(&name,&decks,shuffle,ticket)?})
+        }
         Request::History { deck, offset } => {
             json!({"history":store.quiz_attempts(deck,offset,ticket)?})
         }
         Request::Estimate { documents } => {
-            json!({"estimate":{"unitCount":store.quiz_estimate(&documents,ticket)?}})
+            json!({"estimate":store.quiz_estimate(&documents,ticket)?})
         }
         Request::Create {
             name,
@@ -365,7 +375,7 @@ pub(super) fn generate(
             ));
         }
         let language = generation.view().deck.output_language()?;
-        progress(json!({"type":"plan","unitCount":plan.units.len()}))?;
+        progress(json!({"type":"plan","unitCount":plan.units.len(),"questionEstimate":plan.question_estimate()}))?;
         let mut accepted = Vec::new();
         let mut stems = Vec::new();
         let mut bytes = 0usize;
@@ -376,6 +386,16 @@ pub(super) fn generate(
             )?;
             if let Some(generated) = model.generate_quiz(language, unit, &stems, &job.ticket)? {
                 job.ticket.check()?;
+                progress(json!({
+                    "type":"unit_report","unitIndex":index+1,"unitTotal":plan.units.len(),
+                    "unitTitle":unit.title,
+                    "chunkIds":unit.chunks.iter().map(|chunk|chunk.id).collect::<Vec<_>>(),
+                    "accepted":generated.unit.questions.len(),"rejected":generated.unit.rejected,
+                    "validOmitted":generated.unit.valid_omitted,
+                    "truncatedTail":generated.unit.truncated_tail,
+                    "inputTokens":generated.prompt_tokens,"outputTokens":generated.output_tokens,
+                    "maxQuestions":core::PER_UNIT_MAX_QUESTIONS,"maxOutputTokens":core::MAX_OUTPUT_TOKENS,
+                }))?;
                 for question in generated.unit.questions {
                     bytes = bytes
                         .checked_add(serde_json::to_vec(&question)?.len())

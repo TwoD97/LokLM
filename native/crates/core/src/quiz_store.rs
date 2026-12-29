@@ -6,6 +6,7 @@ use crate::{
     store::{DocumentRevision, Store, read_document_revision},
 };
 use rusqlite::{Connection, OptionalExtension, Row, TransactionBehavior, params};
+use rand::seq::SliceRandom;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -15,6 +16,13 @@ const MAX_ID: i64 = 9_007_199_254_740_991;
 const PAGE: usize = 50;
 fn invalid(message: &str) -> Error {
     Error::Invalid(format!("QUIZ: {message}"))
+}
+fn quiz_name(name: &str) -> Result<&str> {
+    let name = name.trim_matches(|c: char| c.is_whitespace() && c != '\u{85}' || c == '\u{feff}');
+    if name.is_empty() || name.encode_utf16().count() > 128 || name.contains('\0') {
+        return Err(invalid("Quiz name must be 1–128 characters"));
+    }
+    Ok(name)
 }
 fn id(value: i64) -> Result<()> {
     if value > 0 && value <= MAX_ID {
@@ -301,8 +309,14 @@ fn language(material: &Material, requested: &str) -> Result<&'static str> {
         "auto" => {}
         _ => return Err(invalid("Unknown quiz language")),
     }
-    let de=regex::Regex::new(r"(?i)[äöüß]|(?-u:\b)(?i:der|die|das|und|ist|nicht|auch|sich|mit|dem|den|von|zu|für)(?-u:\b)").expect("fixed language pattern");
-    let en = regex::Regex::new(r"(?i)(?-u:\b)(the|and|of|to|in|is|that|for|with|on|as|by)(?-u:\b)")
+    // QuizService.ts uses a literal character class and non-Unicode JS /i
+    // word tests. Unicode folding would also match ẞ and the long s in iſt.
+    // The literal ü already covers every spelling of "für" matched there.
+    let de = regex::Regex::new(
+        r"[äöüÄÖÜß]|(?i-u:\b(der|die|das|und|ist|nicht|auch|sich|mit|dem|den|von|zu)\b)",
+    )
+    .expect("fixed language pattern");
+    let en = regex::Regex::new(r"(?i-u:\b(the|and|of|to|in|is|that|for|with|on|as|by)\b)")
         .expect("fixed language pattern");
     for doc in &material.documents {
         let text = format!(
@@ -328,6 +342,9 @@ impl Store {
         let total: usize = self
             .db
             .query_row("SELECT count(*) FROM quiz_decks", [], |r| r.get(0))?;
+        let ready: usize = self.db.query_row(
+            "SELECT count(*) FROM quiz_decks WHERE status='ready'", [], |r| r.get(0),
+        )?;
         if offset > total {
             return Err(invalid("Quiz page changed; reload"));
         }
@@ -357,7 +374,87 @@ impl Store {
             })
             .collect::<Result<Vec<_>>>()?;
         ticket.check()?;
-        Ok(json!({"items":items,"total":total,"offset":offset,"pageSize":PAGE}))
+        Ok(json!({"items":items,"total":total,"readyCount":ready,"offset":offset,"pageSize":PAGE}))
+    }
+
+    pub fn quiz_merge_candidates(&self, ticket: &Ticket) -> Result<Vec<Deck>> {
+        ticket.check()?;
+        let (count, bytes): (usize, usize) = self.db.query_row(
+            "SELECT count(*),coalesce(sum(length(CAST(name||document_ids||coalesce(error,'')||language AS BLOB))),0) FROM quiz_decks WHERE status='ready'",
+            [], |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        if count > quiz::MAX_QUESTIONS || bytes > quiz::MAX_TEXT_BYTES {
+            return Err(invalid("Ready decks exceed bounded read limits"));
+        }
+        let mut query = self.db.prepare(
+            "SELECT id,name,document_ids,question_count,status,error,language,created_at
+             FROM quiz_decks WHERE status='ready' ORDER BY created_at DESC,id DESC",
+        )?;
+        let mut decks = Vec::with_capacity(count);
+        for row in query.query_map([], deck)? {
+            ticket.check()?;
+            decks.push(row?);
+        }
+        Ok(decks)
+    }
+
+    pub fn quiz_merge(
+        &mut self,
+        name: &str,
+        ids: &[i64],
+        shuffle: bool,
+        ticket: &Ticket,
+    ) -> Result<DeckView> {
+        let name = quiz_name(name)?;
+        if !(2..=quiz::MAX_QUESTIONS).contains(&ids.len())
+            || ids.iter().copied().collect::<HashSet<_>>().len() != ids.len()
+        {
+            return Err(invalid("Select at least two distinct quizzes"));
+        }
+        ticket.check()?;
+        let tx = self.db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mut questions = Vec::new();
+        let mut bytes = 0usize;
+        let mut documents = Vec::new();
+        let mut seen_documents = HashSet::new();
+        let mut language = None;
+        for &deck_id in ids {
+            let source = view(&tx, deck_id, ticket)?;
+            playable(&source)?;
+            language.get_or_insert(source.deck.language);
+            documents.extend(source.deck.document_ids.into_iter().filter(|id| seen_documents.insert(*id)));
+            for question in source.questions {
+                ticket.check()?;
+                bytes += serde_json::to_vec(&question)?.len();
+                if questions.len() == quiz::MAX_QUESTIONS || bytes > quiz::MAX_TEXT_BYTES {
+                    return Err(invalid("Merged quiz exceeds bounded storage limits"));
+                }
+                questions.push(question);
+            }
+        }
+        if shuffle {
+            questions.shuffle(&mut rand::thread_rng());
+        }
+        tx.execute(
+            "INSERT INTO quiz_decks(name,document_ids,question_count,status,language) VALUES(?1,?2,?3,'ready',?4)",
+            params![name, serde_json::to_string(&documents)?, questions.len(), language],
+        )?;
+        let merged = tx.last_insert_rowid();
+        {
+            let mut insert = tx.prepare(
+                "INSERT INTO quiz_questions(deck_id,ordinal,stem,options,correct_index,explanation,source_chunk_ids,theme_title)
+                 VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
+            )?;
+            for (ordinal, q) in questions.into_iter().enumerate() {
+                ticket.check()?;
+                insert.execute(params![merged, ordinal, q.stem, serde_json::to_string(&q.options)?,
+                    q.correct_index, q.explanation, serde_json::to_string(&q.source_chunk_ids)?, q.theme_title])?;
+            }
+        }
+        let result = view(&tx, merged, ticket)?;
+        ticket.check()?;
+        tx.commit()?;
+        Ok(result)
     }
     pub fn quiz_get(&self, deck_id: i64, ticket: &Ticket) -> Result<DeckView> {
         let tx = self.db.unchecked_transaction()?;
@@ -408,16 +505,13 @@ impl Store {
         ticket.check()?;
         Ok(json!(rows))
     }
-    pub fn quiz_estimate(&self, ids: &[i64], ticket: &Ticket) -> Result<usize> {
+    pub fn quiz_estimate(&self, ids: &[i64], ticket: &Ticket) -> Result<Value> {
         let tx = self.db.unchecked_transaction()?;
         let m = material(&tx, self.input_owner(), ids, ticket)?;
-        let count = quiz::plan_quiz(&m.documents)
-            .map_err(|e| invalid(&e.to_string()))?
-            .units
-            .len();
+        let plan = quiz::plan_quiz(&m.documents).map_err(|e| invalid(&e.to_string()))?;
         tx.commit()?;
         ticket.check()?;
-        Ok(count)
+        Ok(json!({"unitCount":plan.units.len(),"questionEstimate":plan.question_estimate()}))
     }
     pub fn quiz_create(
         &mut self,
@@ -426,11 +520,7 @@ impl Store {
         requested_language: &str,
         ticket: &Ticket,
     ) -> Result<DeckView> {
-        let name =
-            name.trim_matches(|c: char| c.is_whitespace() && c != '\u{85}' || c == '\u{feff}');
-        if name.is_empty() || name.encode_utf16().count() > 128 || name.contains('\0') {
-            return Err(invalid("Quiz name must be 1–128 characters"));
-        }
+        let name = quiz_name(name)?;
         let owner = self.input_owner();
         let tx = self
             .db
@@ -720,6 +810,12 @@ impl Store {
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let data = expected(&tx, deck_id, revision, ticket)?;
         playable(&data)?;
+        // A fresh run supersedes only blank, unfinished placeholders. Retain
+        // imported drafts and every scored receipt, including historical ones.
+        tx.execute(
+            "DELETE FROM quiz_attempts WHERE deck_id=?1 AND finished_at IS NULL AND score IS NULL AND answers='[]'",
+            [deck_id],
+        )?;
         tx.execute("INSERT INTO quiz_attempts(deck_id) VALUES(?1)", [deck_id])?;
         let result = StartedAttempt {
             attempt: read_attempt(&tx, tx.last_insert_rowid())?,
@@ -781,6 +877,10 @@ impl Store {
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         ticket.check()?;
         let count=tx.execute("UPDATE quiz_decks SET status='failed',error='Generation was interrupted (app closed or locked). Retry to regenerate.' WHERE status='generating'",[])?;
+        tx.execute(
+            "DELETE FROM quiz_attempts WHERE finished_at IS NULL AND score IS NULL AND answers='[]'",
+            [],
+        )?;
         ticket.check()?;
         tx.commit()?;
         self.quiz_generations

@@ -46,6 +46,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Berlin ist die Hauptstadt von Deutschland.".to_string(),
         ];
         let scores = model.rerank("What is the capital of Germany?", &documents, &ticket)?;
+        // A shorter or unrelated candidate must never inherit the previous
+        // pair's tokens or pooled score from the request-local context.
+        for (document, score) in documents.iter().zip(&scores) {
+            let isolated = model.rerank(
+                "What is the capital of Germany?",
+                std::slice::from_ref(document),
+                &ticket,
+            )?;
+            if isolated.as_slice() != std::slice::from_ref(score) {
+                return Err("Shared rerank context changed a synthetic score".into());
+            }
+        }
         if scores[0] <= scores[1] || scores[2] <= scores[1] {
             return Err("Reranker did not separate synthetic relevant passages".into());
         }

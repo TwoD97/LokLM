@@ -6,17 +6,53 @@ const { pathToFileURL } = require('node:url')
 const config = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'))
 const load = createRequire(join(config.root, 'package.json'))
 
+// Shared by factory scratch surfaces and the final page canvas. OCR can
+// visit many pages, so it only enforces per-allocation limits here.
+function canvasBudget(preview) {
+  let remaining = 32_000_000
+  return (width, height) => {
+    const pixels = Math.ceil(width) * Math.ceil(height)
+    if (!(Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0 &&
+          width <= 16384 && height <= 16384 && pixels <= remaining)) {
+      throw Error('PDF canvas budget exceeded')
+    }
+    if (preview) remaining -= pixels
+  }
+}
+
+// The parent releases this gate only after assigning the Windows job.
+async function requireDecoderGate(input) {
+  let ready = false
+  for await (const chunk of input) {
+    if (ready || chunk.length !== 1 || chunk[0] !== 1) throw Error('Invalid decoder gate')
+    ready = true
+  }
+  if (!ready) throw Error('Missing decoder gate')
+}
+
+function previewFailure(error) {
+  switch (error?.name) {
+    case 'PasswordException': return { error: 'password' }
+    case 'InvalidPDFException': return { error: 'invalid' }
+    default: return { error: 'render' }
+  }
+}
+
 async function run() {
-  const tess = load('tesseract.js')
-  const core = createRequire(load.resolve('tesseract.js')).resolve('tesseract.js-core/package.json')
-  const worker = await tess.createWorker('deu+eng', 1, {
-    langPath: join(config.root, 'tessdata'),
-    gzip: false,
-    errorHandler: error => { throw new Error(String(error)) },
-    cacheMethod: 'none',
-    corePath: dirname(core),
-    workerPath: join(dirname(load.resolve('tesseract.js/package.json')), 'src', 'worker-script', 'node', 'index.js'),
-  })
+  if (config.waitForJob) await requireDecoderGate(process.stdin)
+  let worker
+  if (!config.preview) {
+    const tess = load('tesseract.js')
+    const core = createRequire(load.resolve('tesseract.js')).resolve('tesseract.js-core/package.json')
+    worker = await tess.createWorker('deu+eng', 1, {
+      langPath: join(config.root, 'tessdata'),
+      gzip: false,
+      errorHandler: error => { throw new Error(String(error)) },
+      cacheMethod: 'none',
+      corePath: dirname(core),
+      workerPath: join(dirname(load.resolve('tesseract.js/package.json')), 'src', 'worker-script', 'node', 'index.js'),
+    })
+  }
   let task
   try {
     const recognize = async image => (await worker.recognize(image)).data.text.trim()
@@ -51,13 +87,23 @@ async function run() {
     globalThis.DOMMatrix ??= canvas.DOMMatrix
     globalThis.ImageData ??= canvas.ImageData
     globalThis.Path2D ??= canvas.Path2D
-    const engine = await import(pathToFileURL(load.resolve('pdfjs-dist/legacy/build/pdf.mjs')))
+    const pdfRoot = dirname(load.resolve('pdfjs-dist/package.json'))
+    const build = join(pdfRoot, 'legacy', 'build')
+    const engine = await import(pathToFileURL(join(build, 'pdf.mjs')))
+    engine.GlobalWorkerOptions.workerSrc = pathToFileURL(join(build, 'pdf.worker.mjs')).href
+    // Node's data factories read local paths. Never resolve relative to the temporary script.
+    const assets = name => join(pdfRoot, name) + '/'
+    const reserve = canvasBudget(config.preview)
     class CanvasFactory {
       create(width, height) {
+        reserve(width, height)
         const surface = canvas.createCanvas(width, height)
         return { canvas: surface, context: surface.getContext('2d') }
       }
       reset(surface, width, height) {
+        reserve(width, height)
+        // Avoid allocating the new width at the old height when orientation changes.
+        surface.canvas.height = 1
         surface.canvas.width = width
         surface.canvas.height = height
       }
@@ -68,6 +114,11 @@ async function run() {
     }
     task = engine.getDocument({
       CanvasFactory,
+      cMapUrl: assets('cmaps'),
+      cMapPacked: true,
+      standardFontDataUrl: assets('standard_fonts'),
+      wasmUrl: assets('wasm'),
+      ...(config.preview ? { maxImageSize: 24_000_000, canvasMaxAreaInBytes: 96_000_000 } : {}),
       isImageDecoderSupported: false,
       isOffscreenCanvasSupported: false,
       data: new Uint8Array(fs.readFileSync(config.input)),
@@ -78,7 +129,14 @@ async function run() {
       enableXfa: false,
       stopAtErrors: true,
     })
-    const pdf = await task.promise
+    let pdf
+    try {
+      pdf = await task.promise
+    } catch (error) {
+      if (config.preview) return previewFailure(error)
+      throw error
+    }
+    if (config.preview) return await preview(pdf, engine, canvas, config.preview, reserve)
     const pages = []
     if (pdf.numPages > 100) throw new Error('PDF exceeds the OCR page limit')
     const outline = []
@@ -123,6 +181,7 @@ async function run() {
       if (layer.length < 16) {
         const unit = page.getViewport({ scale: 1 })
         const viewport = page.getViewport({ scale: Math.min(300 / 72, 4000 / Math.max(unit.width, unit.height)) })
+        reserve(viewport.width, viewport.height)
         const image = canvas.createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height))
         await page.render({ canvasContext: image.getContext('2d'), viewport,
           annotationMode: engine.AnnotationMode.DISABLE }).promise
@@ -134,10 +193,66 @@ async function run() {
     return pages
   } finally {
     await task?.destroy()
-    await worker.terminate()
+    await worker?.terminate()
   }
 }
 run().then(result => fs.writeFileSync(config.output, JSON.stringify(result)), err => {
   console.error(String(err))
   process.exitCode = 1
 })
+
+// Raster only a sliding window. Keep annotations, links and scripts inert.
+async function preview(pdf, engine, canvas, target, reserve) {
+  const count = pdf.numPages
+  if (!Number.isSafeInteger(count) || count < 1) return { error: 'invalid' }
+  if (!Number.isSafeInteger(target) || target < 1 || target > count) return { count, error: 'range' }
+  const pages = []
+  let remaining = 4 * 1024 * 1024 - 1024
+  for (const number of [target, target - 1, target + 1]) {
+    if (number < 1 || number > count) continue
+    let page
+    try {
+      page = await pdf.getPage(number)
+      const unit = page.getViewport({ scale: 1 })
+      const viewport = page.getViewport({ scale: (number === target ? 1800 : 1200) / Math.max(unit.width, unit.height) })
+      const { width, height } = viewport
+      if (!(width > 0 && height > 0 && width <= 1801 && height <= 1801)) throw Error('Invalid dimensions')
+      reserve(width, height)
+      const image = canvas.createCanvas(Math.ceil(width), Math.ceil(height))
+      await page.render({ canvasContext: image.getContext('2d'), viewport,
+        annotationMode: engine.AnnotationMode.DISABLE }).promise
+      const jpeg = image.toBuffer('image/jpeg', 82).toString('base64')
+      const items = []
+      let length = 0
+      for await (const item of textItems(page)) {
+        if (!item.str) continue
+        length += item.str.length
+        if (length > 64000 || items.length >= 2048) break
+        const [a, b, c, d, x, y] = engine.Util.transform(viewport.transform, item.transform)
+        const h = Math.hypot(c, d)
+        const angle = Math.atan2(b, a)
+        items.push([item.str, (x + h * Math.sin(angle)) / width, (y - h * Math.cos(angle)) / height,
+          item.width * viewport.scale / width, h / height, angle])
+      }
+      const entry = { number, jpeg, items, width: image.width, height: image.height }
+      const bytes = Buffer.byteLength(JSON.stringify(entry))
+      if (bytes > remaining) throw Error('Preview output budget exceeded')
+      remaining -= bytes
+      pages.push(entry)
+    } catch (error) {
+      if (number === target) return { count, error: 'render' }
+      pages.push({ number, error: true })
+    } finally {
+      page?.cleanup()
+    }
+  }
+  return { count, pages: pages.sort((a, b) => a.number - b.number) }
+}
+
+async function* textItems(page) {
+  try {
+    for await (const chunk of page.streamTextContent()) yield* chunk.items
+  } catch {
+    // The raster remains usable without a text overlay.
+  }
+}

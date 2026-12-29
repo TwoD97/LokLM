@@ -1,0 +1,118 @@
+:root .auth-card.native-auth:has(.onboarding-step, .onboarding) {
+  max-width: 560px;
+  padding: var(--space-6);
+  text-align: left;
+  line-height: 1.5;
+}
+.native-auth:has(.onboarding-step, .onboarding)
+  :is(h1, p, .startup__lead, .startup__continue-hint) {
+  text-align: left;
+  line-height: 1.45;
+}
+.native-auth:has(.onboarding-step, .onboarding) h1 {
+  margin: 0 0 var(--space-2);
+}
+.native-auth:has(.onboarding-step) > .onboarding-step {
+  color: var(--accent);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-3);
+}
+.native-auth:has(.onboarding-step) > button.login-language {
+  float: right;
+  width: auto;
+  margin: 0;
+}
+.native-auth:has(.onboarding-step) > label {
+  margin: var(--space-3) 0 var(--space-1);
+}
+.native-auth:has(.onboarding-step) > :is(input, select) {
+  margin-bottom: var(--space-1);
+  min-height: var(--field-height);
+}
+.native-auth:has(.onboarding-step) > :is(button:not(.login-language), details),
+.native-auth .onboarding button {
+  min-height: var(--field-height);
+  margin: var(--space-3) 0 0;
+  width: 100%;
+}
+.native-auth:has(.onboarding-step) > p:empty,
+.native-auth:has(.onboarding-step) > small:empty {
+  display: none;
+}
+.native-auth:has(.onboarding-step) > .muted {
+  margin: 0 0 var(--space-3);
+}
+.native-auth .onboarding summary {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--fg-2);
+  margin: 0;
+}
+.native-auth .onboarding details[open] {
+  border-top: 1px solid var(--border-strong);
+  margin-top: var(--space-2);
+}
+.native-auth .onboarding p {
+  margin: var(--space-2) 0;
+}
+.password-rules,
+.password-rules div,
+.archive-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.password-rules {
+  font-size: 0.82rem;
+  color: var(--fg-2);
+  margin-top: var(--space-1);
+}
+.password-rules div {
+  width: 100%;
+}
+.password-rules span::before {
+  content: '○ ';
+}
+.password-rules .met {
+  color: var(--accent);
+}
+.password-rules .met::before {
+  content: '✓ ';
+}
+.archive-notice {
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  font-size: 0.9rem;
+}
+.setup-load progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.native-auth:has(.onboarding-step) .startup__vault {
+  display: none;
+}
+.native-auth:has(.onboarding-step) .startup__actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.native-auth:has(.onboarding-step) .startup__actions button {
+  width: auto;
+  flex: auto;
+}
+
+.native-auth:has(.onboarding-step) > details:not([open]) {
+  margin-top: var(--space-2);
+  min-height: 0;
+}
+.native-auth:has(.onboarding-step) > details summary {
+  margin-bottom: 0;
+}
+:root .native-auth:has(.archive-notice) {
+  --auth-gap: var(--space-4);
+}
+.native-auth:has(.archive-notice) .archive-notice + p.muted {
+  display: none;
+}

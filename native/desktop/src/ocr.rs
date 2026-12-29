@@ -44,6 +44,29 @@ pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<Page
             "docx"
         }
     };
+    let result = run_worker(&root, bytes, format, None, ticket)?;
+    let mut pages: Vec<Page> = serde_json::from_slice(&result)?;
+    pages.retain(|(_, text, _)| !text.trim().is_empty());
+    ticket.check()?;
+    if pages.is_empty() {
+        return Err(Error::Invalid("No text recognized in the document".into()));
+    }
+    Ok(pages)
+}
+
+pub fn preview(bytes: &[u8], page: u32, ticket: &Ticket) -> Result<serde_json::Value> {
+    let result = run_worker(&runtime()?, bytes, "pdf", Some(page), ticket)?;
+    Ok(serde_json::from_slice(&result)?)
+}
+
+fn run_worker(
+    root: &std::path::Path,
+    bytes: &[u8],
+    format: &str,
+    preview: Option<u32>,
+    ticket: &Ticket,
+) -> Result<Vec<u8>> {
+    ticket.check()?;
     let input = tempfile::NamedTempFile::new()?;
     input.as_file().write_all(bytes)?;
     let output = tempfile::NamedTempFile::new()?;
@@ -52,24 +75,33 @@ pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<Page
         .as_file()
         .write_all(include_bytes!("ocr_worker.cjs"))?;
     let request = tempfile::NamedTempFile::new()?;
+    // OCR also holds the language models and full-resolution recognition buffers.
+    let decoder_limit = (format == "pdf").then_some(
+        if preview.is_some() { 768 * 1024 * 1024 } else { 1536 * 1024 * 1024 }
+    );
     serde_json::to_writer(
         request.as_file(),
         &serde_json::json!({
-            "root": root, "input": input.path(), "output": output.path(), "format": format
+            "root": root, "input": input.path(), "output": output.path(), "format": format,
+            "preview": preview, "waitForJob": cfg!(windows) && decoder_limit.is_some()
         }),
     )?;
     let mut command = Command::new(root.join(if cfg!(windows) { "node.exe" } else { "node" }));
+    if preview.is_some() {
+        command.arg("--max-old-space-size=192");
+    }
     command
         .arg(script.path())
         .arg(request.path())
-        .current_dir(&root)
+        .current_dir(root)
         .env_remove("NODE_OPTIONS")
         .env_remove("NODE_PATH");
-    crate::speech::run(
+    crate::speech::run_worker(
         &mut command,
         "Offline OCR",
-        Duration::from_secs(180),
+        Duration::from_secs(if preview.is_some() { 15 } else { 180 }),
         ticket,
+        decoder_limit,
         || Ok(()),
     )?;
     let mut result = Vec::new();
@@ -79,11 +111,6 @@ pub fn extract(bytes: &[u8], format: Format, ticket: &Ticket) -> Result<Vec<Page
     if result.len() as u64 > MAX_OUTPUT {
         return Err(Error::Invalid("OCR text exceeds 4 MiB".into()));
     }
-    let mut pages: Vec<Page> = serde_json::from_slice(&result)?;
-    pages.retain(|(_, text, _)| !text.trim().is_empty());
     ticket.check()?;
-    if pages.is_empty() {
-        return Err(Error::Invalid("No text recognized in the document".into()));
-    }
-    Ok(pages)
+    Ok(result)
 }

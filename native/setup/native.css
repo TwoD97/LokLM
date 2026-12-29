@@ -1,0 +1,56 @@
+[hidden] {
+  display: none !important;
+}
+#folder {
+  min-width: 0;
+  border: 1px solid #45566d;
+  border-radius: 10px;
+  padding: 10px;
+  background: #101b2c;
+  color: #e7eef9;
+}
+#folder::placeholder {
+  color: #b6c4d6;
+}
+#models + .path-row {
+  margin: 18px 0 10px;
+}
+#models .toggle-row {
+  cursor: pointer;
+}
+.path-row:has(#install-dir) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#install-dir {
+  width: 100%;
+}
+#cancel:focus-visible,
+#browse:focus-visible,
+#models input:focus-visible {
+  outline: 2px solid #82cfff;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#install-error {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: #422533;
+  border: 1px solid #d87c89;
+  border-radius: 12px;
+  color: #ffe4e7;
+  line-height: 1.6;
+}
+#progress-model,
+#progress-label {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  color: #e7eef9;
+}

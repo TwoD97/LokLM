@@ -1,0 +1,360 @@
+/* Common form geometry. Scope the adapters to the view, away from shell navigation. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --section-gap: var(--space-4);
+  --field-height: 44px;
+}
+
+/* Source order is also keyboard order. Keep the primary action first. */
+.ui-actions,
+:is(.native-view, dialog, .native-auth)
+  :is(
+    .toolbar,
+    .native-confirm__actions,
+    .quiz-create__footer,
+    .quiz-runner__footer,
+    .quiz-card__actions,
+    .quiz-list__header-actions,
+    .chat__msg-actions,
+    .model-activity__actions,
+    .organizer__month-controls,
+    .organizer__filters,
+    .transcription__actions
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ui-actions > :is(.organizer__delete, .native-danger),
+.quiz-card__actions > .quiz-btn--danger {
+  margin-inline-start: auto;
+}
+.ui-stack,
+.native-settings form:has(#profile-recovery-password),
+.native-view .native-organize-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  min-width: 0;
+}
+.ui-stack > :is(h3, p),
+.native-view .native-organize-panel fieldset .toolbar + .toolbar,
+.native-settings form:has(#profile-recovery-password) > :is(label, button, p, h3) {
+  margin: 0;
+}
+.native-view :is(.organizer__field, .quiz-field, .native-organize-panel label:has(textarea)) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.native-view
+  :is(
+    .organizer__check,
+    .organizer__events > li,
+    .organizer__task-row,
+    .organizer__note-items,
+    .native-library-types,
+    .native-library-view-mode,
+    .quiz-segmented,
+    .quiz-runner__mode
+  ),
+.native-settings .settings-modal__tabs {
+  gap: var(--space-2);
+}
+.native-view .organizer__check > input {
+  margin: 0;
+}
+.native-view .organizer__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--section-gap);
+  margin-bottom: var(--space-6);
+}
+.native-view .organizer__header h1 {
+  margin-bottom: var(--space-1);
+}
+.native-view .organizer .organizer__reload {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.native-view .organizer__month-grid td {
+  padding: var(--space-1);
+}
+.native-view .organizer__month-grid {
+  width: calc(100% + var(--space-2));
+  margin-inline: calc(-1 * var(--space-1));
+}
+.native-view .organizer__note-items {
+  display: flex;
+  flex-direction: column;
+}
+.native-view .organizer__note-item {
+  flex-shrink: 0;
+}
+.native-view :is(.organizer__task-edit, .organizer__quick-add, .organizer__time-fields) {
+  gap: var(--space-3);
+}
+.native-view .organizer__task-edit {
+  padding: var(--space-2) 0 var(--section-gap);
+}
+.native-view .organizer__task-edit > .ui-actions {
+  flex: none;
+  max-width: 100%;
+}
+:root
+  .native-view
+  :is(
+    .organizer__quick-add,
+    .organizer__task-edit,
+    .native-library-searchbar,
+    .native-library-organization,
+    .native-organize-panel .toolbar,
+    .transcription__controls
+  )
+  :is(select, input:not([type='checkbox'], [type='radio']), button) {
+  min-height: var(--field-height);
+  font-size: var(--action-label);
+}
+:root .native-view :is(.native-composer select, .organizer__month-controls .organizer__icon) {
+  font-size: var(--action-label);
+}
+.native-view .native-organize-panel textarea {
+  margin: 0;
+}
+.native-view .native-organize-panel[open] > summary {
+  margin-bottom: var(--section-gap);
+}
+.native-view .native-organize-panel fieldset > button {
+  align-self: flex-start;
+}
+.native-view .native-organize-panel :is(input, select) {
+  max-width: 100%;
+}
+.native-view .quiz-runner__mode {
+  border: none;
+  overflow: visible;
+}
+.native-view .quiz-runner__mode .quiz-runner__mode-btn {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--space-2);
+}
+.native-view .quiz-runner__mode-btn--active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.native-settings .settings-modal__body .toolbar:has(> button:nth-child(6):not(:empty)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.native-auth details[open] {
+  margin-bottom: var(--section-gap);
+}
+.native-auth details[open] button {
+  margin-block: 0;
+}
+.native-view .library__row-menu {
+  display: grid;
+  gap: var(--space-2);
+  max-height: calc(100vh - var(--space-8));
+  overflow: auto;
+}
+.native-chat-controls fieldset > .toolbar {
+  margin-top: var(--space-3);
+}
+:root .native-view form.native-chat-controls > :is(input, button) {
+  min-height: var(--field-height);
+  font-size: var(--action-label);
+}
+
+.native-view .library__filters.native-library-discovery {
+  gap: var(--space-2);
+}
+.native-view .native-organize-panel fieldset:first-child .toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+.native-organize-panel fieldset:first-child .toolbar label {
+  display: grid;
+  gap: var(--space-2);
+}
+.native-organize-panel fieldset:first-child .toolbar > p {
+  grid-column: 1 / -1;
+}
+@media (max-width: 880px) {
+  .native-view .translation-view__controls .translation-view__select {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 96px;
+  }
+  .native-view .transcription__input-actions:has([role='timer']) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .native-view .transcription__input-actions [role='timer'] {
+    margin: 0;
+  }
+}
+
+.native-view .translation-view__docpick {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+.native-view .translation-view__docpick :is(.translation-view__select, button) {
+  min-width: 0;
+  min-height: 40px;
+  font-size: var(--action-label);
+}
+.native-view .translation-view__saverow {
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.native-view .translation-view__saved {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow columns keep long translated actions in one stack. */
+.native-view .native-organize-panel fieldset:first-child .toolbar > :is(button, input, label select) {
+  width: 100%;
+}
+.native-settings .native-ollama-endpoint .toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+}
+@media (max-width: 880px) {
+  .native-settings .native-ollama-endpoint .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .native-view .native-organize-panel fieldset:first-child .toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.native-view :is(.library__missing-bulk, .library__missing-toolbar, .library__missing-actions) {
+  gap: var(--space-2);
+}
+.native-view details.native-organize-panel li:has(> button) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.native-view details.native-organize-panel li > .filename {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+@media (max-width: 880px) {
+  .native-reader .toolbar:has(> button:nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.native-reader .remove-confirmation {
+  margin: var(--section-gap) 0 0;
+  padding: var(--space-4);
+}
+.native-reader .remove-confirmation > p {
+  margin: 0;
+}
+.native-reader .remove-confirmation button:first-child,
+.native-organize-panel button.native-danger {
+  color: var(--error);
+}
+.native-view .quiz-runner__footer {
+  margin-top: var(--section-gap);
+}
+.native-view .transcription__record {
+  justify-content: center;
+}
+.native-settings.settings-modal .settings-modal__tabs {
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: var(--space-3);
+}
+.native-settings .settings-modal__tabs button {
+  flex-shrink: 0;
+}
+.native-settings .settings-modal__layout {
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (max-width: 880px) {
+  .native-view :is(.translation-view__workbench, .writing-view__workbench) {
+    flex: none;
+    min-height: auto;
+  }
+  .native-view .native-chat-controls:has(fieldset) {
+    max-height: 40%;
+  }
+}
+
+/* Keep platform semantics, keyboard handling and high contrast indicators. */
+@media (forced-colors: none) {
+  :root :is(.native-view, dialog, .native-auth) select:not([multiple], [size]) {
+    appearance: none;
+    padding-inline-end: var(--space-8);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23788598' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 16px;
+    background-position: right var(--space-3) center;
+  }
+}
+:root :is(.native-view, dialog, .native-auth) details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+:root :is(.native-view, dialog, .native-auth) details > summary::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  margin: 0 var(--space-3) 2px var(--space-1);
+}
+:root :is(.native-view, dialog, .native-auth) details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/* The native workspace chooser is a dialog outside the navigation rail. */
+dialog .workspace-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+dialog .workspace-options .workspace-row {
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* Quiz uses a content-sized wrapper. Give the panel its own scrollport. */
+.native-view:has(> div > :is(.quiz-list, .quiz-create, .quiz-runner)) {
+  overflow-y: auto;
+  scroll-padding-block: var(--section-gap);
+}
+
+@media (max-height: 600px) {
+  .native-view:has(.native-chat-controls fieldset) .chat__messages-empty > svg {
+    display: none;
+  }
+  .native-view:has(.native-chat-controls fieldset) .chat__messages-empty h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 18px;
+  }
+}
